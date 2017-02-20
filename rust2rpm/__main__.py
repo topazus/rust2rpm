@@ -132,6 +132,8 @@ which use %{crate} from crates.io.
 """
 JINJA_ENV = jinja2.Environment(undefined=jinja2.StrictUndefined,
                                trim_blocks=True, lstrip_blocks=True)
+SPDX_TO_FEDORA = {"Apache-2.0": "ASL 2.0",
+                  "BSD-3-Clause": "BSD"}
 
 def detect_editor():
     terminal = os.getenv("TERM")
@@ -212,6 +214,12 @@ def main():
                                              fromfiledate=mtime_before, tofiledate=mtime_after))
 
         metadata = Metadata.from_file(toml)
+
+    def license_tokens(license):
+        return [l.strip() for l in license.split("/")]
+
+    if args.target.startswith("fedora") or args.target.startswith("epel"):
+        metadata.license = " or ".join(SPDX_TO_FEDORA.get(l, l) for l in license_tokens(metadata.license))
 
     template = JINJA_ENV.from_string(TEMPLATE)
 
