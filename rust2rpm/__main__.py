@@ -175,6 +175,8 @@ def main():
                         help="Distribution target")
     parser.add_argument("-p", "--patch", action="store_true",
                         help="Do initial patching of Cargo.toml")
+    parser.add_argument("-u", "--update", action="store_true",
+                        help="check for and apply updates to spec file")
     parser.add_argument("crate", help="crates.io name")
     parser.add_argument("version", nargs="?", help="crates.io version")
     args = parser.parse_args()
@@ -182,12 +184,39 @@ def main():
     if args.patch:
         editor = detect_editor()
 
+    # If the -u flag is specified, the crate is currently a spec file
+    spec_file = None
+    if args.update:
+        spec_file = args.crate
+        with open(args.crate) as f:
+            for line in f:
+                if line.startswith("%global crate"):
+                    args.crate = line[13:].strip()
+                    break
+
     if args.version is None:
         # Now we need to get latest version
         url = requests.compat.urljoin(API_URL, "crates/{}/versions".format(args.crate))
         req = requests.get(url)
         req.raise_for_status()
         args.version = req.json()["versions"][0]["num"]
+
+    if args.update:
+        spec_file_contents = []
+        with open(spec_file) as f:
+            for line in f:
+                if line.startswith("Version:"):
+                    versionstring = line[8:].strip()
+                    if args.version == versionstring:
+                        print("Already up to date")
+                        exit(1)
+                    spec_file_contents.append("Version:        {}\n".format(args.version))
+                    print("Updating to {}".format(args.version))
+                else:
+                    spec_file_contents.append(line)
+        with open(spec_file, "w") as f:
+            f.writelines(spec_file_contents)
+    exit(0)
 
     if not os.path.isdir(CACHEDIR):
         os.mkdir(CACHEDIR)
