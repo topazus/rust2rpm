@@ -143,6 +143,8 @@ def main():
                                              fromfiledate=mtime_before, tofiledate=mtime_after))
 
         metadata = Metadata.from_file(toml)
+        if "/" in metadata.license:
+            metadata.license = " OR ".join([l.strip() for l in metadata.license.split("/")])
 
     template = JINJA_ENV.get_template("main.spec")
 
