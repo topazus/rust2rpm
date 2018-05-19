@@ -6,6 +6,7 @@ import itertools
 import os
 import shlex
 import shutil
+import sys
 import tarfile
 import tempfile
 import time
@@ -90,6 +91,8 @@ def main():
                         help="Distribution target")
     parser.add_argument("-p", "--patch", action="store_true",
                         help="Do initial patching of Cargo.toml")
+    parser.add_argument("-s", "--store-crate", action="store_true",
+                        help="Store crate in spec directory")
     parser.add_argument("crate", help="crates.io name")
     parser.add_argument("version", nargs="?", help="crates.io version")
     args = parser.parse_args()
@@ -143,6 +146,14 @@ def main():
                                              fromfiledate=mtime_before, tofiledate=mtime_after))
 
         metadata = Metadata.from_file(toml)
+
+        if args.store_crate:
+            try:
+                shutil.copy2(cratef, os.path.join(os.getcwd(), cratef_base))
+            except shutil.Error as e:
+                print('Error: %s' % e, file=sys.stderr)
+            except IOError as e:
+                print('Error: %s' % e.strerror, file=sys.stderr)
 
     template = JINJA_ENV.get_template("main.spec")
 
