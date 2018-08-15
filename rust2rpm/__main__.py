@@ -102,7 +102,7 @@ def download(crate, version):
         version = next(version["num"] for version in versions if not version["yanked"])
 
     if not os.path.isdir(CACHEDIR):
-        os.mkdir(CACHEDIR)
+        os.makedirs(CACHEDIR)
     cratef_base = "{}-{}.crate".format(crate, version)
     cratef = os.path.join(CACHEDIR, cratef_base)
     if not os.path.isfile(cratef):
