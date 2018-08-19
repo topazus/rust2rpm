@@ -172,7 +172,7 @@ def make_patch(toml, enabled=True, tmpfile=False):
 def _is_path(path):
     return "/" in path or path in {".", ".."}
 
-def make_diff_metadata(crate, version, patch=False, store=False):
+def make_diff_metadata(crate, version, patch=False, store=False, *, enabled_features, disabled_features):
     if _is_path(crate):
         # Only things that look like a paths are considered local arguments
         if crate.endswith(".crate"):
@@ -183,14 +183,18 @@ def make_diff_metadata(crate, version, patch=False, store=False):
 
             toml, crate, version = local_toml(crate, version)
             diff = make_patch(toml, enabled=patch, tmpfile=True)
-            metadata = Metadata.from_file(toml)
+            metadata = Metadata.from_file(toml,
+                                          enabled_features=enabled_features,
+                                          disabled_features=disabled_features)
             return metadata.name, diff, metadata
     else:
         cratef, crate, version = download(crate, version)
 
     with toml_from_crate(cratef, crate, version) as toml:
         diff = make_patch(toml, enabled=patch)
-        metadata = Metadata.from_file(toml)
+        metadata = Metadata.from_file(toml,
+                                      enabled_features=enabled_features,
+                                      disabled_features=disabled_features)
     if store:
         shutil.copy2(cratef, os.path.join(os.getcwd(), f"{crate}-{version}.crate"))
     return crate, diff, metadata
@@ -209,6 +213,10 @@ def main():
                         help="Do initial patching of Cargo.toml")
     parser.add_argument("-s", "--store-crate", action="store_true",
                         help="Store crate in current directory")
+    parser.add_argument("--with", nargs="*", dest="_with",
+                        help="Enable the specified features (default: all)")
+    parser.add_argument("--without", nargs="*",
+                        help="Disable the specified features")
     parser.add_argument("crate", help="crates.io name\n"
                                       "path/to/local.crate\n"
                                       "path/to/project/",
@@ -223,9 +231,15 @@ def main():
     if args.crate is None:
         parser.error('required crate/path argument missing')
 
+    confused = set(args._with or ()) & set(args.without or ())
+    if confused:
+        parser.error(f"Cannot both disable and enable features at the same time: {' '.join(confused)}")
+
     crate, diff, metadata = make_diff_metadata(args.crate, args.version,
                                                patch=args.patch,
-                                               store=args.store_crate)
+                                               store=args.store_crate,
+                                               enabled_features=args._with,
+                                               disabled_features=args.without)
 
     template = JINJA_ENV.get_template("main.spec")
 

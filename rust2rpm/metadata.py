@@ -149,7 +149,7 @@ class Metadata(object):
         self.test_requires = []
 
     @classmethod
-    def from_json(cls, metadata):
+    def from_json(cls, metadata, enabled_features=None, disabled_features=None):
         self = cls()
 
         md = metadata
@@ -195,14 +195,28 @@ class Metadata(object):
                           file=sys.stderr)
                     continue
 
-            requires.append(Dependency(dep["name"], dep["req"], features=dep["features"]))
+            name = dep["name"]
+            optional = dep["optional"]
+            print(f'enabled={enabled_features} disabled={disabled_features} {name}')
+            if ((enabled_features is not None and name not in enabled_features and optional) or
+                (disabled_features is not None and name in disabled_features)):
+
+                if not optional:
+                    raise ValueError(f'Cannot disable non-optional feature "{name}"')
+
+                print(f'Skipping disabled dependency "{name}".', file=sys.stderr)
+                continue
+
+            requires.append(Dependency(name, dep["req"], features=dep["features"]))
 
         return self
 
     @classmethod
-    def from_file(cls, path):
+    def from_file(cls, path, enabled_features=None, disabled_features=None):
         do_decode = sys.version_info < (3, 6)
         metadata = subprocess.check_output(["cargo", "read-manifest",
                                             "--manifest-path={}".format(path)],
                                            universal_newlines=do_decode)
-        return cls.from_json(json.loads(metadata))
+        return cls.from_json(json.loads(metadata),
+                             enabled_features=enabled_features,
+                             disabled_features=disabled_features)
