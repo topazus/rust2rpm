@@ -44,12 +44,7 @@ Patch0:         {{ patch_file }}
 ExclusiveArch:  %{rust_arches}
 
 BuildRequires:  rust-packaging
-{# We will put all non-optional and optional dependencies until
-   https://github.com/rust-lang/cargo/issues/5133
-   is solved
 {% set buildrequires = normalize_deps(md.requires("default", resolve=True))|sort %}
-#}
-{% set buildrequires = normalize_deps(md.all_dependencies)|sort %}
 {% for req in buildrequires %}
 BuildRequires:  {{ req }}
 {% endfor %}
