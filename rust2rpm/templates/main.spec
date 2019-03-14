@@ -84,8 +84,7 @@ Group:          # FIXME
 Requires:       {{ req }}
   {% endfor %}
 
-%description -n %{crate}
-%{summary}.
+%description -n %{crate} %{_description}
 
 %files       -n %{crate}
   {% if md.license_file is not none %}
