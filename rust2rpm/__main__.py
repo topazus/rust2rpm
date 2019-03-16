@@ -85,8 +85,7 @@ def detect_packager():
     return None
 
 def file_mtime(path):
-    t = datetime.fromtimestamp(os.stat(path).st_mtime, timezone.utc)
-    return t.astimezone().isoformat()
+    return datetime.fromtimestamp(os.stat(path).st_mtime, timezone.utc).isoformat()
 
 @contextlib.contextmanager
 def remove_on_error(path):
