@@ -17,12 +17,12 @@ def translate_slashes(license):
 def spdx_to_fedora_map():
     with open(SPDX_TO_FEDORA_CSV, newline='') as f:
         reader = _csv.DictReader(f)
-        return {line['SPDX License Identifier'] : line['Fedora Short Name']
+        return {line['SPDX License Identifier']: line['Fedora Short Name']
                 for line in reader
                 if line['SPDX License Identifier']}
 
 def dump_sdpx_to_fedora_map(file):
-    for k,v in spdx_to_fedora_map().items():
+    for k, v in spdx_to_fedora_map().items():
         print(f"{k} → {v}", file=file)
 
 def translate_license_fedora(license):
@@ -39,7 +39,7 @@ def translate_license_fedora(license):
             if mapped is None:
                 comments += f'# FIXME: Upstream uses unknown SPDX tag {tag}!'
                 final.append(tag)
-            elif mapped is '':
+            elif mapped == '':
                 comments += f"# FIXME: Upstream SPDX tag {tag} not listed in Fedora's good licenses list.\n"
                 comments += "# FIXME: This package might not be allowed in Fedora!\n"
                 final.append(tag)

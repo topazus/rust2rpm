@@ -25,13 +25,13 @@ class Dependency:
 
     @classmethod
     def from_json(cls, metadata):
-        features = set(metadata['features'])
-        if metadata['uses_default_features']:
-            features.add('default')
-        kwargs = {'name': metadata['name'],
-                  'req': metadata['req'],
-                  'optional': metadata['optional'],
-                  'features': features}
+        features = set(metadata["features"])
+        if metadata["uses_default_features"]:
+            features.add("default")
+        kwargs = {"name": metadata["name"],
+                  "req": metadata["req"],
+                  "optional": metadata["optional"],
+                  "features": features}
         return cls(**kwargs)
 
     @staticmethod
@@ -45,7 +45,7 @@ class Dependency:
                 # Any means any
                 continue
             ver = req.spec
-            if req.kind in (req.KIND_NEQ, req.KIND_EMPTY):
+            if req.kind in {req.KIND_NEQ, req.KIND_EMPTY}:
                 raise NotImplementedError(f"'!=' and empty kinds are not supported: {req}")
             coerced = str(semver.Version.coerce(str(ver)))
             if ver.prerelease:
@@ -54,7 +54,7 @@ class Dependency:
                 ver = ver.next_patch()
             if req.kind == req.KIND_EQUAL:
                 req.kind = req.KIND_SHORTEQ
-            if req.kind in (req.KIND_CARET, req.KIND_COMPATIBLE):
+            if req.kind in {req.KIND_CARET, req.KIND_COMPATIBLE}:
                 if ver.major == 0:
                     if ver.minor is not None:
                         if ver.minor != 0 or ver.patch is None:
@@ -74,11 +74,11 @@ class Dependency:
                     upper = ver.next_minor()
                 reqs.append((">=", coerced))
                 reqs.append(("<", upper))
-            elif req.kind in (req.KIND_SHORTEQ,
+            elif req.kind in {req.KIND_SHORTEQ,
                               req.KIND_GT,
                               req.KIND_GTE,
                               req.KIND_LT,
-                              req.KIND_LTE):
+                              req.KIND_LTE}:
                 reqs.append((str(req.kind), coerced))
             else:
                 raise AssertionError(f"Found unhandled kind: {req.kind}")
