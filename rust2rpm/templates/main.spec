@@ -44,7 +44,12 @@ Patch0:         {{ patch_file }}
 ExclusiveArch:  %{rust_arches}
 
 BuildRequires:  rust-packaging
+{% if not all_features %}
 {% set buildrequires = normalize_deps(md.requires("default", resolve=True))|sort %}
+{% else %}
+{% set buildrequires = normalize_deps(md.all_dependencies)|sort %}
+{% set cargo_args = " -a" %}
+{% endif %}
 {% for req in buildrequires %}
 BuildRequires:  {{ req }}
 {% endfor %}
@@ -158,14 +163,14 @@ which use {% if feature is not none %}"{{ feature }}" feature of {% endif %}"%{c
 %cargo_prep
 
 %build
-%cargo_build
+%cargo_build{{ cargo_args }}
 
 %install
-%cargo_install
+%cargo_install{{ cargo_args }}
 
 %if %{with check}
 %check
-%cargo_test
+%cargo_test{{ cargo_args }}
 %endif
 
 %changelog

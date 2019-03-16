@@ -220,6 +220,8 @@ def main():
                         help="Do initial patching of Cargo.toml")
     parser.add_argument("-s", "--store-crate", action="store_true",
                         help="Store crate in current directory")
+    parser.add_argument("--all-features", action="store_true",
+                        help="Activate all available features")
     parser.add_argument("crate", help="crates.io name\n"
                                       "path/to/local.crate\n"
                                       "path/to/project/",
@@ -250,6 +252,7 @@ def main():
     kwargs = {}
     kwargs["crate"] = crate
     kwargs["target"] = args.target
+    kwargs["all_features"] = args.all_features
     bins = [tgt for tgt in metadata.targets if tgt.kind == "bin"]
     libs = [tgt for tgt in metadata.targets if tgt.kind in ("lib", "rlib", "proc-macro")]
     is_bin = len(bins) > 0
