@@ -48,6 +48,12 @@ EOF\
   %{nil}
 }
 
+%cargo_generate_buildrequires(af:) \
+%{__cargo_inspector} -BR %{__cargo_parse_opts %{-a} %{-f:-f%{-f*}}} Cargo.toml \
+%if %{with check} \
+%{__cargo_inspector} -TR Cargo.toml \
+%endif
+
 %cargo_build(naf:) %{shrink:\
 %{__cargo} build                                   \
   %{__cargo_common_opts}                           \

@@ -221,6 +221,8 @@ def main():
                         help="Store crate in current directory")
     parser.add_argument("--all-features", action="store_true",
                         help="Activate all available features")
+    parser.add_argument("--dynamic-buildrequires", action="store_true",
+                        help="Use dynamic BuildRequires feature")
     parser.add_argument("crate", help="crates.io name\n"
                                       "path/to/local.crate\n"
                                       "path/to/project/",
@@ -290,6 +292,8 @@ def main():
         kwargs["rust_group"] = "Development/Libraries/Rust"
     else:
         kwargs["pkg_release"] = "1%{?dist}"
+
+    kwargs["generate_buildrequires"] = args.dynamic_buildrequires
 
     if args.target in {"opensuse", "fedora"}:
         kwargs["date"] = time.strftime("%a %b %d %T %Z %Y")

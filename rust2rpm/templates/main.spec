@@ -44,6 +44,7 @@ Patch0:         {{ patch_file }}
 ExclusiveArch:  %{rust_arches}
 
 BuildRequires:  rust-packaging
+{% if not generate_buildrequires %}
 {% if not all_features %}
 {% set buildrequires = normalize_deps(md.requires("default", resolve=True))|sort %}
 {% else %}
@@ -64,6 +65,7 @@ BuildRequires:  {{ req }}
 {% for req in to_list(distconf.get("buildrequires"))|sort %}
 BuildRequires:  {{ req }}
 {% endfor %}
+{% endif %}
 
 %global _description \
 {% if md.description is none %}
@@ -161,6 +163,15 @@ which use {% if feature is not none %}"{{ feature }}" feature of {% endif %}"%{c
 %autosetup -n %{crate}-%{version_no_tilde} -p1
 {% endif %}
 %cargo_prep
+
+{% if generate_buildrequires %}
+%generate_buildrequires
+%cargo_generate_buildrequires{{ cargo_args }}
+  {% for req in to_list(distconf.get("buildrequires"))|sort %}
+echo {{ "%r"|format(req) }}
+  {% endfor %}
+
+{% endif -%}
 
 %build
 %cargo_build{{ cargo_args }}
