@@ -6,7 +6,6 @@ import json
 import subprocess
 
 import semantic_version as semver
-import rustcfg
 
 class Target:
     def __init__(self, name, kind):
