@@ -2,7 +2,7 @@ from setuptools import setup
 
 ARGS = dict(
     name="rust2rpm",
-    version="7",
+    version="8",
     description="Convert Rust crates to RPM",
     license="MIT",
     keywords="rust cargo rpm",
