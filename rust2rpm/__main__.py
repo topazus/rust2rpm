@@ -310,7 +310,9 @@ def main():
         kwargs["date"] = time.strftime("%a %b %d %T %Z %Y")
     else:
         kwargs["date"] = time.strftime("%a %b %d %Y")
-    kwargs["packager"] = detect_packager()
+    packager_identity = detect_packager()
+    if packager_identity is not None:
+        kwargs["packager"] = packager_identity
 
     if metadata.license is not None:
         license, comments = licensing.translate_license(args.target, metadata.license)
