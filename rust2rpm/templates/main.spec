@@ -23,9 +23,7 @@ Summary:        {{ description_lines|join(" ")|trim }}
 Group:          {{ rust_group }}
 {% endif %}
 
-{% if md.license != license %}
 # Upstream license specification: {{ md.license|default("(missing)") }}
-{% endif %}
 License:        {{ license|default("# FIXME") }}
 {% if license_comments is not none %}
 {{ license_comments }}
