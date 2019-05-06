@@ -183,6 +183,7 @@ echo {{ "%r"|format(req) }}
 %endif
 
 %changelog
-{% if auto_changelog_entry %}
+{%- if auto_changelog_entry %}
+
   {% include target ~ "-changelog.spec.inc" %}
 {% endif %}
