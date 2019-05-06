@@ -34,8 +34,11 @@ JINJA_ENV = jinja2.Environment(
     lstrip_blocks=True)
 
 def get_default_target():
-    # TODO: add fallback for /usr/lib/os-release
-    with open("/etc/os-release") as os_release_file:
+    try:
+        os_release_file = open('/etc/os-release')
+    except FileNotFoundError:
+        os_release_file = open('/usr/lib/os-release')
+    with os_release_file:
         conf = configparser.ConfigParser()
         conf.read_file(itertools.chain(["[os-release]"], os_release_file))
         os_release = conf["os-release"]
