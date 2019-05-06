@@ -17,7 +17,7 @@ import jinja2
 import requests
 import tqdm
 
-from . import Metadata, licensing
+from . import Metadata, licensing, __version__
 from .metadata import normalize_deps
 
 DEFAULT_EDITOR = "vi"
@@ -265,6 +265,7 @@ def main():
         patch_file = None
 
     kwargs = {}
+    kwargs["generator_version"] = __version__
     kwargs["crate"] = crate
     kwargs["target"] = args.target
     kwargs["all_features"] = args.all_features
