@@ -1,8 +1,17 @@
 from setuptools import setup
 
+def read_version(path):
+    with open(path, 'rt') as f:
+        for line in f:
+            if line.startswith('__version__'):
+                return line.split("'")[1]
+        raise IOError
+
+version = read_version('rust2rpm/__init__.py')
+
 ARGS = dict(
     name="rust2rpm",
-    version="9",
+    version=version,
     description="Convert Rust crates to RPM",
     license="MIT",
     keywords="rust cargo rpm",
