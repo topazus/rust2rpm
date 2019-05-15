@@ -16,8 +16,7 @@ Release:        {{ pkg_release }}
 {% if md.description is none %}
 Summary:        # FIXME
 {% else %}
-{% set description_lines = md.description.split("\n") %}
-Summary:        {{ description_lines|join(" ")|trim }}
+Summary:        {{ md.summary }}
 {% endif %}
 {% if rust_group is defined %}
 Group:          {{ rust_group }}
