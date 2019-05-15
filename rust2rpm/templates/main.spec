@@ -64,12 +64,13 @@ BuildRequires:  {{ req }}
 {% endfor %}
 {% endif %}
 
-%global _description \
+%global _description %{expand:
 {% if md.description is none %}
 %{summary}.
-{% else %}
-{{ md.description|wordwrap(wrapstring="\\\n")|trim }}
-{% endif %}
+{%- else %}
+{{ md.description|wordwrap }}
+{%- endif %}
+}
 
 %description %{_description}
 
