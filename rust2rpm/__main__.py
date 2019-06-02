@@ -222,6 +222,8 @@ def main():
                                      formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--show-license-map", action="store_true",
                         help="Print license mappings and exit")
+    parser.add_argument("--translate-license", action="store_true",
+                        help="Print mapping for specified license and exit")
     parser.add_argument("--no-auto-changelog-entry", action="store_true",
                         help="Do not generate a changelog entry")
     parser.add_argument("-", "--stdout", action="store_true",
@@ -246,6 +248,13 @@ def main():
 
     if args.show_license_map:
         licensing.dump_sdpx_to_fedora_map(sys.stdout)
+        return
+
+    if args.translate_license:
+        license, comments = licensing.translate_license(args.target, args.crate)
+        if comments:
+            print(comments)
+        print(license)
         return
 
     if args.crate is None:
