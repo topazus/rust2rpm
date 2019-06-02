@@ -35,18 +35,24 @@ def translate_license_fedora(license):
         elif tag.upper() == 'AND':
             final.append('and')
         else:
-            mapped = spdx_to_fedora_map().get(tag, None)
+            if tag.endswith('+'):
+                key = tag[:-1] + '-or-later'
+                fulltag = f'{tag} ({key})'
+            else:
+                key = fulltag = tag
+
+            mapped = spdx_to_fedora_map().get(key, None)
             if mapped is None:
-                comments += f'# FIXME: Upstream uses unknown SPDX tag {tag}!'
+                comments += f'# FIXME: Upstream uses unknown SPDX tag {fulltag}!'
                 final.append(tag)
             elif mapped == '':
-                comments += f"# FIXME: Upstream SPDX tag {tag} not listed in Fedora's good licenses list.\n"
+                comments += f"# FIXME: Upstream SPDX tag {fulltag} not listed in Fedora's good licenses list.\n"
                 comments += "# FIXME: This package might not be allowed in Fedora!\n"
                 final.append(tag)
             else:
                 final.append(mapped)
                 if mapped != tag:
-                    print(f'Upstream license tag {tag} translated to {mapped}',
+                    print(f'Upstream license tag {fulltag} translated to {mapped}',
                           file=_sys.stderr)
     return (' '.join(final), comments or None)
 
