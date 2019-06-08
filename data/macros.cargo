@@ -49,27 +49,35 @@ EOF\
 }
 
 %cargo_generate_buildrequires(af:) \
-%{__cargo_inspector} -BR %{__cargo_parse_opts %{-a} %{-f:-f%{-f*}}} Cargo.toml \
-%if %{with check} \
-%{__cargo_inspector} -TR Cargo.toml \
+%if ! 0%{?__cargo_skip_build} \
+  %{__cargo_inspector} -BR %{__cargo_parse_opts %{-a} %{-f:-f%{-f*}}} Cargo.toml \
+  %if %{with check} \
+    %{__cargo_inspector} -TR Cargo.toml \
+  %endif \
 %endif
 
-%cargo_build(naf:) %{shrink:\
-%{__cargo} build                                   \
-  %{__cargo_common_opts}                           \
-  --release                                        \
-  %{__cargo_parse_opts %{-n} %{-a} %{-f:-f%{-f*}}} \
-  %*                                               \
-}
+%cargo_build(naf:) \
+%if ! 0%{?__cargo_skip_build} \
+  %{shrink:\
+    %{__cargo} build                                   \
+      %{__cargo_common_opts}                           \
+      --release                                        \
+      %{__cargo_parse_opts %{-n} %{-a} %{-f:-f%{-f*}}} \
+      %*                                               \
+  } \
+%endif
 
-%cargo_test(naf:) %{shrink:\
-%{__cargo} test                                    \
-  %{__cargo_common_opts}                           \
-  --release                                        \
-  --no-fail-fast                                   \
-  %{__cargo_parse_opts %{-n} %{-a} %{-f:-f%{-f*}}} \
-  %*                                               \
-}
+%cargo_test(naf:) \
+%if ! 0%{?__cargo_skip_build} \
+  %{shrink:\
+    %{__cargo} test                                    \
+      %{__cargo_common_opts}                           \
+      --release                                        \
+      --no-fail-fast                                   \
+      %{__cargo_parse_opts %{-n} %{-a} %{-f:-f%{-f*}}} \
+      %*                                               \
+  } \
+%endif
 
 %cargo_install(t:naf:) (\
 set -eu                                                             \
@@ -88,15 +96,18 @@ if %__cargo_is_lib; then                                            \
   %{__rm} -f $REG_DIR/Cargo.toml.{orig,deps}                        \
   echo '{"files":{},"package":""}' > $REG_DIR/.cargo-checksum.json  \
 fi \
-if %__cargo_is_bin; then                                            \
-  %{shrink:%{__cargo} install                                       \
-    %{__cargo_common_opts}                                          \
-    --path .                                                        \
-    %{__cargo_parse_opts %{-n} %{-a} %{-f:-f%{-f*}}}                \
-    %*                                                              \
-  }\
-  %{__rm} %{buildroot}%{_prefix}/.crates.toml                       \
-fi \
+%if ! %__cargo_skip_build \
+  if %__cargo_is_bin; then                                          \
+    %{shrink:\
+      %{__cargo} install                                            \
+        %{__cargo_common_opts}                                      \
+        --path .                                                    \
+        %{__cargo_parse_opts %{-n} %{-a} %{-f:-f%{-f*}}}            \
+        %*                                                          \
+    } \
+    %{__rm} %{buildroot}%{_prefix}/.crates.toml                     \
+  fi \
+%endif \
 )
 
 %__cargo_feature_from_name(n:) %{lua:
