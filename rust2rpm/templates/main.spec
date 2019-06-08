@@ -43,6 +43,11 @@ Patch0:         {{ patch_file }}
 {% endif %}
 
 ExclusiveArch:  %{rust_arches}
+{% if not only_main %}
+%if %{__cargo_skip_build}
+BuildArch:      noarch
+%endif
+{% endif %}
 
 BuildRequires:  rust-packaging
 {% if not generate_buildrequires %}
