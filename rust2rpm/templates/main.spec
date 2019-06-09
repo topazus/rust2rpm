@@ -10,7 +10,7 @@
 %global real_crate {{ crate }}
 {% endif %}
 
-Name:           rust-%{crate}
+Name:           rust-%{crate}{{ pkg_suffix }}
 Version:        {{ md.version }}
 Release:        {{ pkg_release }}
 {% if md.description is none %}
