@@ -146,11 +146,14 @@ class Metadata:
             description = f'{description}.'
 
         p1 = description.find('.')
-        p2 = description.find('. ')
+        p2 = description.find('.\n')
         if p2 != -1:
             p1 = max(p1, p2)
         else:
             p1 = len(description) - 1
+        p2 = description.find('. ')
+        if p2 != -1:
+            p1 = min(p1, p2)
         p2 = description.find('\n')
         if p2 != -1:
             p = min(p1, p2)
