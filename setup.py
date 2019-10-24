@@ -31,9 +31,6 @@ ARGS = dict(
         ],
     },
     install_requires=[
-        # Metadata parser
-        "semantic_version",
-
         # CLI tool
         "jinja2",
         "requests",

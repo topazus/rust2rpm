@@ -6,7 +6,162 @@ import json
 import re
 import subprocess
 
-import semantic_version as semver
+
+Requirement = collections.namedtuple('Requirement', ('kind',
+                                                     'version'))
+
+
+Version = collections.namedtuple('Version', ('major', 'minor',
+                                             'patch', 'pre_release',
+                                             'build'))
+
+
+class CargoSemVer:
+    """Cargo semantic versioning parser"""
+    KIND_ANY = '*'
+    KIND_LT = '<'
+    KIND_LTE = '<='
+    KIND_SHORTEQ = '='
+    KIND_EQUAL = '=='
+    KIND_EMPTY = ''
+    KIND_GTE = '>='
+    KIND_GT = '>'
+    KIND_NEQ = '!='
+    KIND_CARET = '^'
+    KIND_TILDE = '~'
+    KIND_COMPATIBLE = '~='
+
+    def __init__(self, requirement):
+        requirements = requirement.replace(' ', '').split(',')
+        self.requirements = [self.parse(i) for i in requirements]
+        self.normalized = [j for i in self.requirements
+                           for j in self.normalize(i)]
+
+    @staticmethod
+    def parse(requirement):
+        if not requirement:
+            raise ValueError(f'Invalid empty requirement '
+                             f'specification: {requirement}')
+
+        match = re.match(
+            r'^(?:([\d.]*\*))$|^(?:(<|<=|=|==|>=|>||!=|\^|~|~=)(\d.*))$',
+            requirement)
+        if not match:
+            raise ValueError(f'Invalid requirement '
+                             f'specification: {requirement}')
+
+        wildcard, kind, version = match.groups()
+        if wildcard:
+            version = wildcard.replace('.*', '').replace('*', '')
+            kind = CargoSemVer.KIND_ANY
+        return Requirement(kind, CargoSemVer.parse_version(version))
+
+    @staticmethod
+    def parse_version(version):
+        match = re.match(
+            r'^(\d+)?(?:\.(\d+))?(?:\.(\d+))?(?:-([\w.-]+))?(?:\+([\w.-]+))?$',
+            version)
+        if not match:
+            raise ValueError(f'Invalid version string: {version}')
+
+        major, minor, patch, pre_release, build = match.groups()
+        major = int(major) if major else major
+        minor = int(minor) if minor else minor
+        patch = int(patch) if patch else patch
+        return Version(major, minor, patch, pre_release, build)
+
+    @staticmethod
+    def unparse_version(version, sep='-'):
+        version_str = f'{version.major}.{version.minor or 0}' \
+            f'.{version.patch or 0}'
+        if version.pre_release:
+            version_str = f'{version_str}{sep}{version.pre_release}'
+        if version.build:
+            version_str = f'{version_str}+{version.build}'
+        return version_str
+
+    @staticmethod
+    def coerce(version):
+        return Version(version.major or 0,
+                       version.minor or 0,
+                       version.patch or 0,
+                       version.pre_release,
+                       version.build)
+
+    @staticmethod
+    def next_major(version):
+        major, minor, patch, pre_release, _ = version
+        if pre_release and not minor and not patch:
+            return Version(major, minor or 0, patch or 0, None, None)
+        return Version((major or 0) + 1, 0, 0, None, None)
+
+    @staticmethod
+    def next_minor(version):
+        major, minor, patch, pre_release, _ = version
+        if pre_release and not patch:
+            return Version(major, minor or 0, patch or 0, None, None)
+        return Version(major, (minor or 0) + 1, 0, None, None)
+
+    @staticmethod
+    def next_patch(version):
+        major, minor, patch, pre_release, _ = version
+        if pre_release:
+            return Version(major, minor or 0, patch or 0, None, None)
+        return Version(major, minor or 0, (patch or 0) + 1, None, None)
+
+    @staticmethod
+    def normalize(requirement):
+        normalized = []
+        kind, version = requirement
+        if kind == CargoSemVer.KIND_NEQ:
+            raise ValueError(f'Kind not supported: {requirement}')
+
+        if kind == CargoSemVer.KIND_EQUAL:
+            kind = CargoSemVer.KIND_SHORTEQ
+
+        coerced_version = CargoSemVer.coerce(version)
+        if version.pre_release:
+            version = CargoSemVer.next_patch(version)
+
+        if kind == CargoSemVer.KIND_ANY:
+            normalized.append((CargoSemVer.KIND_GTE,
+                               CargoSemVer.coerce(version)))
+            if version.major:
+                if version.minor is not None:
+                    upper_version = CargoSemVer.next_minor(version)
+                else:
+                    upper_version = CargoSemVer.next_major(version)
+                normalized.append((CargoSemVer.KIND_LT, upper_version))
+        elif kind in (CargoSemVer.KIND_SHORTEQ,
+                      CargoSemVer.KIND_GT, CargoSemVer.KIND_GTE,
+                      CargoSemVer.KIND_LT, CargoSemVer.KIND_LTE):
+            normalized.append((kind, coerced_version))
+        elif kind in (CargoSemVer.KIND_CARET,
+                      CargoSemVer.KIND_COMPATIBLE,
+                      CargoSemVer.KIND_EMPTY):
+            if version.major == 0:
+                if version.minor is not None:
+                    if version.minor != 0 or version.patch is None:
+                        upper_version = CargoSemVer.next_minor(version)
+                    else:
+                        upper_version = CargoSemVer.next_patch(version)
+                else:
+                    upper_version = CargoSemVer.next_major(version)
+            else:
+                upper_version = CargoSemVer.next_major(version)
+            normalized.append((CargoSemVer.KIND_GTE, coerced_version))
+            normalized.append((CargoSemVer.KIND_LT, upper_version))
+        elif kind == CargoSemVer.KIND_TILDE:
+            if version.minor is None:
+                upper_version = CargoSemVer.next_major(version)
+            else:
+                upper_version = CargoSemVer.next_minor(version)
+            normalized.append((CargoSemVer.KIND_GTE, coerced_version))
+            normalized.append((CargoSemVer.KIND_LT, upper_version))
+        else:
+            raise ValueError(f'Found unhandled kind: {requirement}')
+        return normalized
+
 
 class Target:
     def __init__(self, name, kind):
@@ -15,6 +170,7 @@ class Target:
 
     def __repr__(self):
         return f"<Target {self.name} ({self.kind})>"
+
 
 class Dependency:
     def __init__(self, name, req=None, features=(), optional=False):
@@ -35,69 +191,22 @@ class Dependency:
         return cls(**kwargs)
 
     @staticmethod
-    def _normalize_req(req):
-        if "*" in req and req != "*":
-            raise NotImplementedError(f"'*' is not supported: {req}")
-        spec = semver.Spec(req.replace(" ", ""))
-        reqs = []
-        for req in spec.specs:
-            if req.kind == req.KIND_ANY:
-                # Any means any
-                continue
-            ver = req.spec
-            if req.kind in {req.KIND_NEQ, req.KIND_EMPTY}:
-                raise NotImplementedError(f"'!=' and empty kinds are not supported: {req}")
-            coerced = str(semver.Version.coerce(str(ver)))
-            if ver.prerelease:
-                coerced = coerced.replace("-", "~")
-                # This will advance us to closest stable version (2.0.0-beta.6 → 2.0.0)
-                ver = ver.next_patch()
-            if req.kind == req.KIND_EQUAL:
-                req.kind = req.KIND_SHORTEQ
-            if req.kind in {req.KIND_CARET, req.KIND_COMPATIBLE}:
-                if ver.major == 0:
-                    if ver.minor is not None:
-                        if ver.minor != 0 or ver.patch is None:
-                            upper = ver.next_minor()
-                        else:
-                            upper = ver.next_patch()
-                    else:
-                        upper = ver.next_major()
-                else:
-                    upper = ver.next_major()
-                reqs.append((">=", coerced))
-                reqs.append(("<", upper))
-            elif req.kind == req.KIND_TILDE:
-                if ver.minor is None:
-                    upper = ver.next_major()
-                else:
-                    upper = ver.next_minor()
-                reqs.append((">=", coerced))
-                reqs.append(("<", upper))
-            elif req.kind in {req.KIND_SHORTEQ,
-                              req.KIND_GT,
-                              req.KIND_GTE,
-                              req.KIND_LT,
-                              req.KIND_LTE}:
-                reqs.append((str(req.kind), coerced))
-            else:
-                raise AssertionError(f"Found unhandled kind: {req.kind}")
-        return reqs
-
-    @staticmethod
     def _apply_reqs(name, reqs, feature=None):
         fstr = f"/{feature}" if feature is not None else ""
         cap = f"crate({name}{fstr})"
         if not reqs:
             return cap
-        deps = " with ".join(f"{cap} {op} {version}" for op, version in reqs)
+        deps = ' with '.join(
+            f'{cap} {op} {CargoSemVer.unparse_version(version, sep="~")}'
+            for op, version in reqs)
         if len(reqs) > 1:
             return f"({deps})"
         else:
             return deps
 
     def normalize(self):
-        return [self._apply_reqs(self.name, self._normalize_req(self.req), feature)
+        semver = CargoSemVer(self.req)
+        return [self._apply_reqs(self.name, semver.normalized, feature)
                 for feature in self.features or (None,)]
 
     def __repr__(self):
@@ -105,6 +214,7 @@ class Dependency:
 
     def __str__(self):
         return "\n".join(self.normalize())
+
 
 class Metadata:
     def __init__(self, name, version):
@@ -257,6 +367,7 @@ class Metadata:
             fdeps = set(Dependency(self.name, f"={self._version}", features={feature})
                         for feature in features)
             return fdeps | deps
+
 
 def normalize_deps(deps):
     return set().union(*(d.normalize() for d in deps))
