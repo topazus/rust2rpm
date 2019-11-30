@@ -311,7 +311,7 @@ zlib/libpng License with Acknowledgement,zlib-acknowledgement,zlib with acknowle
 Zope Public License 1.1,ZPL-1.1,,,This specific version not on Fedora list,
 Zope Public License 2.0,ZPL-2.0,ZPLv2.0,,,
 Zope Public License 2.1,ZPL-2.1,ZPLv2.1,,,
-BSD Zero Clause License,0BSD,,,"added to SPDX-LLv2.2, so was not part of comparison to Fedora list",
+Zero-Clause BSD,0BSD,0BSD,,,
 CeCILL Free Software License Agreement v2.1,CECILL-2.1,,,"added to SPDX-LLv2.2, so was not part of comparison to Fedora list",
 CrystalStacker License,CrystalStacker,,,"added to SPDX-LLv2.2, so was not part of comparison to Fedora list",
 Interbase Public License v1.0,Interbase-1.0,,,"added to SPDX-LLv2.2, so was not part of comparison to Fedora list",
