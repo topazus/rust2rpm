@@ -7,6 +7,7 @@
   -Cdebuginfo=2
   -Clink-arg=-Wl,-z,relro,-z,now
   -Ccodegen-units=1
+  --cap-lints=warn
 }
 
 %__global_rustflags %{build_rustflags}
