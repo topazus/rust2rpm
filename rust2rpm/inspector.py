@@ -32,9 +32,7 @@ def main():
         if len(deps) > 0:
             print("\n".join(sorted(normalize_deps(deps))))
 
-    for f in files:
-        f = f.rstrip()
-        md = Metadata.from_file(f)
+    def process_metadata(md):
         if args.name:
             print(md.name)
         if args.version:
@@ -66,6 +64,16 @@ def main():
                     print_deps(md.requires(f, resolve=True))
         if args.test_requires:
             print_deps(md.dev_dependencies)
+
+    for f in files:
+        f = f.rstrip()
+        mds = Metadata.from_file(f)
+        if isinstance(mds, list):
+            for md in mds:
+                process_metadata(md)
+        else:
+            process_metadata(mds)
+
 
 if __name__ == "__main__":
     main()
