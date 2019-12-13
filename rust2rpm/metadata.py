@@ -219,11 +219,9 @@ class Dependency:
 class Metadata:
     def __init__(self, name, version):
         self.name = name
-        self._version = version
-        version_normalized = CargoSemVer.unparse_version(
-            CargoSemVer.coerce(
-                CargoSemVer.parse_version(self._version)))
-        self.version = version_normalized
+        coerced_version = CargoSemVer.coerce(CargoSemVer.parse_version(version))
+        self._version = CargoSemVer.unparse_version(coerced_version)
+        self.version = CargoSemVer.unparse_version(coerced_version, sep="~")
         self.license = None
         self.license_file = None
         self.readme = None

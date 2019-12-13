@@ -9,6 +9,7 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("-n", "--name", action="store_true", help="Print name")
     group.add_argument("-v", "--version", action="store_true", help="Print version")
+    group.add_argument("-rv", "--rpm-version", action="store_true", help="Print version (in RPM format)")
     group.add_argument("-t", "--target-kinds", action="store_true", help="Print target kinds")
     group.add_argument("-l", "--list-features", action="store_true", help="Print features")
     group.add_argument("-P", "--provides", action="store_true", help="Print Provides")
@@ -36,6 +37,8 @@ def main():
         if args.name:
             print(md.name)
         if args.version:
+            print(md._version)
+        if args.rpm_version:
             print(md.version)
         if args.target_kinds:
             print("\n".join(set(tgt.kind for tgt in md.targets)))
