@@ -349,10 +349,15 @@ class Metadata:
             raise
 
     @staticmethod
-    def manifest(path):
-        return json.loads(
-            subprocess.check_output(["cargo", "read-manifest",
-                                     f"--manifest-path={path}"]))
+    def manifest(path, check=True):
+        manifest = {}
+        output = subprocess.run(
+            ["cargo", "read-manifest", f"--manifest-path={path}"],
+            check=check, capture_output=True
+        )
+        if not output.returncode:
+            manifest = json.loads(output.stdout)
+        return manifest
 
     @staticmethod
     def metadata(path, deps=False):
