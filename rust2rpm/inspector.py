@@ -18,14 +18,15 @@ def main():
     group.add_argument("-TR", "--test-requires", action="store_true", help="Print TestRequires")
     fgroup = parser.add_mutually_exclusive_group()
     fgroup.add_argument("-a", "--all-features", action="store_true", help="Activate all features")
-    fgroup.add_argument("-f", "--feature", default="default", help="Feature to work on")
+    fgroup.add_argument("-f", "--features", default="default", help="Feature(s) to work on (comma-separated)")
     parser.add_argument("file", nargs="*", help="Path(s) to Cargo.toml")
     args = parser.parse_args()
 
     files = args.file or sys.stdin.readlines()
 
-    if not args.feature:
-        args.feature = None
+    features = set()
+    for f in args.features.split(","):
+        features.add(f or None)
 
     def print_deps(deps):
         if len(deps) > 0:
@@ -46,20 +47,23 @@ def main():
             for f in sorted(f for f in md.dependencies if f is not None):
                 print(f)
         if args.provides:
-            print(md.provides(args.feature))
+            for f in features:
+                print(md.provides(f))
         if args.requires:
             # Someone should own /usr/share/cargo/registry
             print("cargo")
             if args.all_features:
                 print_deps(md.all_dependencies)
             else:
-                print_deps(md.requires(args.feature))
+                for f in features:
+                    print_deps(md.requires(f))
         if args.build_requires:
             print("rust-packaging")
             if args.all_features:
                 print_deps(md.all_dependencies)
             else:
-                print_deps(md.requires(args.feature, resolve=True))
+                for f in features:
+                    print_deps(md.requires(f, resolve=True))
         if args.test_requires:
             print_deps(md.dev_dependencies)
 
