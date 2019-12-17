@@ -204,11 +204,12 @@ class Target:
 
 
 class Dependency:
-    def __init__(self, name, req=None, features=(), optional=False):
+    def __init__(self, name, req=None, features=(), optional=False, bundled=False):
         self.name = name
         self.req = req
         self.features = features
         self.optional = optional
+        self.bundled = bundled
 
     @classmethod
     def from_json(cls, metadata):
@@ -222,9 +223,11 @@ class Dependency:
         return cls(**kwargs)
 
     @staticmethod
-    def _apply_reqs(name, reqs, feature=None):
+    def _apply_reqs(name, reqs, feature=None, bundled=False):
         fstr = f"/{feature}" if feature is not None else ""
         cap = f"crate({name}{fstr})"
+        if bundled:
+            cap = f"bundled({cap})"
         if not reqs:
             return cap
         deps = ' with '.join(
@@ -237,7 +240,8 @@ class Dependency:
 
     def normalize(self):
         semver = CargoSemVer(self.req)
-        return [self._apply_reqs(self.name, semver.normalized, feature)
+        return [self._apply_reqs(self.name, semver.normalized, feature,
+                                 self.bundled)
                 for feature in self.features or (None,)]
 
     def __repr__(self):
@@ -261,6 +265,7 @@ class Metadata:
         self.targets = set()
         self.dependencies = {}
         self.dev_dependencies = set()
+        self._path = None
 
     @property
     def description(self):
@@ -366,14 +371,19 @@ class Metadata:
     @classmethod
     def from_file(cls, path):
         try:
-            return cls.from_json(Metadata.manifest(path))
+            instance = cls.from_json(Metadata.manifest(path))
+            instance._path = path
+            return instance
         except subprocess.CalledProcessError:
             # If fails, we still check that is a workspace
             members = Metadata.members(path)
             if members:
-                return [
+                instances = [
                     cls.from_json(Metadata.manifest(m)) for m in members
                 ]
+                for instance in instances:
+                    instance._path = path
+                return instances
             # Is not a workspace? re-raise the exception
             raise
 
@@ -435,6 +445,71 @@ class Metadata:
             fdeps = set(Dependency(self.name, f"={self._version}", features={feature})
                         for feature in features)
             return fdeps | deps
+
+    @staticmethod
+    def _match_crate(dependency, metadata):
+        for crate in metadata['resolve']['nodes']:
+            name, version, _ = crate['id'].split()
+            if name != dependency.name:
+                continue
+            v1 = CargoSemVer.parse_version(version)
+            normalized = CargoSemVer(dependency.req).normalized
+            if all(CargoSemVer.eval_(v1, op, v2) for op, v2 in normalized):
+                return crate
+
+    @staticmethod
+    def _find_crate(dependency, metadata):
+        for crate in metadata['resolve']['nodes']:
+            if dependency == crate['id']:
+                return crate
+
+    @staticmethod
+    def _closure(dependencies, metadata):
+        # Is not very clear how to decide, for a workspace, what
+        # features are enabled for a package after resolving all the
+        # dependencies. We can trace back from the initial set of
+        # dependencies / features, until the final set of packages
+        # listed in `cargo metadata`, but this will imply replicate
+        # the resolution algorithm in cargo.
+        #
+        # For now we will do a simple closure for all the dependencies
+        # declared in the toml file, over the resolved dependencies
+        # from resolve/nodes/deps from the metadata, and will include
+        # all the features enabled for each package.
+        #
+        closure = []
+        # Find the correct version of the initial dependencies
+        for dep in dependencies:
+            crate = Metadata._match_crate(dep, metadata)
+            if not crate:
+                raise ValueError(f'Cannot find crate for {dep}')
+            closure.append(crate)
+
+        # Close over the initial packages
+        for crate in closure:
+            for dep in crate['dependencies']:
+                crate = Metadata._find_crate(dep, metadata)
+                if not crate:
+                    raise ValueError(f'Cannot find crate for {dep}')
+                if crate not in closure:
+                    closure.append(crate)
+
+        # Transform the crate information to a dependency
+        dependencies = []
+        for crate in closure:
+            name, version, _ = crate['id'].split()
+            dependencies.append(Dependency(name, f'={version}',
+                                           crate['features'] or ('default',),
+                                           bundled=True))
+        return dependencies
+
+    def resolved_dependencies(self, feature=None):
+        if not self._path:
+            raise ValueError('Metadata instance without Cargo.toml associated')
+
+        initial_deps = self._resolve(self.dependencies, feature)[1]
+        metadata = Metadata.metadata(self._path, deps=True)
+        return Metadata._closure(initial_deps, metadata)
 
 
 def normalize_deps(deps):

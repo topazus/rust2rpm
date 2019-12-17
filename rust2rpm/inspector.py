@@ -29,6 +29,16 @@ def _cargo_toml(source_path, path, exclude_vendor=True):
 
         if binary in _get_binaries(cargo_toml):
             return cargo_toml
+    raise Exception(f'Cargo.toml not found for binary {binary}')
+
+
+def _go_to_top_cargo_toml(source_path, path):
+    """Find the top Cargo.toml and change directory."""
+    path = os.path.dirname(path)
+    while path != source_path:
+        if os.path.exists(os.path.join(path, 'Cargo.toml')):
+            os.chdir(path)
+        path = os.path.dirname(path)
 
 
 def main():
@@ -43,15 +53,19 @@ def main():
     group.add_argument("-R", "--requires", action="store_true", help="Print Requires")
     group.add_argument("-BR", "--build-requires", action="store_true", help="Print BuildRequires")
     group.add_argument("-TR", "--test-requires", action="store_true", help="Print TestRequires")
-    group.add_argument("-p", "--path", default=os.getcwd(), help="Path where the source project is living")
+    group.add_argument("-PV", "--provides-vendor", action="store_true", help="Print Provides when vendoring")
     fgroup = parser.add_mutually_exclusive_group()
     fgroup.add_argument("-a", "--all-features", action="store_true", help="Activate all features")
     fgroup.add_argument("-f", "--features", default="default", help="Feature(s) to work on (comma-separated)")
+    parser.add_argument("--force", action="store_true", help="Force print vendoring provides")
+    parser.add_argument("-p", "--path", help="Path where the source project is living")
     parser.add_argument("file", nargs="*", help="Path(s) to Cargo.toml")
     args = parser.parse_args()
 
+    args.path = os.path.abspath(args.path) if args.path else os.getcwd()
+
     files = args.file or sys.stdin.readlines()
-    files = [_cargo_toml(args.path, f) for f in files]
+    files = [_cargo_toml(args.path, f.rstrip()) for f in files]
 
     features = set()
     for f in args.features.split(","):
@@ -93,9 +107,17 @@ def main():
                     print_deps(md.requires(f, resolve=True))
         if args.test_requires:
             print_deps(md.dev_dependencies)
+        if args.provides_vendor:
+            # Print the vendoring providers only if the 'vendor'
+            # directory is present
+            if args.force or os.path.isdir('vendor'):
+                print_deps(md.resolved_dependencies())
 
     for f in files:
-        f = f.rstrip()
+        # We need to change directory, so cargo can find any local
+        # configuration file
+        _go_to_top_cargo_toml(args.path, f)
+
         mds = Metadata.from_file(f)
         if isinstance(mds, list):
             for md in mds:
