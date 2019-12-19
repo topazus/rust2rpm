@@ -204,7 +204,8 @@ class Target:
 
 
 class Dependency:
-    def __init__(self, name, req=None, features=(), optional=False, bundled=False):
+    def __init__(self, name, req=None, features=(), optional=False,
+                 bundled=False):
         self.name = name
         self.req = req
         self.features = features
@@ -370,22 +371,15 @@ class Metadata:
 
     @classmethod
     def from_file(cls, path):
-        try:
-            instance = cls.from_json(Metadata.manifest(path))
-            instance._path = path
-            return instance
-        except subprocess.CalledProcessError:
-            # If fails, we still check that is a workspace
-            members = Metadata.members(path)
-            if members:
-                instances = [
-                    cls.from_json(Metadata.manifest(m)) for m in members
-                ]
-                for instance in instances:
-                    instance._path = path
-                return instances
-            # Is not a workspace? re-raise the exception
-            raise
+        instances = []
+        members = Metadata.members(path)
+        if not members:
+            members = [path]
+        for member in members:
+            instance = cls.from_json(Metadata.manifest(member))
+            instance._path = member
+            instances.append(instance)
+        return instances
 
     @staticmethod
     def manifest(path, check=True):
@@ -465,7 +459,7 @@ class Metadata:
 
     @staticmethod
     def _closure(dependencies, metadata):
-        # Is not very clear how to decide, for a workspace, what
+        # It is not very clear how to decide, for a workspace, what
         # features are enabled for a package after resolving all the
         # dependencies. We can trace back from the initial set of
         # dependencies / features, until the final set of packages
