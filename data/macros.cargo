@@ -101,11 +101,11 @@ fi \
     %{shrink:\
       %{__cargo} install                                            \
         %{__cargo_common_opts}                                      \
+        --no-track                                                  \
         --path .                                                    \
         %{__cargo_parse_opts %{-n} %{-a} %{-f:-f%{-f*}}}            \
         %*                                                          \
     } \
-    %{__rm} %{buildroot}%{_prefix}/.crates.toml                     \
   fi \
 %endif \
 )
