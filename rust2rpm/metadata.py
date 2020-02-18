@@ -44,7 +44,7 @@ class CargoSemVer:
                              f'specification: {requirement}')
 
         match = re.match(
-            r'^(?:([\d.]*\*))$|^(?:(<|<=|=|==|>=|>||!=|\^|~|~=)(\d.*))$',
+            r'^(?:([\d.\*]*\*))$|^(?:(<|<=|=|==|>=|>||!=|\^|~|~=)(\d.*))$',
             requirement)
         if not match:
             raise ValueError(f'Invalid requirement '
