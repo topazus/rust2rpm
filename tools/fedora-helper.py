@@ -76,8 +76,6 @@ def get_binary_license(ctx, source, add, verbose):
 
     This command resolves dependencies and outputs final license(s).
     """
-    os.makedirs(CACHEDIR, exist_ok=True)
-
     pool = solv.Pool()
     pool.setarch(ARCH)
 
