@@ -168,7 +168,7 @@ def get_binary_license(ctx, source, add, verbose):
         ):
             continue
         licenses[p.lookup_str(solv.SOLVABLE_LICENSE)].add(p)
-    # XXX: This is pure hack and we should optimize license license in much better way
+    # XXX: This is pure hack and we should optimize license set in much better way
     if "MIT or ASL 2.0" in licenses and "ASL 2.0 or MIT" in licenses:
         licenses["MIT or ASL 2.0"].update(licenses.pop("ASL 2.0 or MIT"))
 
