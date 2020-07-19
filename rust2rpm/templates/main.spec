@@ -108,11 +108,11 @@ Requires:       {{ req }}
 %description -n %{crate} %{_description}
 
 %files       -n %{crate}
-  {% if md.license_file is not none %}
-%license {{ md.license_file }}
+  {% if license_files|length > 0 %}
+%license {{ license_files|join(' ') }}
   {% endif %}
-  {% if md.readme is not none %}
-%doc {{ md.readme }}
+  {% if doc_files|length > 0 %}
+%doc {{ doc_files|join(' ') }}
   {% endif %}
   {% for bin in bins %}
 %{_bindir}/{{ bin.name }}
@@ -167,11 +167,11 @@ which use {% if feature is not none %}"{{ feature }}" feature of {% endif %}"%{c
 
 %files       {{ pkg }}
     {% if feature is none %}
-      {% if md.license_file is not none %}
-%license {{ md.license_file }}
+      {% if license_files|length > 0 %}
+%license {{ license_files|join(' ') }}
       {% endif %}
-      {% if md.readme is not none %}
-%doc {{ md.readme }}
+      {% if doc_files|length > 0 %}
+%doc {{ doc_files|join(' ') }}
       {% endif %}
 %{cargo_registry}/%{crate}-%{version_no_tilde}/
     {% else %}
