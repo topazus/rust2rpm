@@ -72,41 +72,41 @@ def main():
         features.add(f or None)
 
     def process_metadata(md):
-        data = []
+        data = set()
         if args.name:
-            data.append(md.name)
+            data.add(md.name)
         if args.version:
-            data.append(md._version)
+            data.add(md._version)
         if args.rpm_version:
-            data.append(md.version)
+            data.add(md.version)
         if args.target_kinds:
-            data.extend('\n'.join(set(tgt.kind for tgt in md.targets)))
+            data.update(tgt.kind for tgt in md.targets)
         if args.list_features:
-            data.extend(f for f in md.dependencies if f is not None)
+            data.update(f for f in md.dependencies if f is not None)
         if args.provides:
-            data.extend(md.provides(f) for f in features)
+            data.update(md.provides(f) for f in features)
         if args.requires:
             # Someone should own /usr/share/cargo/registry
-            data.append('cargo')
+            data.add('cargo')
             if args.all_features:
-                data.extend(md.all_dependencies)
+                data.update(md.all_dependencies)
             else:
                 for f in features:
-                    data.extend(md.requires(f))
+                    data.update(md.requires(f))
         if args.build_requires:
-            data.append("rust-packaging")
+            data.add("rust-packaging")
             if args.all_features:
-                data.extend(md.all_dependencies)
+                data.update(md.all_dependencies)
             else:
                 for f in features:
-                    data.extend(md.requires(f, resolve=True))
+                    data.update(md.requires(f, resolve=True))
         if args.test_requires:
-            data.extend(md.dev_dependencies)
+            data.update(md.dev_dependencies)
         if args.provides_vendor:
             # Print the vendoring providers only if the 'vendor'
             # directory is present
             if args.force or os.path.isdir('vendor'):
-                data.extend(md.resolved_dependencies())
+                data.update(md.resolved_dependencies())
         return data
 
     for f in files:
@@ -114,13 +114,11 @@ def main():
         # configuration file
         _go_to_top_cargo_toml(args.path, f)
 
-        data = []
+        data = set()
         mds = Metadata.from_file(f)
         for md in mds:
-            data.extend(process_metadata(md))
-        # Converting a data element to string can generate a multiple
-        # line string.  We flatten the lines via a double interation.
-        for line in sorted({d for dat in data for d in str(dat).splitlines()}):
+            data.update(process_metadata(md))
+        for line in data:
             print(line)
 
 
