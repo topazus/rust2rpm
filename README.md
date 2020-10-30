@@ -11,6 +11,9 @@ Some simple example would be better than many words ;)
 
 ```ini
 [DEFAULT]
+unwanted-features =
+  compiler_builtins
+  rustc-dep-of-std
 buildrequires =
   pkgconfig(foo) >= 1.2.3
 lib.requires =
