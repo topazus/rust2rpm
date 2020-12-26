@@ -50,9 +50,6 @@ BuildArch:      noarch
 {% endif %}
 
 BuildRequires:  rust-packaging
-{% for req in to_list(distconf.get("buildrequires"))|sort %}
-BuildRequires:  {{ req }}
-{% endfor %}
 {% if all_features %}
   {% set cargo_args = " -a" %}
 {% endif %}
@@ -77,6 +74,9 @@ BuildRequires:  {{ req }}
     {% endfor %}
 %endif
   {% endif %}
+  {% for req in to_list(distconf.get("buildrequires"))|sort %}
+BuildRequires:  {{ req }}
+  {% endfor %}
   {% if has_buildrequires and not only_main %}
 %endif
   {% endif %}
@@ -192,6 +192,9 @@ which use {% if feature is not none %}"{{ feature }}" feature of {% endif %}"%{c
 {% if generate_buildrequires %}
 %generate_buildrequires
 %cargo_generate_buildrequires{{ cargo_args }}
+  {% for req in to_list(distconf.get("buildrequires"))|sort %}
+echo {{ "%r" | format(req) }}
+  {% endfor %}
 
 {% endif -%}
 
