@@ -232,7 +232,7 @@ class Dependency:
         if not reqs:
             return cap
         deps = ' with '.join(
-            f'{cap} {op} {CargoSemVer.unparse_version(version, sep="~")}'
+            f'{cap} {op} {CargoSemVer.unparse_version(version, sep="~")}{"~" if op == CargoSemVer.KIND_LT else ""}'
             for op, version in reqs)
         if len(reqs) > 1:
             return f"({deps})"
