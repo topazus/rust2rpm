@@ -351,11 +351,11 @@ Classpath exception 2.0,Classpath-exception-2.0,[identifier] with exceptions,"On
 CLISP exception 2.0 ,CLISP-exception-2.0,[identifier] with exceptions,,"Similar to SPDX, Fedora uses the applicable license identifier and then “with exceptions” (this is not specifically on Fedora list)",
 eCos exception 2.0,eCos-exception-2.0,eCos,eCos License v2.0,,
 FLTK exception,FLTK-exception,LGPLv2 with exceptions,FTLK License,,
-Font exception 2.0,Font-exception-2.0,[identifier] with exceptions,"On Fedora list as 
-""GNU General Public License v2.0 only, with font embedding exception"" and 
-""GNU General Public License v2.0 or later, with font embedding exception"" and 
-""GNU General Public License v3.0 only, with font embedding exception"" and 
-""GNU General Public License v3.0 or later, with font embedding exception"" and 
+Font exception 2.0,Font-exception-2.0,[identifier] with exceptions,"On Fedora list as
+""GNU General Public License v2.0 only, with font embedding exception"" and
+""GNU General Public License v2.0 or later, with font embedding exception"" and
+""GNU General Public License v3.0 only, with font embedding exception"" and
+""GNU General Public License v3.0 or later, with font embedding exception"" and
 ""GNU General Public License (no version), with font embedding exception"".","Similar to SPDX, Fedora uses the applicable license identifier and then “with exceptions” (this is not specifically on Fedora list)",
 FreeRTOS Exception 2.0,freertos-exception-2.0,[identifier] with exceptions,,"Similar to SPDX, Fedora uses the applicable license identifier and then “with exceptions” (this is not specifically on Fedora list)",
 GCC Runtime Library exception 2.0,GCC-exception-2.0,[identifier] with exceptions,,"Similar to SPDX, Fedora uses the applicable license identifier and then “with exceptions” (this is not specifically on Fedora list)",
