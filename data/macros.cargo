@@ -112,7 +112,7 @@ fi \
 
 %__cargo_feature_from_name(n:) %{lua:
 local name = rpm.expand("%{-n*}")
-local feature = string.match(name, "^.+%+(.+)-devel$")
+local feature = string.match(name, "^[^+]+%+(.+)-devel$")
 if feature == nil then
   print()
 else
