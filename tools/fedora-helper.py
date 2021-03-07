@@ -17,7 +17,7 @@ CACHEDIR = XDG_CACHE_HOME / "rust2rpm"
 # Arch that is used for resolving dependencies and such
 ARCH = "x86_64"
 # The repo that contains crates
-REPO_URL = f"https://kojipkgs.fedoraproject.org/repos/f34-build/latest/{ARCH}/"
+REPO_URL = f"https://kojipkgs.fedoraproject.org/repos/f35-build/latest/{ARCH}/"
 # Just some sane chunk size
 CHUNK_SIZE = 8192
 
