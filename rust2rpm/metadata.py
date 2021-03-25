@@ -246,7 +246,8 @@ class Dependency:
                 for feature in self.features or (None,)]
 
     def __repr__(self):
-        return f"<Dependency: {self.name} {self.req} ({', '.join(sorted(self.features))})>"
+        features = sorted(feature or "" for feature in self.features)
+        return f"<Dependency: {self.name} {self.req} ({', '.join(features)})>"
 
     def __str__(self):
         return "\n".join(self.normalize())
