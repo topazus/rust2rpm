@@ -371,9 +371,9 @@ class Metadata:
         return self
 
     @classmethod
-    def from_file(cls, path):
+    def from_file(cls, path, include_members=False):
         instances = []
-        members = Metadata.members(path)
+        members = Metadata.members(path) if include_members else []
         for member in (members or [path]):
             instance = cls.from_json(Metadata.manifest(member))
             instance._path = member
