@@ -1,4 +1,4 @@
 from .metadata import *
 from . import licensing
 
-__version__ = '17'
+__version__ = '18'
