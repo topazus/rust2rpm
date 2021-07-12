@@ -210,7 +210,11 @@ echo {{ "%r" | format(req) }}
 %endif
 
 %changelog
-{%- if auto_changelog_entry %}
+{% if rpmautospec %}
+%autochangelog
+{%- else %}
+{%- if auto_changelog_entry -%}
 
   {% include target ~ "-changelog.spec.inc" %}
+{% endif %}
 {% endif %}
