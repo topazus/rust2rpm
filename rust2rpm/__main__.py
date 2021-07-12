@@ -371,7 +371,7 @@ def main():
 
     kwargs["generate_buildrequires"] = args.dynamic_buildrequires
 
-    if args.target in {"opensuse", "fedora"}:
+    if args.target in {"opensuse"}:
         kwargs["date"] = time.strftime("%a %b %d %T %Z %Y")
     else:
         kwargs["date"] = time.strftime("%a %b %d %Y")
