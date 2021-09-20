@@ -340,10 +340,7 @@ def main():
         raise ValueError("No bins and no libs")
     kwargs["include_devel"] = is_lib
 
-    if args.no_auto_changelog_entry:
-        kwargs["auto_changelog_entry"] = False
-    else:
-        kwargs["auto_changelog_entry"] = True
+    kwargs["auto_changelog_entry"] = not args.no_auto_changelog_entry
     kwargs["rpmautospec"] = args.rpmautospec
 
     if args.target in {"fedora", "mageia", "opensuse"}:
