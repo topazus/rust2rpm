@@ -3,6 +3,7 @@ import configparser
 import contextlib
 from datetime import datetime, timezone
 import difflib
+import functools
 import itertools
 import os
 import pathlib
@@ -43,6 +44,12 @@ LICENSES = re.compile(
          r"APACHE-.*[0-9].*|BSD-.*[0-9].*|CC-BY-.*|GFDL-.*[0-9].*|"
          r"GNU-.*[0-9].*|GPL-.*[0-9].*|LGPL-.*[0-9].*|MIT-.*[0-9].*|"
          r"MPL-.*[0-9].*|OFL-.*[0-9].*)")
+
+def sortify(func):
+    """Return a sorted list from a generator"""
+    def wrapper(*args, **kwargs):
+        return sorted(func(*args, **kwargs))
+    return functools.update_wrapper(wrapper, func)
 
 def get_default_target():
     try:
@@ -208,18 +215,18 @@ def make_patch(toml, enabled=True, tmpfile=False):
 def _is_path(path):
     return "/" in path or path in {".", ".."}
 
+@sortify
 def get_license_files(path):
-    license_files = []
     exclude = { "vendor", "example", "examples", "_example", "_examples",
-                   "testdata", "_testdata", ".github", "tests", "test"}
+                "testdata", "_testdata", ".github", "tests", "test" }
     for root, dirs, files in os.walk(path, topdown=True):
         dirs[:] = [d for d in dirs if d not in exclude]
-        license_files.extend([os.path.relpath(os.path.join(root, f), path) for f in files if LICENSES.match(f)])
-    license_files.sort()
-    return license_files
+        for f in files:
+            if LICENSES.match(f):
+                yield os.path.relpath(os.path.join(root, f), path)
 
+@sortify
 def get_doc_files(path):
-    doc_files = []
     matcher = re.compile(
         r"(.*\.md|.*\.markdown|.*\.mdown|.*\.mkdn|.*\.rst|.*\.txt|AUTHORS|"
         r"AUTHORS[\.\-].*|CONTRIBUTORS|CONTRIBUTORS[\.\-].*|README|"
@@ -228,9 +235,9 @@ def get_doc_files(path):
     matcherex = re.compile(r"CMakeLists\.txt")
     for root, dirs, files in os.walk(path, topdown=True):
         dirs[:] = []
-        doc_files.extend([os.path.relpath(os.path.join(root, f), path) for f in files if matcher.match(f) and not LICENSES.match(f) and not matcherex.match(f)])
-    doc_files.sort()
-    return doc_files
+        for f in files:
+            if matcher.match(f) and not LICENSES.match(f) and not matcherex.match(f):
+                yield os.path.relpath(os.path.join(root, f), path)
 
 def make_diff_metadata(crate, version, patch=False, store=False):
     if _is_path(crate):
