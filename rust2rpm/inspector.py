@@ -46,7 +46,7 @@ def _cargo_toml(source_path, path, exclude_vendor=True):
         if binary_or_cargo_toml in _get_binaries(cargo_toml):
             return cargo_toml
 
-    raise Exception(f'Cargo.toml not found for binary {binary_or_cargo_toml}')
+    raise FileNotFoundError(f'Cargo.toml not found for binary {binary_or_cargo_toml}')
 
 
 def main():
@@ -73,8 +73,8 @@ def main():
 
     args.path = os.path.abspath(args.path) if args.path else os.getcwd()
 
-    files = args.file or sys.stdin.readlines()
-    files = [_cargo_toml(args.path, f.rstrip()) for f in files]
+    files = args.file or [f.rstrip() for f in sys.stdin.readlines()]
+    files = [_cargo_toml(args.path, f) for f in files]
 
     features = set()
     for f in args.features.split(","):
@@ -123,7 +123,7 @@ def main():
         mds = Metadata.from_file(f, include_members=args.include_workspaces)
         for md in mds:
             # process_metadata can return an [string], but can be also
-            # a [Dependency] instances, that once presented have
+            # a [Dependency] instance, that once presented have
             # multiple substrings.  If we want to order the data and
             # remove all the duplicates we should first normalize it
             metadata_lines = []

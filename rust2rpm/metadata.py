@@ -246,7 +246,7 @@ class Dependency:
                 for feature in self.features or (None,)]
 
     def __repr__(self):
-        features = sorted(feature or "" for feature in self.features)
+        features = sorted(feature for feature in self.features if feature)
         return f"<Dependency: {self.name} {self.req} ({', '.join(features)})>"
 
     def __str__(self):
@@ -310,9 +310,10 @@ class Metadata:
         self._summary = description[:p]
 
     @classmethod
-    def from_json(cls, metadata):
+    def from_json(cls, metadata, path):
         md = metadata
         self = cls(md["name"], md["version"])
+        self._path = path
 
         self.license = md["license"]
         self.license_file = md["license_file"]
@@ -375,8 +376,7 @@ class Metadata:
         instances = []
         members = Metadata.members(path) if include_members else []
         for member in (members or [path]):
-            instance = cls.from_json(Metadata.manifest(member))
-            instance._path = member
+            instance = cls.from_json(Metadata.manifest(member), member)
             instances.append(instance)
         return instances
 
@@ -389,8 +389,8 @@ class Metadata:
         try:
             result = json.loads(output.stdout)
         except json.decoder.JSONDecodeError:
-            # Pure virtual manifest cannot be readed, we need to use
-            # one from the different workspaces
+            # Pure virtual manifest cannot be read, we need to use one
+            # from the different workspaces
             result = {}
         return result
 
