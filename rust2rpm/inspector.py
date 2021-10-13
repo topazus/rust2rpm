@@ -5,6 +5,7 @@ import sys
 
 from . import Metadata
 from .metadata import normalize_deps, Dependency
+from .__main__ import exit_on_common_errors
 
 
 def _get_binaries(cargo_toml):
@@ -49,6 +50,7 @@ def _cargo_toml(source_path, path, exclude_vendor=True):
     raise FileNotFoundError(f'Cargo.toml not found for binary {binary_or_cargo_toml}')
 
 
+@exit_on_common_errors()
 def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group(required=True)
