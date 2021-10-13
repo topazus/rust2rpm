@@ -261,6 +261,9 @@ def make_diff_metadata(crate, version, patch=False, store=False):
             toml, crate, version, doc_files, license_files = local_toml(crate, version)
             diff = make_patch(toml, enabled=patch, tmpfile=True)
             metadata = Metadata.from_file(toml)
+            if len(metadata) > 1:
+                print(f"Warning: multiple metadata for {toml}")
+            metadata = metadata[0]
             return metadata.name, diff, metadata, doc_files, license_files
     else:
         cratef, crate, version = download(crate, version)
@@ -268,6 +271,9 @@ def make_diff_metadata(crate, version, patch=False, store=False):
     with files_from_crate(cratef, crate, version) as (toml, doc_files, license_files):
         diff = make_patch(toml, enabled=patch)
         metadata = Metadata.from_file(toml)
+        if len(metadata) > 1:
+            print(f"Warning: multiple metadata for {toml}")
+        metadata = metadata[0]
     if store:
         shutil.copy2(cratef, os.path.join(os.getcwd(), f"{metadata.name}-{version}.crate"))
     return crate, diff, metadata, doc_files, license_files
