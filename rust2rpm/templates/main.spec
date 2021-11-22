@@ -6,7 +6,6 @@
 %global debug_package %{nil}
 {% elif not include_devel %}
   {% set only_main = True %}
-%global __cargo_skip_build 0
 {% endif %}
 
 %global crate {{ md.name }}
@@ -43,11 +42,6 @@ Patch0:         {{ patch_file }}
 {% endif %}
 
 ExclusiveArch:  %{rust_arches}
-{% if not only_main %}
-%if %{__cargo_skip_build}
-BuildArch:      noarch
-%endif
-{% endif %}
 
 BuildRequires:  rust-packaging
 {% if all_features %}
@@ -62,7 +56,6 @@ BuildRequires:  rust-packaging
   {% set testrequires = normalize_deps(md.dev_dependencies)|sort %}
   {% set has_buildrequires = (buildrequires + testrequires)|length > 0 %}
   {% if has_buildrequires and not only_main %}
-%if ! %{__cargo_skip_build}
   {% endif %}
   {% for req in buildrequires %}
 BuildRequires:  {{ req }}
@@ -78,7 +71,6 @@ BuildRequires:  {{ req }}
 BuildRequires:  {{ req }}
   {% endfor %}
   {% if has_buildrequires and not only_main %}
-%endif
   {% endif %}
 {% endif %}
 
@@ -94,7 +86,6 @@ BuildRequires:  {{ req }}
 
 {% if include_main %}
   {% if not only_main %}
-%if ! %{__cargo_skip_build}
   {% endif %}
 %package     -n %{crate}
 Summary:        %{summary}
@@ -118,7 +109,6 @@ Requires:       {{ req }}
 %{_bindir}/{{ bin.name }}
   {% endfor %}
   {% if not only_main %}
-%endif
   {% endif %}
 
 {% endif -%}
