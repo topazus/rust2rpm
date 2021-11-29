@@ -1,5 +1,13 @@
 rust2rpm
 
+Version 20
+
+- fix autodetection of rpmspec if it was already used in the existing spec file
+- fix parsing of ID_LIKE in os-release files
+- drop unused __cargo_skip_build logic
+- improve handling of the upper bound in dependencies with ~ in version
+- minor improvements to grammar and whitespace in generated output
+
 Version 19
 
 - use rpmautospec by default for Fedora
