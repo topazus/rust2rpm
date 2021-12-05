@@ -160,9 +160,6 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
       {% if license_files|length > 0 %}
 %license {{ license_files|join(' ') }}
       {% endif %}
-      {% if doc_files|length > 0 %}
-%doc {{ doc_files|join(' ') }}
-      {% endif %}
 %{cargo_registry}/%{crate}-%{version_no_tilde}/
     {% else %}
 %ghost %{cargo_registry}/%{crate}-%{version_no_tilde}/Cargo.toml
