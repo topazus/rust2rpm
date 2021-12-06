@@ -22,6 +22,11 @@ rustc = "%{__rustc}"\
 rustdoc = "%{__rustdoc}"\
 rustflags = %{__global_rustflags_toml}\
 \
+[env]\
+CFLAGS = "%{build_cflags}"\
+CXXFLAGS = "%{build_cxxflags}"\
+LDFLAGS = "%{build_ldflags}"\
+\
 [install]\
 root = "%{buildroot}%{_prefix}"\
 \
