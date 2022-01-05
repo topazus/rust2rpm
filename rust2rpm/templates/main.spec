@@ -142,7 +142,7 @@ Provides:       {{ md.provides(feature) }}
     {% endif %}
     {% if include_requires %}
 Requires:       cargo
-      {% for req in md.requires(feature)|map("string")|sort %}
+      {% for req in normalize_deps(md.requires(feature))|map("string")|sort %}
 Requires:       {{ req }}
       {% endfor %}
     {% endif %}
