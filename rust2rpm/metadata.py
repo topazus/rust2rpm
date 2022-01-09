@@ -128,7 +128,7 @@ class CargoSemVer:
         if kind == CargoSemVer.KIND_ANY:
             normalized.append((CargoSemVer.KIND_GTE,
                                CargoSemVer.coerce(version)))
-            if version.major:
+            if version.major is not None:
                 if version.minor is not None:
                     upper_version = CargoSemVer.next_minor(version)
                 else:
