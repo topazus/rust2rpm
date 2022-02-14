@@ -170,6 +170,9 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
       {% else %}
 # FIXME: no license files detected
       {% endif %}
+      {% for file in doc_files %}
+%doc %{crate_instdir}/{{ file }}
+      {% endfor %}
 %{crate_instdir}/
     {% else %}
 %ghost %{crate_instdir}/Cargo.toml
