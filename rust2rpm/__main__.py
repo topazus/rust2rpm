@@ -363,6 +363,8 @@ def main():
                         help="Use autorelease and autochangelog features")
     parser.add_argument("--no-rpmautospec", action="store_false",
                         help="Do not use rpmautospec")
+    parser.add_argument("--relative-license-paths", action="store_true",
+                        help="Put all license files in main license directory")
     parser.add_argument("--all-features", action="store_true",
                         help="Activate all available features")
     parser.add_argument("--dynamic-buildrequires", action="store_true",
@@ -446,6 +448,8 @@ def main():
     if args.rpmautospec is None:
         rpmautospec = detect_rpmautospec(default_target, spec_file)
     kwargs["rpmautospec"] = rpmautospec
+
+    kwargs["relative_license_paths"] = args.relative_license_paths
 
     if args.target in {"fedora", "mageia", "opensuse"}:
         kwargs["include_build_requires"] = True

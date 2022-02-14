@@ -160,7 +160,13 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 %files       {{ pkg }}
     {% if feature is none %}
       {% if license_files|length > 0 %}
+        {% if relative_license_paths %}
 %license {{ license_files|join(' ') }}
+        {% else %}
+          {% for file in license_files %}
+%license %{crate_instdir}/{{ file }}
+          {% endfor %}
+        {% endif %}
       {% else %}
 # FIXME: no license files detected
       {% endif %}
