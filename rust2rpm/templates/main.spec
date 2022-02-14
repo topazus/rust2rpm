@@ -43,7 +43,7 @@ Patch0:         {{ patch_file }}
 
 ExclusiveArch:  %{rust_arches}
 
-BuildRequires:  rust-packaging
+BuildRequires:  rust-packaging >= 21
 {% if all_features %}
   {% set cargo_args = " -a" %}
 {% endif %}
@@ -160,9 +160,9 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
       {% if license_files|length > 0 %}
 %license {{ license_files|join(' ') }}
       {% endif %}
-%{cargo_registry}/%{crate}-%{version_no_tilde}/
+%{crate_instdir}/
     {% else %}
-%ghost %{cargo_registry}/%{crate}-%{version_no_tilde}/Cargo.toml
+%ghost %{crate_instdir}/Cargo.toml
     {% endif %}
 
   {% endfor %}
