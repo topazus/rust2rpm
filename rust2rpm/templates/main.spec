@@ -101,6 +101,8 @@ Requires:       {{ req }}
 %files       -n %{crate}
   {% if license_files|length > 0 %}
 %license {{ license_files|join(' ') }}
+  {% else %}
+# FIXME: no license files detected
   {% endif %}
   {% if doc_files|length > 0 %}
 %doc {{ doc_files|join(' ') }}
@@ -159,6 +161,8 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
     {% if feature is none %}
       {% if license_files|length > 0 %}
 %license {{ license_files|join(' ') }}
+      {% else %}
+# FIXME: no license files detected
       {% endif %}
 %{crate_instdir}/
     {% else %}

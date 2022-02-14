@@ -288,6 +288,9 @@ def make_diff_metadata(crate, version, patch=False, store=False):
         cratef, crate, version = download(crate, version)
 
     with files_from_crate(cratef, crate, version) as (toml, doc_files, license_files):
+        if not license_files:
+            print(f"Warning: no license files detected in {crate}")
+
         diff = make_patch(toml, enabled=patch)
         metadata = Metadata.from_file(toml)
         if len(metadata) > 1:
