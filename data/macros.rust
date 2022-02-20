@@ -5,7 +5,9 @@
 %build_rustflags %{shrink:
   -Copt-level=3
   -Cdebuginfo=2
-  -Clink-arg=-Wl,-z,relro,-z,now
+  -Clink-arg=-Wl,-z,relro
+  -Clink-arg=-Wl,-z,now
+  %{?_package_note_file:-Clink-arg=-Wl,-dT,%{_package_note_file}}
   -Ccodegen-units=1
   --cap-lints=warn
 }
