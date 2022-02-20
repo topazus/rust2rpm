@@ -426,7 +426,7 @@ def main():
 
     if args.suffix is not None:
         if metadata.name[-1].isdigit():
-            suffix = f'-{args.suffix}'
+            suffix = f'_{args.suffix}'
         else:
             suffix = args.suffix
     else:
