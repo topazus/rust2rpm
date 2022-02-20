@@ -1,5 +1,18 @@
 rust2rpm
 
+Version 21
+
+- new %crate_instdir convenience macro with the path to the
+  installation directory
+- license and documentation files are now installed just once under
+  %crate_instdir and are marked with %license and %doc there
+- link flags are now passed using the RUSTFLAGS envvar and include
+  package note linker script (when %_package_note_file is defined)
+- CFLAGS/CXXFLAGS are passed to the processes started by cargo
+- rpmautospec can be disabled with --no-rpmautospec
+- minor tweaks to existence checks, documentation file detection, license tags,
+  version handling and spec file naming
+
 Version 20
 
 - fix autodetection of rpmspec if it was already used in the existing spec file
