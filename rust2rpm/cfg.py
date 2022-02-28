@@ -111,3 +111,7 @@ def evaluate(expr, nested=False):
             return x
         case _:
             raise ValueError
+
+def parse_and_evaluate(expr):
+    parsed = cfg_grammar().parse_string(expr)
+    return evaluate(parsed[0])

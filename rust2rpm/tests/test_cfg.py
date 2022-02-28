@@ -55,6 +55,5 @@ def test_pyparsing_run_tests():
 
 ])
 def test_expressions(expr, expected):
-    parsed = cfg.cfg_grammar().parse_string(expr)
-    value = cfg.evaluate(parsed[0])
+    value = cfg.parse_and_evaluate(expr)
     assert value == expected
