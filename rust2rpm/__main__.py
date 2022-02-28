@@ -191,9 +191,9 @@ def files_from_crate(cratef, crate, version):
         license_files = get_license_files(root_path)
         yield toml, doc_files, license_files
 
-def make_patch(toml, enabled=True, tmpfile=False):
+def make_patch(args, toml, tmpfile=False):
     """Spawns editor on toml and returns a unified diff after editor closes"""
-    if not enabled:
+    if not args.patch:
         return []
 
     editor = detect_editor()
@@ -283,17 +283,17 @@ def get_package_info(package):
 
     return json
 
-def make_diff_metadata(crate, version, patch=False, store=False):
+def make_diff_metadata(args, crate, version):
     if _is_path(crate):
         # Only things that look like a paths are considered local arguments
         if crate.endswith(".crate"):
             cratef, crate, version = local_crate(crate, version)
         else:
-            if store:
+            if args.store_crate:
                 raise ValueError("--store-crate can only be used for a crate")
 
             toml, crate, version, doc_files, license_files = local_toml(crate, version)
-            diff = make_patch(toml, enabled=patch, tmpfile=True)
+            diff = make_patch(args, toml, tmpfile=True)
             metadata = Metadata.from_file(toml)
             if len(metadata) > 1:
                 print(f"Warning: multiple metadata for {toml}")
@@ -306,12 +306,12 @@ def make_diff_metadata(crate, version, patch=False, store=False):
         if not license_files:
             print(f"Warning: no license files detected in {crate}")
 
-        diff = make_patch(toml, enabled=patch)
+        diff = make_patch(args, toml)
         metadata = Metadata.from_file(toml)
         if len(metadata) > 1:
-            print(f"Warning: multiple metadata for {toml}")
+            print(f"Warning: multiple metadata for {toml}, ignoring everything except the first")
         metadata = metadata[0]
-    if store:
+    if args.store_crate:
         shutil.copy2(cratef, os.path.join(os.getcwd(), f"{metadata.name}-{version}.crate"))
     return crate, diff, metadata, doc_files, license_files
 
@@ -421,8 +421,7 @@ def main():
     if args.crate is None:
         parser.error("required crate/path argument missing")
 
-    crate, diff, metadata, doc_files, license_files = make_diff_metadata(
-        args.crate, args.version, patch=args.patch, store=args.store_crate)
+    crate, diff, metadata, doc_files, license_files = make_diff_metadata(args, args.crate, args.version)
 
     JINJA_ENV.globals["normalize_deps"] = normalize_deps
     JINJA_ENV.globals["to_list"] = to_list
