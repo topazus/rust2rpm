@@ -498,7 +498,22 @@ def main():
     kwargs["license_files"] = license_files
 
     conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
-    conf.read(["_rust2rpm.conf", ".rust2rpm.conf"])
+    confs = conf.read([".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"])
+
+    # clean up configuration files with deprecated names
+    if len(confs) > 1:
+        print("WARNING: More than one *rust2rpm.conf file is present in this directory.")
+        print("         Ensure that there is only one, and that it has the correct contents.")
+        sys.exit(1)
+
+    if ".rust2rpm.conf" in confs and "rust2rpm.conf" not in confs:
+        os.rename(".rust2rpm.conf", "rust2rpm.conf")
+        print("Renamed deprecated, hidden .rust2rpm.conf file to rust2rpm.conf.")
+
+    if "_rust2rpm.conf" in confs and "rust2rpm.conf" not in confs:
+        os.rename("_rust2rpm.conf", "rust2rpm.conf")
+        print("Renamed deprecated _rust2rpm.conf file to rust2rpm.conf.")
+
     if args.target not in conf:
         conf.add_section(args.target)
 
