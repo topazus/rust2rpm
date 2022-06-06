@@ -15,6 +15,9 @@ default settings (`[DEFAULT]`) and target-specific settings (i.e. `[fedora]`).
 
 These configuration options are available right now:
 
+- `all-features`: enable all cargo features when generating `BuildRequires`,
+  building the crate, and running cargo tests (defaults to `false`; setting this
+  value to `true` is equivalent to supplying the `--all-features` CLI flag)
 - `unwanted-features`: features or optional dependencies for which no
   `+feature` subpackage should be generated (for example, dependencies on Rust
   compiler internals for crates that are also bundled with Rust itself)

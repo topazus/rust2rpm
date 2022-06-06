@@ -412,7 +412,7 @@ def main():
     kwargs["generator_version"] = __version__
     kwargs["crate"] = crate
     kwargs["target"] = args.target
-    kwargs["all_features"] = args.all_features
+
     bins = [tgt for tgt in metadata.targets if tgt.kind == "bin"]
     libs = [tgt for tgt in metadata.targets if tgt.kind in {"lib", "rlib", "proc-macro"}]
     is_bin = len(bins) > 0
@@ -518,6 +518,13 @@ def main():
         conf.add_section(args.target)
 
     kwargs["distconf"] = conf[args.target]
+
+    conf_all_features = conf[args.target].getboolean("all-features")
+    kwargs["all_features"] = conf_all_features or args.all_features
+
+    if conf_all_features is False and args.all_features:
+        print("WARNING: Conflicting settings for enabling all features: The setting is \"false\"")
+        print("         in rust2rpm.conf but it was enabled with the \"--all-features\" CLI flag.")
 
     spec_contents = template.render(md=metadata, patch_file=patch_file, **kwargs)
     if args.stdout:
