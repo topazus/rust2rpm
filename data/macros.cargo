@@ -44,6 +44,7 @@ registry = "https://crates.io"\
 replace-with = "local-registry"\
 EOF\
 %{__rm} -f Cargo.lock \
+%{__rm} -f Cargo.toml.orig \
 )
 
 %__cargo_parse_opts(naf:) %{shrink:\
