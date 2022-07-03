@@ -58,6 +58,6 @@ def translate_license_fedora(license):
 
 def translate_license(target, license):
     license = translate_slashes(license)
-    if target in {"fedora", "epel", "mageia"}:
+    if target in {"mageia"}:
         return translate_license_fedora(license)
     return license, None
