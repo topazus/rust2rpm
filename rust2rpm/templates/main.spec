@@ -38,7 +38,7 @@ Source:         %{crates_source}
 {% else %}
 # Initial patched metadata
 {% endif %}
-Patch0:         {{ patch_file }}
+Patch:          {{ patch_file }}
 {% endif %}
 
 ExclusiveArch:  %{rust_arches}
