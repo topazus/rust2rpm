@@ -1,5 +1,5 @@
 #
-# spec file for package rust-{{ md.name }}
+# spec file for package rust-{{ metadata.name }}
 #
 # Copyright (c) {{ spec_copyright_year }} {{ packager|default("SUSE LINUX GmbH, Nuernberg, Germany") }}.
 #

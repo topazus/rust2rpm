@@ -606,7 +606,10 @@ def main():
         print("WARNING: Conflicting settings for enabling all features: The setting is \"false\"")
         print("         in rust2rpm.conf but it was enabled with the \"--all-features\" CLI flag.")
 
-    spec_contents = template.render(md=metadata, patch_file=patch_file, **kwargs)
+    spec_contents = template.render(
+        metadata=metadata,
+        patch_file=patch_file,
+        **kwargs)
     if args.stdout:
         print(f"# {spec_file}")
         print(spec_contents)
