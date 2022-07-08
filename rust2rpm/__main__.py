@@ -292,7 +292,7 @@ def get_package_info(package):
     # E.g. https://src.fedoraproject.org/rpms/rust-tiny_http0.6/blob/rawhide/f/rust-tiny_http0.6.spec
     full_url = json['full_url']
     spec_url = requests.compat.urljoin(full_url, f'blob/rawhide/f/rust-{package}.spec')
-    req = requests.head(url, headers={"User-Agent": "rust2rpm"})
+    req = requests.head(spec_url, headers={"User-Agent": "rust2rpm"})
 
     if not req.ok:
         # The repo exists, but doesn't have the spec file. We most
