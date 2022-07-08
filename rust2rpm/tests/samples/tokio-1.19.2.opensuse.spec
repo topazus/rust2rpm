@@ -463,6 +463,6 @@ use the "winapi" feature of the "%{crate}" crate.
 %endif
 
 %changelog
-* Fri Jul 08 16:25:36 CEST 2022 Jane Jane <jane@jane.org>
+* Thu Jan 01 03:25:45 GMT 1970 Jane Jane <jane@jane.org>
 - Version 1.19.2
 - Initial package

@@ -2,6 +2,7 @@ from importlib import resources
 import pathlib
 import os
 import re
+import time
 
 import pytest
 
@@ -26,6 +27,8 @@ def test_to_list():
 #   The license of the crate must allow this, e.g. MIT is fine.
 # - execute PYTHONPATH=. SAVE_SPECS=1 pytest -v rust2rpm/tests/test_generator.py
 # - review output and commit
+
+FIXED_DATE = time.gmtime(12345)
 
 tomlfiles = [p
              for p in resources.files('rust2rpm.tests.samples').iterdir()
@@ -61,6 +64,7 @@ def mock_spec_file_render(crate, tomlfile, target, tmpdir):
         license_files = ['LIC1', 'LIC2'],
         distconf = {},
         all_features = False,
+        date=FIXED_DATE,
     )
 
 @pytest.mark.parametrize('tomlfile', tomlfiles)

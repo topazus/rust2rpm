@@ -35,6 +35,7 @@ def spec_file_render(
         license_files,
         distconf,
         all_features,
+        date=None,
 ):
     template = spec_file_template()
 
@@ -90,10 +91,9 @@ def spec_file_render(
     else:
         kwargs['pkg_release'] = '1%{?dist}'
 
-    if args.target in {'opensuse'}:
-        kwargs['date'] = time.strftime('%a %b %d %T %Z %Y')
-    else:
-        kwargs['date'] = time.strftime('%a %b %d %Y')
+    time_args = (['%a %b %d %T %Z %Y' if args.target in {'opensuse'} else '%a %b %d %Y'] +
+                 ([date] if date else []))
+    kwargs['date'] = time.strftime(*time_args)
 
     if packager_identity is not None:
         kwargs['packager'] = packager_identity

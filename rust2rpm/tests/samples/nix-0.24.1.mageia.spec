@@ -528,5 +528,5 @@ use the "zerocopy" feature of the "%{crate}" crate.
 %endif
 
 %changelog
-* Fri Jul 08 2022 Jane Jane <jane@jane.org> - 0.24.1-1
+* Thu Jan 01 1970 Jane Jane <jane@jane.org> - 0.24.1-1
 - Initial package

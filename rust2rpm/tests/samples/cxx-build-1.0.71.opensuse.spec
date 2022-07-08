@@ -141,6 +141,6 @@ use the "parallel" feature of the "%{crate}" crate.
 %endif
 
 %changelog
-* Fri Jul 08 16:25:35 CEST 2022 Jane Jane <jane@jane.org>
+* Thu Jan 01 03:25:45 GMT 1970 Jane Jane <jane@jane.org>
 - Version 1.0.71
 - Initial package

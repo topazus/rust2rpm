@@ -125,5 +125,5 @@ use the "parallel" feature of the "%{crate}" crate.
 %endif
 
 %changelog
-* Fri Jul 08 2022 Jane Jane <jane@jane.org> - 1.0.71-1
+* Thu Jan 01 1970 Jane Jane <jane@jane.org> - 1.0.71-1
 - Initial package
