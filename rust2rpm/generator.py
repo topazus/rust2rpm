@@ -29,7 +29,8 @@ def spec_file_render(
         pkg_name,
         crate,
         metadata,
-        patch_file,
+        patch_file_manual,
+        patch_file_automatic,
         packager_identity,
         doc_files,
         license_files,
@@ -105,7 +106,8 @@ def spec_file_render(
 
     spec_contents = template.render(
         metadata=metadata,
-        patch_file=patch_file,
+        patch_file_manual=patch_file_manual,
+        patch_file_automatic=patch_file_automatic,
         **kwargs) + '\n'
 
     return spec_contents

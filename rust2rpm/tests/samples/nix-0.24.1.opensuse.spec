@@ -30,8 +30,10 @@ Group:          Development/Libraries/Rust
 License:        MIT
 URL:            https://crates.io/crates/nix-0.24.1
 Source:         %{crates_source}
-# PATCH-FIX-OPENSUSE nix-0.24.1-patch1.diff -- Initial patched metadata
+# Automatically generated patch to strip foreign dependencies
 Patch:          nix-0.24.1-patch1.diff
+# PATCH-FIX-OPENSUSE nix-0.24.1-patch2.diff — Maintainer patch to adjust dependencies
+Patch:          nix-0.24.1-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
@@ -48,7 +50,6 @@ BuildRequires:  (crate(lazy_static/default) >= 1.2.0 with crate(lazy_static/defa
 BuildRequires:  (crate(parking_lot/default) >= 0.11.2 with crate(parking_lot/default) < 0.12.0~)
 BuildRequires:  (crate(rand/default) >= 0.8.0 with crate(rand/default) < 0.9.0~)
 BuildRequires:  (crate(semver/default) >= 1.0.0 with crate(semver/default) < 2.0.0~)
-BuildRequires:  (crate(sysctl/default) >= 0.1.0 with crate(sysctl/default) < 0.2.0~)
 BuildRequires:  (crate(tempfile/default) >= 3.2.0 with crate(tempfile/default) < 4.0.0~)
 %endif
 

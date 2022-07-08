@@ -5,6 +5,7 @@ import platform
 import sys
 
 import pyparsing as pp
+from pyparsing.exceptions import ParseException
 
 pp.ParserElement.enable_packrat()
 
@@ -29,6 +30,8 @@ pp.ParserElement.enable_packrat()
 # cfg(all(unix, target_pointer_width = "32"))
 # cfg(not(foo))
 
+IDENT_CHARS = pp.alphas + '_', pp.alphanums + '_'
+
 def _call(word, arg):
     return pp.Group(pp.Literal(word) + pp.Suppress('(') + arg + pp.Suppress(')'), aslist=True)
 
@@ -36,7 +39,7 @@ def _call(word, arg):
 def cfg_grammar():
     pred = pp.Forward()
 
-    ident = pp.Word(pp.alphas + '_', pp.alphanums + '_')
+    ident = pp.Word(IDENT_CHARS[0], IDENT_CHARS[1])
     option = pp.Group(ident + pp.Optional(pp.Suppress('=') + pp.quotedString), aslist=True)
 
     not_ = _call('not', pred)

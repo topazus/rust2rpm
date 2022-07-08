@@ -30,8 +30,10 @@ Group:          Development/Libraries/Rust
 License:        MIT OR Apache-2.0
 URL:            https://crates.io/crates/cxx-build-1.0.71
 Source:         %{crates_source}
-# PATCH-FIX-OPENSUSE cxx-build-1.0.71-patch1.diff -- Initial patched metadata
+# Automatically generated patch to strip foreign dependencies
 Patch:          cxx-build-1.0.71-patch1.diff
+# PATCH-FIX-OPENSUSE cxx-build-1.0.71-patch2.diff — Maintainer patch to adjust dependencies
+Patch:          cxx-build-1.0.71-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
