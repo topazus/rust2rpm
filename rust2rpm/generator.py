@@ -106,6 +106,6 @@ def spec_file_render(
     spec_contents = template.render(
         metadata=metadata,
         patch_file=patch_file,
-        **kwargs)
+        **kwargs) + '\n'
 
     return spec_contents
