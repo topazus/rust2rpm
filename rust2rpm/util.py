@@ -49,9 +49,9 @@ def detect_packager():
         return None
 
     # If we're supplying packager identity through an environment variable...
-    packager_identity = os.getenv('RUST2RPM_PACKAGER')
-    if packager_identity is not None:
-        return packager_identity
+    packager = os.getenv('RUST2RPM_PACKAGER')
+    if packager is not None:
+        return packager
 
     # If we're detecting packager identity through rpmdev-packager...
     rpmdev_packager = shutil.which('rpmdev-packager')

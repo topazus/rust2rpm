@@ -62,7 +62,7 @@ def mock_spec_file_render(crate, tomlfile, target, tmpdir):
         metadata = metadata,
         patch_file_automatic = f'{crate}-patch1.diff',
         patch_file_manual = f'{crate}-patch2.diff',
-        packager_identity = 'Jane Jane <jane@jane.org>',
+        packager = 'Jane Jane <jane@jane.org>',
         doc_files = ['DOC1', 'DOC2'],
         license_files = ['LIC1', 'LIC2'],
         distconf = {},

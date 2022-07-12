@@ -537,7 +537,7 @@ def main():
     if args.dynamic_buildrequires is None:
         args.dynamic_buildrequires = args.target == "fedora"
 
-    packager_identity = util.detect_packager()
+    packager = util.detect_packager()
 
     conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
     confs = conf.read([".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"])
@@ -571,7 +571,7 @@ def main():
         metadata = metadata,
         patch_file_automatic=patch_files[0],
         patch_file_manual=patch_files[1],
-        packager_identity = packager_identity,
+        packager = packager,
         doc_files = doc_files,
         license_files = license_files,
         distconf = conf[args.target],

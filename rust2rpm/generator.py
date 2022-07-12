@@ -32,7 +32,7 @@ def spec_file_render(
         metadata,
         patch_file_manual,
         patch_file_automatic,
-        packager_identity,
+        packager,
         doc_files,
         license_files,
         distconf,
@@ -97,8 +97,8 @@ def spec_file_render(
                  ([date] if date else []))
     kwargs['date'] = time.strftime(*time_args)
 
-    if packager_identity is not None:
-        kwargs['packager'] = packager_identity
+    if packager is not None:
+        kwargs['packager'] = packager
 
     if metadata.license is not None:
         license, comments = licensing.translate_license(args.target, metadata.license)
