@@ -128,11 +128,11 @@ def main():
             # multiple substrings.  If we want to order the data and
             # remove all the duplicates we should first normalize it
             metadata_lines = []
-            for metadata in process_metadata(md):
-                if isinstance(metadata, Dependency):
-                    metadata_lines.extend(metadata.normalize())
+            for some in process_metadata(md):
+                if isinstance(some, metadata.Dependency):
+                    metadata_lines.extend(some.normalize())
                 else:
-                    metadata_lines.append(metadata)
+                    metadata_lines.append(some)
             data.update(metadata_lines)
         for line in sorted(data):
             print(line)

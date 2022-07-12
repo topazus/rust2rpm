@@ -5,12 +5,10 @@ import contextlib
 from datetime import datetime, timezone
 import difflib
 import functools
-import itertools
 import glob
 import os
 import pathlib
 import re
-import shlex
 import shutil
 import sys
 import tarfile
@@ -20,10 +18,9 @@ import subprocess
 import requests
 import tqdm
 
-from . import cfg, licensing, generator
+from . import cfg, licensing, generator, util
 from .core.metadata import Metadata
 
-DEFAULT_EDITOR = "vi"
 XDG_CACHE_HOME = os.getenv("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
 CACHEDIR = os.path.join(XDG_CACHE_HOME, "rust2rpm")
 API_URL = "https://crates.io/api/v1/"
@@ -88,55 +85,8 @@ def get_default_target():
     else:
         return "plain"
 
-def detect_editor():
-    terminal = os.getenv("TERM")
-    terminal_is_dumb = terminal is None or terminal == "dumb"
-    editor = None
-    if not terminal_is_dumb:
-        editor = os.getenv("VISUAL")
-    if editor is None:
-        editor = os.getenv("EDITOR")
-    if editor is None:
-        if terminal_is_dumb:
-            raise Exception("Terminal is dumb, but EDITOR unset")
-        else:
-            editor = DEFAULT_EDITOR
-    return editor
-
-def detect_packager():
-    # If we're forcing the fallback...
-    if os.getenv("RUST2RPM_NO_DETECT_PACKAGER") is not None:
-        return None
-
-    # If we're supplying packager identity through an environment variable...
-    packager_identity = os.getenv("RUST2RPM_PACKAGER")
-    if packager_identity is not None:
-        return packager_identity
-
-    # If we're detecting packager identity through rpmdev-packager...
-    rpmdev_packager = shutil.which("rpmdev-packager")
-    if rpmdev_packager is not None:
-        return subprocess.check_output(rpmdev_packager, universal_newlines=True).strip()
-
-    # If we're detecting packager identity through git configuration...
-    git = shutil.which("git")
-    if git is not None:
-        name = subprocess.check_output([git, "config", "user.name"], universal_newlines=True).strip()
-        email = subprocess.check_output([git, "config", "user.email"], universal_newlines=True).strip()
-        return f"{name} <{email}>"
-
-    return None
-
 def file_mtime(path):
     return datetime.fromtimestamp(os.stat(path).st_mtime, timezone.utc).isoformat()
-
-@contextlib.contextmanager
-def remove_on_error(path):
-    try:
-        yield
-    except: # this is supposed to include ^C
-        os.unlink(path)
-        raise
 
 def package_name_suffixed(name, suffix):
     joiner = '_' if suffix and name[-1].isdigit() else ''
@@ -187,7 +137,7 @@ def download(crate, version):
         req = requests.get(url, stream=True, headers={"User-Agent": "rust2rpm"})
         req.raise_for_status()
         total = int(req.headers["Content-Length"])
-        with remove_on_error(cratef), open(cratef, "wb") as f:
+        with util.remove_on_error(cratef), open(cratef, "wb") as f:
             for chunk in tqdm.tqdm(req.iter_content(), f"Downloading {cratef_base}".format(cratef_base),
                                    total=total, unit="B", unit_scale=True):
                 f.write(chunk)
@@ -313,7 +263,7 @@ def make_patches(args, toml):
             tmpfile.writelines(toml_after)
             tmpfile.flush()
 
-            editor = detect_editor()
+            editor = util.detect_editor()
             subprocess.check_call([editor, tmpfile.name])
 
             mtime_after2 = file_mtime(tmpfile.name)
@@ -481,19 +431,6 @@ def guess_crate_name():
 
     return None
 
-@contextlib.contextmanager
-def exit_on_common_errors():
-    """Suppress tracebacks on common "expected" exceptions"""
-    try:
-        yield
-    except requests.exceptions.HTTPError as e:
-        sys.exit(f'Failed to download metadata: {e}')
-    except subprocess.CalledProcessError as e:
-        cmd = shlex.join(e.cmd)
-        sys.exit(f'Subcommand failed with code {e.returncode}: {cmd}')
-    except FileNotFoundError as e:
-        sys.exit(str(e))
-
 def get_parser():
     default_target = get_default_target()
 
@@ -548,7 +485,7 @@ def get_parser():
     return parser
 
 
-@exit_on_common_errors()
+@util.exit_on_common_errors()
 def main():
     parser = get_parser()
     args = parser.parse_args()
@@ -600,7 +537,7 @@ def main():
     if args.dynamic_buildrequires is None:
         args.dynamic_buildrequires = args.target == "fedora"
 
-    packager_identity = detect_packager()
+    packager_identity = util.detect_packager()
 
     conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
     confs = conf.read([".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"])
