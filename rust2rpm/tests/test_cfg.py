@@ -5,7 +5,7 @@ from rust2rpm import cfg
 def test_pyparsing_run_tests():
     g = cfg.cfg_grammar()
 
-    g.run_tests("""\
+    g.runTests("""\
     cfg(target_os = "macos")
     cfg(any(foo, bar))
     cfg(all(unix, target_pointer_width = "32"))
