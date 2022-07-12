@@ -56,13 +56,13 @@ def detect_packager():
     # If we're detecting packager identity through rpmdev-packager...
     rpmdev_packager = shutil.which('rpmdev-packager')
     if rpmdev_packager is not None:
-        return subprocess.check_output(rpmdev_packager, universal_newlines=True).strip()
+        return subprocess.check_output(rpmdev_packager, text=True).strip()
 
     # If we're detecting packager identity through git configuration...
     git = shutil.which('git')
     if git is not None:
-        name = subprocess.check_output([git, 'config', 'user.name'], universal_newlines=True).strip()
-        email = subprocess.check_output([git, 'config', 'user.email'], universal_newlines=True).strip()
+        name = subprocess.check_output([git, 'config', 'user.name'], text=True).strip()
+        email = subprocess.check_output([git, 'config', 'user.email'], text=True).strip()
         return f'{name} <{email}>'
 
     return None
