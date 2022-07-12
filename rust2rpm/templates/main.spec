@@ -8,24 +8,26 @@
   {% set only_main = True %}
 {% endif %}
 
-%global crate {{ md.name }}
-{% if md.name != crate %}
+%global crate {{ metadata.name }}
+{% if metadata.name != crate %}
 %global real_crate {{ crate }}
 {% endif %}
 
 Name:           {{ pkg_name }}
-Version:        {{ md.version }}
+Version:        {{ metadata.version }}
 Release:        {{ pkg_release }}
-{% if md.description is none %}
+{% if metadata.description is none %}
 Summary:        # FIXME
 {% else %}
-Summary:        {{ md.summary }}
+Summary:        {{ metadata.summary }}
 {% endif %}
 {% if rust_group is defined %}
 Group:          {{ rust_group }}
 {% endif %}
 
-# Upstream license specification: {{ md.license|default("(missing)") }}
+{% if metadata.license != license %}
+# Upstream license specification: {{ metadata.license|default("(missing)") }}
+{% endif %}
 License:        {{ license|default("# FIXME") }}
 {% if license_comments is not none %}
 {{ license_comments }}
@@ -49,11 +51,11 @@ BuildRequires:  rust-packaging >= 21
 {% endif %}
 {% if not generate_buildrequires %}
   {% if not all_features %}
-    {% set buildrequires = normalize_deps(md.requires("default", resolve=True))|sort %}
+    {% set buildrequires = normalize_deps(metadata.requires("default", resolve=True))|sort %}
   {% else %}
-    {% set buildrequires = normalize_deps(md.all_dependencies)|sort %}
+    {% set buildrequires = normalize_deps(metadata.all_dependencies)|sort %}
   {% endif %}
-  {% set testrequires = normalize_deps(md.dev_dependencies)|sort %}
+  {% set testrequires = normalize_deps(metadata.dev_dependencies)|sort %}
   {% set has_buildrequires = (buildrequires + testrequires)|length > 0 %}
   {% if has_buildrequires and not only_main %}
   {% endif %}
@@ -75,10 +77,10 @@ BuildRequires:  {{ req }}
 {% endif %}
 
 %global _description %{expand:
-{% if md.description is none %}
+{% if metadata.description is none %}
 %{summary}.
 {%- else %}
-{{ md.description|wordwrap }}
+{{ metadata.description|wordwrap }}
 {%- endif %}
 }
 
@@ -118,7 +120,7 @@ Requires:       {{ req }}
 {% endif -%}
 
 {% if include_devel %}
-  {% set features = md.dependencies.keys()|list %}
+  {% set features = metadata.dependencies.keys()|list %}
   {% do features.remove(None) %}
   {% do features.remove("default") %}
   {% set features = features|sort %}
@@ -142,11 +144,11 @@ Group:          {{ rust_group }}
     {% endif %}
 BuildArch:      noarch
     {% if include_provides %}
-Provides:       {{ md.provides(feature) }}
+Provides:       {{ metadata.provides(feature) }}
     {% endif %}
     {% if include_requires %}
 Requires:       cargo
-      {% for req in normalize_deps(md.requires(feature))|map("string")|sort %}
+      {% for req in normalize_deps(metadata.requires(feature))|map("string")|sort %}
 Requires:       {{ req }}
       {% endfor %}
     {% endif %}
@@ -184,7 +186,7 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 {% endif -%}
 
 %prep
-{% if md.name != crate %}
+{% if metadata.name != crate %}
 %autosetup -n %{real_crate}-%{version_no_tilde} -p1
 {% else %}
 %autosetup -n %{crate}-%{version_no_tilde} -p1
