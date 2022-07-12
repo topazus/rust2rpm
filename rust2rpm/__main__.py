@@ -62,8 +62,7 @@ def read_os_release():
         line = line.rstrip()
         if not line or line.startswith('#'):
             continue
-        m = re.match(r'([A-Z][A-Z_0-9]+)=(.*)', line)
-        if m:
+        if m := re.match(r'([A-Z][A-Z_0-9]+)=(.*)', line):
             name, val = m.groups()
             if val and val[0] in '"\'':
                 val = ast.literal_eval(val)
@@ -517,9 +516,7 @@ def main():
 
     if args.target in {"fedora"} and args.existence_check and not os.path.exists(spec_file):
         # No specfile, so this is probably a new package
-        package_info = get_package_info(pkg_name)
-
-        if package_info:
+        if package_info := get_package_info(pkg_name):
             if args.suffix:
                 print(f"Versions {args.suffix}.* of the crate '{metadata.name}' are already")
                 print(f"packaged for Fedora: {package_info['full_url']}")
