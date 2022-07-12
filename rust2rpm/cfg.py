@@ -99,10 +99,10 @@ def evaluate(expr, nested=False):
     if hasattr(expr, 'asList'):
         expr = expr.asList()  # compat with pyparsing 2.7.x
     match expr:
-        case ['cfg', expr] if not nested:
-            return evaluate(expr, True)
-        case ['not', expr] if nested:
-            return not evaluate(expr, True)
+        case ['cfg', subexpr] if not nested:
+            return evaluate(subexpr, True)
+        case ['not', subexpr] if nested:
+            return not evaluate(subexpr, True)
         case ['all', *args] if nested:
             return all(evaluate(arg, True) for arg in args)
         case ['any', *args] if nested:
