@@ -12,8 +12,10 @@ Summary:        Event-driven, non-blocking I/O platform for writing asynchronous
 License:        MIT
 URL:            https://crates.io/crates/tokio-1.19.2
 Source:         %{crates_source}
-# Initial patched metadata
+# Automatically generated patch to strip foreign dependencies
 Patch:          tokio-1.19.2-patch1.diff
+# Maintainer patch to adjust dependencies
+Patch:          tokio-1.19.2-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
@@ -24,22 +26,15 @@ BuildRequires:  (crate(async-stream/default) >= 0.3.0 with crate(async-stream/de
 BuildRequires:  (crate(futures/async-await) >= 0.3.0 with crate(futures/async-await) < 0.4.0~)
 BuildRequires:  (crate(futures/default) >= 0.3.0 with crate(futures/default) < 0.4.0~)
 BuildRequires:  (crate(libc/default) >= 0.2.42 with crate(libc/default) < 0.3.0~)
-BuildRequires:  (crate(loom/checkpoint) >= 0.5.2 with crate(loom/checkpoint) < 0.6.0~)
-BuildRequires:  (crate(loom/default) >= 0.5.2 with crate(loom/default) < 0.6.0~)
-BuildRequires:  (crate(loom/futures) >= 0.5.2 with crate(loom/futures) < 0.6.0~)
-BuildRequires:  (crate(mio-aio/default) >= 0.6.0 with crate(mio-aio/default) < 0.7.0~)
-BuildRequires:  (crate(mio-aio/tokio) >= 0.6.0 with crate(mio-aio/tokio) < 0.7.0~)
 BuildRequires:  (crate(mockall/default) >= 0.11.1 with crate(mockall/default) < 0.12.0~)
 BuildRequires:  (crate(nix/fs) >= 0.24.0 with crate(nix/fs) < 0.25.0~)
 BuildRequires:  (crate(nix/socket) >= 0.24.0 with crate(nix/socket) < 0.25.0~)
-BuildRequires:  (crate(ntapi/default) >= 0.3.6 with crate(ntapi/default) < 0.4.0~)
 BuildRequires:  (crate(proptest/default) >= 1.0.0 with crate(proptest/default) < 2.0.0~)
 BuildRequires:  (crate(rand/default) >= 0.8.0 with crate(rand/default) < 0.9.0~)
 BuildRequires:  (crate(socket2/default) >= 0.4.0 with crate(socket2/default) < 0.5.0~)
 BuildRequires:  (crate(tempfile/default) >= 3.1.0 with crate(tempfile/default) < 4.0.0~)
 BuildRequires:  (crate(tokio-stream/default) >= 0.1.0 with crate(tokio-stream/default) < 0.2.0~)
 BuildRequires:  (crate(tokio-test/default) >= 0.4.0 with crate(tokio-test/default) < 0.5.0~)
-BuildRequires:  (crate(wasm-bindgen-test/default) >= 0.3.0 with crate(wasm-bindgen-test/default) < 0.4.0~)
 %endif
 
 %global _description %{expand:
@@ -256,7 +251,6 @@ Requires:       cargo
 Requires:       (crate(mio/net) >= 0.8.1 with crate(mio/net) < 0.9.0~)
 Requires:       (crate(mio/os-ext) >= 0.8.1 with crate(mio/os-ext) < 0.9.0~)
 Requires:       (crate(mio/os-poll) >= 0.8.1 with crate(mio/os-poll) < 0.9.0~)
-Requires:       (crate(winapi/namedpipeapi) >= 0.3.8 with crate(winapi/namedpipeapi) < 0.4.0~)
 Requires:       crate(tokio) = 1.19.2
 Requires:       crate(tokio/libc) = 1.19.2
 Requires:       crate(tokio/socket2) = 1.19.2
@@ -325,7 +319,6 @@ Requires:       cargo
 Requires:       (crate(mio/net) >= 0.8.1 with crate(mio/net) < 0.9.0~)
 Requires:       (crate(mio/os-ext) >= 0.8.1 with crate(mio/os-ext) < 0.9.0~)
 Requires:       (crate(mio/os-poll) >= 0.8.1 with crate(mio/os-poll) < 0.9.0~)
-Requires:       (crate(winapi/threadpoollegacyapiset) >= 0.3.8 with crate(winapi/threadpoollegacyapiset) < 0.4.0~)
 Requires:       crate(tokio) = 1.19.2
 Requires:       crate(tokio/bytes) = 1.19.2
 Requires:       crate(tokio/libc) = 1.19.2
@@ -381,7 +374,6 @@ Requires:       cargo
 Requires:       (crate(mio/net) >= 0.8.1 with crate(mio/net) < 0.9.0~)
 Requires:       (crate(mio/os-ext) >= 0.8.1 with crate(mio/os-ext) < 0.9.0~)
 Requires:       (crate(mio/os-poll) >= 0.8.1 with crate(mio/os-poll) < 0.9.0~)
-Requires:       (crate(winapi/consoleapi) >= 0.3.8 with crate(winapi/consoleapi) < 0.4.0~)
 Requires:       crate(tokio) = 1.19.2
 Requires:       crate(tokio/libc) = 1.19.2
 Requires:       crate(tokio/once_cell) = 1.19.2
@@ -505,43 +497,6 @@ This package contains library source intended for building other packages which
 use the "tokio-macros" feature of the "%{crate}" crate.
 
 %files       -n %{name}+tokio-macros-devel
-%ghost %{crate_instdir}/Cargo.toml
-
-%package     -n %{name}+tracing-devel
-Summary:        %{summary}
-BuildArch:      noarch
-Provides:       crate(tokio/tracing) = 1.19.2
-Requires:       cargo
-Requires:       (crate(tracing/std) >= 0.1.25 with crate(tracing/std) < 0.2.0~)
-Requires:       crate(tokio) = 1.19.2
-
-%description -n %{name}+tracing-devel %{_description}
-
-This package contains library source intended for building other packages which
-use the "tracing" feature of the "%{crate}" crate.
-
-%files       -n %{name}+tracing-devel
-%ghost %{crate_instdir}/Cargo.toml
-
-%package     -n %{name}+winapi-devel
-Summary:        %{summary}
-BuildArch:      noarch
-Provides:       crate(tokio/winapi) = 1.19.2
-Requires:       cargo
-Requires:       (crate(winapi/handleapi) >= 0.3.8 with crate(winapi/handleapi) < 0.4.0~)
-Requires:       (crate(winapi/mswsock) >= 0.3.8 with crate(winapi/mswsock) < 0.4.0~)
-Requires:       (crate(winapi/std) >= 0.3.8 with crate(winapi/std) < 0.4.0~)
-Requires:       (crate(winapi/winsock2) >= 0.3.8 with crate(winapi/winsock2) < 0.4.0~)
-Requires:       (crate(winapi/ws2ipdef) >= 0.3.8 with crate(winapi/ws2ipdef) < 0.4.0~)
-Requires:       (crate(winapi/ws2tcpip) >= 0.3.8 with crate(winapi/ws2tcpip) < 0.4.0~)
-Requires:       crate(tokio) = 1.19.2
-
-%description -n %{name}+winapi-devel %{_description}
-
-This package contains library source intended for building other packages which
-use the "winapi" feature of the "%{crate}" crate.
-
-%files       -n %{name}+winapi-devel
 %ghost %{crate_instdir}/Cargo.toml
 
 %prep

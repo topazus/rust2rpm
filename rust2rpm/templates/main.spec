@@ -34,13 +34,17 @@ License:        {{ license|default("# FIXME") }}
 {% endif %}
 URL:            https://crates.io/crates/{{ crate }}
 Source:         %{crates_source}
-{% if patch_file is not none %}
-{% if target == "opensuse" %}
-# PATCH-FIX-OPENSUSE {{ patch_file }} -- Initial patched metadata
-{% else %}
-# Initial patched metadata
+{% if patch_file_automatic is not none %}
+# Automatically generated patch to strip foreign dependencies
+Patch:          {{ patch_file_automatic }}
 {% endif %}
-Patch:          {{ patch_file }}
+{% if patch_file_manual is not none %}
+{% if target == "opensuse" %}
+# PATCH-FIX-OPENSUSE {{ patch_file_manual }} — Maintainer patch to adjust dependencies
+{% else %}
+# Maintainer patch to adjust dependencies
+{% endif %}
+Patch:          {{ patch_file_manual }}
 {% endif %}
 
 ExclusiveArch:  %{rust_arches}

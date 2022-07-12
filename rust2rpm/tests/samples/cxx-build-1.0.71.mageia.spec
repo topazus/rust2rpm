@@ -14,8 +14,10 @@ Group:          Development/Rust
 License:        MIT or ASL 2.0
 URL:            https://crates.io/crates/cxx-build-1.0.71
 Source:         %{crates_source}
-# Initial patched metadata
+# Automatically generated patch to strip foreign dependencies
 Patch:          cxx-build-1.0.71-patch1.diff
+# Maintainer patch to adjust dependencies
+Patch:          cxx-build-1.0.71-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 

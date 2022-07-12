@@ -10,7 +10,8 @@ from rust2rpm.generator import to_list, spec_file_render
 from rust2rpm.__main__ import (
     Metadata,
     get_parser,
-    package_name_suffixed)
+    package_name_suffixed,
+    drop_foreign_dependencies)
 
 
 def test_to_list():
@@ -47,9 +48,10 @@ def mock_spec_file_render(crate, tomlfile, target, tmpdir):
     pkg_name = package_name_suffixed(crate, args.suffix)
 
     toml_before = open(tomlfile).readlines()
+    toml_after = drop_foreign_dependencies(toml_before) or toml_before
 
     fake_toml = tmpdir / 'Cargo.toml'
-    fake_toml.write_text('\n'.join(toml_before))
+    fake_toml.write_text('\n'.join(toml_after))
 
     metadata, = Metadata.from_file(fake_toml)
 
@@ -58,7 +60,8 @@ def mock_spec_file_render(crate, tomlfile, target, tmpdir):
         pkg_name = pkg_name,
         crate = crate,
         metadata = metadata,
-        patch_file = f'{crate}-patch1.diff',
+        patch_file_automatic = f'{crate}-patch1.diff',
+        patch_file_manual = f'{crate}-patch2.diff',
         packager_identity = 'Jane Jane <jane@jane.org>',
         doc_files = ['DOC1', 'DOC2'],
         license_files = ['LIC1', 'LIC2'],
