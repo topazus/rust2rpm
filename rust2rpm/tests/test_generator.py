@@ -85,7 +85,5 @@ def test_spec(tomlfile, target, tmpdir):
         path.write_text(spec)
 
     else:
-        expected = resources.read_text('rust2rpm.tests.samples',
-                                       f'{crate}.{target}.spec')
-
+        expected = resources.files('rust2rpm.tests.samples').joinpath(f'{crate}.{target}.spec').read_text()
         assert spec == expected
