@@ -20,7 +20,8 @@ import subprocess
 import requests
 import tqdm
 
-from . import Metadata, cfg, licensing, generator
+from . import cfg, licensing, generator
+from .core.metadata import Metadata
 
 DEFAULT_EDITOR = "vi"
 XDG_CACHE_HOME = os.getenv("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))

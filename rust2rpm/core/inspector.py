@@ -1,11 +1,11 @@
 import argparse
 import glob
 import os
+import shlex
+import subprocess
 import sys
 
-from . import Metadata
-from .metadata import normalize_deps, Dependency
-from .__main__ import exit_on_common_errors
+from rust2rpm.core.metadata import Metadata, Dependency
 
 
 def _get_binaries(cargo_toml):
@@ -50,7 +50,6 @@ def _cargo_toml(source_path, path, exclude_vendor=True):
     raise FileNotFoundError(f'Cargo.toml not found for binary {binary_or_cargo_toml}')
 
 
-@exit_on_common_errors()
 def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group(required=True)
@@ -140,4 +139,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except subprocess.CalledProcessError as e:
+        cmd = shlex.join(e.cmd)
+        sys.exit(f"Subcommand failed with code {e.returncode}: {cmd}")

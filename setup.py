@@ -16,7 +16,10 @@ ARGS = dict(
     license="MIT",
     keywords="rust cargo rpm",
 
-    packages=["rust2rpm"],
+    packages=[
+        "rust2rpm",
+        "rust2rpm.core",
+    ],
     package_data={
         "rust2rpm": [
             "spdx_to_fedora.csv",
@@ -27,11 +30,11 @@ ARGS = dict(
     entry_points={
         "console_scripts": [
             "rust2rpm = rust2rpm.__main__:main",
-            "cargo-inspector = rust2rpm.inspector:main",
+            "cargo-inspector = rust2rpm.core.inspector:main",
         ],
     },
     install_requires=[
-        # CLI tool
+        # rust2rpm
         "jinja2",
         "requests",
         "tqdm",

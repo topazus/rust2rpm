@@ -2,7 +2,8 @@ import time
 
 import jinja2
 
-from . import __version__, metadata, licensing
+from . import __version__, licensing
+from .core import metadata
 
 def to_list(s):
     if not s:
