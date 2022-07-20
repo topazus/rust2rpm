@@ -327,6 +327,10 @@ class Metadata:
                 continue
             deps_by_name[dep["rename"] or dep["name"]].append(Dependency.from_json(dep))
 
+        # FIXME: handle "foo?/bar" style feature dependencies
+        # FIXME: handle "dep:foo/bar" style feature dependencies
+        # c.f. https://pagure.io/fedora-rust/rust2rpm/issue/186
+
         deps_by_feature = {}
         local_features = set(md["features"]) | set(
             d["rename"] for d in md["dependencies"] if d["rename"] is not None
@@ -334,11 +338,11 @@ class Metadata:
         for feature, f_deps in md["features"].items():
             features = {None}
             deps = set()
-            for dep in f_deps:
-                if dep in local_features:
-                    features.add(dep)
+            for f_dep in f_deps:
+                if f_dep in local_features:
+                    features.add(f_dep)
                 else:
-                    pkg, _, f = dep.partition("/")
+                    pkg, _, f = f_dep.partition("/")
                     for dep in deps_by_name[pkg]:
                         dep = copy.deepcopy(dep)
                         if f:

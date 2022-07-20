@@ -85,7 +85,7 @@ def evaluate_variable(name):
             return sys.byteorder
 
         case 'target_pointer_width':
-            return str(ctypes.sizeof(ctypes.c_voidp) * 8)
+            return str(ctypes.sizeof(ctypes.c_void_p) * 8)
 
         case 'target_vendor':
             return 'unknown'

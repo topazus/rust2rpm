@@ -129,7 +129,7 @@ def main():
             # remove all the duplicates we should first normalize it
             metadata_lines = []
             for some in process_metadata(md):
-                if isinstance(some, metadata.Dependency):
+                if isinstance(some, Dependency):
                     metadata_lines.extend(some.normalize())
                 else:
                     metadata_lines.append(some)

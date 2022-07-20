@@ -137,7 +137,7 @@ def download(crate, version):
         req.raise_for_status()
         total = int(req.headers["Content-Length"])
         with util.remove_on_error(cratef), open(cratef, "wb") as f:
-            for chunk in tqdm.tqdm(req.iter_content(), f"Downloading {cratef_base}".format(cratef_base),
+            for chunk in tqdm.tqdm(req.iter_content(), f"Downloading {cratef_base}",
                                    total=total, unit="B", unit_scale=True):
                 f.write(chunk)
     return cratef, crate, version
@@ -231,7 +231,6 @@ def drop_foreign_dependencies(lines):
 
 
 def make_diff(path, lines1, mtime1, lines2, mtime2):
-    relpath = "/".join(path.split("/")[-2:])
     return list(difflib.unified_diff(lines1, lines2,
                                      fromfile=path, tofile=path,
                                      fromfiledate=mtime1, tofiledate=mtime2))
