@@ -36,6 +36,7 @@ ARGS = dict(
     install_requires=[
         # rust2rpm
         "jinja2",
+        "pyparsing",
         "requests",
         "tqdm",
     ],
