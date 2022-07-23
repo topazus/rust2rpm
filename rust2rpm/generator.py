@@ -109,6 +109,9 @@ def spec_file_render(
         metadata=metadata,
         patch_file_manual=patch_file_manual,
         patch_file_automatic=patch_file_automatic,
-        **kwargs) + '\n'
+        **kwargs)
+
+    if not spec_contents.endswith("\n"):
+        spec_contents += "\n"
 
     return spec_contents

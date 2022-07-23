@@ -584,7 +584,6 @@ def main():
     else:
         with open(spec_file, "w") as fobj:
             fobj.write(spec_contents)
-            fobj.write("\n")
         print(f'Wrote {fobj.name}')
         for fname, diff in zip(patch_files, diffs):
             if fname:
