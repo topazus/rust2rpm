@@ -59,4 +59,8 @@ errors when generating spec files with rust2rpm.
 
 ## Testing
 
-Use `python -m pytest -v` or `PYTHONPATH=. pytest -v` in the source tree.
+Invoking `tox` will automatically run the test suite on all python versions
+that should be supported.
+
+Use `python -m pytest -v` or `PYTHONPATH=. pytest -v` in the source tree
+(possibly within a virtualenv) to run the tests manually.
