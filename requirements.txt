@@ -1,4 +1,5 @@
 jinja2
 pyparsing
 requests
+termcolor
 tqdm

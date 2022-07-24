@@ -7,6 +7,8 @@ import sys
 import pyparsing as pp
 from pyparsing import ParseException
 
+from . import log
+
 pp.ParserElement.enablePackrat()
 
 # ConfigurationPredicate :
@@ -59,7 +61,6 @@ def cfg_grammar():
 
 @functools.cache
 def evaluate_variable(name):
-    # print(f'evaluate_variable: {expr}')
     match name:
         case 'target_arch':
             return platform.machine()
@@ -91,11 +92,10 @@ def evaluate_variable(name):
             return 'unknown'
 
         case _:
-            print(f'Unknown variable {name}, assuming False')
+            log.warn(f'Unknown variable {name}, assuming False')
             return False
 
 def evaluate(expr, nested=False):
-    # print(f'evaluate: {expr}')
     if hasattr(expr, 'asList'):
         expr = expr.asList()  # compat with pyparsing 2.7.x
     match expr:

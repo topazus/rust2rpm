@@ -1,22 +1,22 @@
-import os as _os
-import sys as _sys
-import csv as _csv
-import functools as _functools
+import os
+import csv
+import functools
 
-SPDX_TO_FEDORA_CSV = _os.path.dirname(__file__) + '/spdx_to_fedora.csv'
+from . import log
+
+SPDX_TO_FEDORA_CSV = os.path.dirname(__file__) + '/spdx_to_fedora.csv'
 
 def translate_slashes(license):
     "Replace all slashes with OR, emit warning"
     split = [l.strip() for l in license.split("/")]
     if len(split) > 1:
-        print('Upstream uses deprecated "/" syntax. Replacing with "OR"',
-              file=_sys.stderr)
+        log.info('Upstream uses deprecated "/" syntax. Replacing with "OR"')
     return ' OR '.join(split)
 
-@_functools.lru_cache()
+@functools.lru_cache()
 def spdx_to_fedora_map():
     with open(SPDX_TO_FEDORA_CSV, newline='') as f:
-        reader = _csv.DictReader(f)
+        reader = csv.DictReader(f)
         return {line['SPDX License Identifier']: line['Fedora Short Name']
                 for line in reader
                 if line['SPDX License Identifier']}
@@ -52,8 +52,7 @@ def translate_license_fedora(license):
             else:
                 final.append(mapped)
                 if mapped != tag:
-                    print(f'Upstream license tag {fulltag} translated to {mapped}',
-                          file=_sys.stderr)
+                    log.info(f'Upstream license tag {fulltag} translated to {mapped}')
     return (' '.join(final), '\n'.join(comments) or None)
 
 def translate_license(target, license):
