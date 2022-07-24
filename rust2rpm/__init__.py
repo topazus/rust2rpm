@@ -1,3 +1,3 @@
 from . import licensing
 
-__version__ = '21'
+__version__ = "21"

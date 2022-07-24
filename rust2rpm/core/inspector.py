@@ -10,9 +10,7 @@ from rust2rpm.core.metadata import Metadata, Dependency
 
 def _get_binaries(cargo_toml):
     manifest = Metadata.manifest(cargo_toml, check=False)
-    return [
-        t['name'] for t in manifest.get('targets', []) if 'bin' in t['kind']
-    ]
+    return [t["name"] for t in manifest.get("targets", []) if "bin" in t["kind"]]
 
 
 def _cargo_toml(source_path, path, exclude_vendor=True):
@@ -36,18 +34,17 @@ def _cargo_toml(source_path, path, exclude_vendor=True):
 
     # If path is already a Cargo.toml file, we are done
     binary_or_cargo_toml = os.path.basename(path)
-    if binary_or_cargo_toml == 'Cargo.toml':
+    if binary_or_cargo_toml == "Cargo.toml":
         return os.path.join(source_path, path)
 
-    cargo_tomls = glob.glob(os.path.join(source_path, '**/Cargo.toml'),
-                            recursive=True)
+    cargo_tomls = glob.glob(os.path.join(source_path, "**/Cargo.toml"), recursive=True)
     for cargo_toml in cargo_tomls:
-        if exclude_vendor and 'vendor' in cargo_toml.split(os.sep):
+        if exclude_vendor and "vendor" in cargo_toml.split(os.sep):
             continue
         if binary_or_cargo_toml in _get_binaries(cargo_toml):
             return cargo_toml
 
-    raise FileNotFoundError(f'Cargo.toml not found for binary {binary_or_cargo_toml}')
+    raise FileNotFoundError(f"Cargo.toml not found for binary {binary_or_cargo_toml}")
 
 
 def main():
@@ -97,7 +94,7 @@ def main():
             data.extend(md.provides(f) for f in features)
         if args.requires:
             # Someone should own /usr/share/cargo/registry
-            data.append('cargo')
+            data.append("cargo")
             if args.all_features:
                 data.extend(md.all_dependencies)
             else:
@@ -115,7 +112,7 @@ def main():
         if args.provides_vendor:
             # Print the vendoring providers only if the 'vendor'
             # directory is present
-            if args.vendor or os.path.isdir('vendor'):
+            if args.vendor or os.path.isdir("vendor"):
                 data.extend(md.resolved_dependencies())
         return data
 

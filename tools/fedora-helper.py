@@ -27,9 +27,7 @@ def _download(fname, chksum=None, uncompress=False):
     with requests.get(urljoin(REPO_URL, fname), stream=True) as r:
         tmp = tempfile.TemporaryFile()
         total = int(r.headers["Content-Length"])
-        with click.progressbar(
-            length=total, label=f"Downloading {url}", file=sys.stderr
-        ) as pb:
+        with click.progressbar(length=total, label=f"Downloading {url}", file=sys.stderr) as pb:
             for chunk in r.iter_content(chunk_size=CHUNK_SIZE):
                 pb.update(tmp.write(chunk))
     tmp.seek(0)
@@ -59,7 +57,10 @@ def cli():
     help="Add local RPMs to the pool that is used in dependency resolution.",
 )
 @click.option(
-    "-v", "--verbose", is_flag=True, help="Enable verbose mode.",
+    "-v",
+    "--verbose",
+    is_flag=True,
+    help="Enable verbose mode.",
 )
 def get_binary_license(ctx, source, add, verbose):
     """Get the resulting license of a binary.
@@ -89,9 +90,7 @@ def get_binary_license(ctx, source, add, verbose):
     fd.close()
 
     # Find "primary"
-    di = repo.Dataiterator_meta(
-        solv.REPOSITORY_REPOMD_TYPE, "primary", solv.Dataiterator.SEARCH_STRING
-    )
+    di = repo.Dataiterator_meta(solv.REPOSITORY_REPOMD_TYPE, "primary", solv.Dataiterator.SEARCH_STRING)
     di.prepend_keyname(solv.REPOSITORY_REPOMD)
     for d in di:
         dp = d.parentpos()
@@ -148,9 +147,7 @@ def get_binary_license(ctx, source, add, verbose):
 
     solver = pool.Solver()
     solver.set_flag(solv.Solver.SOLVER_FLAG_IGNORE_RECOMMENDED, True)
-    problems = solver.solve(
-        [pool.Job(solv.Job.SOLVER_SOLVABLE | solv.Job.SOLVER_INSTALL, s.id)]
-    )
+    problems = solver.solve([pool.Job(solv.Job.SOLVER_SOLVABLE | solv.Job.SOLVER_INSTALL, s.id)])
     if problems:
         click.echo("Failed to resolve dependencies:", err=True)
         for problem in problems:
@@ -162,10 +159,7 @@ def get_binary_license(ctx, source, add, verbose):
 
     licenses = collections.defaultdict(set)
     for p in solver.transaction().newsolvables():
-        if (
-            not (p.name.startswith("rust-") and p.name.endswith("-devel"))
-            and not p == s
-        ):
+        if not (p.name.startswith("rust-") and p.name.endswith("-devel")) and not p == s:
             continue
         licenses[p.lookup_str(solv.SOLVABLE_LICENSE)].add(p)
     # XXX: This is pure hack and we should optimize license set in much better way
