@@ -14,7 +14,7 @@ URL:            https://crates.io/crates/cxx-build-1.0.71
 Source:         %{crates_source}
 # Automatically generated patch to strip foreign dependencies
 Patch:          cxx-build-1.0.71-patch1.diff
-# Maintainer patch to adjust dependencies
+# Manually created patch for downstream crate metadata changes
 Patch:          cxx-build-1.0.71-patch2.diff
 
 ExclusiveArch:  %{rust_arches}

@@ -15,7 +15,7 @@ URL:            https://crates.io/crates/tokio-1.19.2
 Source:         %{crates_source}
 # Automatically generated patch to strip foreign dependencies
 Patch:          tokio-1.19.2-patch1.diff
-# Maintainer patch to adjust dependencies
+# Manually created patch for downstream crate metadata changes
 Patch:          tokio-1.19.2-patch2.diff
 
 ExclusiveArch:  %{rust_arches}

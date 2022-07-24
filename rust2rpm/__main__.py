@@ -252,20 +252,23 @@ def make_patches(args, version, toml):
         toml_after = toml_before
 
     if args.patch:
-        with tempfile.NamedTemporaryFile("w+t", dir=os.path.dirname(toml),
-                                         prefix="Cargo.", suffix=".toml") as tmpfile:
-            tmpfile.writelines(toml_after)
-            tmpfile.flush()
+        # remove original Cargo.toml file
+        os.remove(toml)
 
-            editor = util.detect_editor()
-            subprocess.check_call([editor, tmpfile.name])
+        # write auto-patched Cargo.toml to disk
+        with open(toml, "w") as file:
+            file.writelines(toml_after)
+            file.flush()
 
-            mtime_after2 = file_mtime(tmpfile.name)
-            toml_after2 = open(tmpfile.name).readlines()
+        editor = util.detect_editor()
+        subprocess.check_call([editor, toml])
 
-            diff2 = make_diff(toml_path,
-                              toml_after, mtime_before,
-                              toml_after2, mtime_after2)
+        mtime_after2 = file_mtime(toml)
+        toml_after2 = open(toml).readlines()
+
+        diff2 = make_diff(toml_path,
+                          toml_after, mtime_before,
+                          toml_after2, mtime_after2)
 
     return diff1, diff2
 

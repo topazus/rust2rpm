@@ -15,7 +15,7 @@ URL:            https://crates.io/crates/nix-0.24.1
 Source:         %{crates_source}
 # Automatically generated patch to strip foreign dependencies
 Patch:          nix-0.24.1-patch1.diff
-# Maintainer patch to adjust dependencies
+# Manually created patch for downstream crate metadata changes
 Patch:          nix-0.24.1-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
