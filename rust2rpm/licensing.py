@@ -52,7 +52,7 @@ def translate_license_fedora(license):
             else:
                 final.append(mapped)
                 if mapped != tag:
-                    log.info(f'Upstream license tag {fulltag} translated to {mapped}')
+                    log.info(f'Upstream license tag {fulltag!r} translated to {mapped!r}.')
     return (' '.join(final), '\n'.join(comments) or None)
 
 def translate_license(target, license):

@@ -1,3 +1,9 @@
+"""
+Simple logging implementation that wraps long messages to 80 characters,
+indents multi-line messages, and uses colors for errors (red), warnings
+(yellow), and success (green), and prints output to STDERR only.
+"""
+
 import sys
 import textwrap
 
@@ -17,12 +23,12 @@ def success(message):
 
 
 def info(message):
-    _eprint(colored("\n".join(_wrap(message, "•")), "white"))
+    _eprint(colored("\n".join(_wrap(message, "•")), "grey"))
 
 
 def warn(message):
-    _eprint(colored("\n".join(_wrap(message, "WARNING")), "yellow"))
+    _eprint(colored("\n".join(_wrap(message, "WARNING:")), "yellow"))
 
 
 def error(message):
-    _eprint(colored("\n".join(_wrap(message, "ERROR")), "red", attrs=["dark"]))
+    _eprint(colored("\n".join(_wrap(message, "ERROR:")), "red", attrs=["dark"]))

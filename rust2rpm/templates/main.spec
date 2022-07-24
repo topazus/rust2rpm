@@ -40,9 +40,9 @@ Patch:          {{ patch_file_automatic }}
 {% endif %}
 {% if patch_file_manual is not none %}
 {% if target == "opensuse" %}
-# PATCH-FIX-OPENSUSE {{ patch_file_manual }} — Maintainer patch to adjust dependencies
+# PATCH-FIX-OPENSUSE {{ patch_file_manual }} — Manually created patch for downstream crate metadata changes
 {% else %}
-# Maintainer patch to adjust dependencies
+# Manually created patch for downstream crate metadata changes
 {% endif %}
 Patch:          {{ patch_file_manual }}
 {% endif %}

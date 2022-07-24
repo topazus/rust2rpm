@@ -92,7 +92,7 @@ def evaluate_variable(name):
             return 'unknown'
 
         case _:
-            log.warn(f'Unknown variable {name}, assuming False')
+            log.warn(f'Ignoring unknown variable {name!r} in cfg-expression.')
             return False
 
 def evaluate(expr, nested=False):

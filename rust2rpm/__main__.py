@@ -114,11 +114,11 @@ def query_newest_version(crate):
     for struct in versions:
         version = struct["num"]
         if struct["yanked"]:
-            log.info(f'Ignoring yanked version {version}')
+            log.info(f'Ignoring yanked version {version!r}.')
         elif re.search('alpha|beta|rc|pre', version):
-            log.info(f'Ignoring pre-release version {version}')
+            log.info(f'Ignoring pre-release version {version!r}.')
         else:
-            log.success(f'Found version {version}')
+            log.success(f'Using latest stable version {version!r}.')
             return version
 
     raise ValueError("Couldn't find any release versions. Specify a version explicitly.")
@@ -186,12 +186,12 @@ def drop_foreign_dependencies(lines):
             try:
                 value = cfg.parse_and_evaluate(expr)
             except (ValueError, cfg.ParseException):
-                log.warn(f'Could not evaluate {expr!r}, treating as true')
+                log.warn(f'Could not evaluate {expr!r}, treating as true.')
                 value = True
 
             if not value:
                 feature = m.group('feature')
-                log.info(f'Skipping section {line.rstrip()} ({feature=})')
+                log.info(f'Dropping target-specific dependency on {feature!r}.')
                 dropped_features.add(feature)
 
         elif line.startswith('['):
@@ -231,7 +231,7 @@ def make_diff(path, lines1, mtime1, lines2, mtime2):
                                      fromfiledate=mtime1, tofiledate=mtime2))
 
 
-def make_patches(args, toml):
+def make_patches(args, version, toml):
     """Returns up to two patches (automatic and manual).
 
     For the manual patch, an editor is spawned on toml and a diff is
@@ -241,7 +241,7 @@ def make_patches(args, toml):
     toml_before = open(toml).readlines()
 
     diff1 = diff2 = None
-    toml_path = f"{args.crate}-{args.version}/Cargo.toml"
+    toml_path = f"{args.crate}-{version}/Cargo.toml"
 
     # We always do the automatic part before asking the user for more edits.
     if toml_after := args.patch_foreign and drop_foreign_dependencies(toml_before):
@@ -341,10 +341,10 @@ def make_diff_metadata(args, crate, version):
                 raise ValueError("--store-crate can only be used for a crate")
 
             toml, crate, version, doc_files, license_files = local_toml(crate, version)
-            diffs = make_patches(args, toml)
+            diffs = make_patches(args, version, toml)
             metadata = Metadata.from_file(toml)
             if len(metadata) > 1:
-                log.warn(f"More than one set of metadata found for {toml}, using the first one")
+                log.warn(f"More than one set of metadata found for {toml}, using the first one.")
             metadata = metadata[0]
             return metadata.name, diffs, metadata, doc_files, license_files
     else:
@@ -352,12 +352,12 @@ def make_diff_metadata(args, crate, version):
 
     with files_from_crate(cratef, crate, version) as (toml, doc_files, license_files):
         if not license_files:
-            log.warn(f"No license files detected in {crate}")
+            log.error(f"No license files detected in {crate!r}.")
 
-        diffs = make_patches(args, toml)
+        diffs = make_patches(args, version, toml)
         metadata = Metadata.from_file(toml)
         if len(metadata) > 1:
-            log.warn(f"More than one set of metadata found for {toml}, using the first one")
+            log.warn(f"More than one set of metadata found for {toml}, using the first one.")
         metadata = metadata[0]
     if args.store_crate:
         shutil.copy2(cratef, os.path.join(os.getcwd(), f"{metadata.name}-{version}.crate"))
@@ -400,7 +400,8 @@ def guess_crate_name():
     specs = glob.glob('*.spec')
 
     if len(specs) > 1:
-        log.error(f"Found multiple spec files; unable to determine crate name automatically.")
+        log.error(f"Found multiple spec files in the current working directory; " +
+                  "unable to determine crate name automatically.")
         return None
 
     if len(specs) == 1:
@@ -410,8 +411,8 @@ def guess_crate_name():
         for line in open(spec):
             if m := re.match(r'^%(?:global|define)\s+crate\s+(\S+)\s+', line):
                 if crate:
-                    log.error(f'Found multiple definitions of the %crate macro in {spec}; ' +
-                              f'unable to determine crate name automatically.')
+                    log.error(f"Found multiple definitions of the '%crate' macro in {spec!r}; " +
+                              f"unable to determine crate name automatically.")
                     return None
                 crate = m.group(1)
                 if '%' in crate:
@@ -426,7 +427,7 @@ def guess_crate_name():
     dirname = os.path.basename(os.getcwd())
     if m := re.match('^rust-([a-z+0-9_-]+)$', dirname):
         crate = m.group(1)
-        log.info(f'Using crate name {crate!r} based on the current working directory.')
+        log.info(f'Continuing with crate name {crate!r} based on the current working directory.')
         return crate
 
     return None
@@ -520,10 +521,10 @@ def main():
         # No specfile, so this is probably a new package
         if package_info := get_package_info(pkg_name):
             if args.suffix:
-                log.warn(f"Version {args.suffix}.* of the crate '{metadata.name}' is already " +
+                log.warn(f"Version {args.suffix}.* of the crate {metadata.name!r} is already " +
                          f"packaged for Fedora: {package_info['full_url']}")
             else:
-                log.warn(f"Crate '{metadata.name}' is already packaged for Fedora: " +
+                log.warn(f"Crate {metadata.name!r} is already packaged for Fedora: " +
                          f"{package_info['full_url']}")
 
             log.info("Re-run with --no-existence-check to create a new spec file from scratch.")
@@ -548,11 +549,11 @@ def main():
 
     if ".rust2rpm.conf" in confs and "rust2rpm.conf" not in confs:
         os.rename(".rust2rpm.conf", "rust2rpm.conf")
-        log.info("• Renamed deprecated, hidden .rust2rpm.conf file to rust2rpm.conf.")
+        log.info("Renamed deprecated, hidden .rust2rpm.conf file to rust2rpm.conf.")
 
     if "_rust2rpm.conf" in confs and "rust2rpm.conf" not in confs:
         os.rename("_rust2rpm.conf", "rust2rpm.conf")
-        log.info("• Renamed deprecated _rust2rpm.conf file to rust2rpm.conf.")
+        log.info("Renamed deprecated _rust2rpm.conf file to rust2rpm.conf.")
 
     if args.target not in conf:
         conf.add_section(args.target)
@@ -586,7 +587,7 @@ def main():
     else:
         with open(spec_file, "w") as fobj:
             fobj.write(spec_contents)
-        log.success(f'Generated: {fobj.name}.')
+        log.success(f'Generated: {fobj.name}')
         for fname, diff in zip(patch_files, diffs):
             if fname:
                 with open(fname, "w") as fobj:
