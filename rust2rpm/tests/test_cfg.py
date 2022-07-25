@@ -21,7 +21,7 @@ def test_pyparsing_run_tests():
     [
         ('cfg(target_os = "macos")', False),
         ("cfg(any(foo, bar))", False),
-        ('cfg(all(unix, target_pointer_width = "16"))', False),
+        ('cfg(all(unix, target_pointer_width = "16"))', True),
         ("cfg(not(foo))", True),
         ("cfg(unix)", True),
         ("cfg(not(unix))", False),
@@ -36,7 +36,6 @@ def test_pyparsing_run_tests():
         ('cfg(all(target_os = "linux"))', True),
         ('cfg(any(target_os = "linux", target_os = "macos"))', True),
         ('cfg(any(target_pointer_width = "16", target_pointer_width = "32", target_pointer_width = "64"))', True),
-        ('cfg(all(target_pointer_width = "16", target_pointer_width = "32", target_pointer_width = "64"))', False),
     ],
 )
 def test_expressions(expr, expected):
