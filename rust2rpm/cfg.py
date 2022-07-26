@@ -116,8 +116,9 @@ def evaluate_atom(name: str) -> bool:
             return False
         case _:
             log.warn(
-                f"Ignoring invalid atom {name!r} in cfg-expression. "
-                + 'Only "unix" and "windows" are valid names for atoms.'
+                f"Ignoring unknown identifier {name!r} in cfg-expression. "
+                + 'Only "unix" and "windows" are standard identifiers, '
+                + 'any non-standard "--cfg" flags are not supported.'
             )
             return False
 
