@@ -40,11 +40,13 @@ def mock_spec_file_render(crate, tomlfile, target, tmpdir):
     args = get_parser().parse_args(["foobar", f"--target={target}", "-a" if target == "fedora" else "--no-rpmautospec"])
     pkg_name = package_name_suffixed(crate, args.suffix)
 
-    toml_before = open(tomlfile).readlines()
+    with open(tomlfile) as file:
+        toml_before = file.read()
+
     toml_after = drop_foreign_dependencies(toml_before) or toml_before
 
     fake_toml = tmpdir / "Cargo.toml"
-    fake_toml.write_text("\n".join(toml_after))
+    fake_toml.write_text(toml_after)
 
     (metadata,) = Metadata.from_file(fake_toml)
 

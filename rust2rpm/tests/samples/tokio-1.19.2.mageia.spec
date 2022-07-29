@@ -7,7 +7,7 @@
 Name:           rust-tokio-1.19.2
 Version:        1.19.2
 Release:        %mkrel 1
-Summary:        Event-driven, non-blocking I/O platform for writing asynchronous I/O
+Summary:        Event-driven, non-blocking I/O platform for writing asynchronous I/O backed applications
 Group:          Development/Rust
 
 License:        MIT
@@ -39,8 +39,8 @@ BuildRequires:  (crate(tokio-test/default) >= 0.4.0 with crate(tokio-test/defaul
 %endif
 
 %global _description %{expand:
-Event-driven, non-blocking I/O platform for writing asynchronous I/O
-backed applications.}
+Event-driven, non-blocking I/O platform for writing asynchronous I/O backed
+applications.}
 
 %description %{_description}
 

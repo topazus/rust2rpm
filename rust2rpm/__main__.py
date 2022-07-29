@@ -14,8 +14,10 @@ import sys
 import tarfile
 import tempfile
 import subprocess
+from typing import Optional
 
 import requests
+import tomlkit
 import tqdm
 
 from . import cfg, licensing, generator, log, util
@@ -33,21 +35,6 @@ LICENSES = re.compile(
     PATENTS(?:[.-].*)?|
     (?:agpl|l?gpl)[.-].*|CC-BY-.*|
     (?:AGPL|APACHE|BSD|GFDL|GNU|L?GPL|MIT|MPL|OFL)-.*[0-9].*
-    """,
-    re.VERBOSE,
-)
-
-# [target.'cfg(not(any(target_os="windows", target_os="macos")))'.dependencies]
-# [target."cfg(windows)".dependencies.winapi]
-# [target."cfg(target_arch = \"wasm32\")".dev-dependencies.wasm-bindgen-test]
-
-TARGET_DEPENDENCY_LINE = re.compile(
-    r"""
-    ^ \[ target\.(?P<cfg>(?P<quote>['"])cfg\(.*\)(?P=quote))
-    \.
-    (?P<type> dependencies|build-dependencies|dev-dependencies)
-    (?:\. (?P<feature>[a-zA-Z0-9_-]+) )?
-    \] \s* $
     """,
     re.VERBOSE,
 )
@@ -202,56 +189,68 @@ def filter_out_features_re(dropped_features):
     )
 
 
-def drop_foreign_dependencies(lines):
-    dropped_lines = 0
-    dropped_features = set()
-    good_lines = []
+def drop_foreign_dependencies(toml_str: str) -> Optional[str]:
+    toml_data = tomlkit.parse(toml_str)
 
-    value = True
-    for line in lines:
-        if m := TARGET_DEPENDENCY_LINE.match(line):
-            expr = m.group("cfg")
-            expr = ast.literal_eval(expr)
-            try:
-                value = cfg.parse_and_evaluate(expr)
-            except (ValueError, cfg.ParseException):
-                log.warn(f"Could not evaluate {expr!r}, treating as true.")
-                value = True
+    target_table = toml_data.get("target")
+    feature_table = toml_data.get("features")
 
-            if not value:
-                feature = m.group("feature")
-                log.info(f"Dropping target-specific dependency on {feature!r}.")
-                dropped_features.add(feature)
-
-        elif line.startswith("["):
-            # previous section ended, let's keep printing lines again
-            value = True
-
-        if value:
-            good_lines += [line]
-        else:
-            dropped_lines += 1
-
-    if not dropped_lines:
-        # nothing to do, let's bail out
+    # there is no [target] table: nothing to do
+    if target_table is None:
         return None
 
-    good_lines2 = []
-    in_features = False
-    filt = filter_out_features_re(dropped_features)
-    for line in good_lines:
-        if line.rstrip() == "[features]":
-            in_features = True
-        elif line.startswith("["):
-            in_features = False
-        elif in_features:
-            line = re.sub(filt, "", line)
-            if not line:
-                continue
+    remove_targets = []
+    remove_features = []
 
-        good_lines2 += [line]
+    # iterate over entries in the [target] table
+    for key in target_table.keys():
+        if not cfg.parse_and_evaluate(key):
+            remove_targets.append(key)
 
-    return good_lines2
+            cfg_table = target_table[key]
+
+            # remember which optional {dev,build,}dependencies are being removed
+            for dep_type in ["dependencies", "dev-dependencies", "build-dependencies"]:
+                if cfg_deps := cfg_table.get(dep_type):
+                    for dep_name in cfg_deps.keys():
+                        if cfg_deps[dep_name].get("optional") is True:
+                            remove_features.append(dep_name)
+
+    # no dependencies were removed
+    if not remove_targets:
+        return None
+
+    # remove entries from [target] table
+    for key in remove_targets:
+        del target_table[key]
+
+    if feature_table is None:
+        # there is no [features] list: we are done
+        toml_out = tomlkit.dumps(toml_data)
+        return toml_out
+
+    # update feature dependency lists for dropped optional dependencies
+    for feature_name in feature_table.keys():
+        feature_deps = feature_table[feature_name]
+
+        remove_deps = []
+
+        for feature_dep in feature_deps:
+            # TODO: support for Rust 1.60+ feature dependency syntax
+
+            if "/" in feature_dep:
+                dep_name = feature_dep.split("/")[0]
+            else:
+                dep_name = feature_dep
+
+            if dep_name in remove_features:
+                remove_deps.append(feature_dep)
+
+        for remove_dep in remove_deps:
+            feature_deps.remove(remove_dep)
+
+    toml_out = tomlkit.dumps(toml_data)
+    return toml_out
 
 
 def make_diff(path, lines1, mtime1, lines2, mtime2):
@@ -267,7 +266,9 @@ def make_patches(args, version, toml):
     made after the editor returns.
     """
     mtime_before = file_mtime(toml)
-    toml_before = open(toml).readlines()
+
+    with open(toml) as toml_file:
+        toml_before = toml_file.read()
 
     diff1 = diff2 = None
     toml_path = f"{args.crate}-{version}/Cargo.toml"
@@ -292,7 +293,7 @@ def make_patches(args, version, toml):
         with open(toml, "w") as file:
             file.writelines(toml_after)
 
-        diff1 = make_diff(toml_path, toml_before, mtime_before, toml_after, mtime_before)
+        diff1 = make_diff(toml_path, toml_before.splitlines(), mtime_before, toml_after.splitlines(), mtime_before)
     else:
         toml_after = toml_before
 
@@ -302,9 +303,11 @@ def make_patches(args, version, toml):
         subprocess.check_call([editor, toml])
 
         mtime_after2 = file_mtime(toml)
-        toml_after2 = open(toml).readlines()
 
-        diff2 = make_diff(toml_path, toml_after, mtime_before, toml_after2, mtime_after2)
+        with open(toml) as toml_file:
+            toml_after2 = toml_file.read()
+
+        diff2 = make_diff(toml_path, toml_after.splitlines(), mtime_before, toml_after2.splitlines(), mtime_after2)
 
     return diff1, diff2
 

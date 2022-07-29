@@ -2,4 +2,5 @@ jinja2
 pyparsing
 requests
 termcolor
+tomlkit>=0.11.2
 tqdm
