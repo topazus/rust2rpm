@@ -15,7 +15,7 @@ def _eprint(message):
 
 
 def _wrap(message, prefix):
-    return textwrap.wrap(message, 80, initial_indent=f"{prefix} ", subsequent_indent=" " * (len(prefix) + 1))
+    return textwrap.wrap(message, 80, initial_indent=f"{prefix} ", subsequent_indent=" "*(len(prefix) + 1))
 
 
 def success(message):

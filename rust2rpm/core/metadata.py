@@ -8,51 +8,63 @@ import re
 import subprocess
 from urllib.parse import urlparse
 
-Requirement = collections.namedtuple("Requirement", ("kind", "version"))
-Version = collections.namedtuple("Version", ("major", "minor", "patch", "pre_release", "build"))
+
+Requirement = collections.namedtuple('Requirement', ('kind',
+                                                     'version'))
+
+
+Version = collections.namedtuple('Version', ('major', 'minor',
+                                             'patch', 'pre_release',
+                                             'build'))
 
 
 class CargoSemVer:
     """Cargo semantic versioning parser"""
-
-    KIND_ANY = "*"
-    KIND_LT = "<"
-    KIND_LTE = "<="
-    KIND_SHORTEQ = "="
-    KIND_EQUAL = "=="
-    KIND_EMPTY = ""
-    KIND_GTE = ">="
-    KIND_GT = ">"
-    KIND_NEQ = "!="
-    KIND_CARET = "^"
-    KIND_TILDE = "~"
-    KIND_COMPATIBLE = "~="
+    KIND_ANY = '*'
+    KIND_LT = '<'
+    KIND_LTE = '<='
+    KIND_SHORTEQ = '='
+    KIND_EQUAL = '=='
+    KIND_EMPTY = ''
+    KIND_GTE = '>='
+    KIND_GT = '>'
+    KIND_NEQ = '!='
+    KIND_CARET = '^'
+    KIND_TILDE = '~'
+    KIND_COMPATIBLE = '~='
 
     def __init__(self, requirement):
-        requirements = requirement.replace(" ", "").split(",")
+        requirements = requirement.replace(' ', '').split(',')
         self.requirements = [self.parse(i) for i in requirements]
-        self.normalized = [j for i in self.requirements for j in self.normalize(i)]
+        self.normalized = [j for i in self.requirements
+                           for j in self.normalize(i)]
 
     @staticmethod
     def parse(requirement):
         if not requirement:
-            raise ValueError(f"Invalid empty requirement " f"specification: {requirement}")
+            raise ValueError(f'Invalid empty requirement '
+                             f'specification: {requirement}')
 
-        match = re.match(r"^(?:([\d.\*]*\*))$|^(?:(<|<=|=|==|>=|>||!=|\^|~|~=)(\d.*))$", requirement)
+        match = re.match(
+            r'^(?:([\d.\*]*\*))$|^(?:(<|<=|=|==|>=|>||!=|\^|~|~=)(\d.*))$',
+            requirement)
         if not match:
-            raise ValueError(f"Invalid requirement " f"specification: {requirement}")
+            raise ValueError(f'Invalid requirement '
+                             f'specification: {requirement}')
 
         wildcard, kind, version = match.groups()
         if wildcard:
-            version = wildcard.replace(".*", "").replace("*", "")
+            version = wildcard.replace('.*', '').replace('*', '')
             kind = CargoSemVer.KIND_ANY
         return Requirement(kind, CargoSemVer.parse_version(version))
 
     @staticmethod
     def parse_version(version):
-        match = re.match(r"^(\d+)?(?:\.(\d+))?(?:\.(\d+))?(?:-([\w.-]+))?(?:\+([\w.-]+))?$", version)
+        match = re.match(
+            r'^(\d+)?(?:\.(\d+))?(?:\.(\d+))?(?:-([\w.-]+))?(?:\+([\w.-]+))?$',
+            version)
         if not match:
-            raise ValueError(f"Invalid version string: {version}")
+            raise ValueError(f'Invalid version string: {version}')
 
         major, minor, patch, pre_release, build = match.groups()
         major = int(major) if major else major
@@ -61,8 +73,9 @@ class CargoSemVer:
         return Version(major, minor, patch, pre_release, build)
 
     @staticmethod
-    def unparse_version(version, sep="-"):
-        version_str = f"{version.major}.{version.minor or 0}.{version.patch or 0}"
+    def unparse_version(version, sep='-'):
+        version_str = f'{version.major}.{version.minor or 0}' \
+            f'.{version.patch or 0}'
         if version.pre_release:
             version_str = f'{version_str}{sep}{version.pre_release.replace("-", "_")}'
         if version.build:
@@ -71,13 +84,11 @@ class CargoSemVer:
 
     @staticmethod
     def coerce(version):
-        return Version(
-            version.major or 0,
-            version.minor or 0,
-            version.patch or 0,
-            version.pre_release,
-            version.build,
-        )
+        return Version(version.major or 0,
+                       version.minor or 0,
+                       version.patch or 0,
+                       version.pre_release,
+                       version.build)
 
     @staticmethod
     def next_major(version):
@@ -105,7 +116,7 @@ class CargoSemVer:
         normalized = []
         kind, version = requirement
         if kind == CargoSemVer.KIND_NEQ:
-            raise ValueError(f"Kind not supported: {requirement}")
+            raise ValueError(f'Kind not supported: {requirement}')
 
         if kind == CargoSemVer.KIND_EQUAL:
             kind = CargoSemVer.KIND_SHORTEQ
@@ -115,22 +126,21 @@ class CargoSemVer:
             version = CargoSemVer.next_patch(version)
 
         if kind == CargoSemVer.KIND_ANY:
-            normalized.append((CargoSemVer.KIND_GTE, CargoSemVer.coerce(version)))
+            normalized.append((CargoSemVer.KIND_GTE,
+                               CargoSemVer.coerce(version)))
             if version.major is not None:
                 if version.minor is not None:
                     upper_version = CargoSemVer.next_minor(version)
                 else:
                     upper_version = CargoSemVer.next_major(version)
                 normalized.append((CargoSemVer.KIND_LT, upper_version))
-        elif kind in (
-            CargoSemVer.KIND_SHORTEQ,
-            CargoSemVer.KIND_GT,
-            CargoSemVer.KIND_GTE,
-            CargoSemVer.KIND_LT,
-            CargoSemVer.KIND_LTE,
-        ):
+        elif kind in (CargoSemVer.KIND_SHORTEQ,
+                      CargoSemVer.KIND_GT, CargoSemVer.KIND_GTE,
+                      CargoSemVer.KIND_LT, CargoSemVer.KIND_LTE):
             normalized.append((kind, coerced_version))
-        elif kind in (CargoSemVer.KIND_CARET, CargoSemVer.KIND_COMPATIBLE, CargoSemVer.KIND_EMPTY):
+        elif kind in (CargoSemVer.KIND_CARET,
+                      CargoSemVer.KIND_COMPATIBLE,
+                      CargoSemVer.KIND_EMPTY):
             if version.major == 0:
                 if version.minor is not None:
                     if version.minor != 0 or version.patch is None:
@@ -151,39 +161,37 @@ class CargoSemVer:
             normalized.append((CargoSemVer.KIND_GTE, coerced_version))
             normalized.append((CargoSemVer.KIND_LT, upper_version))
         else:
-            raise ValueError(f"Found unhandled kind: {requirement}")
+            raise ValueError(f'Found unhandled kind: {requirement}')
         return normalized
 
     @staticmethod
     def eval_(v1, op, v2):
         if op == CargoSemVer.KIND_SHORTEQ:
-            return all((v1.major == v2.major, v1.minor == v2.minor, v1.patch == v2.patch))
+            return all((v1.major == v2.major,
+                        v1.minor == v2.minor,
+                        v1.patch == v2.patch))
         elif op == CargoSemVer.KIND_GT:
-            return (
-                (v1.major > v2.major)
-                or (v1.major == v2.major and v1.minor > v2.minor)
-                or (v1.major == v2.major and v1.minor == v2.minor and v1.patch > v2.patch)
-            )
+            return ((v1.major > v2.major) or
+                    (v1.major == v2.major and v1.minor > v2.minor) or
+                    (v1.major == v2.major and v1.minor == v2.minor and
+                     v1.patch > v2.patch))
         elif op == CargoSemVer.KIND_GTE:
-            return (
-                (v1.major >= v2.major)
-                or (v1.major == v2.major and v1.minor >= v2.minor)
-                or (v1.major == v2.major and v1.minor == v2.minor and v1.patch >= v2.patch)
-            )
+            return ((v1.major >= v2.major) or
+                    (v1.major == v2.major and v1.minor >= v2.minor) or
+                    (v1.major == v2.major and v1.minor == v2.minor and
+                     v1.patch >= v2.patch))
         elif op == CargoSemVer.KIND_LT:
-            return (
-                (v1.major < v2.major)
-                or (v1.major == v2.major and v1.minor < v2.minor)
-                or (v1.major == v2.major and v1.minor == v2.minor and v1.patch < v2.patch)
-            )
+            return ((v1.major < v2.major) or
+                    (v1.major == v2.major and v1.minor < v2.minor) or
+                    (v1.major == v2.major and v1.minor == v2.minor and
+                     v1.patch < v2.patch))
         elif op == CargoSemVer.KIND_LTE:
-            return (
-                (v1.major <= v2.major)
-                or (v1.major == v2.major and v1.minor <= v2.minor)
-                or (v1.major == v2.major and v1.minor == v2.minor and v1.patch <= v2.patch)
-            )
+            return ((v1.major <= v2.major) or
+                    (v1.major == v2.major and v1.minor <= v2.minor) or
+                    (v1.major == v2.major and v1.minor == v2.minor and
+                     v1.patch <= v2.patch))
         else:
-            raise ValueError(f"Cannot evaluate operator: {op}")
+            raise ValueError(f'Cannot evaluate operator: {op}')
 
 
 class Target:
@@ -196,7 +204,8 @@ class Target:
 
 
 class Dependency:
-    def __init__(self, name, req=None, features=(), optional=False, bundled=False):
+    def __init__(self, name, req=None, features=(), optional=False,
+                 bundled=False):
         self.name = name
         self.req = req
         self.features = features
@@ -208,12 +217,10 @@ class Dependency:
         features = set(metadata["features"])
         if metadata["uses_default_features"]:
             features.add("default")
-        kwargs = {
-            "name": metadata["name"],
-            "req": metadata["req"],
-            "optional": metadata["optional"],
-            "features": features,
-        }
+        kwargs = {"name": metadata["name"],
+                  "req": metadata["req"],
+                  "optional": metadata["optional"],
+                  "features": features}
         return cls(**kwargs)
 
     @staticmethod
@@ -224,10 +231,9 @@ class Dependency:
             cap = f"bundled({cap})"
         if not reqs:
             return cap
-        deps = " with ".join(
+        deps = ' with '.join(
             f'{cap} {op} {CargoSemVer.unparse_version(version, sep="~")}{"~" if op == CargoSemVer.KIND_LT else ""}'
-            for op, version in reqs
-        )
+            for op, version in reqs)
         if len(reqs) > 1:
             return f"({deps})"
         else:
@@ -235,10 +241,9 @@ class Dependency:
 
     def normalize(self):
         semver = CargoSemVer(self.req)
-        return [
-            self._apply_reqs(self.name, semver.normalized, feature, self.bundled)
-            for feature in self.features or (None,)
-        ]
+        return [self._apply_reqs(self.name, semver.normalized, feature,
+                                 self.bundled)
+                for feature in self.features or (None,)]
 
     def __repr__(self):
         features = sorted(feature for feature in self.features if feature)
@@ -279,28 +284,23 @@ class Metadata:
         if description is None:
             self._description = self._summary = None
             return
-        description = description.replace("\n\n", "\r").replace("\n", " ").replace("\r", "\n").strip()
-        description = re.sub(
-            rf"^(?:{self.name}|This(?:\s+\w+)?)(?:\s*,|\s+is|\s+provides)\s+",
-            "",
-            description,
-            flags=re.I,
-        )
-        description = re.sub(r"^(?:a|an|the)\s+", "", description, flags=re.I)
-        description = f"{description[0].upper()}{description[1:]}"
-        if description[-1] != ".":
-            description = f"{description}."
+        description = description.replace('\n\n', '\r').replace('\n', ' ').replace('\r', '\n').strip()
+        description = re.sub(rf'^(?:{self.name}|This(?:\s+\w+)?)(?:\s*,|\s+is|\s+provides)\s+', '', description, flags=re.I)
+        description = re.sub(r'^(?:a|an|the)\s+', '', description, flags=re.I)
+        description = f'{description[0].upper()}{description[1:]}'
+        if description[-1] != '.':
+            description = f'{description}.'
 
-        p1 = description.find(".")
-        p2 = description.find(".\n")
+        p1 = description.find('.')
+        p2 = description.find('.\n')
         if p2 != -1:
             p1 = max(p1, p2)
         else:
             p1 = len(description) - 1
-        p2 = description.find(". ")
+        p2 = description.find('. ')
         if p2 != -1:
             p1 = min(p1, p2)
-        p2 = description.find("\n")
+        p2 = description.find('\n')
         if p2 != -1:
             p = min(p1, p2)
         else:
@@ -332,7 +332,9 @@ class Metadata:
         # c.f. https://pagure.io/fedora-rust/rust2rpm/issue/186
 
         deps_by_feature = {}
-        local_features = set(md["features"]) | set(d["rename"] for d in md["dependencies"] if d["rename"] is not None)
+        local_features = set(md["features"]) | set(
+            d["rename"] for d in md["dependencies"] if d["rename"] is not None
+        )
         for feature, f_deps in md["features"].items():
             features = {None}
             deps = set()
@@ -364,9 +366,12 @@ class Metadata:
             deps_by_feature["default"] = ({None}, set())
 
         self.dependencies = deps_by_feature
-        self.dev_dependencies = {Dependency.from_json(dep) for dep in md["dependencies"] if dep["kind"] == "dev"}
+        self.dev_dependencies = {Dependency.from_json(dep)
+                                 for dep in md["dependencies"]
+                                 if dep["kind"] == "dev"}
 
-        self.targets = {Target(tgt["name"], tgt["kind"][0]) for tgt in md["targets"]}
+        self.targets = {Target(tgt["name"], tgt["kind"][0])
+                        for tgt in md["targets"]}
 
         return self
 
@@ -374,14 +379,17 @@ class Metadata:
     def from_file(cls, path, include_members=False):
         instances = []
         members = Metadata.members(path) if include_members else []
-        for member in members or [path]:
+        for member in (members or [path]):
             instance = cls.from_json(Metadata.manifest(member), member)
             instances.append(instance)
         return instances
 
     @staticmethod
     def manifest(path, check=True):
-        output = subprocess.run(["cargo", "read-manifest", f"--manifest-path={path}"], check=check, capture_output=True)
+        output = subprocess.run(
+            ["cargo", "read-manifest", f"--manifest-path={path}"],
+            check=check, capture_output=True
+        )
         try:
             result = json.loads(output.stdout)
         except json.decoder.JSONDecodeError:
@@ -392,7 +400,8 @@ class Metadata:
 
     @staticmethod
     def metadata(path, deps=False):
-        cmd = ["cargo", "metadata", "--format-version=1", f"--manifest-path={path}"]
+        cmd = ["cargo", "metadata", "--format-version=1",
+               f"--manifest-path={path}"]
         if not deps:
             cmd.append("--no-deps")
         return json.loads(subprocess.check_output(cmd))
@@ -401,9 +410,9 @@ class Metadata:
     def members(path):
         members = []
         metadata = Metadata.metadata(path)
-        for workspace in metadata.get("workspace_members", []):
-            path = re.search(r"\((.*)\)", workspace).group(1)
-            members.append(os.path.join(urlparse(path).path, "Cargo.toml"))
+        for workspace in metadata.get('workspace_members', []):
+            path = re.search(r'\((.*)\)', workspace).group(1)
+            members.append(os.path.join(urlparse(path).path, 'Cargo.toml'))
         return members
 
     @property
@@ -433,13 +442,14 @@ class Metadata:
             return self._resolve(self.dependencies, feature)[1]
         else:
             features, deps = self.dependencies[feature]
-            fdeps = set(Dependency(self.name, f"={self._version}", features={feature}) for feature in features)
+            fdeps = set(Dependency(self.name, f"={self._version}", features={feature})
+                        for feature in features)
             return fdeps | deps
 
     @staticmethod
     def _match_crate(dependency, metadata):
-        for crate in metadata["resolve"]["nodes"]:
-            name, version, _ = crate["id"].split()
+        for crate in metadata['resolve']['nodes']:
+            name, version, _ = crate['id'].split()
             if name != dependency.name:
                 continue
             v1 = CargoSemVer.parse_version(version)
@@ -449,8 +459,8 @@ class Metadata:
 
     @staticmethod
     def _find_crate(dependency, metadata):
-        for crate in metadata["resolve"]["nodes"]:
-            if dependency == crate["id"]:
+        for crate in metadata['resolve']['nodes']:
+            if dependency == crate['id']:
                 return crate
 
     @staticmethod
@@ -472,28 +482,30 @@ class Metadata:
         for dep in dependencies:
             crate = Metadata._match_crate(dep, metadata)
             if not crate:
-                raise ValueError(f"Cannot find crate for {dep}")
+                raise ValueError(f'Cannot find crate for {dep}')
             closure.append(crate)
 
         # Close over the initial packages
         for crate in closure:
-            for dep in crate["dependencies"]:
+            for dep in crate['dependencies']:
                 crate = Metadata._find_crate(dep, metadata)
                 if not crate:
-                    raise ValueError(f"Cannot find crate for {dep}")
+                    raise ValueError(f'Cannot find crate for {dep}')
                 if crate not in closure:
                     closure.append(crate)
 
         # Transform the crate information to a dependency
         dependencies = []
         for crate in closure:
-            name, version, _ = crate["id"].split()
-            dependencies.append(Dependency(name, f"={version}", crate["features"] or ("default",), bundled=True))
+            name, version, _ = crate['id'].split()
+            dependencies.append(Dependency(name, f'={version}',
+                                           crate['features'] or ('default',),
+                                           bundled=True))
         return dependencies
 
     def resolved_dependencies(self, feature=None):
         if not self._path:
-            raise ValueError("Metadata instance without Cargo.toml associated")
+            raise ValueError('Metadata instance without Cargo.toml associated')
 
         initial_deps = self._resolve(self.dependencies, feature)[1]
         metadata = Metadata.metadata(self._path, deps=True)

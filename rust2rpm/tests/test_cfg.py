@@ -2,35 +2,32 @@ import pytest
 
 from rust2rpm import cfg
 
-
 def test_pyparsing_run_tests():
     g = cfg.cfg_grammar()
 
-    g.runTests(
-        """\
-        cfg(target_os = "macos")
-        cfg(any(foo, bar))
-        cfg(all(unix, target_pointer_width = "32"))
-        cfg(not(foo))
-        """
-    )
+    g.runTests("""\
+    cfg(target_os = "macos")
+    cfg(any(foo, bar))
+    cfg(all(unix, target_pointer_width = "32"))
+    cfg(not(foo))
+    """)
 
 
 @pytest.mark.parametrize(
     "expr, expected",
     [
         ('cfg(target_os = "macos")', False),
-        ("cfg(any(foo, bar))", False),
+        ('cfg(any(foo, bar))', False),
         ('cfg(all(unix, target_pointer_width = "16"))', True),
-        ("cfg(not(foo))", True),
-        ("cfg(unix)", True),
-        ("cfg(not(unix))", False),
-        ("cfg(windows)", False),
-        ("cfg(linux)", False),  # not defined
-        ("cfg(not(windows))", True),
-        ("cfg(any(unix, windows))", True),
-        ("cfg(any(windows, unix))", True),
-        ("cfg(any(windows, windows, windows))", False),
+        ('cfg(not(foo))', True),
+        ('cfg(unix)', True),
+        ('cfg(not(unix))', False),
+        ('cfg(windows)', False),
+        ('cfg(linux)', False),  # not defined
+        ('cfg(not(windows))', True),
+        ('cfg(any(unix, windows))', True),
+        ('cfg(any(windows, unix))', True),
+        ('cfg(any(windows, windows, windows))', False),
         ('cfg(target_os = "linux")', True),
         ('cfg(any(target_os = "linux"))', True),
         ('cfg(all(target_os = "linux"))', True),
