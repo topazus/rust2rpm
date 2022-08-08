@@ -12,7 +12,7 @@
   -Ccodegen-units=%rustflags_codegen_units
   -Clink-arg=-Wl,-z,relro
   -Clink-arg=-Wl,-z,now
-  %{?_package_note_file:-Clink-arg=-Wl,-dT,%{_package_note_file}}
+  %([ 0%{?_package_note_status} -gt 0 ] && echo "-Clink-arg=%_package_note_flags")
   --cap-lints=warn
 }
 
