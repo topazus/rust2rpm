@@ -423,8 +423,8 @@ def guess_crate_name():
     specs = glob.glob('*.spec')
 
     if len(specs) > 1:
-        log.error(f"Found multiple spec files in the current working directory; " +
-                  "unable to determine crate name automatically.")
+        log.error('Found multiple spec files in the current working directory;'
+                  ' unable to determine crate name automatically.')
         return None
 
     if len(specs) == 1:
@@ -434,12 +434,12 @@ def guess_crate_name():
         for line in open(spec):
             if m := re.match(r'^%(?:global|define)\s+crate\s+(\S+)\s+', line):
                 if crate:
-                    log.error(f"Found multiple definitions of the '%crate' macro in {spec!r}; " +
-                              f"unable to determine crate name automatically.")
+                    log.error(f"Found multiple definitions of the '%crate' macro in {spec!r};"
+                              " unable to determine crate name automatically.")
                     return None
                 crate = m.group(1)
                 if '%' in crate:
-                    log.error(f'The value of the %crate macro appears to contain other macros and cannot be parsed.')
+                    log.error('The value of the %crate macro appears to contain other macros and cannot be parsed.')
                     return None
         if crate:
             log.success(f'Found valid spec file {spec!r} for the {crate!r} crate.')
@@ -544,11 +544,11 @@ def main():
         # No specfile, so this is probably a new package
         if package_info := get_package_info(pkg_name):
             if args.suffix:
-                log.warn(f"Version {args.suffix}.* of the crate {metadata.name!r} is already " +
-                         f"packaged for Fedora: {package_info['full_url']}")
+                log.warn(f"Version {args.suffix}.* of the crate {metadata.name!r} is already"
+                         f" packaged for Fedora: {package_info['full_url']}")
             else:
-                log.warn(f"Crate {metadata.name!r} is already packaged for Fedora: " +
-                         f"{package_info['full_url']}")
+                log.warn(f"Crate {metadata.name!r} is already packaged for Fedora:"
+                         f" {package_info['full_url']}")
 
             log.info("Re-run with --no-existence-check to create a new spec file from scratch.")
             sys.exit(1)
@@ -566,8 +566,8 @@ def main():
 
     # clean up configuration files with deprecated names
     if len(confs) > 1:
-        log.error("More than one *rust2rpm.conf file is present in this directory. " +
-                  "Ensure that there is only one, and that it has the correct contents.")
+        log.error("More than one *rust2rpm.conf file is present in this directory."
+                  " Ensure that there is only one, and that it has the correct contents.")
         sys.exit(1)
 
     if ".rust2rpm.conf" in confs and "rust2rpm.conf" not in confs:
@@ -583,8 +583,8 @@ def main():
 
     conf_all_features = conf[args.target].getboolean("all-features")
     if conf_all_features is False and args.all_features:
-        log.warn("Conflicting settings for enabling all features: The setting is \"false\"" +
-                 "in rust2rpm.conf but it was enabled with the \"--all-features\" CLI flag.")
+        log.warn("Conflicting settings for enabling all features: The setting is \"false\""
+                 " in rust2rpm.conf but it was enabled with the \"--all-features\" CLI flag.")
 
     spec_contents = generator.spec_file_render(
         args = args,
