@@ -23,6 +23,9 @@ These configuration options are available right now:
   compiler internals for crates that are also bundled with Rust itself)
 - `buildrequires`: additional build dependencies that must be installed for the
   package to build correctly (i.e., `pkgconfig(foo)` for the `foo-sys` crate)
+- `testrequires`: additional build dependencies that must be installed for the
+  package's tests to build and / or run correctly (treated like `buildrequires`,
+  but wrapped in an `%if %{with check}` conditional in the generated spec)
 - `lib.requires`: additional build dependencies that must be installed for the
   crate to build correctly as a dependency of another crate (usually, this
   contains the same values as the `buildrequires` option)

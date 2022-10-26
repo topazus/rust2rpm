@@ -78,6 +78,13 @@ BuildRequires:  {{ req }}
   {% for req in to_list(distconf.get("buildrequires"))|sort %}
 BuildRequires:  {{ req }}
   {% endfor %}
+  {% if distconf.get("testrequires") %}
+%if %{with check}
+  {% for req in to_list(distconf.get("testrequires"))|sort %}
+BuildRequires:  {{ req }}
+  {% endfor %}
+%endif
+  {% endif %}
   {% if has_buildrequires and not only_main %}
   {% endif %}
 {% endif %}
@@ -205,6 +212,13 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
   {% for req in to_list(distconf.get("buildrequires"))|sort %}
 echo {{ "%r" | format(req) }}
   {% endfor %}
+  {% if distconf.get("testrequires") %}
+%if %{with check}
+  {% for req in to_list(distconf.get("testrequires"))|sort %}
+echo {{ "%r" | format(req) }}
+  {% endfor %}
+%endif
+  {% endif %}
 
 {% endif -%}
 
