@@ -17,8 +17,6 @@ Patch:          cxx-build-1.0.71-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          cxx-build-1.0.71-patch2.diff
 
-ExclusiveArch:  %{rust_arches}
-
 BuildRequires:  rust-packaging >= 21
 BuildRequires:  (crate(cc/default) >= 1.0.49 with crate(cc/default) < 2.0.0~)
 BuildRequires:  (crate(codespan-reporting/default) >= 0.11.0 with crate(codespan-reporting/default) < 0.12.0~)

@@ -47,8 +47,10 @@ Patch:          {{ patch_file_automatic }}
 Patch:          {{ patch_file_manual }}
 {% endif %}
 
+{% if target != "fedora" %}
 ExclusiveArch:  %{rust_arches}
 
+{% endif %}
 BuildRequires:  rust-packaging >= 21
 {% if all_features %}
   {% set cargo_args = " -a" %}

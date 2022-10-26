@@ -17,8 +17,6 @@ Patch:          nix-0.24.1-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          nix-0.24.1-patch2.diff
 
-ExclusiveArch:  %{rust_arches}
-
 BuildRequires:  rust-packaging >= 21
 BuildRequires:  (crate(bitflags/default) >= 1.1.0 with crate(bitflags/default) < 2.0.0~)
 BuildRequires:  (crate(cfg-if/default) >= 1.0.0 with crate(cfg-if/default) < 2.0.0~)

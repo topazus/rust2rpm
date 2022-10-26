@@ -17,8 +17,6 @@ Patch:          tokio-1.19.2-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          tokio-1.19.2-patch2.diff
 
-ExclusiveArch:  %{rust_arches}
-
 BuildRequires:  rust-packaging >= 21
 BuildRequires:  (crate(pin-project-lite/default) >= 0.2.0 with crate(pin-project-lite/default) < 0.3.0~)
 %if %{with check}
