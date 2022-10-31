@@ -124,7 +124,7 @@ Requires:       {{ req }}
   {% for file in doc_files %}
 %doc {{ file }}
   {% endfor %}
-  {% for bin in bins | sort %}
+  {% for bin in bins %}
 %{_bindir}/{{ bin.name }}
   {% endfor %}
   {% if not only_main %}

@@ -1,3 +1,4 @@
+import operator
 import time
 
 import jinja2
@@ -51,6 +52,9 @@ def spec_file_render(
     libs = [tgt for tgt in metadata.targets if tgt.kind in {"lib", "rlib", "proc-macro"}]
     is_bin = len(bins) > 0
     is_lib = len(libs) > 0
+
+    # sort binaries by name for consistent ordering
+    bins.sort(key=operator.attrgetter("name"))
 
     kwargs = {
         "generator_version": __version__,
