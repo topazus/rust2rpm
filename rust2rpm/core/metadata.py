@@ -166,9 +166,8 @@ class CargoSemVer:
             )
         elif op == CargoSemVer.KIND_GTE:
             return (
-                (v1.major >= v2.major)
-                or (v1.major == v2.major and v1.minor >= v2.minor)
-                or (v1.major == v2.major and v1.minor == v2.minor and v1.patch >= v2.patch)
+                CargoSemVer.eval_(v1, CargoSemVer.KIND_GT, v2)
+                or CargoSemVer.eval_(v1, CargoSemVer.KIND_SHORTEQ, v2)
             )
         elif op == CargoSemVer.KIND_LT:
             return (
@@ -178,9 +177,8 @@ class CargoSemVer:
             )
         elif op == CargoSemVer.KIND_LTE:
             return (
-                (v1.major <= v2.major)
-                or (v1.major == v2.major and v1.minor <= v2.minor)
-                or (v1.major == v2.major and v1.minor == v2.minor and v1.patch <= v2.patch)
+                CargoSemVer.eval_(v1, CargoSemVer.KIND_LT, v2)
+                or CargoSemVer.eval_(v1, CargoSemVer.KIND_SHORTEQ, v2)
             )
         else:
             raise ValueError(f"Cannot evaluate operator: {op}")
