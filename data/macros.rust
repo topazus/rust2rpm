@@ -10,6 +10,7 @@
   -Copt-level=%rustflags_opt_level
   -Cdebuginfo=%rustflags_debuginfo
   -Ccodegen-units=%rustflags_codegen_units
+  %{?_include_frame_pointers:-Cforce-frame-pointers=yes}
   -Clink-arg=-Wl,-z,relro
   -Clink-arg=-Wl,-z,now
   %{?_package_note_file:-Clink-arg=-Wl,-dT,%{_package_note_file}}
