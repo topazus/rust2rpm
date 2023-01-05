@@ -1,7 +1,7 @@
 #
 # spec file for package rust-tokio
 #
-# Copyright (c) 2022 Jane Jane <jane@jane.org>.
+# Copyright (c) 2023 Jane Jane <jane@jane.org>.
 #
 # All modifications and additions to the file contributed by third parties
 # remain the property of their copyright owners, unless otherwise agreed
