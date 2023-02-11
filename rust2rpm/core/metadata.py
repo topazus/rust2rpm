@@ -255,6 +255,7 @@ class Metadata:
         self.dependencies = {}
         self.dev_dependencies = set()
         self._path = None
+        self.features = set()
 
     @property
     def description(self):
@@ -319,9 +320,8 @@ class Metadata:
                 continue
             deps_by_name[dep["rename"] or dep["name"]].append(Dependency.from_json(dep))
 
-        # FIXME: handle "foo?/bar" style feature dependencies
-        # FIXME: handle "dep:foo/bar" style feature dependencies
-        # c.f. https://pagure.io/fedora-rust/rust2rpm/issue/186
+        self.features.update(md["features"].keys())
+        self.features.add("default")
 
         deps_by_feature = {}
         local_features = set(md["features"]) | set(d["rename"] for d in md["dependencies"] if d["rename"] is not None)

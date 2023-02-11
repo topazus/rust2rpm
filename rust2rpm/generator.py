@@ -56,6 +56,9 @@ def spec_file_render(
     # sort binaries by name for consistent ordering
     bins.sort(key=operator.attrgetter("name"))
 
+    features = [*metadata.features]
+    features.insert(0, None)
+
     kwargs = {
         "generator_version": __version__,
         "target": args.target,
@@ -70,6 +73,7 @@ def spec_file_render(
         "license_files": license_files,
         "distconf": distconf,
         "all_features": all_features,
+        "features": features,
     }
 
     if is_bin:

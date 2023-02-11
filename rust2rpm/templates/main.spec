@@ -133,7 +133,6 @@ Requires:       {{ req }}
 {% endif -%}
 
 {% if include_devel %}
-  {% set features = metadata.dependencies.keys()|list %}
   {% do features.remove(None) %}
   {% do features.remove("default") %}
   {% set features = features|sort %}
