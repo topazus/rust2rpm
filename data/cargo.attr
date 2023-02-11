@@ -1,3 +1,0 @@
-%__cargo_provides  %{_bindir}/cargo-inspector --provides --features=%{__cargo_feature_from_name -n %{name}}
-%__cargo_requires  %{_bindir}/cargo-inspector --requires --features=%{__cargo_feature_from_name -n %{name}}
-%__cargo_path      ^%{cargo_registry}/[^/]+/Cargo\\.toml$
