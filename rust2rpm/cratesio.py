@@ -1,0 +1,75 @@
+import os
+import re
+from typing import Optional
+
+import requests
+import tqdm
+
+from . import log, util
+
+CRATES_IO_API_URL = "https://crates.io/api/v1/"
+XDG_CACHE_HOME = os.getenv("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
+CACHE_DIR = os.path.join(XDG_CACHE_HOME, "rust2rpm")
+
+
+class NoVersionsError(Exception):
+    pass
+
+
+def query_newest_version(crate: str) -> str:
+    url = requests.compat.urljoin(CRATES_IO_API_URL, f"crates/{crate}/versions")
+    req = requests.get(url, headers={"User-Agent": "rust2rpm"})
+    req.raise_for_status()
+    versions = req.json()["versions"]
+
+    is_stable = lambda s: not re.search("alpha|beta|rc|pre", s["num"])
+    is_not_yanked = lambda s: not s["yanked"]
+
+    # return the most recent, non-yanked stable version
+
+    is_not_yanked_and_stable = lambda s: is_stable(s) and is_not_yanked(s)
+    not_yanked_and_stable = [*filter(is_not_yanked_and_stable, versions)]
+    if len(not_yanked_and_stable) > 0:
+        version = not_yanked_and_stable[0]["num"]
+        return version
+
+    # there are no non-yanked stable versions:
+    # fall back to the latest pre-release
+
+    not_yanked = [*filter(is_not_yanked, versions)]
+    if len(not_yanked) > 0:
+        version = not_yanked[0]["num"]
+        log.warn(f"No stable versions available. Falling back to the latest pre-release version {version!r}.")
+        return version
+
+    # there are no non-yanked versions: fatal
+    raise NoVersionsError()
+
+
+def download_crate(crate: str, version: Optional[str] = None) -> tuple[str, str]:
+    if version is None:
+        # query crates.io for the latest version
+        version = query_newest_version(crate)
+
+    os.makedirs(CACHE_DIR, exist_ok=True)
+
+    crate_file_name = f"{crate}-{version}.crate"
+    crate_file_path = os.path.join(CACHE_DIR, crate_file_name)
+
+    if not os.path.isfile(crate_file_path):
+        url = requests.compat.urljoin(CRATES_IO_API_URL, f"crates/{crate}/{version}/download#")
+        req = requests.get(url, stream=True, headers={"User-Agent": "rust2rpm"})
+        req.raise_for_status()
+        total = int(req.headers["Content-Length"])
+
+        with util.remove_on_error(crate_file_path), open(crate_file_path, "wb") as f:
+            for chunk in tqdm.tqdm(
+                req.iter_content(),
+                f"Downloading {crate_file_name}",
+                total=total,
+                unit="B",
+                unit_scale=True,
+            ):
+                f.write(chunk)
+
+    return crate_file_path, version

@@ -15,16 +15,12 @@ import tarfile
 import tempfile
 import subprocess
 
-import requests
-import tqdm
-
 from . import cfg, licensing, generator, log, util
 from .core.metadata import Metadata
+from .cratesio import download_crate, NoVersionsError
+from .distgit import get_package_info
 
-XDG_CACHE_HOME = os.getenv("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
-CACHEDIR = os.path.join(XDG_CACHE_HOME, "rust2rpm")
-API_URL = "https://crates.io/api/v1/"
-DIST_GIT_URL = "https://src.fedoraproject.org/api/0/"
+
 LICENSES = re.compile(
     r"""
     COPYING(?:[.-].*)?|COPYRIGHT(?:[.-].*)?|
@@ -51,10 +47,6 @@ TARGET_DEPENDENCY_LINE = re.compile(
     """,
     re.VERBOSE,
 )
-
-
-class NoVersionsError(Exception):
-    pass
 
 
 def sortify(func):
@@ -121,64 +113,9 @@ def local_toml(toml, version):
     return toml, None, version, doc_files, license_files
 
 
-def local_crate(crate, version):
-    cratename, version = os.path.basename(crate)[:-6].rsplit("-", 1)
-    return crate, cratename, version
-
-
-def query_newest_version(crate) -> str:
-    url = requests.compat.urljoin(API_URL, f"crates/{crate}/versions")
-    req = requests.get(url, headers={"User-Agent": "rust2rpm"})
-    req.raise_for_status()
-    versions = req.json()["versions"]
-
-    is_stable = lambda s: not re.search("alpha|beta|rc|pre", s["num"])
-    is_not_yanked = lambda s: not s["yanked"]
-
-    # return the most recent, non-yanked stable version
-
-    is_not_yanked_and_stable = lambda s: is_stable(s) and is_not_yanked(s)
-    not_yanked_and_stable = [*filter(is_not_yanked_and_stable, versions)]
-    if len(not_yanked_and_stable) > 0:
-        version = not_yanked_and_stable[0]["num"]
-        return version
-
-    # there are no non-yanked stable versions:
-    # fall back to the latest pre-release
-
-    not_yanked = [*filter(is_not_yanked, versions)]
-    if len(not_yanked) > 0:
-        version = not_yanked[0]["num"]
-        log.warn(f"No stable versions available. Falling back to the latest pre-release version {version!r}.")
-        return version
-
-    # there are no non-yanked versions: fatal
-    raise NoVersionsError()
-
-
-def download(crate, version):
-    if version is None:
-        # Now we need to get latest version
-        version = query_newest_version(crate)
-
-    os.makedirs(CACHEDIR, exist_ok=True)
-    cratef_base = f"{crate}-{version}.crate"
-    cratef = os.path.join(CACHEDIR, cratef_base)
-    if not os.path.isfile(cratef):
-        url = requests.compat.urljoin(API_URL, f"crates/{crate}/{version}/download#")
-        req = requests.get(url, stream=True, headers={"User-Agent": "rust2rpm"})
-        req.raise_for_status()
-        total = int(req.headers["Content-Length"])
-        with util.remove_on_error(cratef), open(cratef, "wb") as f:
-            for chunk in tqdm.tqdm(
-                req.iter_content(),
-                f"Downloading {cratef_base}",
-                total=total,
-                unit="B",
-                unit_scale=True,
-            ):
-                f.write(chunk)
-    return cratef, crate, version
+def local_crate(path: str) -> tuple[str, str]:
+    crate, version = os.path.basename(path).removesuffix(".crate").rsplit("-", 1)
+    return crate, version
 
 
 @contextlib.contextmanager
@@ -388,43 +325,11 @@ def get_doc_files(path):
                 yield os.path.relpath(os.path.join(root, f), path)
 
 
-def get_package_info(package):
-    """Download information about package from dist-git.
-
-    Returns JSON with package metadata, or None if the package is
-    unnkown or the spec file is not present.
-
-    >>> rust2rpm.__main__.get_package_info('rust-alacritty')
-    {...
-    'name': 'rust-alacritty',
-    'namespace': 'rpms',
-    ...}
-    """
-
-    url = requests.compat.urljoin(DIST_GIT_URL, f"rpms/{package}")
-    req = requests.get(url, headers={"User-Agent": "rust2rpm"})
-    json = req.json()
-    if "name" not in json:
-        return None
-
-    # E.g. https://src.fedoraproject.org/rpms/rust-tiny_http0.6/blob/rawhide/f/rust-tiny_http0.6.spec
-    full_url = json["full_url"]
-    spec_url = requests.compat.urljoin(full_url, f"blob/rawhide/f/rust-{package}.spec")
-    req = requests.head(spec_url, headers={"User-Agent": "rust2rpm"})
-
-    if not req.ok:
-        # The repo exists, but doesn't have the spec file. We most
-        # likely want to create a spec file to add to that repo.
-        return None
-
-    return json
-
-
 def make_diff_metadata(args, crate, version):
     if _is_path(crate):
         # Only things that look like a paths are considered local arguments
         if crate.endswith(".crate"):
-            cratef, crate, version = local_crate(crate, version)
+            crate_file_path, version = local_crate(crate)
         else:
             if args.store_crate:
                 raise ValueError("--store-crate can only be used for a crate")
@@ -437,9 +342,9 @@ def make_diff_metadata(args, crate, version):
             metadata = metadata[0]
             return metadata.name, diffs, metadata, doc_files, license_files
     else:
-        cratef, crate, version = download(crate, version)
+        crate_file_path, version = download_crate(crate, version)
 
-    with files_from_crate(cratef, crate, version) as (toml, doc_files, license_files):
+    with files_from_crate(crate_file_path, crate, version) as (toml, doc_files, license_files):
         if not license_files:
             log.error(f"No license files detected in {crate!r}.")
 
@@ -450,7 +355,7 @@ def make_diff_metadata(args, crate, version):
             log.warn(f"More than one set of metadata found for {toml}, using the first one.")
         metadata = metadata[0]
     if args.store_crate:
-        shutil.copy2(cratef, os.path.join(os.getcwd(), f"{metadata.name}-{version}.crate"))
+        shutil.copy2(crate_file_path, os.path.join(os.getcwd(), f"{metadata.name}-{version}.crate"))
     return crate, diffs, metadata, doc_files, license_files
 
 
