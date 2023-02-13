@@ -1,6 +1,5 @@
 import pytest
 
-import rust2rpm
 from rust2rpm.core.metadata import Version, CargoSemVer, Dependency
 
 

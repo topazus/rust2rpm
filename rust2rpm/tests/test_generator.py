@@ -6,9 +6,11 @@ import time
 
 import pytest
 
+from rust2rpm.cli import get_parser
 from rust2rpm.core.metadata import Metadata as OldMetadata
 from rust2rpm.generator import to_list, spec_file_render
-from rust2rpm.__main__ import get_parser, package_name_suffixed, drop_foreign_dependencies
+from rust2rpm.patching import drop_foreign_dependencies
+from rust2rpm.utils import package_name_suffixed
 
 
 def test_to_list():

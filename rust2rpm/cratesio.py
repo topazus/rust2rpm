@@ -6,7 +6,8 @@ from urllib.parse import urljoin
 import requests
 import tqdm
 
-from rust2rpm import log, util
+from rust2rpm import log
+from rust2rpm.utils import remove_on_error
 
 CRATES_IO_API_URL = "https://crates.io/api/v1/"
 XDG_CACHE_HOME = os.getenv("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
@@ -63,7 +64,7 @@ def download_crate(name: str, version: Optional[str] = None) -> tuple[str, str]:
         req.raise_for_status()
         total = int(req.headers["Content-Length"])
 
-        with util.remove_on_error(crate_file_path), open(crate_file_path, "wb") as f:
+        with remove_on_error(crate_file_path), open(crate_file_path, "wb") as f:
             for chunk in tqdm.tqdm(
                 req.iter_content(),
                 f"Downloading {crate_file_name}",

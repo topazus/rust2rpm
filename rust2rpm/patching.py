@@ -7,7 +7,7 @@ import subprocess
 from typing import Optional
 
 from rust2rpm import cfg, log
-from rust2rpm.util import detect_editor
+from rust2rpm.utils import detect_editor
 
 
 # [target.'cfg(not(any(target_os="windows", target_os="macos")))'.dependencies]
