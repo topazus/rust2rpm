@@ -1,12 +1,12 @@
 from importlib import resources
 import os
+from pathlib import Path
 import re
 import time
 
 import pytest
 
-from cargo2rpm.metadata import Metadata
-
+from rust2rpm.core.metadata import Metadata as OldMetadata
 from rust2rpm.generator import to_list, spec_file_render
 from rust2rpm.__main__ import get_parser, package_name_suffixed, drop_foreign_dependencies
 
@@ -29,23 +29,33 @@ def test_to_list():
 FIXED_DATE = time.gmtime(12345)
 
 
-@pytest.mark.parametrize("filename", ["cxx-build-1.0.71.json", "nix-0.24.1.json", "tokio-1.19.2.json"])
+@pytest.mark.parametrize("filename", ["cxx-build-1.0.71.toml", "nix-0.24.1.toml", "tokio-1.19.2.toml"])
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
-def test_spec_file_render(filename: str, target: str):
-    crate = filename.removesuffix(".crate")
+def test_spec_file_render(filename: str, target: str, tmp_path: Path):
+    crate = filename.removesuffix(".toml")
 
     args = get_parser().parse_args(["foobar", f"--target={target}", "-a" if target == "fedora" else "--no-rpmautospec"])
     pkg_name = package_name_suffixed(crate, args.suffix)
 
-    metadata = Metadata.from_json(resources.files("rust2rpm.tests.samples").joinpath(filename).read_text())
+    real_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
+    fake_path = tmp_path.joinpath("Cargo.toml")
+
+    with open(real_path) as file, open(fake_path, "w") as fake:
+        print("Copying", real_path, "to", fake_path)
+        fake.write(file.read())
+
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "lib.rs").write_text("")
+
+    metadata = OldMetadata.from_file(fake_path)[0]
 
     rendered = spec_file_render(
         args=args,
         pkg_name=pkg_name,
         crate=crate,
         metadata=metadata,
-        patch_file_automatic=None,
-        patch_file_manual=None,
+        patch_file_automatic=f"{crate}-patch1.diff",
+        patch_file_manual=f"{crate}-patch2.diff",
         packager="Jane Jane <jane@jane.org>",
         doc_files=["DOC1", "DOC2"],
         license_files=["LIC1", "LIC2"],
