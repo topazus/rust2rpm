@@ -1,3 +1,5 @@
+from urllib.parse import urljoin
+
 import requests
 
 
@@ -17,7 +19,7 @@ def get_package_info(package):
     ...}
     """
 
-    url = requests.compat.urljoin(DIST_GIT_API_URL, f"rpms/{package}")
+    url = urljoin(DIST_GIT_API_URL, f"rpms/{package}")
     req = requests.get(url, headers={"User-Agent": "rust2rpm"})
     json = req.json()
     if "name" not in json:
@@ -25,7 +27,7 @@ def get_package_info(package):
 
     # E.g. https://src.fedoraproject.org/rpms/rust-tiny_http0.6/blob/rawhide/f/rust-tiny_http0.6.spec
     full_url = json["full_url"]
-    spec_url = requests.compat.urljoin(full_url, f"blob/rawhide/f/rust-{package}.spec")
+    spec_url = urljoin(full_url, f"blob/rawhide/f/rust-{package}.spec")
     req = requests.head(spec_url, headers={"User-Agent": "rust2rpm"})
 
     if not req.ok:

@@ -1,6 +1,7 @@
 import os
 import re
 from typing import Optional
+from urllib.parse import urljoin
 
 import requests
 import tqdm
@@ -17,7 +18,7 @@ class NoVersionsError(Exception):
 
 
 def query_newest_version(crate: str) -> str:
-    url = requests.compat.urljoin(CRATES_IO_API_URL, f"crates/{crate}/versions")
+    url = urljoin(CRATES_IO_API_URL, f"crates/{crate}/versions")
     req = requests.get(url, headers={"User-Agent": "rust2rpm"})
     req.raise_for_status()
     versions = req.json()["versions"]
@@ -57,7 +58,7 @@ def download_crate(crate: str, version: Optional[str] = None) -> tuple[str, str]
     crate_file_path = os.path.join(CACHE_DIR, crate_file_name)
 
     if not os.path.isfile(crate_file_path):
-        url = requests.compat.urljoin(CRATES_IO_API_URL, f"crates/{crate}/{version}/download#")
+        url = urljoin(CRATES_IO_API_URL, f"crates/{crate}/{version}/download#")
         req = requests.get(url, stream=True, headers={"User-Agent": "rust2rpm"})
         req.raise_for_status()
         total = int(req.headers["Content-Length"])
