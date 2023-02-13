@@ -1,6 +1,13 @@
+import os
+
 from . import licensing
 
 __version__ = "23"
+
+if CARGO := os.environ.get("CARGO"):
+    pass
+else:
+    CARGO = "cargo"
 
 TARGET_ARCHES = [
     "x86_64",

@@ -1,3 +1,4 @@
+cargo2rpm
 jinja2
 pyparsing
 requests
