@@ -2,7 +2,7 @@ import os
 import csv
 import functools
 
-from . import log
+from rust2rpm import log
 
 SPDX_TO_FEDORA_CSV = os.path.dirname(__file__) + "/spdx_to_fedora.csv"
 

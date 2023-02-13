@@ -4,8 +4,7 @@ import functools
 import pyparsing as pp
 from pyparsing import ParseException
 
-from . import log
-from . import TARGET_ARCHES
+from rust2rpm import log, TARGET_ARCHES
 
 pp.ParserElement.enablePackrat()
 

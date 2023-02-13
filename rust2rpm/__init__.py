@@ -1,6 +1,6 @@
 import os
 
-from . import licensing
+from rust2rpm import licensing
 
 __version__ = "23"
 

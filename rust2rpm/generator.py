@@ -3,8 +3,8 @@ import time
 
 import jinja2
 
-from . import __version__, licensing
-from .core import metadata
+from rust2rpm import __version__, licensing
+from rust2rpm.core import metadata
 
 
 def to_list(s):

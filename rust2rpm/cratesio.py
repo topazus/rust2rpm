@@ -6,7 +6,7 @@ from urllib.parse import urljoin
 import requests
 import tqdm
 
-from . import log, util
+from rust2rpm import log, util
 
 CRATES_IO_API_URL = "https://crates.io/api/v1/"
 XDG_CACHE_HOME = os.getenv("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
@@ -47,18 +47,18 @@ def query_newest_version(crate: str) -> str:
     raise NoVersionsError()
 
 
-def download_crate(crate: str, version: Optional[str] = None) -> tuple[str, str]:
+def download_crate(name: str, version: Optional[str] = None) -> tuple[str, str]:
     if version is None:
         # query crates.io for the latest version
-        version = query_newest_version(crate)
+        version = query_newest_version(name)
 
     os.makedirs(CACHE_DIR, exist_ok=True)
 
-    crate_file_name = f"{crate}-{version}.crate"
+    crate_file_name = f"{name}-{version}.crate"
     crate_file_path = os.path.join(CACHE_DIR, crate_file_name)
 
     if not os.path.isfile(crate_file_path):
-        url = urljoin(CRATES_IO_API_URL, f"crates/{crate}/{version}/download#")
+        url = urljoin(CRATES_IO_API_URL, f"crates/{name}/{version}/download#")
         req = requests.get(url, stream=True, headers={"User-Agent": "rust2rpm"})
         req.raise_for_status()
         total = int(req.headers["Content-Length"])
