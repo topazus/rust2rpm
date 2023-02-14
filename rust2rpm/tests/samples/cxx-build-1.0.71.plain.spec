@@ -3,20 +3,19 @@
 %global debug_package %{nil}
 
 %global crate cxx-build
-%global real_crate cxx-build-1.0.71
 
-Name:           rust-cxx-build-1.0.71
+Name:           rust-cxx-build
 Version:        1.0.71
 Release:        1%{?dist}
-Summary:        C++ code generator for integrating `cxx` crate into a Cargo build
+Summary:        C++ code generator for integrating cxx crate into a Cargo build
 
 License:        MIT OR Apache-2.0
-URL:            https://crates.io/crates/cxx-build-1.0.71
+URL:            https://crates.io/crates/cxx-build
 Source:         %{crates_source}
 # Automatically generated patch to strip foreign dependencies
-Patch:          cxx-build-1.0.71-patch1.diff
+Patch:          cxx-build-patch1.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          cxx-build-1.0.71-patch2.diff
+Patch:          cxx-build-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
@@ -24,9 +23,11 @@ BuildRequires:  rust-packaging >= 21
 BuildRequires:  (crate(cc/default) >= 1.0.49 with crate(cc/default) < 2.0.0~)
 BuildRequires:  (crate(codespan-reporting/default) >= 0.11.0 with crate(codespan-reporting/default) < 0.12.0~)
 BuildRequires:  (crate(once_cell/default) >= 1.9.0 with crate(once_cell/default) < 2.0.0~)
+BuildRequires:  (crate(proc-macro2) >= 1.0.39 with crate(proc-macro2) < 2.0.0~)
 BuildRequires:  (crate(proc-macro2/span-locations) >= 1.0.39 with crate(proc-macro2/span-locations) < 2.0.0~)
 BuildRequires:  (crate(quote) >= 1.0.0 with crate(quote) < 2.0.0~)
 BuildRequires:  (crate(scratch/default) >= 1.0.0 with crate(scratch/default) < 2.0.0~)
+BuildRequires:  (crate(syn) >= 1.0.95 with crate(syn) < 2.0.0~)
 BuildRequires:  (crate(syn/clone-impls) >= 1.0.95 with crate(syn/clone-impls) < 2.0.0~)
 BuildRequires:  (crate(syn/full) >= 1.0.95 with crate(syn/full) < 2.0.0~)
 BuildRequires:  (crate(syn/parsing) >= 1.0.95 with crate(syn/parsing) < 2.0.0~)
@@ -45,17 +46,19 @@ C++ code generator for integrating `cxx` crate into a Cargo build.}
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(cxx-build) = 1.0.71
-Requires:       cargo
 Requires:       (crate(cc/default) >= 1.0.49 with crate(cc/default) < 2.0.0~)
 Requires:       (crate(codespan-reporting/default) >= 0.11.0 with crate(codespan-reporting/default) < 0.12.0~)
 Requires:       (crate(once_cell/default) >= 1.9.0 with crate(once_cell/default) < 2.0.0~)
+Requires:       (crate(proc-macro2) >= 1.0.39 with crate(proc-macro2) < 2.0.0~)
 Requires:       (crate(proc-macro2/span-locations) >= 1.0.39 with crate(proc-macro2/span-locations) < 2.0.0~)
 Requires:       (crate(quote) >= 1.0.0 with crate(quote) < 2.0.0~)
 Requires:       (crate(scratch/default) >= 1.0.0 with crate(scratch/default) < 2.0.0~)
+Requires:       (crate(syn) >= 1.0.95 with crate(syn) < 2.0.0~)
 Requires:       (crate(syn/clone-impls) >= 1.0.95 with crate(syn/clone-impls) < 2.0.0~)
 Requires:       (crate(syn/full) >= 1.0.95 with crate(syn/full) < 2.0.0~)
 Requires:       (crate(syn/parsing) >= 1.0.95 with crate(syn/parsing) < 2.0.0~)
 Requires:       (crate(syn/printing) >= 1.0.95 with crate(syn/printing) < 2.0.0~)
+Requires:       cargo
 
 %description    devel %{_description}
 
@@ -103,8 +106,8 @@ use the "experimental-async-fn" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(cxx-build/parallel) = 1.0.71
-Requires:       cargo
 Requires:       (crate(cc/parallel) >= 1.0.49 with crate(cc/parallel) < 2.0.0~)
+Requires:       cargo
 Requires:       crate(cxx-build) = 1.0.71
 
 %description -n %{name}+parallel-devel %{_description}
@@ -116,7 +119,7 @@ use the "parallel" feature of the "%{crate}" crate.
 %ghost %{crate_instdir}/Cargo.toml
 
 %prep
-%autosetup -n %{real_crate}-%{version_no_tilde} -p1
+%autosetup -n %{crate}-%{version_no_tilde} -p1
 %cargo_prep
 
 %build

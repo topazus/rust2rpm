@@ -6,7 +6,8 @@ import tarfile
 import tempfile
 from typing import Optional
 
-from rust2rpm.core.metadata import Metadata
+from cargo2rpm.metadata import Metadata
+
 from rust2rpm.cratesio import download_crate
 from rust2rpm import log
 from rust2rpm.patching import make_patches
@@ -136,35 +137,41 @@ def project_is_path(path: str) -> bool:
     return "/" in path or path in {".", ".."}
 
 
+def guess_local_project_name_from_path(project: str) -> str:
+    if os.path.isdir(project):
+        dir_name = os.path.split(os.path.abspath(project))[1]
+    else:
+        dir_name = os.path.split(os.path.dirname(os.path.abspath(project)))[1]
+    name = dir_name.rstrip("0123456789.").removesuffix("-")
+    return name
+
+
 def process_project_local(
     project: str, patch: bool, patch_foreign: bool
 ) -> tuple[str, tuple[Optional[str], Optional[str]], Metadata, list[str], list[str]]:
     if os.path.isdir(project):
-        toml, doc_files, license_files = local_cargo_dir(project)
+        toml_path, doc_files, license_files = local_cargo_dir(project)
     else:
-        toml, doc_files, license_files = local_toml_file(project)
+        toml_path, doc_files, license_files = local_toml_file(project)
 
-    metadata = Metadata.from_file(toml)
+    metadata = Metadata.from_cargo(toml_path)
 
-    if len(metadata) > 1:
-        log.warn(f"More than one set of crate metadata found for {toml}.")
+    if len(metadata.packages) > 1:
+        log.warn(f"More than one package in {toml_path!r} crate metadata.")
         log.warn("Skipping automatic creation of patches.")
 
         # fall back to the directory name for determining the name / version
         # of the project heuristically
-        if os.path.isdir(project):
-            dirname = os.path.split(os.path.abspath(project))[1]
-        else:
-            dirname = os.path.split(os.path.dirname(os.path.abspath(project)))[1]
-        name = dirname.rstrip("0123456789.").removesuffix("-")
+        name = guess_local_project_name_from_path(project)
 
         log.warn(f"Falling back to {name!r} as the name of the project (based on the name of the containing folder).")
         diffs = (None, None)
 
     else:
-        metadata = metadata[0]
-        name = metadata.name
-        diffs = make_patches(name, metadata.version, patch, patch_foreign, toml, metadata.features)
+        package = metadata.packages[0]
+        name = package.name
+        features = package.get_feature_names()
+        diffs = make_patches(name, package.version, patch, patch_foreign, toml_path, features)
 
     return name, diffs, metadata, doc_files, license_files
 
@@ -202,19 +209,21 @@ def process_project(
         if not license_files:
             log.error(f"No license files detected in {name!r}.")
 
-        metadata = Metadata.from_file(toml_path)
+        metadata = Metadata.from_cargo(toml_path)
 
-        if len(metadata) > 1:
+        if len(metadata.packages) > 1:
             log.error("Attempting to process a .crate file which contains a cargo workspace.")
             log.error("This mode of operation is unusual and not supported by rust2rpm.")
             raise ValueError("Failed to process invalid .crate file (cargo workspace)")
 
-        metadata = metadata[0]
-        diffs = make_patches(name, version, patch, patch_foreign, toml_path, metadata.features)
+        package = metadata.packages[0]
+        features = package.get_feature_names()
+        diffs = make_patches(name, version, patch, patch_foreign, toml_path, features)
 
     if store_crate:
-        copy_target = os.path.join(os.getcwd(), f"{metadata.name}-{version}.crate")
-        if not os.path.samefile(crate_file_path, copy_target):
+        copy_target = os.path.join(os.getcwd(), f"{package.name}-{package.version}.crate")
+
+        if not (os.path.exists(copy_target) and os.path.samefile(crate_file_path, copy_target)):
             shutil.copy2(crate_file_path, copy_target)
 
     return name, diffs, metadata, doc_files, license_files

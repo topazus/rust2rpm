@@ -1,3 +1,3 @@
-* {{ date }} {{ packager|default("rust2rpm <opensuse-packaging@opensuse.org>") }}
-- Version {{ metadata.version }}
+* {{ date }} {{ packager }}
+- Version {{ rpm_version }}
 - Initial package

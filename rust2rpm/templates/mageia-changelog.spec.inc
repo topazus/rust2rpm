@@ -1,2 +1,2 @@
-* {{ date }} {{ packager|default("rust2rpm <nobody@mageia.org>") }} - {{ metadata.version }}-1
+* {{ date }} {{ packager }} - {{ rpm_version }}-1
 - Initial package

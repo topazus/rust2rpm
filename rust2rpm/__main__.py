@@ -3,12 +3,14 @@ import os
 import pathlib
 import sys
 
+from cargo2rpm.metadata import FeatureFlags
+
 from rust2rpm import log
 from rust2rpm.cli import get_parser
 from rust2rpm.crate import process_project
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
-from rust2rpm.generator import spec_file_render
+from rust2rpm.generator import spec_render_crate, spec_render_workspace
 from rust2rpm.licensing import dump_sdpx_to_fedora_map, translate_license
 from rust2rpm.utils import (
     detect_packager,
@@ -29,11 +31,11 @@ def main():
         return
 
     if args.translate_license:
-        license, comments = translate_license(args.target, args.crate)
+        license_str, comments = translate_license(args.target, args.crate)
         if comments:
             for comment in comments.split("\n"):
                 log.info(comment)
-        print(license)
+        print(license_str)
         return
 
     if args.crate is None:
@@ -42,32 +44,37 @@ def main():
             parser.error("crate/path argument missing and autodetection failed")
 
     try:
-        name, diffs, metadata, doc_files, license_files = process_project(
+        project, diffs, metadata, doc_files, license_files = process_project(
             args.crate, args.version, args.patch, args.patch_foreign, args.store_crate
         )
     except NoVersionsError:
         log.error(f"No versions are available for crate {args.crate!r}.")
         sys.exit(1)
 
-    pkg_name = package_name_suffixed(metadata.name, args.suffix)
+    if metadata.is_workspace():
+        base_name = project
+        rpm_name = project
+    else:
+        base_name = metadata.packages[0].name
+        rpm_name = package_name_suffixed(base_name, args.suffix)
 
     patch_files = (
-        f"{metadata.name}-fix-metadata-auto.diff" if diffs[0] else None,
-        f"{metadata.name}-fix-metadata.diff" if diffs[1] else None,
+        f"{base_name}-fix-metadata-auto.diff" if diffs[0] else None,
+        f"{base_name}-fix-metadata.diff" if diffs[1] else None,
     )
 
-    spec_file = pathlib.Path(f"{pkg_name}.spec")
+    spec_file = pathlib.Path(f"{rpm_name}.spec")
 
     if args.target in {"fedora"} and args.existence_check and not os.path.exists(spec_file):
         # No specfile, so this is probably a new package
-        if package_info := get_package_info(pkg_name):
+        if package_info := get_package_info(rpm_name):
             if args.suffix:
                 log.warn(
-                    f"Version {args.suffix}.* of the crate {metadata.name!r} is already "
+                    f"Version {args.suffix}.* of the crate {base_name!r} is already "
                     + f"packaged for Fedora: {package_info['full_url']}"
                 )
             else:
-                log.warn(f"Crate {metadata.name!r} is already packaged for Fedora: {package_info['full_url']}")
+                log.warn(f"Crate {base_name!r} is already packaged for Fedora: {package_info['full_url']}")
 
             log.info("Re-run with --no-existence-check to create a new spec file from scratch.")
             sys.exit(1)
@@ -109,19 +116,25 @@ def main():
             + 'in rust2rpm.conf but it was enabled with the "--all-features" CLI flag.'
         )
 
-    spec_contents = spec_file_render(
-        args=args,
-        pkg_name=pkg_name,
-        crate=name,
-        metadata=metadata,
-        patch_file_automatic=patch_files[0],
-        patch_file_manual=patch_files[1],
-        packager=packager,
-        doc_files=doc_files,
-        license_files=license_files,
-        distconf=conf[args.target],
-        all_features=conf_all_features or args.all_features,
-    )
+    if not metadata.is_workspace():
+        spec_contents = spec_render_crate(
+            target=args.target,
+            auto_changelog_entry=args.auto_changelog_entry,
+            rpmautospec=args.rpmautospec,
+            relative_license_paths=args.relative_license_paths,
+            dynamic_buildrequires=args.dynamic_buildrequires,
+            rpm_name=rpm_name,
+            metadata=metadata,
+            patch_file_automatic=patch_files[0],
+            patch_file_manual=patch_files[1],
+            packager=packager,
+            doc_files=doc_files,
+            license_files=license_files,
+            distconf=conf[args.target],
+            feature_flags=FeatureFlags(all_features=(conf_all_features or args.all_features)),
+        )
+    else:
+        spec_contents = spec_render_workspace(**dict())
 
     if args.stdout:
         print(f"# {spec_file}")

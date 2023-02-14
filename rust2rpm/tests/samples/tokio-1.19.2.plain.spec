@@ -3,20 +3,19 @@
 %global debug_package %{nil}
 
 %global crate tokio
-%global real_crate tokio-1.19.2
 
-Name:           rust-tokio-1.19.2
+Name:           rust-tokio
 Version:        1.19.2
 Release:        1%{?dist}
 Summary:        Event-driven, non-blocking I/O platform for writing asynchronous I/O backed applications
 
 License:        MIT
-URL:            https://crates.io/crates/tokio-1.19.2
+URL:            https://crates.io/crates/tokio
 Source:         %{crates_source}
 # Automatically generated patch to strip foreign dependencies
-Patch:          tokio-1.19.2-patch1.diff
+Patch:          tokio-patch1.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          tokio-1.19.2-patch2.diff
+Patch:          tokio-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
@@ -33,6 +32,7 @@ BuildRequires:  (crate(loom/futures) >= 0.5.2 with crate(loom/futures) < 0.6.0~)
 BuildRequires:  (crate(mio-aio/default) >= 0.6.0 with crate(mio-aio/default) < 0.7.0~)
 BuildRequires:  (crate(mio-aio/tokio) >= 0.6.0 with crate(mio-aio/tokio) < 0.7.0~)
 BuildRequires:  (crate(mockall/default) >= 0.11.1 with crate(mockall/default) < 0.12.0~)
+BuildRequires:  (crate(nix) >= 0.24.0 with crate(nix) < 0.25.0~)
 BuildRequires:  (crate(nix/fs) >= 0.24.0 with crate(nix/fs) < 0.25.0~)
 BuildRequires:  (crate(nix/socket) >= 0.24.0 with crate(nix/socket) < 0.25.0~)
 BuildRequires:  (crate(ntapi/default) >= 0.3.6 with crate(ntapi/default) < 0.4.0~)
@@ -46,8 +46,8 @@ BuildRequires:  (crate(wasm-bindgen-test/default) >= 0.3.0 with crate(wasm-bindg
 %endif
 
 %global _description %{expand:
-Event-driven, non-blocking I/O platform for writing asynchronous I/O backed
-applications.}
+An event-driven, non-blocking I/O platform for writing asynchronous I/O
+backed applications.}
 
 %description %{_description}
 
@@ -55,8 +55,8 @@ applications.}
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio) = 1.19.2
-Requires:       cargo
 Requires:       (crate(pin-project-lite/default) >= 0.2.0 with crate(pin-project-lite/default) < 0.3.0~)
+Requires:       cargo
 
 %description    devel %{_description}
 
@@ -89,8 +89,8 @@ use the "default" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/bytes) = 1.19.2
-Requires:       cargo
 Requires:       (crate(bytes/default) >= 1.0.0 with crate(bytes/default) < 2.0.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+bytes-devel %{_description}
@@ -179,8 +179,8 @@ use the "io-util" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/libc) = 1.19.2
-Requires:       cargo
 Requires:       (crate(libc/default) >= 0.2.42 with crate(libc/default) < 0.3.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+libc-devel %{_description}
@@ -211,8 +211,8 @@ use the "macros" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/memchr) = 1.19.2
-Requires:       cargo
 Requires:       (crate(memchr/default) >= 2.2.0 with crate(memchr/default) < 3.0.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+memchr-devel %{_description}
@@ -227,8 +227,8 @@ use the "memchr" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/mio) = 1.19.2
-Requires:       cargo
 Requires:       (crate(mio/default) >= 0.8.1 with crate(mio/default) < 0.9.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+mio-devel %{_description}
@@ -243,11 +243,11 @@ use the "mio" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/net) = 1.19.2
-Requires:       cargo
 Requires:       (crate(mio/net) >= 0.8.1 with crate(mio/net) < 0.9.0~)
 Requires:       (crate(mio/os-ext) >= 0.8.1 with crate(mio/os-ext) < 0.9.0~)
 Requires:       (crate(mio/os-poll) >= 0.8.1 with crate(mio/os-poll) < 0.9.0~)
 Requires:       (crate(winapi/namedpipeapi) >= 0.3.8 with crate(winapi/namedpipeapi) < 0.4.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 Requires:       crate(tokio/libc) = 1.19.2
 Requires:       crate(tokio/socket2) = 1.19.2
@@ -264,8 +264,8 @@ use the "net" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/num_cpus) = 1.19.2
-Requires:       cargo
 Requires:       (crate(num_cpus/default) >= 1.8.0 with crate(num_cpus/default) < 2.0.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+num_cpus-devel %{_description}
@@ -280,8 +280,8 @@ use the "num_cpus" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/once_cell) = 1.19.2
-Requires:       cargo
 Requires:       (crate(once_cell/default) >= 1.5.2 with crate(once_cell/default) < 2.0.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+once_cell-devel %{_description}
@@ -296,8 +296,8 @@ use the "once_cell" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/parking_lot) = 1.19.2
-Requires:       cargo
 Requires:       (crate(parking_lot/default) >= 0.12.0 with crate(parking_lot/default) < 0.13.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+parking_lot-devel %{_description}
@@ -312,11 +312,11 @@ use the "parking_lot" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/process) = 1.19.2
-Requires:       cargo
 Requires:       (crate(mio/net) >= 0.8.1 with crate(mio/net) < 0.9.0~)
 Requires:       (crate(mio/os-ext) >= 0.8.1 with crate(mio/os-ext) < 0.9.0~)
 Requires:       (crate(mio/os-poll) >= 0.8.1 with crate(mio/os-poll) < 0.9.0~)
 Requires:       (crate(winapi/threadpoollegacyapiset) >= 0.3.8 with crate(winapi/threadpoollegacyapiset) < 0.4.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 Requires:       crate(tokio/bytes) = 1.19.2
 Requires:       crate(tokio/libc) = 1.19.2
@@ -368,11 +368,11 @@ use the "rt-multi-thread" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/signal) = 1.19.2
-Requires:       cargo
 Requires:       (crate(mio/net) >= 0.8.1 with crate(mio/net) < 0.9.0~)
 Requires:       (crate(mio/os-ext) >= 0.8.1 with crate(mio/os-ext) < 0.9.0~)
 Requires:       (crate(mio/os-poll) >= 0.8.1 with crate(mio/os-poll) < 0.9.0~)
 Requires:       (crate(winapi/consoleapi) >= 0.3.8 with crate(winapi/consoleapi) < 0.4.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 Requires:       crate(tokio/libc) = 1.19.2
 Requires:       crate(tokio/once_cell) = 1.19.2
@@ -390,8 +390,8 @@ use the "signal" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/signal-hook-registry) = 1.19.2
-Requires:       cargo
 Requires:       (crate(signal-hook-registry/default) >= 1.1.1 with crate(signal-hook-registry/default) < 2.0.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+signal-hook-registry-devel %{_description}
@@ -406,9 +406,9 @@ use the "signal-hook-registry" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/socket2) = 1.19.2
-Requires:       cargo
 Requires:       (crate(socket2/all) >= 0.4.4 with crate(socket2/all) < 0.5.0~)
 Requires:       (crate(socket2/default) >= 0.4.4 with crate(socket2/default) < 0.5.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+socket2-devel %{_description}
@@ -486,8 +486,8 @@ use the "time" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/tokio-macros) = 1.19.2
-Requires:       cargo
 Requires:       (crate(tokio-macros/default) >= 1.7.0 with crate(tokio-macros/default) < 2.0.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+tokio-macros-devel %{_description}
@@ -502,8 +502,9 @@ use the "tokio-macros" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/tracing) = 1.19.2
-Requires:       cargo
+Requires:       (crate(tracing) >= 0.1.25 with crate(tracing) < 0.2.0~)
 Requires:       (crate(tracing/std) >= 0.1.25 with crate(tracing/std) < 0.2.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+tracing-devel %{_description}
@@ -518,13 +519,14 @@ use the "tracing" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/winapi) = 1.19.2
-Requires:       cargo
+Requires:       (crate(winapi) >= 0.3.8 with crate(winapi) < 0.4.0~)
 Requires:       (crate(winapi/handleapi) >= 0.3.8 with crate(winapi/handleapi) < 0.4.0~)
 Requires:       (crate(winapi/mswsock) >= 0.3.8 with crate(winapi/mswsock) < 0.4.0~)
 Requires:       (crate(winapi/std) >= 0.3.8 with crate(winapi/std) < 0.4.0~)
 Requires:       (crate(winapi/winsock2) >= 0.3.8 with crate(winapi/winsock2) < 0.4.0~)
 Requires:       (crate(winapi/ws2ipdef) >= 0.3.8 with crate(winapi/ws2ipdef) < 0.4.0~)
 Requires:       (crate(winapi/ws2tcpip) >= 0.3.8 with crate(winapi/ws2tcpip) < 0.4.0~)
+Requires:       cargo
 Requires:       crate(tokio) = 1.19.2
 
 %description -n %{name}+winapi-devel %{_description}
@@ -536,7 +538,7 @@ use the "winapi" feature of the "%{crate}" crate.
 %ghost %{crate_instdir}/Cargo.toml
 
 %prep
-%autosetup -n %{real_crate}-%{version_no_tilde} -p1
+%autosetup -n %{crate}-%{version_no_tilde} -p1
 %cargo_prep
 
 %build

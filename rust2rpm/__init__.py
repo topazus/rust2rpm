@@ -1,13 +1,14 @@
-import os
-
 from rust2rpm import licensing
 
-__version__ = "23"
-
-if CARGO := os.environ.get("CARGO"):
-    pass
-else:
-    CARGO = "cargo"
+# Versioning policy:
+#
+# - Increment major version if rendered spec files have changed
+#   (for example, because of changes to the template).
+# - Increment only the minor version if spec file rendering is unchanged since
+#   the release of the last major version.
+#
+# Only the major version is included in the header of generated spec files.
+__version__ = "24.0-pre"
 
 TARGET_ARCHES = [
     "x86_64",

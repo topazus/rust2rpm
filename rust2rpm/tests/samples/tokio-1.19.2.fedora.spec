@@ -3,49 +3,25 @@
 %global debug_package %{nil}
 
 %global crate tokio
-%global real_crate tokio-1.19.2
 
-Name:           rust-tokio-1.19.2
+Name:           rust-tokio
 Version:        1.19.2
 Release:        %autorelease
 Summary:        Event-driven, non-blocking I/O platform for writing asynchronous I/O backed applications
 
 License:        MIT
-URL:            https://crates.io/crates/tokio-1.19.2
+URL:            https://crates.io/crates/tokio
 Source:         %{crates_source}
 # Automatically generated patch to strip foreign dependencies
-Patch:          tokio-1.19.2-patch1.diff
+Patch:          tokio-patch1.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          tokio-1.19.2-patch2.diff
+Patch:          tokio-patch2.diff
 
 BuildRequires:  rust-packaging >= 21
-BuildRequires:  (crate(pin-project-lite/default) >= 0.2.0 with crate(pin-project-lite/default) < 0.3.0~)
-%if %{with check}
-BuildRequires:  (crate(async-stream/default) >= 0.3.0 with crate(async-stream/default) < 0.4.0~)
-BuildRequires:  (crate(futures/async-await) >= 0.3.0 with crate(futures/async-await) < 0.4.0~)
-BuildRequires:  (crate(futures/default) >= 0.3.0 with crate(futures/default) < 0.4.0~)
-BuildRequires:  (crate(libc/default) >= 0.2.42 with crate(libc/default) < 0.3.0~)
-BuildRequires:  (crate(loom/checkpoint) >= 0.5.2 with crate(loom/checkpoint) < 0.6.0~)
-BuildRequires:  (crate(loom/default) >= 0.5.2 with crate(loom/default) < 0.6.0~)
-BuildRequires:  (crate(loom/futures) >= 0.5.2 with crate(loom/futures) < 0.6.0~)
-BuildRequires:  (crate(mio-aio/default) >= 0.6.0 with crate(mio-aio/default) < 0.7.0~)
-BuildRequires:  (crate(mio-aio/tokio) >= 0.6.0 with crate(mio-aio/tokio) < 0.7.0~)
-BuildRequires:  (crate(mockall/default) >= 0.11.1 with crate(mockall/default) < 0.12.0~)
-BuildRequires:  (crate(nix/fs) >= 0.24.0 with crate(nix/fs) < 0.25.0~)
-BuildRequires:  (crate(nix/socket) >= 0.24.0 with crate(nix/socket) < 0.25.0~)
-BuildRequires:  (crate(ntapi/default) >= 0.3.6 with crate(ntapi/default) < 0.4.0~)
-BuildRequires:  (crate(proptest/default) >= 1.0.0 with crate(proptest/default) < 2.0.0~)
-BuildRequires:  (crate(rand/default) >= 0.8.0 with crate(rand/default) < 0.9.0~)
-BuildRequires:  (crate(socket2/default) >= 0.4.0 with crate(socket2/default) < 0.5.0~)
-BuildRequires:  (crate(tempfile/default) >= 3.1.0 with crate(tempfile/default) < 4.0.0~)
-BuildRequires:  (crate(tokio-stream/default) >= 0.1.0 with crate(tokio-stream/default) < 0.2.0~)
-BuildRequires:  (crate(tokio-test/default) >= 0.4.0 with crate(tokio-test/default) < 0.5.0~)
-BuildRequires:  (crate(wasm-bindgen-test/default) >= 0.3.0 with crate(wasm-bindgen-test/default) < 0.4.0~)
-%endif
 
 %global _description %{expand:
-Event-driven, non-blocking I/O platform for writing asynchronous I/O backed
-applications.}
+An event-driven, non-blocking I/O platform for writing asynchronous I/O
+backed applications.}
 
 %description %{_description}
 
@@ -390,8 +366,11 @@ use the "winapi" feature of the "%{crate}" crate.
 %ghost %{crate_instdir}/Cargo.toml
 
 %prep
-%autosetup -n %{real_crate}-%{version_no_tilde} -p1
+%autosetup -n %{crate}-%{version_no_tilde} -p1
 %cargo_prep
+
+%generate_buildrequires
+%cargo_generate_buildrequires
 
 %build
 %cargo_build

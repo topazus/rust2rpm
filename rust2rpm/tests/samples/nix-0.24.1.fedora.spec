@@ -3,37 +3,21 @@
 %global debug_package %{nil}
 
 %global crate nix
-%global real_crate nix-0.24.1
 
-Name:           rust-nix-0.24.1
+Name:           rust-nix
 Version:        0.24.1
 Release:        %autorelease
 Summary:        Rust friendly bindings to *nix APIs
 
 License:        MIT
-URL:            https://crates.io/crates/nix-0.24.1
+URL:            https://crates.io/crates/nix
 Source:         %{crates_source}
 # Automatically generated patch to strip foreign dependencies
-Patch:          nix-0.24.1-patch1.diff
+Patch:          nix-patch1.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          nix-0.24.1-patch2.diff
+Patch:          nix-patch2.diff
 
 BuildRequires:  rust-packaging >= 21
-BuildRequires:  (crate(bitflags/default) >= 1.1.0 with crate(bitflags/default) < 2.0.0~)
-BuildRequires:  (crate(cfg-if/default) >= 1.0.0 with crate(cfg-if/default) < 2.0.0~)
-BuildRequires:  (crate(libc/default) >= 0.2.121 with crate(libc/default) < 0.3.0~)
-BuildRequires:  (crate(libc/extra_traits) >= 0.2.121 with crate(libc/extra_traits) < 0.3.0~)
-BuildRequires:  (crate(memoffset/default) >= 0.6.3 with crate(memoffset/default) < 0.7.0~)
-%if %{with check}
-BuildRequires:  (crate(assert-impl/default) >= 0.1.0 with crate(assert-impl/default) < 0.2.0~)
-BuildRequires:  (crate(caps/default) >= 0.5.1 with crate(caps/default) < 0.6.0~)
-BuildRequires:  (crate(lazy_static/default) >= 1.2.0 with crate(lazy_static/default) < 2.0.0~)
-BuildRequires:  (crate(parking_lot/default) >= 0.11.2 with crate(parking_lot/default) < 0.12.0~)
-BuildRequires:  (crate(rand/default) >= 0.8.0 with crate(rand/default) < 0.9.0~)
-BuildRequires:  (crate(semver/default) >= 1.0.0 with crate(semver/default) < 2.0.0~)
-BuildRequires:  (crate(sysctl/default) >= 0.1.0 with crate(sysctl/default) < 0.2.0~)
-BuildRequires:  (crate(tempfile/default) >= 3.2.0 with crate(tempfile/default) < 4.0.0~)
-%endif
 
 %global _description %{expand:
 Rust friendly bindings to *nix APIs.}
@@ -465,8 +449,11 @@ use the "zerocopy" feature of the "%{crate}" crate.
 %ghost %{crate_instdir}/Cargo.toml
 
 %prep
-%autosetup -n %{real_crate}-%{version_no_tilde} -p1
+%autosetup -n %{crate}-%{version_no_tilde} -p1
 %cargo_prep
+
+%generate_buildrequires
+%cargo_generate_buildrequires
 
 %build
 %cargo_build

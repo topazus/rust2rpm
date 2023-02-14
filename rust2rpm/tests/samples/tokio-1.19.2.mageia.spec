@@ -3,21 +3,20 @@
 %global debug_package %{nil}
 
 %global crate tokio
-%global real_crate tokio-1.19.2
 
-Name:           rust-tokio-1.19.2
+Name:           rust-tokio
 Version:        1.19.2
 Release:        %mkrel 1
 Summary:        Event-driven, non-blocking I/O platform for writing asynchronous I/O backed applications
 Group:          Development/Rust
 
 License:        MIT
-URL:            https://crates.io/crates/tokio-1.19.2
+URL:            https://crates.io/crates/tokio
 Source:         %{crates_source}
 # Automatically generated patch to strip foreign dependencies
-Patch:          tokio-1.19.2-patch1.diff
+Patch:          tokio-patch1.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          tokio-1.19.2-patch2.diff
+Patch:          tokio-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
@@ -34,6 +33,7 @@ BuildRequires:  (crate(loom/futures) >= 0.5.2 with crate(loom/futures) < 0.6.0~)
 BuildRequires:  (crate(mio-aio/default) >= 0.6.0 with crate(mio-aio/default) < 0.7.0~)
 BuildRequires:  (crate(mio-aio/tokio) >= 0.6.0 with crate(mio-aio/tokio) < 0.7.0~)
 BuildRequires:  (crate(mockall/default) >= 0.11.1 with crate(mockall/default) < 0.12.0~)
+BuildRequires:  (crate(nix) >= 0.24.0 with crate(nix) < 0.25.0~)
 BuildRequires:  (crate(nix/fs) >= 0.24.0 with crate(nix/fs) < 0.25.0~)
 BuildRequires:  (crate(nix/socket) >= 0.24.0 with crate(nix/socket) < 0.25.0~)
 BuildRequires:  (crate(ntapi/default) >= 0.3.6 with crate(ntapi/default) < 0.4.0~)
@@ -47,8 +47,8 @@ BuildRequires:  (crate(wasm-bindgen-test/default) >= 0.3.0 with crate(wasm-bindg
 %endif
 
 %global _description %{expand:
-Event-driven, non-blocking I/O platform for writing asynchronous I/O backed
-applications.}
+An event-driven, non-blocking I/O platform for writing asynchronous I/O
+backed applications.}
 
 %description %{_description}
 
@@ -421,7 +421,7 @@ use the "winapi" feature of the "%{crate}" crate.
 %ghost %{crate_instdir}/Cargo.toml
 
 %prep
-%autosetup -n %{real_crate}-%{version_no_tilde} -p1
+%autosetup -n %{crate}-%{version_no_tilde} -p1
 %cargo_prep
 
 %build

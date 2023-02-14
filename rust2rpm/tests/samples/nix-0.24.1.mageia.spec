@@ -3,21 +3,20 @@
 %global debug_package %{nil}
 
 %global crate nix
-%global real_crate nix-0.24.1
 
-Name:           rust-nix-0.24.1
+Name:           rust-nix
 Version:        0.24.1
 Release:        %mkrel 1
 Summary:        Rust friendly bindings to *nix APIs
 Group:          Development/Rust
 
 License:        MIT
-URL:            https://crates.io/crates/nix-0.24.1
+URL:            https://crates.io/crates/nix
 Source:         %{crates_source}
 # Automatically generated patch to strip foreign dependencies
-Patch:          nix-0.24.1-patch1.diff
+Patch:          nix-patch1.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          nix-0.24.1-patch2.diff
+Patch:          nix-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
@@ -503,7 +502,7 @@ use the "zerocopy" feature of the "%{crate}" crate.
 %ghost %{crate_instdir}/Cargo.toml
 
 %prep
-%autosetup -n %{real_crate}-%{version_no_tilde} -p1
+%autosetup -n %{crate}-%{version_no_tilde} -p1
 %cargo_prep
 
 %build

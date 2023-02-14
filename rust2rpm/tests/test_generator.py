@@ -4,11 +4,11 @@ from pathlib import Path
 import re
 import time
 
+from cargo2rpm.metadata import Metadata, FeatureFlags
 import pytest
 
 from rust2rpm.cli import get_parser
-from rust2rpm.core.metadata import Metadata as OldMetadata
-from rust2rpm.generator import to_list, spec_file_render
+from rust2rpm.generator import to_list, spec_render_crate
 from rust2rpm.patching import drop_foreign_dependencies
 from rust2rpm.utils import package_name_suffixed
 
@@ -31,30 +31,25 @@ def test_to_list():
 FIXED_DATE = time.gmtime(12345)
 
 
-@pytest.mark.parametrize("filename", ["cxx-build-1.0.71.toml", "nix-0.24.1.toml", "tokio-1.19.2.toml"])
+@pytest.mark.parametrize("filename", ["cxx-build-1.0.71.json", "nix-0.24.1.json", "tokio-1.19.2.json"])
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
 def test_spec_file_render(filename: str, target: str, tmp_path: Path):
-    crate = filename.removesuffix(".toml")
+    crate_name_version = filename.removesuffix(".json")
+    crate = crate_name_version.rsplit("-", 1)[0]
 
     args = get_parser().parse_args(["foobar", f"--target={target}", "-a" if target == "fedora" else "--no-rpmautospec"])
-    pkg_name = package_name_suffixed(crate, args.suffix)
+    rpm_name = package_name_suffixed(crate, args.suffix)
 
     real_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
-    fake_path = tmp_path.joinpath("Cargo.toml")
+    metadata = Metadata.from_json(real_path.read_text())
 
-    with open(real_path) as file, open(fake_path, "w") as fake:
-        print("Copying", real_path, "to", fake_path)
-        fake.write(file.read())
-
-    (tmp_path / "src").mkdir()
-    (tmp_path / "src" / "lib.rs").write_text("")
-
-    metadata = OldMetadata.from_file(fake_path)[0]
-
-    rendered = spec_file_render(
-        args=args,
-        pkg_name=pkg_name,
-        crate=crate,
+    rendered = spec_render_crate(
+        target=target,
+        auto_changelog_entry=True,
+        rpmautospec=target == "fedora",
+        relative_license_paths=False,
+        dynamic_buildrequires=target == "fedora",
+        rpm_name=rpm_name,
         metadata=metadata,
         patch_file_automatic=f"{crate}-patch1.diff",
         patch_file_manual=f"{crate}-patch2.diff",
@@ -62,7 +57,7 @@ def test_spec_file_render(filename: str, target: str, tmp_path: Path):
         doc_files=["DOC1", "DOC2"],
         license_files=["LIC1", "LIC2"],
         distconf={},
-        all_features=False,
+        feature_flags=FeatureFlags(),
         date=FIXED_DATE,
     )
 
@@ -70,11 +65,11 @@ def test_spec_file_render(filename: str, target: str, tmp_path: Path):
 
     if os.getenv("UPDATE_FIXTURES") == "1":
         # helper mode to create test data
-        path = resources.files("rust2rpm.tests.samples").joinpath(f"{crate}.{target}.spec")
+        path = resources.files("rust2rpm.tests.samples").joinpath(f"{crate_name_version}.{target}.spec")
         path.write_text(rendered)
 
     else:
-        expected = resources.files("rust2rpm.tests.samples").joinpath(f"{crate}.{target}.spec").read_text()
+        expected = resources.files("rust2rpm.tests.samples").joinpath(f"{crate_name_version}.{target}.spec").read_text()
         assert rendered == expected
 
 

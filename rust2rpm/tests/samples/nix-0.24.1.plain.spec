@@ -3,20 +3,19 @@
 %global debug_package %{nil}
 
 %global crate nix
-%global real_crate nix-0.24.1
 
-Name:           rust-nix-0.24.1
+Name:           rust-nix
 Version:        0.24.1
 Release:        1%{?dist}
 Summary:        Rust friendly bindings to *nix APIs
 
 License:        MIT
-URL:            https://crates.io/crates/nix-0.24.1
+URL:            https://crates.io/crates/nix
 Source:         %{crates_source}
 # Automatically generated patch to strip foreign dependencies
-Patch:          nix-0.24.1-patch1.diff
+Patch:          nix-patch1.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          nix-0.24.1-patch2.diff
+Patch:          nix-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
@@ -46,11 +45,11 @@ Rust friendly bindings to *nix APIs.}
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(nix) = 0.24.1
-Requires:       cargo
 Requires:       (crate(bitflags/default) >= 1.1.0 with crate(bitflags/default) < 2.0.0~)
 Requires:       (crate(cfg-if/default) >= 1.0.0 with crate(cfg-if/default) < 2.0.0~)
 Requires:       (crate(libc/default) >= 0.2.121 with crate(libc/default) < 0.3.0~)
 Requires:       (crate(libc/extra_traits) >= 0.2.121 with crate(libc/extra_traits) < 0.3.0~)
+Requires:       cargo
 
 %description    devel %{_description}
 
@@ -281,8 +280,8 @@ use the "kmod" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(nix/memoffset) = 0.24.1
-Requires:       cargo
 Requires:       (crate(memoffset/default) >= 0.6.3 with crate(memoffset/default) < 0.7.0~)
+Requires:       cargo
 Requires:       crate(nix) = 0.24.1
 
 %description -n %{name}+memoffset-devel %{_description}
@@ -620,7 +619,7 @@ use the "zerocopy" feature of the "%{crate}" crate.
 %ghost %{crate_instdir}/Cargo.toml
 
 %prep
-%autosetup -n %{real_crate}-%{version_no_tilde} -p1
+%autosetup -n %{crate}-%{version_no_tilde} -p1
 %cargo_prep
 
 %build
