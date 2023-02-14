@@ -47,8 +47,8 @@ def template_args_fedora(date: Optional[time.struct_time], packager: Optional[st
     else:
         kwargs["rpm_release"] = "1%{?dist}"
 
-    kwargs["date"] = time.strftime(*(["%a %b %d %Y"] + ([date] if date else [])))
-    kwargs["packager"] = packager or "rust2rpm <nobody@fedoraproject.org>"
+    kwargs["rpm_changelog_date"] = time.strftime(*(["%a %b %d %Y"] + ([date] if date else [])))
+    kwargs["rpm_changelog_packager"] = packager or "rust2rpm <nobody@fedoraproject.org>"
 
     return kwargs
 
@@ -63,8 +63,8 @@ def template_args_mageia(date: Optional[time.struct_time], packager: Optional[st
     kwargs["rpm_release"] = "%mkrel 1"
     kwargs["rpm_group"] = "Development/Rust"
 
-    kwargs["date"] = time.strftime(*(["%a %b %d %Y"] + ([date] if date else [])))
-    kwargs["packager"] = packager or "rust2rpm <nobody@mageia.org>"
+    kwargs["rpm_changelog_date"] = time.strftime(*(["%a %b %d %Y"] + ([date] if date else [])))
+    kwargs["rpm_changelog_packager"] = packager or "rust2rpm <nobody@mageia.org>"
 
     return kwargs
 
@@ -80,8 +80,8 @@ def template_args_opensuse(date: Optional[time.struct_time], packager: Optional[
     kwargs["rpm_release"] = "0"
     kwargs["rpm_group"] = "Development/Libraries/Rust"
 
-    kwargs["date"] = time.strftime(*(["%a %b %d %T %Z %Y"] + ([date] if date else [])))
-    kwargs["packager"] = packager or "rust2rpm <opensuse-packaging@opensuse.org>"
+    kwargs["rpm_changelog_date"] = time.strftime(*(["%a %b %d %T %Z %Y"] + ([date] if date else [])))
+    kwargs["rpm_changelog_packager"] = packager or "rust2rpm <opensuse-packaging@opensuse.org>"
 
     return kwargs
 
@@ -95,8 +95,8 @@ def template_args_plain(date: Optional[time.struct_time], packager: Optional[str
 
     kwargs["rpm_release"] = "1%{?dist}"
 
-    kwargs["date"] = time.strftime(*(["%a %b %d %Y"] + ([date] if date else [])))
-    kwargs["packager"] = packager or "rust2rpm <packager@example.com>"
+    kwargs["rpm_changelog_date"] = time.strftime(*(["%a %b %d %Y"] + ([date] if date else [])))
+    kwargs["rpm_changelog_packager"] = packager or "rust2rpm <packager@example.com>"
 
     return kwargs
 

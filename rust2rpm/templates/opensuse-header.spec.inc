@@ -1,7 +1,7 @@
 #
-# spec file for package rust-{{ crate_name }}
+# spec file for package {{ rpm_name }}
 #
-# Copyright (c) {{ spec_copyright_year }} {{ packager|default("SUSE LINUX GmbH, Nuernberg, Germany") }}.
+# Copyright (c) {{ spec_copyright_year }} {{ rpm_changelog_packager|default("SUSE LINUX GmbH, Nuernberg, Germany") }}.
 #
 # All modifications and additions to the file contributed by third parties
 # remain the property of their copyright owners, unless otherwise agreed
