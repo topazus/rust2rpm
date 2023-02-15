@@ -13,7 +13,7 @@ import jinja2
 
 from rust2rpm import __version__, log
 from rust2rpm.licensing import translate_license
-from rust2rpm.metadata import guess_main_package, package_uses_rust_1_60_feature_syntax
+from rust2rpm.metadata import guess_main_package, package_uses_rust_1_60_feature_syntax, metadata_is_cdylib
 
 
 def to_list(s):
@@ -126,6 +126,7 @@ def spec_render_crate(
 
     is_bin = metadata.is_bin()
     is_lib = metadata.is_lib()
+    is_cdylib = metadata_is_cdylib(metadata)
 
     package = metadata.packages[0]
     description = package.get_description()
@@ -210,7 +211,7 @@ def spec_render_crate(
         "rpm_license_files": license_files,
         "rpm_doc_files": doc_files,
         # Parameters that control generation of subpackages
-        "rpm_binary_package": is_bin,
+        "rpm_binary_package": is_bin or is_cdylib,
         "rpm_binary_names": binaries if is_bin else [],
         "rpm_library_package": is_lib,
         "crate_features": features,

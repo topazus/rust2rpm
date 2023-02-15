@@ -86,7 +86,11 @@ echo {{ "%r" | format(req) }}
 %cargo_build{{ cargo_args }}
 
 %install
+{% if binaries|length == 0 %}
 %cargo_install{{ cargo_args }}
+{% else %}
+# FIXME
+{% endif %}
 
 %if %{with check}
 %check

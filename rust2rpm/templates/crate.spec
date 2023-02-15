@@ -191,7 +191,11 @@ echo {{ "%r" | format(req) }}
 %cargo_build{{ cargo_args }}
 
 %install
+{% if not (not rpm_library_package and rpm_binary_package and binaries|length == 0) %}
 %cargo_install{{ cargo_args }}
+{% else %}
+# FIXME
+{% endif %}
 
 %if %{with check}
 %check
