@@ -175,6 +175,9 @@ def process_project_local(
         features = package.get_feature_names()
         diffs = make_patches(name, package.version, patch, patch_foreign, toml_path, features)
 
+        # ensure metadata is up-to-date with changes from patches
+        metadata = Metadata.from_cargo(toml_path)
+
     return name, diffs, metadata, doc_files, license_files
 
 
@@ -221,6 +224,9 @@ def process_project(
         package = metadata.packages[0]
         features = package.get_feature_names()
         diffs = make_patches(name, version, patch, patch_foreign, toml_path, features)
+
+        # ensure metadata is up-to-date with changes from patches
+        metadata = Metadata.from_cargo(toml_path)
 
     if store_crate:
         copy_target = os.path.join(os.getcwd(), f"{package.name}-{package.version}.crate")
