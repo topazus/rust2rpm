@@ -11,7 +11,7 @@ import requests
 from rust2rpm import log
 
 
-DEFAULT_EDITOR = "vi"
+DEFAULT_EDITOR = "nano"
 
 
 @contextlib.contextmanager
