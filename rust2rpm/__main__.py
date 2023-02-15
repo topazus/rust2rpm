@@ -115,22 +115,33 @@ def main():
 
     if not metadata.is_workspace():
         spec_contents = spec_render_crate(
-            target=args.target,
-            auto_changelog_entry=args.auto_changelog_entry,
-            rpmautospec=args.rpmautospec,
-            relative_license_paths=args.relative_license_paths,
-            rpm_name=rpm_name,
             metadata=metadata,
+            target=args.target,
+            rpm_name=rpm_name,
             patch_file_automatic=patch_files[0],
             patch_file_manual=patch_files[1],
-            packager=packager,
-            doc_files=doc_files,
             license_files=license_files,
+            doc_files=doc_files,
             distconf=conf[args.target],
             feature_flags=FeatureFlags(all_features=(conf_all_features or args.all_features)),
+            relative_license_paths=args.relative_license_paths,
+            rpmautospec=args.rpmautospec,
+            auto_changelog_entry=args.auto_changelog_entry,
+            packager=packager,
         )
     else:
-        spec_contents = spec_render_workspace(**dict())
+        spec_contents = spec_render_workspace(
+            metadata=metadata,
+            target=args.target,
+            rpm_name=rpm_name,
+            license_files=license_files,
+            doc_files=doc_files,
+            distconf=conf[args.target],
+            feature_flags=FeatureFlags(all_features=(conf_all_features or args.all_features)),
+            rpmautospec=args.rpmautospec,
+            auto_changelog_entry=args.auto_changelog_entry,
+            packager=packager,
+        )
 
     if args.stdout:
         print(f"# {spec_file}")

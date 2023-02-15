@@ -103,20 +103,20 @@ def template_args_plain(date: Optional[time.struct_time], packager: Optional[str
 
 def spec_render_crate(
     *,
-    target: str,
-    auto_changelog_entry: bool,
-    rpmautospec: bool,
-    relative_license_paths: bool,
-    rpm_name: str,
     metadata: Metadata,
+    target: str,
+    rpm_name: str,
     patch_file_automatic: Optional[str],
     patch_file_manual: Optional[str],
-    packager: str,
-    doc_files: list[str],
     license_files: list[str],
+    doc_files: list[str],
     distconf,
     feature_flags: FeatureFlags,
+    relative_license_paths: bool,
+    rpmautospec: bool,
+    auto_changelog_entry: bool,
     date: Optional[time.struct_time] = None,
+    packager: str,
 ):
     template = spec_file_template("crate.spec")
 
@@ -183,11 +183,11 @@ def spec_render_crate(
         cargo_args = ""
 
     if license_str := metadata.packages[0].license:
-        license_tag, license_comments = translate_license(target, license_str)
+        rpm_license, rpm_license_comments = translate_license(target, license_str)
     else:
         log.warn("No license information in crate metadata.")
-        license_tag = None
-        license_comments = "FIXME: No license information in crate metadata."
+        rpm_license = None
+        rpm_license_comments = "FIXME: No license information in crate metadata."
 
     template_args_common = {
         # Parameters specific to rust2rpm
@@ -199,8 +199,8 @@ def spec_render_crate(
         "rpm_version": Version.parse(package.version).to_rpm(),
         "rpm_summary": summary,
         "rpm_description": description,
-        "rpm_license": license_tag,
-        "rpm_license_comments": license_comments,
+        "rpm_license": rpm_license,
+        "rpm_license_comments": rpm_license_comments,
         "rpm_patch_file_automatic": patch_file_automatic,
         "rpm_patch_file_manual": patch_file_manual,
         "rpm_buildrequires": rpm_buildrequires,
@@ -243,7 +243,6 @@ def spec_render_crate(
             raise ValueError(f"Unknown target {target!r} (this should never happen)")
 
     spec_contents = template.render(
-        metadata=metadata,
         **template_args_common,
         **template_args_target,
     )
@@ -256,72 +255,102 @@ def spec_render_crate(
 
 def spec_render_workspace(
     *,
-    version: str,
-    target: str,
-    auto_changelog_entry: bool,
-    rpmautospec: bool,
-    relative_license_paths: bool,
-    dynamic_buildrequires: bool,
-    rpm_name: str,
-    project: str,
     metadata: Metadata,
-    packager: str,
-    doc_files: list[str],
+    target: str,
+    rpm_name: str,
     license_files: list[str],
+    doc_files: list[str],
     distconf,
-    all_features: bool,
+    feature_flags: FeatureFlags,
+    rpmautospec: bool,
+    auto_changelog_entry: bool,
     date: Optional[time.struct_time] = None,
+    packager: str,
 ) -> str:
     template = spec_file_template("workspace.spec")
 
-    # sort binaries by name for consistent ordering
+    # enforce consistent ordering of binaries
     binaries = [*metadata.get_binaries()]
     binaries.sort()
 
-    generator_version = __version__.split(".")[0]
-    description = guess_main_package(metadata).get_description()
-    summary = guess_main_package(metadata).get_summary()
+    main_package = guess_main_package(metadata)
+    rpm_version = Version.parse(main_package.version).to_rpm()
+    rpm_description = main_package.get_description()
+    rpm_summary = main_package.get_summary()
 
-    template_args_commmon = {
-        "rust2rpm_version": generator_version,
-        "target": target,
-        "project": project,
-        "include_devel": False,
-        "auto_changelog_entry": auto_changelog_entry,
-        "rpmautospec": rpmautospec,
-        "relative_license_paths": relative_license_paths,
-        "generate_buildrequires": dynamic_buildrequires,
-        "doc_files": doc_files,
-        "license_files": license_files,
-        "distconf": distconf,
-        "all_features": all_features,
-        "features": [],
-        # new below
-        "rpm_name": rpm_name,
-        "rpm_version": Version.parse(version).to_rpm(),
-        "rpm_summary": summary,
-        "rpm_description": description,
-    }
+    generator_version = __version__.split(".")[0]
+
+    buildrequires = rpm.workspace_buildrequires(metadata, feature_flags, False)
+    test_requires = set.difference(
+        rpm.workspace_buildrequires(metadata, feature_flags, True),
+        rpm.workspace_buildrequires(metadata, feature_flags, False),
+    )
+
+    rpm_buildrequires = list(sorted(buildrequires))
+    rpm_test_requires = list(sorted(test_requires))
+
+    conf_buildrequires = to_list(distconf.get("buildrequires"))
+    conf_buildrequires.sort()
+
+    conf_test_requires = to_list(distconf.get("testrequires"))
+    conf_test_requires.sort()
+
+    conf_bin_requires = to_list(distconf.get("bin.requires"))
+    conf_bin_requires.sort()
+
+    if any(package_uses_rust_1_60_feature_syntax(package.features) for package in metadata.packages):
+        rust_packaging_dep = "cargo-rpm-macros >= 24"
+    else:
+        rust_packaging_dep = "rust-packaging >= 21"
+
+    # TODO: allow passing through more feature flags than just "--all-features"
+    if feature_flags.all_features:
+        cargo_args = " -a"
+    else:
+        cargo_args = ""
 
     license_strs = {package.license for package in metadata.packages}
-
     if len(license_strs) == 1:
-        license_tag, comments = translate_license(target, list(license_strs)[0])
-        template_args_commmon["rpm_license"] = license_tag
-        template_args_commmon["rpm_license_comments"] = comments
-
+        rpm_license_tag, rpm_license_comments = translate_license(target, list(license_strs)[0])
     else:
         is_composite = (
             lambda x: (" " in x and " WITH " not in x and "(" not in x and ")" not in x) or "(" in x or ")" in x
         )
         license_strs = [
-            license_str if not is_composite(license_str) else f"({license_str})" for license_str in license_strs
+            license_str if not is_composite(license_str) else f"({license_str})"
+            for license_str in license_strs
+            if license_str is not None
         ]
         license_strs.sort()
         license_str = " AND ".join(license_strs)
-        license_tag, comments = translate_license(target, license_str)
-        template_args_commmon["rpm_license"] = license_tag
-        template_args_commmon["rpm_license_comments"] = comments
+        rpm_license_tag, rpm_license_comments = translate_license(target, license_str)
+
+    template_args_common = {
+        # Parameters specific to rust2rpm
+        "rust2rpm_version": generator_version,
+        "rust2rpm_target": target,
+        "rust_packaging_dep": rust_packaging_dep,
+        # Parameters for RPM package metadata
+        "rpm_name": rpm_name,
+        "rpm_version": rpm_version,
+        "rpm_summary": rpm_summary,
+        "rpm_description": rpm_description,
+        "rpm_license": rpm_license_tag,
+        "rpm_license_comments": rpm_license_comments,
+        "rpm_buildrequires": rpm_buildrequires,
+        "rpm_test_requires": rpm_test_requires,
+        "rpm_license_files": license_files,
+        "rpm_doc_files": doc_files,
+        "rpm_binary_names": binaries,
+        # Parameters derived from rust2rpm.conf
+        "conf_buildrequires": conf_buildrequires,
+        "conf_test_requires": conf_test_requires,
+        "conf_bin_requires": conf_bin_requires,
+        # Parameters derived from command-line flags
+        "cargo_args": cargo_args,
+        "use_rpmautospec": rpmautospec,
+        "make_changelog_entry": auto_changelog_entry,
+    }
 
     match target:
         case "fedora":
@@ -336,10 +365,7 @@ def spec_render_workspace(
             raise ValueError(f"Unknown target {target!r} (this should never happen)")
 
     spec_contents = template.render(
-        metadata=metadata,
-        patch_file_manual=None,
-        patch_file_automatic=None,
-        **template_args_commmon,
+        **template_args_common,
         **template_args_target,
     )
 

@@ -59,7 +59,7 @@
 
 | parameter name               | type   | value                                                                            |
 | ---------------------------- | ------ | -------------------------------------------------------------------------------- |
-| `cargo_flags`                | `str`  | flags that are added to all `%cargo_foo` macro calls                             |
+| `cargo_args`                 | `str`  | flags that are added to all `%cargo_foo` macro calls                             |
 | `use_relative_license_paths` | `bool` | toggle between relative and absolute paths as arguments for the `%license` macro |
 | `use_rpmautospec`            | `bool` | toggle usage of RPMAutospec in generated spec files                              |
 | `make_changelog_entry`       | `bool` | toggle creation of changelog entry in generated spec files                       |
@@ -78,4 +78,53 @@
 
 ## Template for non-crate projects (with cargo workspace)
 
+### Parameters specific to rust2rpm
+
+| parameter name       | type  | value                                          |
+| -------------------- | ----- | ---------------------------------------------- |
+| `rust2rpm_version`   | `str` | current major version of rust2rpm              |
+| `rust2rpm_target`    | `str` | target OS (fedora, mageia, opensuse, plain)    |
+| `rust_packaging_dep` | `str` | dependency string for RPM Rust packaging tools |
+
+### Parameters for RPM package metadata
+
+| parameter name             | type                   | value                                                                                |
+| -------------------------- | ---------------------- | ------------------------------------------------------------------------------------ |
+| `rpm_name`                 | `str`                  | RPM source package Name (`rust-{crate}{suffix}`)                                     |
+| `rpm_version`              | `str`                  | RPM package Version (translated to RPM format from SemVer)                           |
+| `rpm_summary`              | `Optional[str]`        | RPM package summary (derived from `package.description` value from `Cargo.toml`)     |
+| `rpm_description`          | `Optional[str]`        | RPM package description (derived from `package.description` value from `Cargo.toml`) |
+| `rpm_license`              | `Optional[str]`        | RPM License tag (derived from `package.license` value from `Cargo.toml`)             |
+| `rpm_license_comments`     | `Optional[str]`        | additional information returned by license string translation                        |
+| `rpm_buildrequires`        | `list[str]`            | list of RPM `BuildRequires`                                                          |
+| `rpm_test_requires`        | `list[str]`            | list of RPM `BuildRequires` that are gated by an `%if %{with check}` conditional     |
+| `rpm_license_files`        | `list[str]`            | list of the license files which were detected in crate sources                       |
+| `rpm_doc_files`            | `list[str]`            | list of the documentation files which were detected in crate sources                 |
+| `rpm_binary_names`         | `list[str]`            | list of the names of executables which are built from the project                    |
+
+### Parameters derived from rust2rpm.conf
+
+| parameter name       | type                   | value                                                                                                                    |
+| -------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `conf_buildrequires` | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf`                                                      |
+| `conf_test_requires` | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf` that are gated by an `%if %{with check}` conditional |
+| `conf_bin_requires`  | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.conf`                                    |
+
+### Parameters derived from command-line flags
+
+| parameter name               | type   | value                                                                            |
+| ---------------------------- | ------ | -------------------------------------------------------------------------------- |
+| `cargo_args`                 | `str`  | flags that are added to all `%cargo_foo` macro calls                             |
+| `use_rpmautospec`            | `bool` | toggle usage of RPMAutospec in generated spec files                              |
+| `make_changelog_entry`       | `bool` | toggle creation of changelog entry in generated spec files                       |
+
+### Target-specific parameters
+
+| parameter name           | type   | value                                                           |
+| ------------------------ | ------ | --------------------------------------------------------------- |
+| `rpm_release`            | `str`  | RPM package Release (exact value depends on the target OS)      |
+| `include_build_requires` | `bool` | toggle between dynamically generated and static `BuildRequires` |
+| `rpm_group`              | `str`  | RPM Group tag (not defined on for all target OS)                |
+| `rpm_changelog_date`     | `str`  | date for automatically generated `%changelog` entry             |
+| `rpm_changelog_packager` | `str`  | packager for automatically generated `%changelog` entry         |
 
