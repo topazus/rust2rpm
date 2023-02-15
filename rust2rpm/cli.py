@@ -83,18 +83,6 @@ def get_parser():
         help="Activate all available features",
     )
     parser.add_argument(
-        "--dynamic-buildrequires",
-        action="store_true",
-        default=None,
-        help="Use dynamic BuildRequires feature",
-    )
-    parser.add_argument(
-        "--no-dynamic-buildrequires",
-        action="store_false",
-        dest="dynamic_buildrequires",
-        help="Do not use dynamic BuildRequires feature",
-    )
-    parser.add_argument(
         "--suffix",
         action="store",
         help="Package suffix",

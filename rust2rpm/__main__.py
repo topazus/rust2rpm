@@ -82,9 +82,6 @@ def main():
     if args.rpmautospec is None:
         args.rpmautospec = detect_rpmautospec(args.target, spec_file)
 
-    if args.dynamic_buildrequires is None:
-        args.dynamic_buildrequires = args.target == "fedora"
-
     packager = detect_packager()
 
     conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
@@ -122,7 +119,6 @@ def main():
             auto_changelog_entry=args.auto_changelog_entry,
             rpmautospec=args.rpmautospec,
             relative_license_paths=args.relative_license_paths,
-            dynamic_buildrequires=args.dynamic_buildrequires,
             rpm_name=rpm_name,
             metadata=metadata,
             patch_file_automatic=patch_files[0],

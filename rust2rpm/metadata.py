@@ -22,3 +22,18 @@ def guess_main_package(metadata: Metadata) -> Package:
         return with_bin[0]
 
     raise ValueError("Heuristic for determining the main crate of a cargo workspace failed. Please report a bug.")
+
+
+def package_uses_rust_1_60_feature_syntax(features: dict[str, list[str]]) -> bool:
+    for (name, deps) in features.items():
+        for dep in deps:
+            if "?/" in dep:
+                return True
+
+            if dep.startswith("dep:"):
+                if len(deps) != 1:
+                    return True
+                if dep.removeprefix("dep:") != name:
+                    return True
+
+    return False

@@ -11,9 +11,9 @@ from cargo2rpm.metadata import Metadata, Version, FeatureFlags
 from cargo2rpm import rpm
 import jinja2
 
-from rust2rpm import __version__
+from rust2rpm import __version__, log
 from rust2rpm.licensing import translate_license
-from rust2rpm.metadata import guess_main_package
+from rust2rpm.metadata import guess_main_package, package_uses_rust_1_60_feature_syntax
 
 
 def to_list(s):
@@ -38,7 +38,7 @@ def spec_file_template(filename: str):
 def template_args_fedora(date: Optional[time.struct_time], packager: Optional[str], rpmautospec: bool) -> dict:
     kwargs = dict()
 
-    kwargs["include_build_requires"] = True
+    kwargs["include_build_requires"] = False
     kwargs["include_provides"] = False
     kwargs["include_requires"] = False
 
@@ -107,7 +107,6 @@ def spec_render_crate(
     auto_changelog_entry: bool,
     rpmautospec: bool,
     relative_license_paths: bool,
-    dynamic_buildrequires: bool,
     rpm_name: str,
     metadata: Metadata,
     patch_file_automatic: Optional[str],
@@ -172,51 +171,64 @@ def spec_render_crate(
     for feature in conf_unwanted_features:
         features.remove(feature)
 
+    if package_uses_rust_1_60_feature_syntax(package.features):
+        rust_packaging_dep = "cargo-rpm-macros >= 24"
+    else:
+        rust_packaging_dep = "rust-packaging >= 21"
+
+    # TODO: allow passing through more feature flags than just "--all-features"
+    if feature_flags.all_features:
+        cargo_args = " -a"
+    else:
+        cargo_args = ""
+
+    if license_str := metadata.packages[0].license:
+        license_tag, license_comments = translate_license(target, license_str)
+    else:
+        log.warn("No license information in crate metadata.")
+        license_tag = None
+        license_comments = "FIXME: No license information in crate metadata."
+
     template_args_common = {
-        # old flags
-        "auto_changelog_entry": auto_changelog_entry,
-        "rpmautospec": rpmautospec,
-        "relative_license_paths": relative_license_paths,
-        "generate_buildrequires": dynamic_buildrequires,
-        # rust2rpm
+        # Parameters specific to rust2rpm
         "rust2rpm_version": generator_version,
         "rust2rpm_target": target,
-        # RPM
+        "rust_packaging_dep": rust_packaging_dep,
+        # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": Version.parse(package.version).to_rpm(),
         "rpm_summary": summary,
         "rpm_description": description,
+        "rpm_license": license_tag,
+        "rpm_license_comments": license_comments,
+        "rpm_patch_file_automatic": patch_file_automatic,
+        "rpm_patch_file_manual": patch_file_manual,
         "rpm_buildrequires": rpm_buildrequires,
         "rpm_test_requires": rpm_test_requires,
         "rpm_requires": rpm_requires,
         "rpm_provides": rpm_provides,
-        "rpm_patch_file_automatic": patch_file_automatic,
-        "rpm_patch_file_manual": patch_file_manual,
         "rpm_license_files": license_files,
         "rpm_doc_files": doc_files,
-        # crate
+        # Parameters that control generation of subpackages
+        "rpm_binary_package": is_bin,
+        "rpm_binary_names": binaries if is_bin else [],
+        "rpm_library_package": is_lib,
+        "crate_features": features,
+        # Parameters for crate metadata
         "crate_name": package.name,
         "crate_version": package.version,
         "crate_license": package.license,
-        "crate_features": features,
-        # conf
+        # Parameters derived from rust2rpm.conf
         "conf_buildrequires": conf_buildrequires,
         "conf_test_requires": conf_test_requires,
         "conf_bin_requires": conf_bin_requires,
         "conf_lib_requires": conf_lib_requires,
-        # misc
-        "flag_all_features": feature_flags.all_features,
+        # Parameters derived from command-line flags
+        "cargo_args": cargo_args,
+        "use_relative_license_paths": relative_license_paths,
+        "use_rpmautospec": rpmautospec,
+        "make_changelog_entry": auto_changelog_entry,
     }
-
-    template_args_common["rpm_binary_package"] = is_bin
-    template_args_common["rpm_binary_names"] = binaries if is_bin else []
-    template_args_common["rpm_library_package"] = is_lib
-    template_args_common["rpm_binary_only"] = is_bin and not is_lib
-
-    if license_str := metadata.packages[0].license:
-        license_tag, comments = translate_license(target, license_str)
-        template_args_common["rpm_license"] = license_tag
-        template_args_common["rpm_license_comments"] = comments
 
     match target:
         case "fedora":

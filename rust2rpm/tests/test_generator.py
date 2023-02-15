@@ -48,7 +48,6 @@ def test_spec_file_render(filename: str, target: str, tmp_path: Path):
         auto_changelog_entry=True,
         rpmautospec=target == "fedora",
         relative_license_paths=False,
-        dynamic_buildrequires=target == "fedora",
         rpm_name=rpm_name,
         metadata=metadata,
         patch_file_automatic=f"{crate}-patch1.diff",
@@ -78,15 +77,15 @@ def test_spec_file_render(filename: str, target: str, tmp_path: Path):
     [
         (
             "cxx-build-1.0.71.toml",
-            [
+            {
                 "experimental-async-fn",
                 "parallel",
-            ],
+            },
             "cxx-build-1.0.71.toml.patched",
         ),
         (
             "nix-0.24.1.toml",
-            [
+            {
                 "acct",
                 "aio",
                 "default",
@@ -120,12 +119,12 @@ def test_spec_file_render(filename: str, target: str, tmp_path: Path):
                 "uio",
                 "user",
                 "zerocopy",
-            ],
+            },
             "nix-0.24.1.toml.patched",
         ),
         (
             "tokio-1.19.2.toml",
-            [
+            {
                 "default",
                 "fs",
                 "full",
@@ -141,12 +140,12 @@ def test_spec_file_render(filename: str, target: str, tmp_path: Path):
                 "sync",
                 "test-util",
                 "time",
-            ],
+            },
             "tokio-1.19.2.toml.patched",
         ),
     ],
 )
-def test_drop_foreign_dependencies(filename: str, features: list[str], expected: str):
+def test_drop_foreign_dependencies(filename: str, features: set[str], expected: str):
     before_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
     after_path = resources.files("rust2rpm.tests.samples").joinpath(expected)
 

@@ -48,11 +48,8 @@ Patch:          {{ rpm_patch_file_manual }}
 ExclusiveArch:  %{rust_arches}
 
 {% endif %}
-BuildRequires:  rust-packaging >= 21
-{% if flag_all_features %}
-  {% set cargo_args = " -a" %}
-{% endif %}
-{% if not generate_buildrequires %}
+BuildRequires:  {{ rust_packaging_dep }}
+{% if include_build_requires %}
   {% for req in rpm_buildrequires %}
 BuildRequires:  {{ req }}
   {% endfor %}
@@ -108,7 +105,7 @@ Requires:       {{ req }}
   {% for file in rpm_doc_files %}
 %doc {{ file }}
   {% endfor %}
-  {% for bin in bins %}
+  {% for bin in rpm_binary_names %}
 %{_bindir}/{{ bin.name }}
   {% endfor %}
 
@@ -150,7 +147,7 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
     {% if feature is none %}
       {% if rpm_license_files|length > 0 %}
         {% for file in rpm_license_files %}
-          {% if relative_license_paths %}
+          {% if use_relative_license_paths %}
 %license {{ file }}
           {% else %}
 %license %{crate_instdir}/{{ file }}
@@ -174,7 +171,7 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 %autosetup -n %{crate}-%{version_no_tilde} -p1
 %cargo_prep
 
-{% if generate_buildrequires %}
+{% if not include_build_requires %}
 %generate_buildrequires
 %cargo_generate_buildrequires{{ cargo_args }}
   {% for req in conf_buildrequires %}
@@ -202,10 +199,10 @@ echo {{ "%r" | format(req) }}
 %endif
 
 %changelog
-{% if rpmautospec %}
+{% if use_rpmautospec %}
 %autochangelog
 {%- else %}
-{%- if auto_changelog_entry -%}
+{%- if make_changelog_entry -%}
 
   {% include rust2rpm_target ~ "-changelog.spec.inc" %}
 {% endif %}
