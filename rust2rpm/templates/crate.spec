@@ -106,7 +106,7 @@ Requires:       {{ req }}
 %doc {{ file }}
   {% endfor %}
   {% for bin in rpm_binary_names %}
-%{_bindir}/{{ bin.name }}
+%{_bindir}/{{ bin }}
   {% endfor %}
 
 {% endif -%}
