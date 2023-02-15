@@ -112,6 +112,7 @@ def get_license_files(path: str) -> list[str]:
             if LICENSE_FILE_PATTERN.match(f):
                 results.append(os.path.relpath(os.path.join(root, f), path))
 
+    results.sort()
     return results
 
 
@@ -130,6 +131,7 @@ def get_doc_files(path: str) -> list[str]:
             ):
                 results.append(os.path.relpath(os.path.join(root, f), path))
 
+    results.sort()
     return results
 
 
