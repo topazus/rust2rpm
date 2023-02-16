@@ -1,14 +1,6 @@
 from cargo2rpm.metadata import Metadata, Package
 
 
-def metadata_is_cdylib(metadata: Metadata) -> bool:
-    for package in metadata.packages:
-        for target in package.targets:
-            if "cdylib" in target.kind and "cdylib" in target.crate_types:
-                return True
-    return False
-
-
 def guess_main_package(metadata: Metadata) -> Package:
     if not metadata.is_workspace():
         return metadata.packages[0]

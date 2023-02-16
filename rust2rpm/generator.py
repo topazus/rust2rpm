@@ -1,7 +1,5 @@
 """
 Functionality for rendering the spec file template.
-
-FIXME: document which parameters the template actually uses
 """
 
 import time
@@ -13,7 +11,7 @@ import jinja2
 
 from rust2rpm import __version__, log
 from rust2rpm.licensing import translate_license
-from rust2rpm.metadata import guess_main_package, package_uses_rust_1_60_feature_syntax, metadata_is_cdylib
+from rust2rpm.metadata import guess_main_package, package_uses_rust_1_60_feature_syntax
 
 
 def to_list(s):
@@ -126,7 +124,7 @@ def spec_render_crate(
 
     is_bin = metadata.is_bin()
     is_lib = metadata.is_lib()
-    is_cdylib = metadata_is_cdylib(metadata)
+    is_cdylib = metadata.is_cdylib()
 
     package = metadata.packages[0]
     description = package.get_description()
