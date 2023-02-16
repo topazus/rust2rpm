@@ -34,8 +34,9 @@
 | parameter name        | type                  | value                                                                       |
 | --------------------- | --------------------- | --------------------------------------------------------------------------- |
 | `rpm_binary_package`  | `bool`                | `True` if package ships any binaries, `False` for source-only packages      |
-| `rpm_binary_names`    | `list[str]`           | list of the names of executables which are built from the crate             |
+| `rpm_cdylib_package`  | `bool`                | `True` if package ships any shared libraries (`cdylib` targets)             |
 | `rpm_library_package` | `bool`                | `True` if package has a library component, `False` for binary-only packages |
+| `rpm_binary_names`    | `list[str]`           | list of the names of executables which are built from the crate             |
 | `crate_features`      | `list[Optional[str]]` | list of names of features for which sub-packages are generated              |
 
 ### Parameters for crate metadata
@@ -101,6 +102,7 @@
 | `rpm_license_files`        | `list[str]`            | list of the license files which were detected in crate sources                       |
 | `rpm_doc_files`            | `list[str]`            | list of the documentation files which were detected in crate sources                 |
 | `rpm_binary_names`         | `list[str]`            | list of the names of executables which are built from the project                    |
+| `rpm_cdylib_package`       | `bool`                 | `True` if package ships any shared libraries (`cdylib` targets)                      |
 
 ### Parameters derived from rust2rpm.conf
 

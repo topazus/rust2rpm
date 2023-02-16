@@ -86,10 +86,13 @@ echo {{ "%r" | format(req) }}
 %cargo_build{{ cargo_args }}
 
 %install
-{% if binaries|length == 0 %}
+{% if rpm_cdylib_package and rpm_binary_names|length >= 1 %}
 %cargo_install{{ cargo_args }}
+# FIXME: install shared library
+{% elif rpm_cdylib_package %}
+# FIXME: install shared library
 {% else %}
-# FIXME
+%cargo_install{{ cargo_args }}
 {% endif %}
 
 %if %{with check}

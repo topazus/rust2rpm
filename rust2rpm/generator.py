@@ -209,9 +209,10 @@ def spec_render_crate(
         "rpm_license_files": license_files,
         "rpm_doc_files": doc_files,
         # Parameters that control generation of subpackages
-        "rpm_binary_package": is_bin or is_cdylib,
-        "rpm_binary_names": binaries if is_bin else [],
+        "rpm_binary_package": is_bin,
+        "rpm_cdylib_package": is_cdylib,
         "rpm_library_package": is_lib,
+        "rpm_binary_names": binaries,
         "crate_features": features,
         # Parameters for crate metadata
         "crate_name": package.name,
@@ -271,6 +272,8 @@ def spec_render_workspace(
     # enforce consistent ordering of binaries
     binaries = [*metadata.get_binaries()]
     binaries.sort()
+
+    is_cdylib = metadata.is_cdylib()
 
     main_package = guess_main_package(metadata)
     rpm_version = Version.parse(main_package.version).to_rpm()
@@ -341,6 +344,7 @@ def spec_render_workspace(
         "rpm_license_files": license_files,
         "rpm_doc_files": doc_files,
         "rpm_binary_names": binaries,
+        "rpm_cdylib_package": is_cdylib,
         # Parameters derived from rust2rpm.conf
         "conf_buildrequires": conf_buildrequires,
         "conf_test_requires": conf_test_requires,
