@@ -1,5 +1,13 @@
 rust2rpm
 
+Version 24.0.1
+==============
+
+Fixed:
+
+- Additional Requires for feature subpackages specified in rust2rpm.conf
+  settings are respected again (fixes regression from 24.0.0).
+
 Version 24.0.0
 ==============
 
