@@ -1,5 +1,20 @@
 rust2rpm
 
+Version 24.0.2
+==============
+
+Changed:
+
+- Rendered spec files now include a "FIXME" in the `%install` section for crates
+  that build shared libraries with a C ABI (i.e. crates with a `cdylib` binary
+  target).
+
+Fixed:
+
+- Crates that manually specify their crate type as "rlib" (which is equivalent
+  to the default "lib" crate type) are now detected as libraries correctly. This
+  fix requires bumping the dependency on cargo2rpm to >= 0.1.2.
+
 Version 24.0.1
 ==============
 
