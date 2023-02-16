@@ -166,7 +166,7 @@ def spec_render_crate(
             conf_key = "lib"
         else:
             conf_key = f"lib+{feature}"
-        conf_lib_requires[conf_key] = to_list(distconf.get(conf_key))
+        conf_lib_requires[conf_key] = to_list(distconf.get(f"{conf_key}.requires"))
 
     conf_unwanted_features = to_list(distconf.get("unwanted-features"))
     for feature in conf_unwanted_features:
