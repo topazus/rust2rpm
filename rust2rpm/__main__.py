@@ -12,6 +12,7 @@ from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_workspace
 from rust2rpm.licensing import dump_sdpx_to_fedora_map, translate_license
+from rust2rpm.metadata import guess_main_package
 from rust2rpm.utils import (
     detect_packager,
     detect_rpmautospec,
@@ -129,8 +130,14 @@ def main():
         )
 
     else:
+        try:
+            main_package = guess_main_package(metadata, hint=project, interactive=args.interactive)
+        except ValueError:
+            sys.exit(1)
+
         spec_contents = spec_render_workspace(
             metadata=metadata,
+            main_package=main_package,
             target=args.target,
             rpm_name=rpm_name,
             license_files=license_files,

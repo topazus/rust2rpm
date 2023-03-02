@@ -10,6 +10,7 @@ import pytest
 from rust2rpm.cli import get_parser
 from rust2rpm.conf import Rust2RpmConf
 from rust2rpm.generator import to_list, spec_render_crate, spec_render_workspace
+from rust2rpm.metadata import guess_main_package
 from rust2rpm.patching import drop_foreign_dependencies
 from rust2rpm.utils import package_name_suffixed
 
@@ -34,7 +35,7 @@ FIXED_DATE = time.gmtime(12345)
 
 @pytest.mark.parametrize("filename", ["cxx-build-1.0.71.json", "nix-0.24.1.json", "tokio-1.19.2.json"])
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
-def test_spec_file_render_crate(filename: str, target: str, tmp_path: Path):
+def test_spec_file_render_crate(filename: str, target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
 
@@ -76,7 +77,7 @@ def test_spec_file_render_crate(filename: str, target: str, tmp_path: Path):
 
 @pytest.mark.parametrize("filename", ["zola-0.16.1.json"])
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
-def test_spec_file_render_workspace(filename: str, target: str, tmp_path: Path):
+def test_spec_file_render_workspace(filename: str, target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
 
@@ -85,6 +86,7 @@ def test_spec_file_render_workspace(filename: str, target: str, tmp_path: Path):
 
     rendered = spec_render_workspace(
         metadata=metadata,
+        main_package=guess_main_package(metadata),
         target=target,
         rpm_name=crate,
         license_files=["LIC1", "LIC2"],

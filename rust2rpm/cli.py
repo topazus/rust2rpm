@@ -88,6 +88,12 @@ def get_parser():
         help="Package suffix",
     )
     parser.add_argument(
+        "-i",
+        "--interactive",
+        action="store_true",
+        help="Enable interactive mode",
+    )
+    parser.add_argument(
         "crate",
         help="crates.io name\n" "path/to/local.crate\n" "path/to/project/",
         nargs="?",

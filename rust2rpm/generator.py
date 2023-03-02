@@ -5,14 +5,14 @@ Functionality for rendering the spec file template.
 import time
 from typing import Optional
 
-from cargo2rpm.metadata import Metadata, Version, FeatureFlags
+from cargo2rpm.metadata import Metadata, Package, Version, FeatureFlags
 from cargo2rpm import rpm
 import jinja2
 
 from rust2rpm import __version__, log
 from rust2rpm.conf import Rust2RpmConf
 from rust2rpm.licensing import translate_license
-from rust2rpm.metadata import guess_main_package, package_uses_rust_1_60_feature_syntax
+from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax
 
 
 def to_list(s):
@@ -247,6 +247,7 @@ def spec_render_crate(
 def spec_render_workspace(
     *,
     metadata: Metadata,
+    main_package: Package,
     target: str,
     rpm_name: str,
     license_files: list[str],
@@ -266,7 +267,6 @@ def spec_render_workspace(
 
     is_cdylib = metadata.is_cdylib()
 
-    main_package = guess_main_package(metadata)
     rpm_version = Version.parse(main_package.version).to_rpm()
     rpm_description = main_package.get_description()
     rpm_summary = main_package.get_summary()
