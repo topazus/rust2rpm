@@ -12,7 +12,7 @@ import jinja2
 from rust2rpm import __version__, log
 from rust2rpm.conf import Rust2RpmConf
 from rust2rpm.licensing import translate_license
-from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax
+from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, get_required_features_for_binaries
 
 
 def to_list(s):
@@ -169,6 +169,8 @@ def spec_render_crate(
     # TODO: allow passing through more feature flags than just "--all-features"
     if feature_flags.all_features:
         cargo_args = " -a"
+    elif required_features := get_required_features_for_binaries(package):
+        cargo_args = f" -f {','.join(sorted(required_features))}"
     else:
         cargo_args = ""
 

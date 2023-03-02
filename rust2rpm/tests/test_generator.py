@@ -32,7 +32,9 @@ def test_to_list():
 FIXED_DATE = time.gmtime(12345)
 
 
-@pytest.mark.parametrize("filename", ["cxx-build-1.0.71.json", "nix-0.24.1.json", "tokio-1.19.2.json"])
+@pytest.mark.parametrize(
+    "filename", ["cxx-build-1.0.71.json", "dotenvy-0.15.6.json", "nix-0.24.1.json", "tokio-1.19.2.json"]
+)
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
 def test_spec_file_render_crate(filename: str, target: str):
     crate_name_version = filename.removesuffix(".json")

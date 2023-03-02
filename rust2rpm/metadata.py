@@ -5,6 +5,20 @@ from cargo2rpm.metadata import Metadata, Package, VersionReq, Comparator, Op as 
 from rust2rpm import log
 
 
+def get_required_features_for_binaries(package: Package) -> set[str]:
+    required_features = set()
+
+    for target in package.targets:
+        if "bin" in target.kind and "bin" in target.crate_types:
+            if reqs := target.required_features:
+                required_features.update(reqs)
+        if "cdylib" in target.kind and "cdylib" in target.crate_types:
+            if reqs := target.required_features:
+                required_features.update(reqs)
+
+    return required_features
+
+
 def guess_main_package(metadata: Metadata, hint: Optional[str] = None, interactive: bool = False) -> Package:
     if not metadata.is_workspace():
         return metadata.packages[0]
