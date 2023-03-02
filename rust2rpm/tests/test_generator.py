@@ -8,6 +8,7 @@ from cargo2rpm.metadata import Metadata, FeatureFlags
 import pytest
 
 from rust2rpm.cli import get_parser
+from rust2rpm.conf import Rust2RpmConf
 from rust2rpm.generator import to_list, spec_render_crate, spec_render_workspace
 from rust2rpm.patching import drop_foreign_dependencies
 from rust2rpm.utils import package_name_suffixed
@@ -51,7 +52,7 @@ def test_spec_file_render_crate(filename: str, target: str, tmp_path: Path):
         patch_file_manual=f"{crate}-patch2.diff",
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
-        distconf={},
+        distconf=Rust2RpmConf(),
         feature_flags=FeatureFlags(),
         relative_license_paths=False,
         rpmautospec=target == "fedora",
@@ -64,7 +65,7 @@ def test_spec_file_render_crate(filename: str, target: str, tmp_path: Path):
 
     fixture_path = resources.files("rust2rpm.tests.samples").joinpath(f"{crate_name_version}.{target}.spec")
 
-    if os.getenv("UPDATE_FIXTURES") == "1":
+    if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create test data
         fixture_path.write_text(rendered)
 
@@ -88,7 +89,7 @@ def test_spec_file_render_workspace(filename: str, target: str, tmp_path: Path):
         rpm_name=crate,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
-        distconf={},
+        distconf=Rust2RpmConf(),
         feature_flags=FeatureFlags(),
         rpmautospec=target == "fedora",
         auto_changelog_entry=True,
@@ -100,7 +101,7 @@ def test_spec_file_render_workspace(filename: str, target: str, tmp_path: Path):
 
     fixture_path = resources.files("rust2rpm.tests.samples").joinpath(f"{crate_name_version}.{target}.spec")
 
-    if os.getenv("UPDATE_FIXTURES") == "1":
+    if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create test data
         fixture_path.write_text(rendered)
 
@@ -189,7 +190,7 @@ def test_drop_foreign_dependencies(filename: str, features: set[str], expected: 
     toml_before = before_path.read_text().split("\n")
     patched = drop_foreign_dependencies(toml_before, features) or toml_before
 
-    if os.getenv("UPDATE_FIXTURES") == "1":
+    if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create / update test fixtures
         after_path.write_text("\n".join(patched))
 

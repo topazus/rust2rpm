@@ -10,6 +10,7 @@ from cargo2rpm import rpm
 import jinja2
 
 from rust2rpm import __version__, log
+from rust2rpm.conf import Rust2RpmConf
 from rust2rpm.licensing import translate_license
 from rust2rpm.metadata import guess_main_package, package_uses_rust_1_60_feature_syntax
 
@@ -108,7 +109,7 @@ def spec_render_crate(
     patch_file_manual: Optional[str],
     license_files: list[str],
     doc_files: list[str],
-    distconf,
+    distconf: Rust2RpmConf,
     feature_flags: FeatureFlags,
     relative_license_paths: bool,
     rpmautospec: bool,
@@ -149,25 +150,15 @@ def spec_render_crate(
     rpm_requires = {feature: list(sorted(rpm.requires(package, feature))) for feature in features}
     rpm_provides = {feature: rpm.provides(package, feature) for feature in features}
 
-    conf_buildrequires = to_list(distconf.get("buildrequires"))
-    conf_buildrequires.sort()
-
-    conf_test_requires = to_list(distconf.get("testrequires"))
-    conf_test_requires.sort()
-
-    conf_bin_requires = to_list(distconf.get("bin.requires"))
-    conf_bin_requires.sort()
-
     conf_lib_requires = dict()
     for feature in features:
         if feature is None:
             conf_key = "lib"
         else:
             conf_key = f"lib+{feature}"
-        conf_lib_requires[conf_key] = to_list(distconf.get(f"{conf_key}.requires"))
+        conf_lib_requires[conf_key] = distconf.lib_requires.get(feature) or list()
 
-    conf_unwanted_features = to_list(distconf.get("unwanted-features"))
-    for feature in conf_unwanted_features:
+    for feature in distconf.unwanted_features:
         features.remove(feature)
 
     if package_uses_rust_1_60_feature_syntax(package.features):
@@ -219,9 +210,9 @@ def spec_render_crate(
         "crate_version": package.version,
         "crate_license": package.license,
         # Parameters derived from rust2rpm.conf
-        "conf_buildrequires": conf_buildrequires,
-        "conf_test_requires": conf_test_requires,
-        "conf_bin_requires": conf_bin_requires,
+        "conf_buildrequires": distconf.buildrequires,
+        "conf_test_requires": distconf.testrequires,
+        "conf_bin_requires": distconf.bin_requires,
         "conf_lib_requires": conf_lib_requires,
         # Parameters derived from command-line flags
         "cargo_args": cargo_args,
@@ -260,7 +251,7 @@ def spec_render_workspace(
     rpm_name: str,
     license_files: list[str],
     doc_files: list[str],
-    distconf,
+    distconf: Rust2RpmConf,
     feature_flags: FeatureFlags,
     rpmautospec: bool,
     auto_changelog_entry: bool,
@@ -290,15 +281,6 @@ def spec_render_workspace(
 
     rpm_buildrequires = list(sorted(buildrequires))
     rpm_test_requires = list(sorted(test_requires))
-
-    conf_buildrequires = to_list(distconf.get("buildrequires"))
-    conf_buildrequires.sort()
-
-    conf_test_requires = to_list(distconf.get("testrequires"))
-    conf_test_requires.sort()
-
-    conf_bin_requires = to_list(distconf.get("bin.requires"))
-    conf_bin_requires.sort()
 
     if any(package_uses_rust_1_60_feature_syntax(package.features) for package in metadata.packages):
         rust_packaging_dep = "cargo-rpm-macros >= 24"
@@ -346,9 +328,9 @@ def spec_render_workspace(
         "rpm_binary_names": binaries,
         "rpm_cdylib_package": is_cdylib,
         # Parameters derived from rust2rpm.conf
-        "conf_buildrequires": conf_buildrequires,
-        "conf_test_requires": conf_test_requires,
-        "conf_bin_requires": conf_bin_requires,
+        "conf_buildrequires": distconf.buildrequires,
+        "conf_test_requires": distconf.testrequires,
+        "conf_bin_requires": distconf.bin_requires,
         # Parameters derived from command-line flags
         "cargo_args": cargo_args,
         "use_rpmautospec": rpmautospec,
