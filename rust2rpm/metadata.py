@@ -1,6 +1,6 @@
 from typing import Optional
 
-from cargo2rpm.metadata import Metadata, Package
+from cargo2rpm.metadata import Metadata, Package, VersionReq, Comparator, Op as Operator
 
 from rust2rpm import log
 
@@ -69,4 +69,26 @@ def package_uses_rust_1_60_feature_syntax(features: dict[str, list[str]]) -> boo
                 if dep.removeprefix("dep:") != name:
                     return True
 
+    return False
+
+
+def warn_if_package_uses_restrictive_dependencies(package: Package):
+    for dependency in package.dependencies:
+        name = dependency.rename or dependency.name
+        req = VersionReq.parse(dependency.req)
+        for comp in req.comparators:
+            if _is_strict_dep(comp):
+                log.warn(f"Dependency on {name!r} stricter than necessary: {comp}")
+
+
+def _is_strict_dep(comp: Comparator) -> bool:
+    # dependencies like "~1.0" are stricter than SemVer
+    if comp.op == Operator.TILDE and comp.major > 0 and comp.minor is not None:
+        return True
+    # dependencies like "1.0.*" are stricter than SemVer
+    if comp.op == Operator.WILDCARD and comp.major > 0 and comp.minor is not None:
+        return True
+    # dependencies like "=1.2" are stricter than SemVer
+    if comp.op == Operator.EXACT and comp.major > 0 and comp.minor is not None and comp.patch is None:
+        return True
     return False

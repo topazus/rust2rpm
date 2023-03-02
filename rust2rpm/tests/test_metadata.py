@@ -1,6 +1,8 @@
 import pytest
 
-from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax
+from cargo2rpm.metadata import Comparator, Op as Operator
+
+from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, _is_strict_dep
 
 
 # test input derived from test fixtures in cargo2rpm
@@ -438,3 +440,25 @@ from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax
 )
 def test_package_uses_rust_1_60_feature_syntax(name: str, features: dict[str, list[str]], expected: bool):
     assert package_uses_rust_1_60_feature_syntax(features) == expected
+
+
+@pytest.mark.parametrize(
+    "comp,expected",
+    [
+        (Comparator(Operator.TILDE, 0, 1, None, None), False),
+        (Comparator(Operator.TILDE, 0, None, None, None), False),
+        (Comparator(Operator.TILDE, 1, None, None, None), False),
+        (Comparator(Operator.TILDE, 1, 0, None, None), True),
+        (Comparator(Operator.CARET, 1, 0, None, None), False),
+        (Comparator(Operator.WILDCARD, 0, 1, None, None), False),
+        (Comparator(Operator.WILDCARD, 1, 0, None, None), True),
+        (Comparator(Operator.WILDCARD, 1, None, None, None), False),
+        (Comparator(Operator.EXACT, 1, 2, None, None), True),
+        (Comparator(Operator.EXACT, 1, 2, 3, None), False),
+        (Comparator(Operator.EXACT, 0, 1, None, None), False),
+        (Comparator(Operator.EXACT, 0, None, None, None), False),
+    ],
+    ids=repr,
+)
+def test_is_strict_dep(comp: Comparator, expected: bool):
+    assert _is_strict_dep(comp) == expected

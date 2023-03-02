@@ -12,7 +12,7 @@ from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_workspace
 from rust2rpm.licensing import dump_sdpx_to_fedora_map, translate_license
-from rust2rpm.metadata import guess_main_package
+from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
 from rust2rpm.utils import (
     detect_packager,
     detect_rpmautospec,
@@ -113,6 +113,8 @@ def main():
         )
 
     if not metadata.is_workspace():
+        warn_if_package_uses_restrictive_dependencies(metadata.packages[0])
+
         spec_contents = spec_render_crate(
             metadata=metadata,
             target=args.target,
