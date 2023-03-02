@@ -10,6 +10,16 @@ from rust2rpm.conf import Rust2RpmConf
     "filename,features,all_features,unwanted_features,buildrequires,testrequires,bin_requires,lib_requires",
     [
         (
+            "chrono-0.4.23.rust2rpm.conf",
+            {"__doctest"},
+            True,
+            ["__doctest"],
+            list(),
+            list(),
+            list(),
+            dict(),
+        ),
+        (
             "libsqlite3-sys-0.25.2.rust2rpm.conf",
             {"sqlcipher"},
             False,

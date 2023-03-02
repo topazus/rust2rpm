@@ -39,7 +39,7 @@ def guess_main_package(metadata: Metadata, hint: Optional[str] = None, interacti
     if len(with_bin) == 1:
         return with_bin[0]
 
-    if interactive:
+    if interactive:  # pragma nocover
         choices = [package.name for package in with_bin] + [package.name for package in with_cdylib]
         log.warn(
             'Heuristic for determining the "main" crate of the workspace failed. '

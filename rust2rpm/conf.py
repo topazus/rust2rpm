@@ -38,15 +38,15 @@ class Rust2RpmConf:
         conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
         confs = conf.read(filenames)
 
-        if len(confs) > 1:
+        if len(confs) > 1:  # pragma nocover
             raise FileExistsError
 
         # clean up configuration files with deprecated names
-        if ".rust2rpm.conf" in confs:
+        if ".rust2rpm.conf" in confs:  # pragma nocover
             os.rename(".rust2rpm.conf", "rust2rpm.conf")
             log.info("Renamed deprecated, hidden .rust2rpm.conf file to rust2rpm.conf.")
 
-        if "_rust2rpm.conf" in confs:
+        if "_rust2rpm.conf" in confs:  # pragma nocover
             os.rename("_rust2rpm.conf", "rust2rpm.conf")
             log.info("Renamed deprecated _rust2rpm.conf file to rust2rpm.conf.")
 
@@ -81,7 +81,8 @@ class Rust2RpmConf:
         # parse configuration and validate settings
         settings = dict()
 
-        if all_features := merged.getboolean("all-features") and all_features is not None:
+        all_features = merged.getboolean("all-features")
+        if all_features is not None:
             settings["all_features"] = all_features
 
         if unwanted_features := merged.get("unwanted-features"):
