@@ -35,6 +35,22 @@ class Rust2RpmConf:
         self.bin_requires: list[str] = bin_requires or list()
         self.lib_requires: dict[Optional[str], list[str]] = lib_requires or dict()
 
+    def __eq__(self, other):
+        if not isinstance(other, Rust2RpmConf):
+            return False  # pragma nocover
+
+        # order of items in the list is consistent:
+        # lists are sorted when parsing rust2rpm.conf files
+        return (
+            self.all_features == other.all_features
+            and self.unwanted_features == other.unwanted_features
+            and self.enabled_features == other.enabled_features
+            and self.buildrequires == other.buildrequires
+            and self.testrequires == other.testrequires
+            and self.bin_requires == other.bin_requires
+            and self.lib_requires == other.lib_requires
+        )
+
     @staticmethod
     def load(filenames: list[str], target: str, features: set[str]):
         conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
