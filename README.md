@@ -21,6 +21,8 @@ These configuration options are available right now:
 - `unwanted-features`: features or optional dependencies for which no
   `+feature` subpackage should be generated (for example, dependencies on Rust
   compiler internals for crates that are also bundled with Rust itself)
+- `enabled-features`: features or optional dependencies which should be enabled
+  when generating `BuildRequires` and building the crate
 - `buildrequires`: additional build dependencies that must be installed for the
   package to build correctly (i.e., `pkgconfig(foo)` for the `foo-sys` crate)
 - `testrequires`: additional build dependencies that must be installed for the
@@ -40,6 +42,8 @@ These configuration options are available right now:
 unwanted-features =
   compiler_builtins
   rustc-dep-of-std
+enabled-features =
+  important
 buildrequires =
   pkgconfig(foo) >= 1.2.3
 lib.requires =
@@ -59,6 +63,9 @@ Note that features and optional dependencies that are marked as
 not marked "unwanted" as well. Failing to consider transitive dependencies will
 lead to broken dependencies of generated `rust-foo+bar-devel` packages and / or
 errors when generating spec files with rust2rpm.
+
+Specifying a non-empty list of `enabled-features` and setting `all-features` to
+`true` at the same time is not allowed.
 
 ## Testing
 

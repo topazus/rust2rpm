@@ -166,11 +166,15 @@ def spec_render_crate(
     else:
         rust_packaging_dep = "rust-packaging >= 21"
 
-    # TODO: allow passing through more feature flags than just "--all-features"
-    if feature_flags.all_features:
+    if feature_flags.all_features or distconf.all_features:
         cargo_args = " -a"
     elif required_features := get_required_features_for_binaries(package):
-        cargo_args = f" -f {','.join(sorted(required_features))}"
+        # merge, de-duplicate, and re-sort lists of enabled features
+        enabled_features = sorted(set.union(set(required_features), set(distconf.enabled_features)))
+        cargo_args = f" -f {','.join(enabled_features)}"
+    elif distconf.enabled_features:
+        # list of features is already sorted when parsing the configuration file
+        cargo_args = f" -f {','.join(distconf.enabled_features)}"
     else:
         cargo_args = ""
 
@@ -289,9 +293,11 @@ def spec_render_workspace(
     else:
         rust_packaging_dep = "rust-packaging >= 21"
 
-    # TODO: allow passing through more feature flags than just "--all-features"
-    if feature_flags.all_features:
+    if feature_flags.all_features or distconf.all_features:
         cargo_args = " -a"
+    elif distconf.enabled_features:
+        # list of features is already sorted when parsing the configuration file
+        cargo_args = f" -f {','.join(distconf.enabled_features)}"
     else:
         cargo_args = ""
 

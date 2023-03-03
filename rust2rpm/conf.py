@@ -21,6 +21,7 @@ class Rust2RpmConf:
         *,
         all_features: bool = False,
         unwanted_features: list[str] = None,
+        enabled_features: list[str] = None,
         buildrequires: list[str] = None,
         testrequires: list[str] = None,
         bin_requires: list[str] = None,
@@ -28,6 +29,7 @@ class Rust2RpmConf:
     ):
         self.all_features: bool = all_features
         self.unwanted_features: list[str] = unwanted_features or list()
+        self.enabled_features: list[str] = enabled_features or list()
         self.buildrequires: list[str] = buildrequires or list()
         self.testrequires: list[str] = testrequires or list()
         self.bin_requires: list[str] = bin_requires or list()
@@ -60,6 +62,7 @@ class Rust2RpmConf:
         valid_keys = [
             "all-features",
             "unwanted-features",
+            "enabled-features",
             "buildrequires",
             "testrequires",
             "lib.requires",
@@ -91,6 +94,13 @@ class Rust2RpmConf:
             for unwanted_feature in settings["unwanted_features"]:
                 if unwanted_feature not in features:
                     raise Rust2RpmConfError(f'Unrecognized "unwanted" feature: {unwanted_feature!r}')
+
+        if enabled_features := merged.get("enabled-features"):
+            settings["enabled_features"] = to_list(enabled_features)
+
+            for enabled_feature in settings["enabled_features"]:
+                if enabled_feature not in features:
+                    raise Rust2RpmConfError(f'Unrecognized "enabled" feature: {enabled_feature!r}')
 
         if buildrequires := merged.get("buildrequires"):
             settings["buildrequires"] = to_list(buildrequires)
