@@ -18,6 +18,7 @@ from rust2rpm.utils import (
     detect_rpmautospec,
     exit_on_common_errors,
     guess_crate_name,
+    package_name_compat,
     package_name_suffixed,
 )
 
@@ -57,7 +58,14 @@ def main():
         rpm_name = project
     else:
         base_name = metadata.packages[0].name
-        rpm_name = package_name_suffixed(base_name, args.suffix)
+
+        if args.suffix:
+            log.warn("The '--suffix' argument is deprecated, use the '--compat' flag instead.")
+            rpm_name = package_name_suffixed(base_name, args.suffix)
+        elif args.compat:
+            rpm_name = package_name_compat(base_name, args.version)
+        else:
+            rpm_name = package_name_suffixed(base_name, None)
 
     patch_files = (
         f"{base_name}-fix-metadata-auto.diff" if diffs[0] else None,

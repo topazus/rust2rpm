@@ -7,6 +7,9 @@ import shlex
 import shutil
 import subprocess
 import requests
+from typing import Optional
+
+from cargo2rpm.metadata import Version
 
 from rust2rpm import log
 
@@ -124,9 +127,20 @@ def guess_crate_name():
     return None
 
 
-def package_name_suffixed(name, suffix):
+def package_name_suffixed(name: str, suffix: Optional[str]):
     joiner = "_" if suffix and name[-1].isdigit() else ""
     return "rust-" + name + joiner + (suffix or "")
+
+
+def package_name_compat(name: str, version: str):
+    sv = Version.parse(version)
+    if sv.major > 0:
+        suffix = str(sv.major)
+    elif sv.minor > 0:
+        suffix = f"0.{str(sv.minor)}"
+    else:
+        suffix = f"0.0.{str(sv.patch)}"
+    return package_name_suffixed(name, suffix)
 
 
 def detect_rpmautospec(default_target, spec_file):

@@ -88,6 +88,11 @@ def get_parser():
         help="Package suffix",
     )
     parser.add_argument(
+        "--compat",
+        action="store_true",
+        help="Create a compat package with appropriate version suffix",
+    )
+    parser.add_argument(
         "-i",
         "--interactive",
         action="store_true",
