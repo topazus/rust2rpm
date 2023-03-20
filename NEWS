@@ -1,5 +1,15 @@
 rust2rpm
 
+Version 24.2.0
+==============
+
+This version adds a new `--compat` CLI flag to rust2rpm. It automatically
+sets the package version suffix based on SemVer compatibility rules.
+rust2rpm knows which suffix compat packages need based on the version that
+is passed, so there is no need for the user to guess and pass it manually.
+The old `--suffix [SUFFIX]` CLI argument is now deprecated in favor of using
+`--compat`.
+
 Version 24.1.0
 ==============
 
