@@ -1,5 +1,25 @@
 rust2rpm
 
+Version 24.3.0
+==============
+
+This version adds new settings to `rust2rpm.conf`:
+
+- `summary`: override the RPM package's `Summary` with a specific string
+  if the heuristics for generating a summary from the crate's description
+  produces nonsense
+- `supported-arches`: build library crates and run their tests only on
+  architectures where they are supported
+
+The second setting allows generating spec files for Rust crates that only
+have limited cross-platform compatibility that can still be included in
+repositories for all architectures. This provides a workaround for limitations
+of RPM (subpackages do not inherit `ExcludeArch` / `ExclusiveArch` tags) and
+Fedora build infrastructure (`noarch` packages are included in repositories for
+all architectures), and should make it possible to enable more features in more
+crates without introducing broken dependencies on architectures where some
+crates do not work.
+
 Version 24.2.0
 ==============
 
