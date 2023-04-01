@@ -15,12 +15,6 @@ from rust2rpm.licensing import translate_license
 from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, get_required_features_for_binaries
 
 
-def to_list(s):
-    if not s:
-        return []
-    return list(filter(None, (l.strip() for l in s.splitlines())))
-
-
 def spec_file_template(filename: str):
     env = jinja2.Environment(
         loader=jinja2.ChoiceLoader([jinja2.FileSystemLoader(["/"]), jinja2.PackageLoader("rust2rpm", "templates")]),
@@ -28,8 +22,6 @@ def spec_file_template(filename: str):
         trim_blocks=True,
         lstrip_blocks=True,
     )
-
-    env.globals["to_list"] = to_list
 
     return env.get_template(filename)
 
@@ -220,6 +212,7 @@ def spec_render_crate(
         "conf_test_requires": distconf.testrequires,
         "conf_bin_requires": distconf.bin_requires,
         "conf_lib_requires": conf_lib_requires,
+        "conf_supported_arches": " ".join(distconf.supported_arches),
         # Parameters derived from command-line flags
         "cargo_args": cargo_args,
         "use_relative_license_paths": relative_license_paths,

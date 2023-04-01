@@ -49,12 +49,13 @@
 
 ### Parameters derived from rust2rpm.conf
 
-| parameter name       | type                   | value                                                                                                                    |
-| -------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `conf_buildrequires` | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf`                                                      |
-| `conf_test_requires` | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf` that are gated by an `%if %{with check}` conditional |
-| `conf_bin_requires`  | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.conf`                                    |
-| `conf_lib_requires`  | `dict[str, list[str]]` | map of feature names to lists of additional RPM `Requires` for library packages specified in `rust2rpm.conf`             |
+| parameter name          | type                   | value                                                                                                                    |
+| ----------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `conf_buildrequires`    | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf`                                                      |
+| `conf_test_requires`    | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf` that are gated by an `%if %{with check}` conditional |
+| `conf_bin_requires`     | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.conf`                                    |
+| `conf_lib_requires`     | `dict[str, list[str]]` | map of feature names to lists of additional RPM `Requires` for library packages specified in `rust2rpm.conf`             |
+| `conf_supported_arches` | `list[str]`            | list of supported architectures (results in `%ifarch` conditionals around `%cargo_build` and `%cargo_test` macros)       |
 
 ### Parameters derived from command-line flags
 

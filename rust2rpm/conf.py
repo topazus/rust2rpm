@@ -5,10 +5,13 @@ from typing import Optional
 from rust2rpm import log
 
 
-def to_list(s):
+def to_list(s, sort=True):
     if not s:
         return []
-    return list(sorted(filter(None, (l.strip() for l in s.splitlines()))))
+    if sort:
+        return list(sorted(filter(None, (l.strip() for l in s.splitlines()))))
+    else:
+        return list(filter(None, (l.strip() for l in s.splitlines())))
 
 
 class Rust2RpmConfError(ValueError):
@@ -19,6 +22,7 @@ class Rust2RpmConf:
     def __init__(
         self,
         *,
+        supported_arches: list[str] = None,
         all_features: bool = False,
         unwanted_features: list[str] = None,
         enabled_features: list[str] = None,
@@ -27,6 +31,7 @@ class Rust2RpmConf:
         bin_requires: list[str] = None,
         lib_requires: dict[Optional[str], list[str]] = None,
     ):
+        self.supported_arches: list[str] = supported_arches or list()
         self.all_features: bool = all_features
         self.unwanted_features: list[str] = unwanted_features or list()
         self.enabled_features: list[str] = enabled_features or list()
@@ -42,7 +47,8 @@ class Rust2RpmConf:
         # order of items in the list is consistent:
         # lists are sorted when parsing rust2rpm.conf files
         return (
-            self.all_features == other.all_features
+            self.supported_arches == other.supported_arches
+            and self.all_features == other.all_features
             and self.unwanted_features == other.unwanted_features
             and self.enabled_features == other.enabled_features
             and self.buildrequires == other.buildrequires
@@ -76,6 +82,7 @@ class Rust2RpmConf:
         # validate configuration file
         valid_targets = ["fedora", "mageia", "opensuse", "plain"]
         valid_keys = [
+            "supported-arches",
             "all-features",
             "unwanted-features",
             "enabled-features",
@@ -99,6 +106,9 @@ class Rust2RpmConf:
 
         # parse configuration and validate settings
         settings = dict()
+
+        if supported_arches := merged.get("supported-arches"):
+            settings["supported_arches"] = to_list(supported_arches, False)
 
         all_features = merged.getboolean("all-features")
         if all_features is not None:

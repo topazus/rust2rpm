@@ -3,7 +3,7 @@ from typing import Optional
 
 import pytest
 
-from rust2rpm.conf import Rust2RpmConf
+from rust2rpm.conf import Rust2RpmConf, to_list
 
 
 @pytest.mark.parametrize(
@@ -57,3 +57,10 @@ def test_rust2rpm_conf_load(
     path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
     conf = Rust2RpmConf.load(path, "fedora", features)
     assert conf == expected
+
+
+def test_to_list():
+    assert to_list("1\n2") == ["1", "2"]
+    assert to_list("1\n\n   2") == ["1", "2"]
+    assert to_list("   2   ") == ["2"]
+    assert to_list("\n\n") == []

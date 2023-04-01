@@ -9,6 +9,11 @@
 {% if crate_version != rpm_version %}
 %global crate_version {{ crate_version }}
 {% endif %}
+{% if conf_supported_arches %}
+
+# compile and run tests only on supported architectures
+%global supported_arches {{ conf_supported_arches }}
+{% endif %}
 
 Name:           {{ rpm_name }}
 Version:        {{ rpm_version }}
@@ -196,7 +201,13 @@ echo {{ "%r" | format(req) }}
 {% endif -%}
 
 %build
+{% if conf_supported_arches %}
+%ifarch %{supported_arches}
+{% endif %}
 %cargo_build{{ cargo_args }}
+{% if conf_supported_arches %}
+%endif
+{% endif %}
 
 %install
 {% if rpm_cdylib_package and (rpm_library_package or rpm_binary_package) %}
@@ -209,8 +220,14 @@ echo {{ "%r" | format(req) }}
 {% endif %}
 
 %if %{with check}
+{% if conf_supported_arches %}
+%ifarch %{supported_arches}
+{% endif %}
 %check
 %cargo_test{{ cargo_args }}
+{% if conf_supported_arches %}
+%endif
+{% endif %}
 %endif
 
 %changelog

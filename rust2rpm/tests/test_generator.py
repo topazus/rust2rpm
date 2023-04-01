@@ -8,17 +8,10 @@ import pytest
 
 from rust2rpm.cli import get_parser
 from rust2rpm.conf import Rust2RpmConf
-from rust2rpm.generator import to_list, spec_render_crate, spec_render_workspace
+from rust2rpm.generator import spec_render_crate, spec_render_workspace
 from rust2rpm.metadata import guess_main_package
 from rust2rpm.patching import drop_foreign_dependencies
 from rust2rpm.utils import package_name_suffixed
-
-
-def test_to_list():
-    assert to_list("1\n2") == ["1", "2"]
-    assert to_list("1\n\n   2") == ["1", "2"]
-    assert to_list("   2   ") == ["2"]
-    assert to_list("\n\n") == []
 
 
 # How to add new tests samples:
