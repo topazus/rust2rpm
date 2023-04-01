@@ -15,6 +15,11 @@ default settings (`[DEFAULT]`) and target-specific settings (i.e. `[fedora]`).
 
 These configuration options are available right now:
 
+- `summary`: override the generated summary for the RPM package for cases where
+  generating a summary from the crate's description fails
+- `supported-arches`: conditionally build and run tests only on specific
+  architectures (mostly useful for libraries with limited cross-platform
+  support - applications need to use `ExcludeArch` or `ExclusiveArch` instead)
 - `all-features`: enable all cargo features when generating `BuildRequires`,
   building the crate, and running cargo tests (defaults to `false`; setting this
   value to `true` is equivalent to supplying the `--all-features` CLI flag)

@@ -185,7 +185,7 @@ def spec_render_crate(
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": Version.parse(package.version).to_rpm(),
-        "rpm_summary": summary,
+        "rpm_summary": distconf.summary or summary,
         "rpm_description": description,
         "rpm_license": rpm_license,
         "rpm_license_comments": rpm_license_comments,
@@ -318,7 +318,7 @@ def spec_render_workspace(
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": rpm_version,
-        "rpm_summary": rpm_summary,
+        "rpm_summary": distconf.summary or rpm_summary,
         "rpm_description": rpm_description,
         "rpm_license": rpm_license_tag,
         "rpm_license_comments": rpm_license_comments,

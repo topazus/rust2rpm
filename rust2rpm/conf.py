@@ -22,6 +22,7 @@ class Rust2RpmConf:
     def __init__(
         self,
         *,
+        summary: Optional[str] = None,
         supported_arches: list[str] = None,
         all_features: bool = False,
         unwanted_features: list[str] = None,
@@ -31,6 +32,7 @@ class Rust2RpmConf:
         bin_requires: list[str] = None,
         lib_requires: dict[Optional[str], list[str]] = None,
     ):
+        self.summary = summary
         self.supported_arches: list[str] = supported_arches or list()
         self.all_features: bool = all_features
         self.unwanted_features: list[str] = unwanted_features or list()
@@ -47,7 +49,8 @@ class Rust2RpmConf:
         # order of items in the list is consistent:
         # lists are sorted when parsing rust2rpm.conf files
         return (
-            self.supported_arches == other.supported_arches
+            self.summary == other.summary
+            and self.supported_arches == other.supported_arches
             and self.all_features == other.all_features
             and self.unwanted_features == other.unwanted_features
             and self.enabled_features == other.enabled_features
@@ -82,6 +85,7 @@ class Rust2RpmConf:
         # validate configuration file
         valid_targets = ["fedora", "mageia", "opensuse", "plain"]
         valid_keys = [
+            "summary",
             "supported-arches",
             "all-features",
             "unwanted-features",
@@ -106,6 +110,9 @@ class Rust2RpmConf:
 
         # parse configuration and validate settings
         settings = dict()
+
+        if summary := merged.get("summary"):
+            settings["summary"] = summary
 
         if supported_arches := merged.get("supported-arches"):
             settings["supported_arches"] = to_list(supported_arches, False)
