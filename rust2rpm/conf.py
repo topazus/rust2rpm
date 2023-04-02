@@ -97,6 +97,8 @@ class Rust2RpmConf:
         ]
         for feature in features:
             valid_keys.append(f"lib+{feature}.requires")
+        if "default" not in features:
+            valid_keys.append(f"lib+default.requires")
 
         # check section names
         for section in conf.keys():
