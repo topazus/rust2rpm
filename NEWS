@@ -1,5 +1,18 @@
 rust2rpm
 
+Version 24.3.1
+==============
+
+This release contains only two small fixes:
+
+- Fixed a subtle bug in `rust2rpm.conf` file validation. The "default" feature
+  was only accepted as a feature name if it was explicitly listed in the crate
+  metadata, but the "default" feature is always implicitly defined and is always
+  a valid feature name.
+- Added `riscv64` to the list of `target_arch` values that are considered
+  "supported" when auto-generating `Cargo.toml` patches to remove "foreign"
+  dependencies.
+
 Version 24.3.0
 ==============
 
