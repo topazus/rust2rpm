@@ -19,4 +19,5 @@ TARGET_ARCHES = [
     "arm",
     "powerpc64",
     "s390x",
+    "riscv64",
 ]
