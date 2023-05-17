@@ -1,5 +1,11 @@
 rust2rpm
 
+Version 24.3.3
+==============
+
+This release is a hotfix for v24.3.2 to address an undefined variable issue in
+the changed logic for storing `.crate` files that was introduced in v24.3.2.
+
 Version 24.3.2
 ==============
 
