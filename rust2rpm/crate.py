@@ -26,6 +26,7 @@ LICENSE_FILE_PATTERN = re.compile(
 )
 
 LICENSE_EXCLUDE_DIRS = {
+    "target",
     "vendor",
     "example",
     "examples",
