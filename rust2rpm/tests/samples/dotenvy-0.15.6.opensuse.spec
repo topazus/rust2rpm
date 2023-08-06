@@ -36,7 +36,7 @@ Patch:          dotenvy-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
-BuildRequires:  rust-packaging >= 21
+BuildRequires:  rust-packaging >= 23
 %if %{with check}
 BuildRequires:  (crate(dirs/default) >= 4.0.0 with crate(dirs/default) < 5.0.0~)
 BuildRequires:  (crate(tempfile/default) >= 3.3.0 with crate(tempfile/default) < 4.0.0~)
@@ -50,12 +50,16 @@ A well-maintained fork of the dotenv crate.}
 %package     -n %{crate}
 Summary:        %{summary}
 Group:          # FIXME
+# FIXME: paste output of %cargo_license_summary here
+License:        # FIXME
+# LICENSE.dependencies contains a full license breakdown
 
 %description -n %{crate} %{_description}
 
 %files       -n %{crate}
 %license LIC1
 %license LIC2
+%license LICENSE.dependencies
 %doc DOC1
 %doc DOC2
 %{_bindir}/dotenvy
@@ -122,6 +126,8 @@ use the "cli" feature of the "%{crate}" crate.
 
 %build
 %cargo_build -f cli
+%{cargo_license_summary -f cli}
+%{cargo_license -f cli} > LICENSE.dependencies
 
 %install
 %cargo_install -f cli

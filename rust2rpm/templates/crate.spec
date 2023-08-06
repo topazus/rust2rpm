@@ -100,6 +100,9 @@ Group:          # FIXME
   {% for req in conf_bin_requires %}
 Requires:       {{ req }}
   {% endfor %}
+# FIXME: paste output of %cargo_license_summary here
+License:        # FIXME
+# LICENSE.dependencies contains a full license breakdown
 
 %description -n %{crate} %{_description}
 
@@ -111,6 +114,7 @@ Requires:       {{ req }}
   {% else %}
 # FIXME: no license files detected
   {% endif %}
+%license LICENSE.dependencies
   {% for file in rpm_doc_files %}
 %doc {{ file }}
   {% endfor %}
@@ -207,6 +211,10 @@ echo {{ "%r" | format(req) }}
 %cargo_build{{ cargo_args }}
 {% if conf_supported_arches %}
 %endif
+{% endif %}
+{% if rpm_binary_package or rpm_cdylib_package %}
+%{cargo_license_summary{{ cargo_args }}}
+%{cargo_license{{ cargo_args }}} > LICENSE.dependencies
 {% endif %}
 
 %install

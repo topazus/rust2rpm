@@ -155,12 +155,15 @@ def spec_render_crate(
 
     if package_uses_rust_1_60_feature_syntax(package.features):
         rust_packaging_dep = "cargo-rpm-macros >= 24"
+    elif is_bin or is_cdylib:
+        rust_packaging_dep = "rust-packaging >= 23"
     else:
         rust_packaging_dep = "rust-packaging >= 21"
 
     if feature_flags.all_features or distconf.all_features:
         cargo_args = " -a"
     elif required_features := get_required_features_for_binaries(package):
+        # FIXME: remove features that are already part of the default feature set
         # merge, de-duplicate, and re-sort lists of enabled features
         enabled_features = sorted(set.union(set(required_features), set(distconf.enabled_features)))
         cargo_args = f" -f {','.join(enabled_features)}"

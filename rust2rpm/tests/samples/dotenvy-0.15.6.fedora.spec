@@ -16,7 +16,7 @@ Patch:          dotenvy-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          dotenvy-patch2.diff
 
-BuildRequires:  rust-packaging >= 21
+BuildRequires:  rust-packaging >= 23
 
 %global _description %{expand:
 A well-maintained fork of the dotenv crate.}
@@ -25,12 +25,16 @@ A well-maintained fork of the dotenv crate.}
 
 %package     -n %{crate}
 Summary:        %{summary}
+# FIXME: paste output of %cargo_license_summary here
+License:        # FIXME
+# LICENSE.dependencies contains a full license breakdown
 
 %description -n %{crate} %{_description}
 
 %files       -n %{crate}
 %license LIC1
 %license LIC2
+%license LICENSE.dependencies
 %doc DOC1
 %doc DOC2
 %{_bindir}/dotenvy
@@ -96,6 +100,8 @@ use the "cli" feature of the "%{crate}" crate.
 
 %build
 %cargo_build -f cli
+%{cargo_license_summary -f cli}
+%{cargo_license -f cli} > LICENSE.dependencies
 
 %install
 %cargo_install -f cli
