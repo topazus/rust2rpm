@@ -100,7 +100,7 @@ Group:          # FIXME
   {% for req in conf_bin_requires %}
 Requires:       {{ req }}
   {% endfor %}
-# FIXME: paste output of %cargo_license_summary here
+# FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown
 

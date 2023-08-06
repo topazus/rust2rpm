@@ -31,7 +31,7 @@ A well-maintained fork of the dotenv crate.}
 
 %package     -n %{crate}
 Summary:        %{summary}
-# FIXME: paste output of %cargo_license_summary here
+# FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown
 
