@@ -97,12 +97,12 @@ Summary:        %{summary}
   {% if rpm_group is defined %}
 Group:          # FIXME
   {% endif %}
-  {% for req in conf_bin_requires %}
-Requires:       {{ req }}
-  {% endfor %}
 # FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown
+  {% for req in conf_bin_requires %}
+Requires:       {{ req }}
+  {% endfor %}
 
 %description -n %{crate} %{_description}
 
