@@ -1,5 +1,17 @@
 rust2rpm
 
+Version 24.4.0
+==============
+
+This release contains some backwards compatible changes to rendered spec files
+for packages that ship binaries. Notably, the new `%cargo_license` and
+`%cargo_license_summary` macros are now injected automatically, based on current
+best practices for Rust packages in Fedora.
+
+Additionally, there is a small fix for the automatic detection and injection of
+required feature flags for binaries. If the required features are already part
+of the default feature set, they are no longer added.
+
 Version 24.3.3
 ==============
 
