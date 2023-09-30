@@ -21,6 +21,7 @@ ExclusiveArch:  %{rust_arches}
 
 BuildRequires:  rust-packaging >= 21
 BuildRequires:  (crate(pin-project-lite/default) >= 0.2.0 with crate(pin-project-lite/default) < 0.3.0~)
+BuildRequires:  rust >= 1.49
 %if %{with check}
 BuildRequires:  (crate(async-stream/default) >= 0.3.0 with crate(async-stream/default) < 0.4.0~)
 BuildRequires:  (crate(futures/async-await) >= 0.3.0 with crate(futures/async-await) < 0.4.0~)
@@ -57,6 +58,7 @@ BuildArch:      noarch
 Provides:       crate(tokio) = 1.19.2
 Requires:       (crate(pin-project-lite/default) >= 0.2.0 with crate(pin-project-lite/default) < 0.3.0~)
 Requires:       cargo
+Requires:       rust >= 1.49
 
 %description    devel %{_description}
 

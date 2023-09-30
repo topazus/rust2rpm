@@ -43,6 +43,7 @@ BuildRequires:  (crate(cfg-if/default) >= 1.0.0 with crate(cfg-if/default) < 2.0
 BuildRequires:  (crate(libc/default) >= 0.2.121 with crate(libc/default) < 0.3.0~)
 BuildRequires:  (crate(libc/extra_traits) >= 0.2.121 with crate(libc/extra_traits) < 0.3.0~)
 BuildRequires:  (crate(memoffset/default) >= 0.6.3 with crate(memoffset/default) < 0.7.0~)
+BuildRequires:  rust >= 1.46
 %if %{with check}
 BuildRequires:  (crate(assert-impl/default) >= 0.1.0 with crate(assert-impl/default) < 0.2.0~)
 BuildRequires:  (crate(caps/default) >= 0.5.1 with crate(caps/default) < 0.6.0~)

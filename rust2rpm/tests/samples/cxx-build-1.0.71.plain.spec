@@ -32,6 +32,7 @@ BuildRequires:  (crate(syn/clone-impls) >= 1.0.95 with crate(syn/clone-impls) < 
 BuildRequires:  (crate(syn/full) >= 1.0.95 with crate(syn/full) < 2.0.0~)
 BuildRequires:  (crate(syn/parsing) >= 1.0.95 with crate(syn/parsing) < 2.0.0~)
 BuildRequires:  (crate(syn/printing) >= 1.0.95 with crate(syn/printing) < 2.0.0~)
+BuildRequires:  rust >= 1.48
 %if %{with check}
 BuildRequires:  (crate(cxx-gen/default) >= 0.7.0 with crate(cxx-gen/default) < 0.8.0~)
 BuildRequires:  (crate(pkg-config/default) >= 0.3.0 with crate(pkg-config/default) < 0.4.0~)
@@ -59,6 +60,7 @@ Requires:       (crate(syn/full) >= 1.0.95 with crate(syn/full) < 2.0.0~)
 Requires:       (crate(syn/parsing) >= 1.0.95 with crate(syn/parsing) < 2.0.0~)
 Requires:       (crate(syn/printing) >= 1.0.95 with crate(syn/printing) < 2.0.0~)
 Requires:       cargo
+Requires:       rust >= 1.48
 
 %description    devel %{_description}
 
