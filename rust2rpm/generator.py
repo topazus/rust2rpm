@@ -107,7 +107,7 @@ def spec_render_crate(
     rpmautospec: bool,
     auto_changelog_entry: bool,
     date: Optional[time.struct_time] = None,
-    packager: str,
+    packager: Optional[str],
 ):
     template = spec_file_template("crate.spec")
 
@@ -268,7 +268,7 @@ def spec_render_workspace(
     rpmautospec: bool,
     auto_changelog_entry: bool,
     date: Optional[time.struct_time] = None,
-    packager: str,
+    packager: Optional[str],
 ) -> str:
     template = spec_file_template("workspace.spec")
 

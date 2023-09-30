@@ -72,7 +72,7 @@ def guess_main_package(metadata: Metadata, hint: Optional[str] = None, interacti
 
 
 def package_uses_rust_1_60_feature_syntax(features: dict[str, list[str]]) -> bool:
-    for (name, deps) in features.items():
+    for name, deps in features.items():
         for dep in deps:
             if "?/" in dep:
                 return True
