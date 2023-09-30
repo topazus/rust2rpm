@@ -1,5 +1,11 @@
 rust2rpm
 
+Version 24.4.2
+==============
+
+This release fixes a mismatch between the dependencies specified in setup.cfg and
+requirements.txt.
+
 Version 24.4.1
 ==============
 
