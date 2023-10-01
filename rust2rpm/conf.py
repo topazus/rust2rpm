@@ -23,14 +23,14 @@ class Rust2RpmConf:
         self,
         *,
         summary: Optional[str] = None,
-        supported_arches: list[str] = None,
+        supported_arches: Optional[list[str]] = None,
         all_features: bool = False,
-        unwanted_features: list[str] = None,
-        enabled_features: list[str] = None,
-        buildrequires: list[str] = None,
-        testrequires: list[str] = None,
-        bin_requires: list[str] = None,
-        lib_requires: dict[Optional[str], list[str]] = None,
+        unwanted_features: Optional[list[str]] = None,
+        enabled_features: Optional[list[str]] = None,
+        buildrequires: Optional[list[str]] = None,
+        testrequires: Optional[list[str]] = None,
+        bin_requires: Optional[list[str]] = None,
+        lib_requires: Optional[dict[Optional[str], list[str]]] = None,
     ):
         self.summary = summary
         self.supported_arches: list[str] = supported_arches or list()

@@ -151,7 +151,7 @@ def guess_local_project_name_from_path(project: str) -> str:
 
 def process_project_local(
     project: str, patch: bool, patch_foreign: bool
-) -> tuple[str, tuple[Optional[str], Optional[str]], Metadata, list[str], list[str]]:
+) -> tuple[str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str]]:
     if os.path.isdir(project):
         toml_path, doc_files, license_files = local_cargo_dir(project)
     else:
@@ -188,7 +188,7 @@ def process_project(
     patch: bool,
     patch_foreign: bool,
     store_crate: bool,
-) -> tuple[str, tuple[Optional[str], Optional[str]], Metadata, list[str], list[str]]:
+) -> tuple[str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str]]:
     if project_is_path(project) and not project.endswith(".crate"):
         # project points into unpacked sources:
         if store_crate:

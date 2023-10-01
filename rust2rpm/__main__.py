@@ -170,7 +170,7 @@ def main():
         print(f"# {spec_file}")
         print(spec_contents)
         for fname, diff in zip(patch_files, diffs):
-            if fname:
+            if fname and diff:
                 print(f"# {fname}")
                 print("".join(diff), end="")
     else:
@@ -178,7 +178,7 @@ def main():
             fobj.write(spec_contents)
         log.success(f"Generated: {fobj.name}")
         for fname, diff in zip(patch_files, diffs):
-            if fname:
+            if fname and diff:
                 with open(fname, "w") as fobj:
                     fobj.writelines(diff)
                 log.success(f"Generated: {fobj.name}")

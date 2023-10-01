@@ -146,7 +146,7 @@ def evaluate(expr, target_arch: str, nested: bool = False) -> bool:
             raise ValueError
 
 
-def parse_and_evaluate(expr):
+def parse_and_evaluate(expr: str) -> bool:
     parsed = cfg_grammar().parseString(expr)[0]
 
     # evaluate cfg-expression for all supported target_arch values

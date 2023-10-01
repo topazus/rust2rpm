@@ -3,7 +3,7 @@ import argparse
 from rust2rpm.sysinfo import get_default_target
 
 
-def get_parser():
+def get_parser() -> argparse.ArgumentParser:
     default_target = get_default_target()
 
     parser = argparse.ArgumentParser("rust2rpm", formatter_class=argparse.RawTextHelpFormatter)

@@ -55,7 +55,7 @@ def test_rust2rpm_conf_load(
     expected: Rust2RpmConf,
 ):
     path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
-    conf = Rust2RpmConf.load(path, "fedora", features)
+    conf = Rust2RpmConf.load([path], "fedora", features)
     assert conf == expected
 
 

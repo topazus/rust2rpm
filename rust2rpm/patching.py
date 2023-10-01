@@ -138,7 +138,7 @@ def drop_foreign_dependencies(lines: list[str], features: set[str]) -> Optional[
 
 def make_patches(
     name: str, version: str, patch: bool, patch_foreign: bool, toml_path: str, features: set[str]
-) -> tuple[Optional[str], Optional[str]]:
+) -> tuple[Optional[list[str]], Optional[list[str]]]:
     """Returns up to two patches (automatic and manual).
 
     For the manual patch, an editor is spawned to open the file at `toml_path`

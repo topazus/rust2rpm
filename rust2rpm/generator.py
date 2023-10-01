@@ -38,7 +38,12 @@ def template_args_fedora(date: Optional[time.struct_time], packager: Optional[st
     else:
         kwargs["rpm_release"] = "1%{?dist}"
 
-    kwargs["rpm_changelog_date"] = time.strftime(*(["%a %b %d %Y"] + ([date] if date else [])))
+    rpm_changelog_date_format = "%a %b %d %Y"
+    if date:
+        kwargs["rpm_changelog_date"] = time.strftime(rpm_changelog_date_format, date)
+    else:
+        kwargs["rpm_changelog_date"] = time.strftime(rpm_changelog_date_format)
+
     kwargs["rpm_changelog_packager"] = packager or "rust2rpm <nobody@fedoraproject.org>"
 
     return kwargs
@@ -54,7 +59,12 @@ def template_args_mageia(date: Optional[time.struct_time], packager: Optional[st
     kwargs["rpm_release"] = "%mkrel 1"
     kwargs["rpm_group"] = "Development/Rust"
 
-    kwargs["rpm_changelog_date"] = time.strftime(*(["%a %b %d %Y"] + ([date] if date else [])))
+    rpm_changelog_date_format = "%a %b %d %Y"
+    if date:
+        kwargs["rpm_changelog_date"] = time.strftime(rpm_changelog_date_format, date)
+    else:
+        kwargs["rpm_changelog_date"] = time.strftime(rpm_changelog_date_format)
+
     kwargs["rpm_changelog_packager"] = packager or "rust2rpm <nobody@mageia.org>"
 
     return kwargs
@@ -71,7 +81,12 @@ def template_args_opensuse(date: Optional[time.struct_time], packager: Optional[
     kwargs["rpm_release"] = "0"
     kwargs["rpm_group"] = "Development/Libraries/Rust"
 
-    kwargs["rpm_changelog_date"] = time.strftime(*(["%a %b %d %T %Z %Y"] + ([date] if date else [])))
+    rpm_changelog_date_format = "%a %b %d %T %Z %Y"
+    if date:
+        kwargs["rpm_changelog_date"] = time.strftime(rpm_changelog_date_format, date)
+    else:
+        kwargs["rpm_changelog_date"] = time.strftime(rpm_changelog_date_format)
+
     kwargs["rpm_changelog_packager"] = packager or "rust2rpm <opensuse-packaging@opensuse.org>"
 
     return kwargs
@@ -86,7 +101,12 @@ def template_args_plain(date: Optional[time.struct_time], packager: Optional[str
 
     kwargs["rpm_release"] = "1%{?dist}"
 
-    kwargs["rpm_changelog_date"] = time.strftime(*(["%a %b %d %Y"] + ([date] if date else [])))
+    rpm_changelog_date_format = "%a %b %d %Y"
+    if date:
+        kwargs["rpm_changelog_date"] = time.strftime(rpm_changelog_date_format, date)
+    else:
+        kwargs["rpm_changelog_date"] = time.strftime(rpm_changelog_date_format)
+
     kwargs["rpm_changelog_packager"] = packager or "rust2rpm <packager@example.com>"
 
     return kwargs
@@ -124,7 +144,7 @@ def spec_render_crate(
     summary = package.get_summary()
 
     # enforce consistent ordering of feature subpackages
-    features = list(sorted(package.get_feature_names()))
+    features: list[Optional[str]] = list(sorted(package.get_feature_names()))
     if "default" in features:
         features.remove("default")
     features.insert(0, None)

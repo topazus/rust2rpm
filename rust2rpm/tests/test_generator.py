@@ -1,7 +1,9 @@
 from importlib import resources
 import os
+from pathlib import Path
 import re
 import time
+import typing
 
 from cargo2rpm.metadata import Metadata, FeatureFlags
 import pytest
@@ -60,9 +62,10 @@ def test_spec_file_render_crate(filename: str, target: str):
 
     if target == "opensuse":
         spec_copyright_year = time.strftime("%Y")
-        rendered = re.sub(f"(Copyright \(c\)) {spec_copyright_year}", r"\1 XXXX", rendered)
+        rendered = re.sub(rf"(Copyright \(c\)) {spec_copyright_year}", r"\1 XXXX", rendered)
 
     fixture_path = resources.files("rust2rpm.tests.samples").joinpath(f"{crate_name_version}.{target}.spec")
+    fixture_path = typing.cast(Path, fixture_path)
 
     if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create test data
@@ -101,9 +104,10 @@ def test_spec_file_render_workspace(filename: str, target: str):
 
     if target == "opensuse":
         spec_copyright_year = time.strftime("%Y")
-        rendered = re.sub(f"(Copyright \(c\)) {spec_copyright_year}", r"\1 XXXX", rendered)
+        rendered = re.sub(rf"(Copyright \(c\)) {spec_copyright_year}", r"\1 XXXX", rendered)
 
     fixture_path = resources.files("rust2rpm.tests.samples").joinpath(f"{crate_name_version}.{target}.spec")
+    fixture_path = typing.cast(Path, fixture_path)
 
     if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create test data
@@ -189,7 +193,9 @@ def test_spec_file_render_workspace(filename: str, target: str):
 )
 def test_drop_foreign_dependencies(filename: str, features: set[str], expected: str):
     before_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
+    before_path = typing.cast(Path, before_path)
     after_path = resources.files("rust2rpm.tests.samples").joinpath(expected)
+    after_path = typing.cast(Path, after_path)
 
     toml_before = before_path.read_text().split("\n")
     patched = drop_foreign_dependencies(toml_before, features) or toml_before

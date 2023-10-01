@@ -65,6 +65,6 @@ def test_pyparsing_run_tests():
         ("cfg(tokio_unstable)", False),
     ],
 )
-def test_expressions(expr, expected):
+def test_expressions(expr: str, expected: bool):
     value = cfg.parse_and_evaluate(expr)
     assert value == expected
