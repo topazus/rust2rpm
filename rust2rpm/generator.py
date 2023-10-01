@@ -27,7 +27,7 @@ def spec_file_template(filename: str):
 
 
 def template_args_fedora(date: Optional[time.struct_time], packager: Optional[str], rpmautospec: bool) -> dict:
-    kwargs = dict()
+    kwargs: dict[str, str | bool] = dict()
 
     kwargs["include_build_requires"] = False
     kwargs["include_provides"] = False
@@ -50,7 +50,7 @@ def template_args_fedora(date: Optional[time.struct_time], packager: Optional[st
 
 
 def template_args_mageia(date: Optional[time.struct_time], packager: Optional[str]) -> dict:
-    kwargs = dict()
+    kwargs: dict[str, str | bool] = dict()
 
     kwargs["include_build_requires"] = True
     kwargs["include_provides"] = False
@@ -71,7 +71,7 @@ def template_args_mageia(date: Optional[time.struct_time], packager: Optional[st
 
 
 def template_args_opensuse(date: Optional[time.struct_time], packager: Optional[str]) -> dict:
-    kwargs = dict()
+    kwargs: dict[str, str | bool] = dict()
 
     kwargs["include_build_requires"] = True
     kwargs["include_provides"] = False
@@ -93,7 +93,7 @@ def template_args_opensuse(date: Optional[time.struct_time], packager: Optional[
 
 
 def template_args_plain(date: Optional[time.struct_time], packager: Optional[str]) -> dict:
-    kwargs = dict()
+    kwargs: dict[str, str | bool] = dict()
 
     kwargs["include_build_requires"] = True
     kwargs["include_provides"] = True
@@ -326,7 +326,7 @@ def spec_render_workspace(
     else:
         cargo_args = ""
 
-    license_strs = {package.license for package in metadata.packages}
+    license_strs = {package.license for package in metadata.packages if package.license}
     if len(license_strs) == 1:
         rpm_license_tag, rpm_license_comments = translate_license(target, list(license_strs)[0])
     else:

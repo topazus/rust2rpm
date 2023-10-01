@@ -10,25 +10,25 @@ import textwrap
 from termcolor import colored
 
 
-def _eprint(message):
+def _eprint(message: str):
     print(message, file=sys.stderr)
 
 
-def _wrap(message, prefix):
+def _wrap(message: str, prefix: str):
     return textwrap.wrap(message, 80, initial_indent=f"{prefix} ", subsequent_indent=" " * (len(prefix) + 1))
 
 
-def success(message):
+def success(message: str):
     _eprint(colored("\n".join(_wrap(message, "•")), "green"))
 
 
-def info(message):
+def info(message: str):
     _eprint(colored("\n".join(_wrap(message, "•")), "grey"))
 
 
-def warn(message):
+def warn(message: str):
     _eprint(colored("\n".join(_wrap(message, "WARNING:")), "yellow"))
 
 
-def error(message):
+def error(message: str):
     _eprint(colored("\n".join(_wrap(message, "ERROR:")), "red", attrs=["dark"]))

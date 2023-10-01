@@ -1,13 +1,14 @@
 import os
 import csv
 import functools
+from typing import Optional
 
 from rust2rpm import log
 
 SPDX_TO_FEDORA_CSV = os.path.dirname(__file__) + "/spdx_to_fedora.csv"
 
 
-def translate_slashes(license):
+def translate_slashes(license: str) -> str:
     "Replace all slashes with OR, emit warning"
     split = [l.strip() for l in license.split("/")]
     if len(split) > 1:
@@ -16,7 +17,7 @@ def translate_slashes(license):
 
 
 @functools.lru_cache()
-def spdx_to_fedora_map():
+def spdx_to_fedora_map() -> dict[str, str]:
     with open(SPDX_TO_FEDORA_CSV, newline="") as f:
         reader = csv.DictReader(f)
         return {
@@ -31,7 +32,7 @@ def dump_sdpx_to_fedora_map(file):
         print(f"{k} → {v}", file=file)
 
 
-def translate_license_fedora(license):
+def translate_license_fedora(license: str) -> tuple[str, Optional[str]]:
     comments = []
     final = []
     for tag in license.split():
@@ -64,7 +65,7 @@ def translate_license_fedora(license):
     return (" ".join(final), "\n".join(comments) or None)
 
 
-def translate_license(target, license):
+def translate_license(target: str, license: str) -> tuple[str, Optional[str]]:
     license = translate_slashes(license)
     if target in {"mageia"}:
         return translate_license_fedora(license)

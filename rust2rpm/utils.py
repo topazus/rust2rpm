@@ -1,6 +1,7 @@
 import contextlib
 import glob
 import os
+from pathlib import Path
 import re
 import sys
 import shlex
@@ -40,7 +41,7 @@ def exit_on_common_errors():
         sys.exit(str(e))
 
 
-def detect_editor():
+def detect_editor() -> str:
     terminal = os.getenv("TERM")
     terminal_is_dumb = not terminal or terminal == "dumb"
     editor = None
@@ -55,7 +56,7 @@ def detect_editor():
     return editor
 
 
-def detect_packager():
+def detect_packager() -> Optional[str]:
     # If we're forcing the fallback...
     if os.getenv("RUST2RPM_NO_DETECT_PACKAGER"):
         return None
@@ -77,7 +78,7 @@ def detect_packager():
     return None
 
 
-def guess_crate_name():
+def guess_crate_name() -> Optional[str]:
     """Guess crate name from directory name and/or spec file name
 
     If a spec file is present, we use the %crate variable. This is the best
@@ -143,7 +144,7 @@ def package_name_compat(name: str, version: str):
     return package_name_suffixed(name, suffix)
 
 
-def detect_rpmautospec(default_target, spec_file):
+def detect_rpmautospec(default_target: str, spec_file: Path):
     """Guess whether %autorelease+%autochangelog should be used
 
     Returns False if we're not on Fedora or if the spec file exists and
