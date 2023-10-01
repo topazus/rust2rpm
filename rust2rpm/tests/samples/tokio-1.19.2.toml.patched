@@ -137,7 +137,6 @@ net = [
     "mio/os-ext",
     "mio/net",
     "socket2",
-    "winapi/namedpipeapi",
 ]
 process = [
     "bytes",
@@ -147,7 +146,6 @@ process = [
     "mio/os-ext",
     "mio/net",
     "signal-hook-registry",
-    "winapi/threadpoollegacyapiset",
 ]
 rt = ["once_cell"]
 rt-multi-thread = [
@@ -161,7 +159,6 @@ signal = [
     "mio/net",
     "mio/os-ext",
     "signal-hook-registry",
-    "winapi/consoleapi",
 ]
 stats = []
 sync = []
@@ -171,6 +168,7 @@ test-util = [
     "time",
 ]
 time = []
+
 [target."cfg(not(target_arch = \"wasm32\"))".dev-dependencies.proptest]
 version = "1"
 
@@ -198,3 +196,4 @@ features = [
     "socket",
 ]
 default-features = false
+

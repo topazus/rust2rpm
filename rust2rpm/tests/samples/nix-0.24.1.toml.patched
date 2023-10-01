@@ -170,9 +170,11 @@ zerocopy = [
     "fs",
     "uio",
 ]
+
 [target."cfg(any(target_os = \"android\", target_os = \"linux\"))".dev-dependencies.caps]
 version = "0.5.1"
 
 [target."cfg(not(target_os = \"redox\"))".dependencies.memoffset]
 version = "0.6.3"
 optional = true
+

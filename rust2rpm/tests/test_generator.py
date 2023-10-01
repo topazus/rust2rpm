@@ -12,7 +12,7 @@ from rust2rpm.cli import get_parser
 from rust2rpm.conf import Rust2RpmConf
 from rust2rpm.generator import spec_render_crate, spec_render_workspace
 from rust2rpm.metadata import guess_main_package
-from rust2rpm.patching import drop_foreign_dependencies
+from rust2rpm.patching import preprocess_cargo_toml
 from rust2rpm.utils import package_name_suffixed
 
 
@@ -197,13 +197,13 @@ def test_drop_foreign_dependencies(filename: str, features: set[str], expected: 
     after_path = resources.files("rust2rpm.tests.samples").joinpath(expected)
     after_path = typing.cast(Path, after_path)
 
-    toml_before = before_path.read_text().split("\n")
-    patched = drop_foreign_dependencies(toml_before, features) or toml_before
+    toml_before = before_path.read_text()
+    patched = preprocess_cargo_toml(toml_before, features) or toml_before
 
     if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create / update test fixtures
         after_path.write_text("\n".join(patched))
 
-    toml_after = after_path.read_text().split("\n")
+    toml_after = after_path.read_text()
 
     assert patched == toml_after

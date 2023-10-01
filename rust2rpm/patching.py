@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from difflib import unified_diff
 import re
 import os
+import shutil
 import subprocess
 from typing import Optional
 
@@ -64,7 +65,33 @@ def make_diff_from_lines(
     )
 
 
-def drop_foreign_dependencies(lines: list[str], features: set[str]) -> Optional[list[str]]:
+def preprocess_cargo_toml(contents: str, features: set[str]) -> Optional[str]:
+    if shutil.which("rust2rpm-helper"):
+        return preprocess_cargo_toml_helper(contents)
+    else:
+        return preprocess_cargo_toml_fallback(contents, features)
+
+
+def preprocess_cargo_toml_helper(contents: str) -> Optional[str]:
+    ret1 = subprocess.run(
+        ["rust2rpm-helper", "normalize-version", "-"], input=contents, text=True, stdout=subprocess.PIPE
+    )
+    ret1.check_returncode()
+    patched1 = ret1.stdout or contents
+
+    ret2 = subprocess.run(["rust2rpm-helper", "strip-foreign", "-"], input=patched1, text=True, stdout=subprocess.PIPE)
+    ret2.check_returncode()
+    patched2 = ret2.stdout or patched1
+
+    if patched2 == contents:
+        return None
+    else:
+        return patched2
+
+
+def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> Optional[str]:
+    lines = contents.splitlines()
+
     kept_lines = []
     dropped_lines = 0
     dropped_optional_deps = set()
@@ -133,7 +160,7 @@ def drop_foreign_dependencies(lines: list[str], features: set[str]) -> Optional[
 
         output_lines += [line]
 
-    return output_lines
+    return "\n".join(output_lines)
 
 
 def make_patches(
@@ -148,7 +175,7 @@ def make_patches(
     mtime_before = file_mtime_in_iso_format(toml_path)
 
     with open(toml_path) as file:
-        toml_before = file.readlines()
+        toml_before = file.read()
 
     diff1 = diff2 = None
     diff_path = f"{name}-{version}/Cargo.toml"
@@ -165,16 +192,18 @@ def make_patches(
     # calculated metadata and generated spec file will not reflect the patches
     # to Cargo.toml that were generated here.
 
-    if toml_after := patch_foreign and drop_foreign_dependencies(toml_before, features):
+    if toml_after := patch_foreign and preprocess_cargo_toml(toml_before, features):
         # remove original Cargo.toml file
         os.remove(toml_path)
 
         # write auto-patched Cargo.toml to disk
         with open(toml_path, "w") as file:
-            file.writelines(toml_after)
+            file.write(toml_after)
 
         mtime_after1 = file_mtime_in_iso_format(toml_path)
-        diff1 = make_diff_from_lines(diff_path, toml_before, mtime_before, toml_after, mtime_after1)
+        diff1 = make_diff_from_lines(
+            diff_path, toml_before.splitlines(), mtime_before, toml_after.splitlines(), mtime_after1
+        )
     else:
         toml_after = toml_before
 
@@ -184,9 +213,11 @@ def make_patches(
         subprocess.check_call([editor, toml_path])
 
         with open(toml_path) as file:
-            toml_after2 = file.readlines()
+            toml_after2 = file.read()
 
         mtime_after2 = file_mtime_in_iso_format(toml_path)
-        diff2 = make_diff_from_lines(diff_path, toml_after, mtime_before, toml_after2, mtime_after2)
+        diff2 = make_diff_from_lines(
+            diff_path, toml_after.splitlines(), mtime_before, toml_after2.splitlines(), mtime_after2
+        )
 
     return diff1, diff2
