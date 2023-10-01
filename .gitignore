@@ -1,8 +1,11 @@
 __pycache__/
+
 /.tox/
 /dist/
 /rust2rpm.egg-info/
 /build/
 /venv/
 /.idea/
+/.vscode/
+
 /.coverage

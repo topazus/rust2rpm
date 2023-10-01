@@ -14,7 +14,7 @@ from rust2rpm.utils import package_name_suffixed, package_name_compat
     ids=repr,
 )
 def test_package_name_suffixed(crate: str, suffix: str, expected: str):
-    package_name_suffixed(crate, suffix) == expected
+    assert package_name_suffixed(crate, suffix) == expected
 
 
 @pytest.mark.parametrize(
@@ -28,4 +28,4 @@ def test_package_name_suffixed(crate: str, suffix: str, expected: str):
     ids=repr,
 )
 def test_package_name_compat(crate: str, version: str, expected: str):
-    package_name_compat(crate, version) == expected
+    assert package_name_compat(crate, version) == expected
