@@ -61,6 +61,7 @@ def make_diff_from_lines(
             tofile=diff_path,
             fromfiledate=mtime_before,
             tofiledate=mtime_after,
+            lineterm="",
         )
     )
 
