@@ -46,7 +46,7 @@ def main():
             parser.error("crate/path argument missing and autodetection failed")
 
     try:
-        project, diffs, metadata, doc_files, license_files = process_project(
+        project, version, diffs, metadata, doc_files, license_files = process_project(
             args.crate, args.version, args.patch, args.patch_foreign, args.store_crate
         )
     except NoVersionsError:
@@ -132,6 +132,7 @@ def main():
 
         spec_contents = spec_render_crate(
             metadata=metadata,
+            upstream_version=version,
             target=args.target,
             rpm_name=rpm_name,
             patch_file_automatic=patch_files[0],

@@ -9,6 +9,9 @@
 {% if crate_version != rpm_version %}
 %global crate_version {{ crate_version }}
 {% endif %}
+{% if crate_version != upstream_version %}
+%global upstream_version {{ upstream_version }}
+{% endif %}
 {% if conf_supported_arches %}
 
 # compile and run tests only on supported architectures
@@ -35,10 +38,12 @@ License:        {{ rpm_license|default("# FIXME") }}
 {{ rpm_license_comments }}
 {% endif %}
 URL:            https://crates.io/crates/{{ crate_name }}
-{% if crate_version == rpm_version %}
-Source:         %{crates_source}
-{% else %}
+{% if crate_version != rpm_version %}
 Source:         %{crates_source %{crate} %{crate_version}}
+{% elif crate_version != upstream_version %}
+Source:         %{crates_source %{crate} %{upstream_version}}
+{% else %}
+Source:         %{crates_source}
 {% endif %}
 {% if rpm_patch_file_automatic is not none %}
 # Automatically generated patch to strip dependencies and normalize metadata
@@ -181,10 +186,12 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 {% endif -%}
 
 %prep
-{% if crate_version == rpm_version %}
-%autosetup -n %{crate}-%{version} -p1
-{% else %}
+{% if crate_version != rpm_version %}
 %autosetup -n %{crate}-%{crate_version} -p1
+{% elif crate_version != upstream_version %}
+%autosetup -n %{crate}-%{upstream_version} -p1
+{% else %}
+%autosetup -n %{crate}-%{version} -p1
 {% endif %}
 %cargo_prep
 

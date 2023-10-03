@@ -115,6 +115,7 @@ def template_args_plain(date: Optional[time.struct_time], packager: Optional[str
 def spec_render_crate(
     *,
     metadata: Metadata,
+    upstream_version: str,
     target: str,
     rpm_name: str,
     patch_file_automatic: Optional[str],
@@ -239,6 +240,7 @@ def spec_render_crate(
         "crate_name": package.name,
         "crate_version": package.version,
         "crate_license": package.license,
+        "upstream_version": upstream_version,
         # Parameters derived from rust2rpm.conf
         "conf_buildrequires": distconf.buildrequires,
         "conf_test_requires": distconf.testrequires,

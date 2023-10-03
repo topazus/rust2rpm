@@ -34,6 +34,7 @@ FIXED_DATE = time.gmtime(12345)
 def test_spec_file_render_crate(filename: str, target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
+    version = crate_name_version.rsplit("-", 1)[1]
 
     args = get_parser().parse_args(["foobar", f"--target={target}", "-a" if target == "fedora" else "--no-rpmautospec"])
     rpm_name = package_name_suffixed(crate, args.suffix)
@@ -43,6 +44,7 @@ def test_spec_file_render_crate(filename: str, target: str):
 
     rendered = spec_render_crate(
         target=target,
+        upstream_version=version,
         metadata=metadata,
         rpm_name=rpm_name,
         patch_file_automatic=f"{crate}-patch1.diff",

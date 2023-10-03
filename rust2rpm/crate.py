@@ -140,13 +140,14 @@ def project_is_path(path: str) -> bool:
     return "/" in path or path in {".", ".."}
 
 
-def guess_local_project_name_from_path(project: str) -> str:
+def guess_local_project_version_from_path(project: str) -> tuple[str, str]:
     if os.path.isdir(project):
         dir_name = os.path.split(os.path.abspath(project))[1]
     else:
         dir_name = os.path.split(os.path.dirname(os.path.abspath(project)))[1]
-    name = dir_name.rstrip("0123456789.").removesuffix("-")
-    return name
+    project = dir_name.rstrip("0123456789.").removesuffix("-")
+    version = dir_name.removeprefix(f"{project}-")
+    return project, version
 
 
 @contextlib.contextmanager
@@ -161,7 +162,7 @@ def toml_temp_copy(toml_path: str):
 
 def process_project_local(
     project: str, patch: bool, patch_foreign: bool
-) -> tuple[str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str]]:
+) -> tuple[str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str]]:
     if os.path.isdir(project):
         toml_path, doc_files, license_files = local_cargo_dir(project)
     else:
@@ -175,7 +176,7 @@ def process_project_local(
 
         # fall back to the directory name for determining the name / version
         # of the project heuristically
-        name = guess_local_project_name_from_path(project)
+        name, version = guess_local_project_version_from_path(project)
 
         log.warn(f"Falling back to {name!r} as the name of the project (based on the name of the containing folder).")
         diffs = (None, None)
@@ -183,6 +184,7 @@ def process_project_local(
     else:
         package = metadata.packages[0]
         name = package.name
+        version = package.version
         features = package.get_feature_names()
 
         with toml_temp_copy(toml_path) as temp_toml:
@@ -191,7 +193,7 @@ def process_project_local(
         # ensure metadata is up-to-date with changes from patches
         metadata = Metadata.from_cargo(toml_path)
 
-    return name, diffs, metadata, doc_files, license_files
+    return name, version, diffs, metadata, doc_files, license_files
 
 
 def process_project(
@@ -200,7 +202,7 @@ def process_project(
     patch: bool,
     patch_foreign: bool,
     store_crate: bool,
-) -> tuple[str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str]]:
+) -> tuple[str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str]]:
     if project_is_path(project) and not project.endswith(".crate"):
         # project points into unpacked sources:
         if store_crate:
@@ -241,10 +243,11 @@ def process_project(
             raise ValueError("Failed to process invalid .crate file (cargo workspace)")
 
         package = metadata.packages[0]
+        version = package.version
         features = package.get_feature_names()
         diffs = make_patches(name, version, patch, patch_foreign, toml_path, features)
 
         # ensure metadata is up-to-date with changes from patches
         metadata = Metadata.from_cargo(toml_path)
 
-    return name, diffs, metadata, doc_files, license_files
+    return name, version, diffs, metadata, doc_files, license_files
