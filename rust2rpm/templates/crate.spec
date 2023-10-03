@@ -182,7 +182,7 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 
 %prep
 {% if crate_version == rpm_version %}
-%autosetup -n %{crate}-%{version_no_tilde} -p1
+%autosetup -n %{crate}-%{version} -p1
 {% else %}
 %autosetup -n %{crate}-%{crate_version} -p1
 {% endif %}
