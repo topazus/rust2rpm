@@ -11,7 +11,7 @@ Summary:        Well-maintained fork of the dotenv crate
 License:        MIT
 URL:            https://crates.io/crates/dotenvy
 Source:         %{crates_source}
-# Automatically generated patch to strip foreign dependencies
+# Automatically generated patch to strip dependencies and normalize metadata
 Patch:          dotenvy-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          dotenvy-patch2.diff

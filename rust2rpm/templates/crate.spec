@@ -41,7 +41,7 @@ Source:         %{crates_source}
 Source:         %{crates_source %{crate} %{crate_version}}
 {% endif %}
 {% if rpm_patch_file_automatic is not none %}
-# Automatically generated patch to strip foreign dependencies
+# Automatically generated patch to strip dependencies and normalize metadata
 Patch:          {{ rpm_patch_file_automatic }}
 {% endif %}
 {% if rpm_patch_file_manual is not none %}

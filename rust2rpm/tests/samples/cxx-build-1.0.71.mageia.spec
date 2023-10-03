@@ -14,7 +14,7 @@ Group:          Development/Rust
 License:        MIT or ASL 2.0
 URL:            https://crates.io/crates/cxx-build
 Source:         %{crates_source}
-# Automatically generated patch to strip foreign dependencies
+# Automatically generated patch to strip dependencies and normalize metadata
 Patch:          cxx-build-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          cxx-build-patch2.diff

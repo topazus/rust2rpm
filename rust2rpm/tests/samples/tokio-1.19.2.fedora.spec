@@ -12,7 +12,7 @@ Summary:        Event-driven, non-blocking I/O platform for writing asynchronous
 License:        MIT
 URL:            https://crates.io/crates/tokio
 Source:         %{crates_source}
-# Automatically generated patch to strip foreign dependencies
+# Automatically generated patch to strip dependencies and normalize metadata
 Patch:          tokio-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          tokio-patch2.diff

@@ -202,7 +202,7 @@ def test_drop_foreign_dependencies(filename: str, features: set[str], expected: 
 
     if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create / update test fixtures
-        after_path.write_text("\n".join(patched))
+        after_path.write_text(patched)
 
     toml_after = after_path.read_text()
 

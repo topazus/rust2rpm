@@ -30,7 +30,7 @@ Group:          Development/Libraries/Rust
 License:        MIT
 URL:            https://crates.io/crates/nix
 Source:         %{crates_source}
-# Automatically generated patch to strip foreign dependencies
+# Automatically generated patch to strip dependencies and normalize metadata
 Patch:          nix-patch1.diff
 # PATCH-FIX-OPENSUSE nix-patch2.diff — Manually created patch for downstream crate metadata changes
 Patch:          nix-patch2.diff
