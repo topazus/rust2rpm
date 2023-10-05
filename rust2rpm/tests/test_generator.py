@@ -9,7 +9,7 @@ from cargo2rpm.metadata import Metadata, FeatureFlags
 import pytest
 
 from rust2rpm.cli import get_parser
-from rust2rpm.conf import Rust2RpmConf
+from rust2rpm.conf import TomlConf
 from rust2rpm.generator import spec_render_crate, spec_render_workspace
 from rust2rpm.metadata import guess_main_package
 from rust2rpm.patching import preprocess_cargo_toml
@@ -51,7 +51,7 @@ def test_spec_file_render_crate(filename: str, target: str):
         patch_file_manual=f"{crate}-patch2.diff",
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
-        distconf=Rust2RpmConf(),
+        tomlconf=TomlConf(),
         feature_flags=FeatureFlags(),
         relative_license_paths=False,
         rpmautospec=target == "fedora",
@@ -94,7 +94,7 @@ def test_spec_file_render_workspace(filename: str, target: str):
         rpm_name=crate,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
-        distconf=Rust2RpmConf(),
+        tomlconf=TomlConf(),
         feature_flags=FeatureFlags(),
         rpmautospec=target == "fedora",
         auto_changelog_entry=True,

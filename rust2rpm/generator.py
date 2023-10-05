@@ -10,7 +10,7 @@ from cargo2rpm import rpm
 import jinja2
 
 from rust2rpm import __version__, log
-from rust2rpm.conf import Rust2RpmConf
+from rust2rpm.conf import TomlConf
 from rust2rpm.licensing import translate_license
 from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, get_required_features_for_binaries
 
@@ -122,7 +122,7 @@ def spec_render_crate(
     patch_file_manual: Optional[str],
     license_files: list[str],
     doc_files: list[str],
-    distconf: Rust2RpmConf,
+    tomlconf: TomlConf,
     feature_flags: FeatureFlags,
     relative_license_paths: bool,
     rpmautospec: bool,
@@ -167,12 +167,16 @@ def spec_render_crate(
     for feature in features:
         if feature is None:
             conf_key = "lib"
+            conf_lib_requires[conf_key] = tomlconf.requires_lib or list()
         else:
             conf_key = f"lib+{feature}"
-        conf_lib_requires[conf_key] = distconf.lib_requires.get(feature) or list()
+            if requires_features := tomlconf.requires_features:
+                conf_lib_requires[conf_key] = requires_features.get(feature) or list()
+            conf_lib_requires[conf_key] = list()
 
-    for feature in distconf.unwanted_features:
-        features.remove(feature)
+    if features_hide := tomlconf.features_hide:
+        for feature in features_hide:
+            features.remove(feature)
 
     if package_uses_rust_1_60_feature_syntax(package.features):
         rust_packaging_dep = "cargo-rpm-macros >= 24"
@@ -181,7 +185,7 @@ def spec_render_crate(
     else:
         rust_packaging_dep = "rust-packaging >= 21"
 
-    if feature_flags.all_features or distconf.all_features:
+    if feature_flags.all_features or tomlconf.features_enable_all:
         cargo_args = " -a"
     elif required_features := get_required_features_for_binaries(package):
         # remove required features that are already part of the enabled feature set
@@ -191,15 +195,18 @@ def spec_render_crate(
                 required_features.remove(f)
 
         # merge, de-duplicate, and re-sort lists of enabled features
-        enabled_features = sorted(set.union(set(required_features), set(distconf.enabled_features)))
+        if features_enable := tomlconf.features_enable:
+            enabled_features = sorted(set.union(set(required_features), set(features_enable)))
+        else:
+            enabled_features = sorted(required_features)
 
         if len(enabled_features) > 0:
             cargo_args = f" -f {','.join(enabled_features)}"
         else:
             cargo_args = ""
-    elif distconf.enabled_features:
+    elif tomlconf.features_enable:
         # list of features is already sorted when parsing the configuration file
-        cargo_args = f" -f {','.join(distconf.enabled_features)}"
+        cargo_args = f" -f {','.join(tomlconf.features_enable)}"
     else:
         cargo_args = ""
 
@@ -210,6 +217,11 @@ def spec_render_crate(
         rpm_license = None
         rpm_license_comments = "# FIXME: No license information in crate metadata."
 
+    if supported_arches := tomlconf.package_supported_arches:
+        conf_supported_arches = " ".join(supported_arches)
+    else:
+        conf_supported_arches = None
+
     template_args_common = {
         # Parameters specific to rust2rpm
         "rust2rpm_version": generator_version,
@@ -218,8 +230,8 @@ def spec_render_crate(
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": Version.parse(package.version).to_rpm(),
-        "rpm_summary": distconf.summary or summary,
-        "rpm_description": description,
+        "rpm_summary": tomlconf.package_summary or summary,
+        "rpm_description": tomlconf.package_description or description,
         "rpm_license": rpm_license,
         "rpm_license_comments": rpm_license_comments,
         "rpm_patch_file_automatic": patch_file_automatic,
@@ -242,11 +254,11 @@ def spec_render_crate(
         "crate_license": package.license,
         "upstream_version": upstream_version,
         # Parameters derived from rust2rpm.conf
-        "conf_buildrequires": distconf.buildrequires,
-        "conf_test_requires": distconf.testrequires,
-        "conf_bin_requires": distconf.bin_requires,
+        "conf_buildrequires": tomlconf.requires_build or list(),
+        "conf_test_requires": tomlconf.requires_test or list(),
+        "conf_bin_requires": tomlconf.requires_bin or list(),
         "conf_lib_requires": conf_lib_requires,
-        "conf_supported_arches": " ".join(distconf.supported_arches),
+        "conf_supported_arches": conf_supported_arches,
         # Parameters derived from command-line flags
         "cargo_args": cargo_args,
         "use_relative_license_paths": relative_license_paths,
@@ -285,7 +297,7 @@ def spec_render_workspace(
     rpm_name: str,
     license_files: list[str],
     doc_files: list[str],
-    distconf: Rust2RpmConf,
+    tomlconf: TomlConf,
     feature_flags: FeatureFlags,
     rpmautospec: bool,
     auto_changelog_entry: bool,
@@ -320,11 +332,11 @@ def spec_render_workspace(
     else:
         rust_packaging_dep = "rust-packaging >= 21"
 
-    if feature_flags.all_features or distconf.all_features:
+    if feature_flags.all_features or tomlconf.features_enable_all:
         cargo_args = " -a"
-    elif distconf.enabled_features:
+    elif features_enable := tomlconf.features_enable:
         # list of features is already sorted when parsing the configuration file
-        cargo_args = f" -f {','.join(distconf.enabled_features)}"
+        cargo_args = f" -f {','.join(features_enable)}"
     else:
         cargo_args = ""
 
@@ -352,8 +364,8 @@ def spec_render_workspace(
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": rpm_version,
-        "rpm_summary": distconf.summary or rpm_summary,
-        "rpm_description": rpm_description,
+        "rpm_summary": tomlconf.package_summary or rpm_summary,
+        "rpm_description": tomlconf.package_description or rpm_description,
         "rpm_license": rpm_license_tag,
         "rpm_license_comments": rpm_license_comments,
         "rpm_buildrequires": rpm_buildrequires,
@@ -363,9 +375,9 @@ def spec_render_workspace(
         "rpm_binary_names": binaries,
         "rpm_cdylib_package": is_cdylib,
         # Parameters derived from rust2rpm.conf
-        "conf_buildrequires": distconf.buildrequires,
-        "conf_test_requires": distconf.testrequires,
-        "conf_bin_requires": distconf.bin_requires,
+        "conf_buildrequires": tomlconf.requires_build or list(),
+        "conf_test_requires": tomlconf.requires_test or list(),
+        "conf_bin_requires": tomlconf.requires_bin or list(),
         # Parameters derived from command-line flags
         "cargo_args": cargo_args,
         "use_rpmautospec": rpmautospec,

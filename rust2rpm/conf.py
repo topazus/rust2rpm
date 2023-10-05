@@ -1,8 +1,114 @@
 import configparser
 import os
+import sys
+import tomllib
 from typing import Optional
 
+import jsonschema
+
 from rust2rpm import log
+
+
+TOML_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "package": {
+            "type": "object",
+            "properties": {
+                # override package Summary
+                "summary": {
+                    "type": "string",
+                },
+                # override package description
+                "description": {
+                    "type": "string",
+                },
+                # supported target architectures
+                "supported-arches": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+            },
+            "additionalProperties": False,
+        },
+        # feature flags passed to cargo
+        "features": {
+            "type": "object",
+            "properties": {
+                # pass "--all-features"
+                "enable-all": {
+                    "type": "boolean",
+                },
+                # pass "--features foo,bar"
+                "enable": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+                # hide feature subpackages
+                "hide": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+            },
+            "additionalProperties": False,
+        },
+        # additional RPM Build/Requires
+        "requires": {
+            "type": "object",
+            "properties": {
+                # additional BuildRequires
+                "build": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+                # additional BuildRequires gated by the "check" bconf
+                "test": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+                # additional Requires for the -devel subpackage
+                "lib": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+                # additional Requires for the binary subpackage
+                "bin": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+                # additional Requires for feature subpackages
+                "features": {
+                    "type": "object",
+                    "patternProperties": {
+                        "^.*$": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                            },
+                        },
+                    },
+                    "additionalProperties": False,
+                },
+            },
+            "additionalProperties": False,
+        },
+    },
+    "additionalProperties": False,
+}
 
 
 def to_list(s, sort=True):
@@ -14,36 +120,38 @@ def to_list(s, sort=True):
         return list(filter(None, (l.strip() for l in s.splitlines())))
 
 
-class Rust2RpmConfError(ValueError):
+class ConfError(ValueError):
     pass
 
 
-class Rust2RpmConf:
+class IniConf:
     def __init__(
         self,
         *,
         summary: Optional[str] = None,
         supported_arches: Optional[list[str]] = None,
-        all_features: bool = False,
+        all_features: Optional[bool] = None,
         unwanted_features: Optional[list[str]] = None,
         enabled_features: Optional[list[str]] = None,
         buildrequires: Optional[list[str]] = None,
         testrequires: Optional[list[str]] = None,
         bin_requires: Optional[list[str]] = None,
         lib_requires: Optional[dict[Optional[str], list[str]]] = None,
+        conf_file: bool = False,
     ):
-        self.summary = summary
+        self.summary: Optional[str] = summary
         self.supported_arches: list[str] = supported_arches or list()
-        self.all_features: bool = all_features
+        self.all_features: Optional[bool] = all_features
         self.unwanted_features: list[str] = unwanted_features or list()
         self.enabled_features: list[str] = enabled_features or list()
         self.buildrequires: list[str] = buildrequires or list()
         self.testrequires: list[str] = testrequires or list()
         self.bin_requires: list[str] = bin_requires or list()
         self.lib_requires: dict[Optional[str], list[str]] = lib_requires or dict()
+        self.conf_file: bool = conf_file
 
     def __eq__(self, other):
-        if not isinstance(other, Rust2RpmConf):
+        if not isinstance(other, IniConf):
             return False  # pragma nocover
 
         # order of items in the list is consistent:
@@ -61,7 +169,7 @@ class Rust2RpmConf:
         )
 
     @staticmethod
-    def load(filenames: list[str], target: str, features: set[str]):
+    def load(filenames: list[str], target: str, features: set[str]) -> "IniConf":
         conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
         confs = conf.read(filenames)
 
@@ -106,12 +214,12 @@ class Rust2RpmConf:
         # check section names
         for section in conf.keys():
             if section != "DEFAULT" and section not in valid_targets:
-                raise Rust2RpmConfError(f"Invalid section: {section!r}")
+                raise ConfError(f"Invalid section: {section!r}")
 
         # check setting keys
         for key in merged.keys():
             if key not in valid_keys:
-                raise Rust2RpmConfError(f"Invalid key: {key!r}")
+                raise ConfError(f"Invalid key: {key!r}")
 
         # parse configuration and validate settings
         settings = dict()
@@ -122,8 +230,8 @@ class Rust2RpmConf:
         if supported_arches := merged.get("supported-arches"):
             settings["supported_arches"] = to_list(supported_arches, False)
 
-        all_features = merged.getboolean("all-features")
-        if all_features is not None:
+        if merged.get("all-features"):
+            all_features = merged.getboolean("all-features")
             settings["all_features"] = all_features
 
         if unwanted_features := merged.get("unwanted-features"):
@@ -131,14 +239,14 @@ class Rust2RpmConf:
 
             for unwanted_feature in settings["unwanted_features"]:
                 if unwanted_feature not in features:
-                    raise Rust2RpmConfError(f'Unrecognized "unwanted" feature: {unwanted_feature!r}')
+                    raise ConfError(f'Unrecognized "unwanted" feature: {unwanted_feature!r}')
 
         if enabled_features := merged.get("enabled-features"):
             settings["enabled_features"] = to_list(enabled_features)
 
             for enabled_feature in settings["enabled_features"]:
                 if enabled_feature not in features:
-                    raise Rust2RpmConfError(f'Unrecognized "enabled" feature: {enabled_feature!r}')
+                    raise ConfError(f'Unrecognized "enabled" feature: {enabled_feature!r}')
 
         if buildrequires := merged.get("buildrequires"):
             settings["buildrequires"] = to_list(buildrequires)
@@ -158,4 +266,190 @@ class Rust2RpmConf:
                     settings["lib_requires"] = dict()
                 settings["lib_requires"][feature] = to_list(lib_feature_requires)
 
-        return Rust2RpmConf(**settings)
+        settings["conf_file"] = len(confs) == 1
+
+        return IniConf(**settings)
+
+
+class TomlConf:
+    def __init__(self, data: Optional[dict] = None):
+        self._data = data or dict()
+
+    def __repr__(self) -> str:
+        return repr(self._data)
+
+    def __eq__(self, other) -> bool:
+        if not isinstance(other, TomlConf):
+            return False  # pragma nocover
+
+        return self._data == other._data
+
+    @property
+    def _package(self) -> Optional[dict]:
+        return self._data.get("package")
+
+    @property
+    def package_summary(self) -> Optional[str]:
+        if package := self._package:
+            return package.get("summary")
+
+    @property
+    def package_description(self) -> Optional[str]:
+        if package := self._package:
+            return package.get("description")
+
+    @property
+    def package_supported_arches(self) -> Optional[list[str]]:
+        if package := self._package:
+            return package.get("supported-arches")
+
+    @property
+    def _features(self) -> Optional[dict]:
+        return self._data.get("features")
+
+    @property
+    def features_enable_all(self) -> Optional[bool]:
+        if features := self._features:
+            return features.get("enable-all")
+
+    @property
+    def features_enable(self) -> Optional[list[str]]:
+        if features := self._features:
+            return features.get("enable")
+
+    @property
+    def features_hide(self) -> Optional[list[str]]:
+        if features := self._features:
+            return features.get("hide")
+
+    @property
+    def _requires(self) -> Optional[dict]:
+        return self._data.get("requires")
+
+    @property
+    def requires_build(self) -> Optional[list[str]]:
+        if requires := self._requires:
+            return requires.get("build")
+
+    @property
+    def requires_test(self) -> Optional[list[str]]:
+        if requires := self._requires:
+            return requires.get("test")
+
+    @property
+    def requires_lib(self) -> Optional[list[str]]:
+        if requires := self._requires:
+            return requires.get("lib")
+
+    @property
+    def requires_bin(self) -> Optional[list[str]]:
+        if requires := self._requires:
+            return requires.get("bin")
+
+    @property
+    def requires_features(self) -> Optional[dict[str, list[str]]]:
+        if requires := self._requires:
+            return requires.get("features")
+
+    @staticmethod
+    def load(path: str, features: set[str]) -> "TomlConf":
+        with open(path, "rb") as file:
+            toml = tomllib.load(file)
+
+        jsonschema.validate(toml, TOML_SCHEMA)
+
+        if features_list := toml.get("features"):
+            if enable_list := features_list.get("enable"):
+                for enabled in enable_list:
+                    if enabled not in features:
+                        raise ConfError(f'Unrecognized "enabled" feature: {enabled!r}')
+
+        if requires_table := toml.get("requires"):
+            if features_list := requires_table.get("features"):
+                for enabled in features_list:
+                    if enabled not in features:
+                        raise ConfError(f'Unrecognized "Requires" for feature: {enabled!r}')
+
+        return TomlConf(toml)
+
+    @staticmethod
+    def from_conf(conf: IniConf) -> "TomlConf":
+        settings = dict()
+
+        package = dict()
+        if conf.summary:
+            package["summary"] = conf.summary
+        if conf.supported_arches:
+            package["supported-arches"] = conf.supported_arches
+        if package:
+            settings["package"] = package
+
+        features = dict()
+        if conf.all_features is not None:
+            features["enable-all"] = conf.all_features
+        if conf.enabled_features:
+            features["enable"] = conf.enabled_features
+        if conf.unwanted_features:
+            features["hide"] = conf.unwanted_features
+        if features:
+            settings["features"] = features
+
+        requires = dict()
+        if conf.buildrequires:
+            requires["build"] = conf.buildrequires
+        if conf.testrequires:
+            requires["test"] = conf.testrequires
+        if conf.bin_requires:
+            requires["bin"] = conf.bin_requires
+        if conf.lib_requires:
+            for key, value in conf.lib_requires.items():
+                if key is None:
+                    requires["lib"] = value
+                else:
+                    if "features" not in requires.keys():
+                        requires["features"] = dict()
+                    requires["features"][key] = value
+        if requires:
+            settings["requires"] = requires
+
+        jsonschema.validate(settings, TOML_SCHEMA)
+
+        return TomlConf(settings)
+
+
+def load_config(features: set[str], target: str) -> TomlConf:
+    # attempt to load rust2rpm.toml
+    try:
+        tomlconf = TomlConf.load("rust2rpm.toml", features)
+
+    except FileNotFoundError as exc:
+        tomlconf = None
+
+    except (ConfError, jsonschema.ValidationError) as exc:
+        log.error("Invalid rust2rpm.toml file:")
+        log.error(str(exc))
+        sys.exit(1)
+
+    if tomlconf:
+        return tomlconf
+
+    # fall back to rust2rpm.conf and translate
+    try:
+        # known file names (only in the current working directory)
+        filenames = [".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"]
+        distconf = IniConf.load(filenames, target, features)
+
+    except FileExistsError:
+        log.error(
+            "More than one *rust2rpm.conf file is present in this directory. "
+            + "Ensure that there is only one, and that it has the correct contents."
+        )
+        sys.exit(1)
+
+    except ConfError as exc:
+        log.error("Invalid rust2rpm configuration file:")
+        log.error(str(exc))
+        sys.exit(1)
+
+    tomlconf = TomlConf.from_conf(distconf)
+    return tomlconf

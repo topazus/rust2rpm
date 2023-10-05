@@ -1,0 +1,3 @@
+[features]
+enable-all = true
+hide = ["__doctest"]

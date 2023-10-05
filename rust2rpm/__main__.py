@@ -6,7 +6,7 @@ from cargo2rpm.metadata import FeatureFlags, Version
 
 from rust2rpm import log
 from rust2rpm.cli import get_parser
-from rust2rpm.conf import Rust2RpmConf, Rust2RpmConfError
+from rust2rpm.conf import load_config
 from rust2rpm.crate import process_project
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
@@ -93,32 +93,10 @@ def main():
 
     packager = detect_packager()
 
-    try:
-        # known file names (only in the current working directory)
-        filenames = [".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"]
-
-        if not metadata.is_workspace():
-            distconf = Rust2RpmConf.load(filenames, args.target, metadata.packages[0].get_feature_names())
-        else:
-            distconf = Rust2RpmConf.load(filenames, args.target, set())
-
-    except FileExistsError:
-        log.error(
-            "More than one *rust2rpm.conf file is present in this directory. "
-            + "Ensure that there is only one, and that it has the correct contents."
-        )
-        sys.exit(1)
-
-    except Rust2RpmConfError as exc:
-        log.error("Invalid rust2rpm configuration file:")
-        log.error(str(exc))
-        sys.exit(1)
-
-    if distconf.all_features is False and args.all_features:
-        log.warn(
-            'Conflicting settings for enabling all features: The setting is "false"'
-            + 'in rust2rpm.conf but it was enabled with the "--all-features" CLI flag.'
-        )
+    if not metadata.is_workspace():
+        tomlconf = load_config(metadata.packages[0].get_feature_names(), args.target)
+    else:
+        tomlconf = load_config(set(), args.target)
 
     if not metadata.is_workspace():
         package = metadata.packages[0]
@@ -139,7 +117,7 @@ def main():
             patch_file_manual=patch_files[1],
             license_files=license_files,
             doc_files=doc_files,
-            distconf=distconf,
+            tomlconf=tomlconf,
             feature_flags=FeatureFlags(all_features=args.all_features),
             relative_license_paths=args.relative_license_paths,
             rpmautospec=args.rpmautospec,
@@ -160,7 +138,7 @@ def main():
             rpm_name=rpm_name,
             license_files=license_files,
             doc_files=doc_files,
-            distconf=distconf,
+            tomlconf=tomlconf,
             feature_flags=FeatureFlags(all_features=args.all_features),
             rpmautospec=args.rpmautospec,
             auto_changelog_entry=args.auto_changelog_entry,

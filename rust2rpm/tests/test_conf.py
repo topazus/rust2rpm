@@ -1,9 +1,22 @@
 from importlib import resources
-from typing import Optional
 
 import pytest
 
-from rust2rpm.conf import Rust2RpmConf, to_list
+from rust2rpm.conf import IniConf, TomlConf, to_list
+
+
+@pytest.mark.parametrize(
+    "string,expected",
+    [
+        ("1\n2", ["1", "2"]),
+        ("1\n\n   2", ["1", "2"]),
+        ("   2   ", ["2"]),
+        ("\n\n", []),
+    ],
+    ids=repr,
+)
+def test_to_list(string: str, expected: list[str]):
+    assert to_list(string) == expected
 
 
 @pytest.mark.parametrize(
@@ -12,25 +25,17 @@ from rust2rpm.conf import Rust2RpmConf, to_list
         (
             "askalono-cli-0.4.6.rust2rpm.conf",
             {"diagnostics"},
-            Rust2RpmConf(enabled_features=["diagnostics"]),
+            IniConf(enabled_features=["diagnostics"], conf_file=True),
         ),
         (
             "chrono-0.4.23.rust2rpm.conf",
             {"__doctest"},
-            Rust2RpmConf(all_features=True, unwanted_features=["__doctest"]),
-        ),
-        (
-            "libsqlite3-sys-0.25.2.rust2rpm.conf",
-            {"sqlcipher"},
-            Rust2RpmConf(
-                buildrequires=["pkgconfig(sqlcipher)", "pkgconfig(sqlite3) >= 3.7.16"],
-                lib_requires={None: ["pkgconfig(sqlite3) >= 3.7.16"], "sqlcipher": ["pkgconfig(sqlcipher)"]},
-            ),
+            IniConf(all_features=True, unwanted_features=["__doctest"], conf_file=True),
         ),
         (
             "glib-sys-0.17.2.rust2rpm.conf",
             {"v2_58", "v2_60", "v2_62", "v2_64", "v2_66", "v2_68", "v2_70", "v2_72", "v2_74", "v2_76"},
-            Rust2RpmConf(
+            IniConf(
                 unwanted_features=["v2_76"],
                 buildrequires=["pkgconfig(glib-2.0) >= 2.56"],
                 lib_requires={
@@ -45,22 +50,214 @@ from rust2rpm.conf import Rust2RpmConf, to_list
                     "v2_72": ["pkgconfig(glib-2.0) >= 2.72"],
                     "v2_74": ["pkgconfig(glib-2.0) >= 2.74"],
                 },
+                conf_file=True,
+            ),
+        ),
+        (
+            "libsqlite3-sys-0.25.2.rust2rpm.conf",
+            {"sqlcipher"},
+            IniConf(
+                buildrequires=["pkgconfig(sqlcipher)", "pkgconfig(sqlite3) >= 3.7.16"],
+                lib_requires={None: ["pkgconfig(sqlite3) >= 3.7.16"], "sqlcipher": ["pkgconfig(sqlcipher)"]},
+                conf_file=True,
             ),
         ),
     ],
 )
-def test_rust2rpm_conf_load(
+def test_ini_conf_load(
     filename: str,
     features: set[str],
-    expected: Rust2RpmConf,
+    expected: IniConf,
 ):
     path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
-    conf = Rust2RpmConf.load([path], "fedora", features)
+    conf = IniConf.load([path], "fedora", features)
     assert conf == expected
 
 
-def test_to_list():
-    assert to_list("1\n2") == ["1", "2"]
-    assert to_list("1\n\n   2") == ["1", "2"]
-    assert to_list("   2   ") == ["2"]
-    assert to_list("\n\n") == []
+@pytest.mark.parametrize(
+    "filename,features,expected",
+    [
+        (
+            "askalono-cli-0.4.6.rust2rpm.toml",
+            {"diagnostics"},
+            TomlConf(
+                {
+                    "features": {
+                        "enable": [
+                            "diagnostics",
+                        ],
+                    },
+                },
+            ),
+        ),
+        (
+            "chrono-0.4.23.rust2rpm.toml",
+            set(),
+            TomlConf(
+                {
+                    "features": {
+                        "enable-all": True,
+                        "hide": [
+                            "__doctest",
+                        ],
+                    },
+                },
+            ),
+        ),
+        (
+            "glib-sys-0.17.2.rust2rpm.toml",
+            {"v2_58", "v2_60", "v2_62", "v2_64", "v2_66", "v2_68", "v2_70", "v2_72", "v2_74", "v2_76"},
+            TomlConf(
+                {
+                    "features": {
+                        "hide": ["v2_76"],
+                    },
+                    "requires": {
+                        "build": [
+                            "pkgconfig(glib-2.0) >= 2.56",
+                        ],
+                        "lib": [
+                            "pkgconfig(glib-2.0) >= 2.56",
+                        ],
+                        "features": {
+                            "v2_58": ["pkgconfig(glib-2.0) >= 2.58"],
+                            "v2_60": ["pkgconfig(glib-2.0) >= 2.60"],
+                            "v2_62": ["pkgconfig(glib-2.0) >= 2.62"],
+                            "v2_64": ["pkgconfig(glib-2.0) >= 2.64"],
+                            "v2_66": ["pkgconfig(glib-2.0) >= 2.66"],
+                            "v2_68": ["pkgconfig(glib-2.0) >= 2.68"],
+                            "v2_70": ["pkgconfig(glib-2.0) >= 2.70"],
+                            "v2_72": ["pkgconfig(glib-2.0) >= 2.72"],
+                            "v2_74": ["pkgconfig(glib-2.0) >= 2.74"],
+                        },
+                    },
+                },
+            ),
+        ),
+        (
+            "libsqlite3-sys-0.25.2.rust2rpm.toml",
+            {"sqlcipher"},
+            TomlConf(
+                {
+                    "requires": {
+                        "build": [
+                            "pkgconfig(sqlcipher)",
+                            "pkgconfig(sqlite3) >= 3.7.16",
+                        ],
+                        "lib": [
+                            "pkgconfig(sqlite3) >= 3.7.16",
+                        ],
+                        "features": {
+                            "sqlcipher": [
+                                "pkgconfig(sqlcipher)",
+                            ],
+                        },
+                    }
+                },
+            ),
+        ),
+    ],
+)
+def test_toml_conf_load(
+    filename: str,
+    features: set[str],
+    expected: TomlConf,
+):
+    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    conf = TomlConf.load(path, features)
+    assert conf == expected
+
+
+@pytest.mark.parametrize(
+    "filename,features,expected",
+    [
+        (
+            "askalono-cli-0.4.6.rust2rpm.conf",
+            {"diagnostics"},
+            TomlConf(
+                {
+                    "features": {
+                        "enable": [
+                            "diagnostics",
+                        ],
+                    },
+                },
+            ),
+        ),
+        (
+            "chrono-0.4.23.rust2rpm.conf",
+            {"__doctest"},
+            TomlConf(
+                {
+                    "features": {
+                        "enable-all": True,
+                        "hide": [
+                            "__doctest",
+                        ],
+                    },
+                },
+            ),
+        ),
+        (
+            "glib-sys-0.17.2.rust2rpm.conf",
+            {"v2_58", "v2_60", "v2_62", "v2_64", "v2_66", "v2_68", "v2_70", "v2_72", "v2_74", "v2_76"},
+            TomlConf(
+                {
+                    "features": {
+                        "hide": ["v2_76"],
+                    },
+                    "requires": {
+                        "build": [
+                            "pkgconfig(glib-2.0) >= 2.56",
+                        ],
+                        "lib": [
+                            "pkgconfig(glib-2.0) >= 2.56",
+                        ],
+                        "features": {
+                            "v2_58": ["pkgconfig(glib-2.0) >= 2.58"],
+                            "v2_60": ["pkgconfig(glib-2.0) >= 2.60"],
+                            "v2_62": ["pkgconfig(glib-2.0) >= 2.62"],
+                            "v2_64": ["pkgconfig(glib-2.0) >= 2.64"],
+                            "v2_66": ["pkgconfig(glib-2.0) >= 2.66"],
+                            "v2_68": ["pkgconfig(glib-2.0) >= 2.68"],
+                            "v2_70": ["pkgconfig(glib-2.0) >= 2.70"],
+                            "v2_72": ["pkgconfig(glib-2.0) >= 2.72"],
+                            "v2_74": ["pkgconfig(glib-2.0) >= 2.74"],
+                        },
+                    },
+                },
+            ),
+        ),
+        (
+            "libsqlite3-sys-0.25.2.rust2rpm.conf",
+            {"sqlcipher"},
+            TomlConf(
+                {
+                    "requires": {
+                        "build": [
+                            "pkgconfig(sqlcipher)",
+                            "pkgconfig(sqlite3) >= 3.7.16",
+                        ],
+                        "lib": [
+                            "pkgconfig(sqlite3) >= 3.7.16",
+                        ],
+                        "features": {
+                            "sqlcipher": [
+                                "pkgconfig(sqlcipher)",
+                            ],
+                        },
+                    }
+                },
+            ),
+        ),
+    ],
+)
+def test_conf_toml_from_ini(
+    filename: str,
+    features: set[str],
+    expected: TomlConf,
+):
+    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    conf = IniConf.load([path], "fedora", features)
+    toml = TomlConf.from_conf(conf)
+    assert toml == expected
