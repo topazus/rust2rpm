@@ -130,7 +130,7 @@ def spec_render_crate(
     auto_changelog_entry: bool,
     date: Optional[time.struct_time] = None,
     packager: Optional[str],
-):
+) -> str:
     template = spec_file_template("crate.spec")
 
     # enforce consistent ordering of binaries
@@ -263,6 +263,154 @@ def spec_render_crate(
         # Parameters derived from command-line flags
         "cargo_args": cargo_args,
         "use_relative_license_paths": relative_license_paths,
+        "use_rpmautospec": rpmautospec,
+        "make_changelog_entry": auto_changelog_entry,
+    }
+
+    match target:
+        case "fedora":
+            template_args_target = template_args_fedora(date, packager, rpmautospec)
+        case "mageia":
+            template_args_target = template_args_mageia(date, packager)
+        case "opensuse":
+            template_args_target = template_args_opensuse(date, packager)
+        case "plain":
+            template_args_target = template_args_plain(date, packager)
+        case _:
+            raise ValueError(f"Unknown target {target!r} (this should never happen)")
+
+    spec_contents = template.render(
+        **template_args_common,
+        **template_args_target,
+    )
+
+    if not spec_contents.endswith("\n"):
+        spec_contents += "\n"
+
+    return spec_contents
+
+
+def spec_render_project(
+    *,
+    metadata: Metadata,
+    upstream_version: str,
+    target: str,
+    rpm_name: str,
+    patch_file_automatic: Optional[str],
+    patch_file_manual: Optional[str],
+    license_files: list[str],
+    doc_files: list[str],
+    tomlconf: TomlConf,
+    feature_flags: FeatureFlags,
+    relative_license_paths: bool,
+    rpmautospec: bool,
+    auto_changelog_entry: bool,
+    date: Optional[time.struct_time] = None,
+    packager: Optional[str],
+) -> str:
+    template = spec_file_template("project.spec")
+
+    # enforce consistent ordering of binaries
+    binaries = [*metadata.get_binaries()]
+    binaries.sort()
+
+    is_bin = metadata.is_bin()
+    is_lib = metadata.is_lib()
+    is_cdylib = metadata.is_cdylib()
+
+    package = metadata.packages[0]
+    description = package.get_description()
+    summary = package.get_summary()
+
+    generator_version = __version__.split(".")[0]
+
+    buildrequires = rpm.buildrequires(package, feature_flags, False)
+    test_requires = set.difference(
+        rpm.buildrequires(package, feature_flags, True), rpm.buildrequires(package, feature_flags, False)
+    )
+
+    rpm_buildrequires = list(sorted(buildrequires))
+    rpm_test_requires = list(sorted(test_requires))
+
+    if package_uses_rust_1_60_feature_syntax(package.features):
+        rust_packaging_dep = "cargo-rpm-macros >= 24"
+    elif is_bin or is_cdylib:
+        rust_packaging_dep = "rust-packaging >= 23"
+    else:
+        rust_packaging_dep = "rust-packaging >= 21"
+
+    if feature_flags.all_features or tomlconf.features_enable_all:
+        cargo_args = " -a"
+    elif required_features := get_required_features_for_binaries(package):
+        # remove required features that are already part of the enabled feature set
+        enabled_by_default = package.get_enabled_features_transitive(feature_flags)[0]
+        for f in enabled_by_default:
+            if f in required_features:
+                required_features.remove(f)
+
+        # merge, de-duplicate, and re-sort lists of enabled features
+        if features_enable := tomlconf.features_enable:
+            enabled_features = sorted(set.union(set(required_features), set(features_enable)))
+        else:
+            enabled_features = sorted(required_features)
+
+        if len(enabled_features) > 0:
+            cargo_args = f" -f {','.join(enabled_features)}"
+        else:
+            cargo_args = ""
+    elif tomlconf.features_enable:
+        # list of features is already sorted when parsing the configuration file
+        cargo_args = f" -f {','.join(tomlconf.features_enable)}"
+    else:
+        cargo_args = ""
+
+    if license_str := metadata.packages[0].license:
+        rpm_license, rpm_license_comments = translate_license(target, license_str)
+    else:
+        log.warn("No license information in crate metadata.")
+        rpm_license = None
+        rpm_license_comments = "# FIXME: No license information in crate metadata."
+
+    if supported_arches := tomlconf.package_supported_arches:
+        conf_supported_arches = " ".join(supported_arches)
+    else:
+        conf_supported_arches = None
+
+    template_args_common = {
+        # Parameters specific to rust2rpm
+        "rust2rpm_version": generator_version,
+        "rust2rpm_target": target,
+        "rust_packaging_dep": rust_packaging_dep,
+        # Parameters for RPM package metadata
+        "rpm_name": rpm_name,
+        "rpm_version": Version.parse(package.version).to_rpm(),
+        "rpm_summary": tomlconf.package_summary or summary,
+        "rpm_description": tomlconf.package_description or description,
+        "rpm_url": package.homepage or package.repository or "# FIXME",
+        "rpm_license": rpm_license,
+        "rpm_license_comments": rpm_license_comments,
+        "rpm_patch_file_automatic": patch_file_automatic,
+        "rpm_patch_file_manual": patch_file_manual,
+        "rpm_buildrequires": rpm_buildrequires,
+        "rpm_test_requires": rpm_test_requires,
+        "rpm_license_files": license_files,
+        "rpm_doc_files": doc_files,
+        # Parameters that control generation of subpackages
+        "rpm_binary_package": is_bin,
+        "rpm_cdylib_package": is_cdylib,
+        "rpm_binary_names": binaries,
+        # Parameters for crate metadata
+        "crate_name": package.name,
+        "crate_version": package.version,
+        "crate_license": package.license,
+        "upstream_version": upstream_version,
+        # Parameters derived from rust2rpm.conf
+        "conf_buildrequires": tomlconf.requires_build or list(),
+        "conf_test_requires": tomlconf.requires_test or list(),
+        "conf_bin_requires": tomlconf.requires_bin or list(),
+        "conf_supported_arches": conf_supported_arches,
+        # Parameters derived from command-line flags
+        "cargo_args": cargo_args,
         "use_rpmautospec": rpmautospec,
         "make_changelog_entry": auto_changelog_entry,
     }
