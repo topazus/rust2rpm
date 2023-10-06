@@ -104,36 +104,29 @@ def main():
     else:
         tomlconf = load_config(set(), args.target)
 
-    # package for an actual Rust crate
-    if not metadata.is_workspace() and not is_local:
-        package = metadata.packages[0]
-
-        if build_meta := Version.parse(package.version).build:
-            log.error(f"Crate version {package.version!r} contains build metadata: '+{build_meta}'")
-            log.error(f"This is not supported by rust2rpm; remove the '+{build_meta}' suffix.")
+    # package for a workspace project
+    if metadata.is_workspace():
+        try:
+            main_package = guess_main_package(metadata, hint=project, interactive=args.interactive)
+        except ValueError:
             sys.exit(1)
 
-        warn_if_package_uses_restrictive_dependencies(package)
-
-        spec_contents = spec_render_crate(
+        spec_contents = spec_render_workspace(
             metadata=metadata,
-            upstream_version=version,
+            main_package=main_package,
             target=args.target,
             rpm_name=rpm_name,
-            patch_file_automatic=patch_files[0],
-            patch_file_manual=patch_files[1],
             license_files=license_files,
             doc_files=doc_files,
             tomlconf=tomlconf,
             feature_flags=FeatureFlags(all_features=args.all_features),
-            relative_license_paths=args.relative_license_paths,
             rpmautospec=args.rpmautospec,
             auto_changelog_entry=args.auto_changelog_entry,
             packager=packager,
         )
 
     # package for non-crate, non-workspace project
-    elif not metadata.is_workspace() and is_local:
+    elif is_local:
         package = metadata.packages[0]
 
         if build_meta := Version.parse(package.version).build:
@@ -159,22 +152,29 @@ def main():
             packager=packager,
         )
 
-    # package for a workspace project
+    # package for an actual Rust crate
     else:
-        try:
-            main_package = guess_main_package(metadata, hint=project, interactive=args.interactive)
-        except ValueError:
+        package = metadata.packages[0]
+
+        if build_meta := Version.parse(package.version).build:
+            log.error(f"Crate version {package.version!r} contains build metadata: '+{build_meta}'")
+            log.error(f"This is not supported by rust2rpm; remove the '+{build_meta}' suffix.")
             sys.exit(1)
 
-        spec_contents = spec_render_workspace(
+        warn_if_package_uses_restrictive_dependencies(package)
+
+        spec_contents = spec_render_crate(
             metadata=metadata,
-            main_package=main_package,
+            upstream_version=version,
             target=args.target,
             rpm_name=rpm_name,
+            patch_file_automatic=patch_files[0],
+            patch_file_manual=patch_files[1],
             license_files=license_files,
             doc_files=doc_files,
             tomlconf=tomlconf,
             feature_flags=FeatureFlags(all_features=args.all_features),
+            relative_license_paths=args.relative_license_paths,
             rpmautospec=args.rpmautospec,
             auto_changelog_entry=args.auto_changelog_entry,
             packager=packager,
