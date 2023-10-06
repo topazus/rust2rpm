@@ -490,9 +490,9 @@ def spec_render_workspace(
     else:
         cargo_args = ""
 
-    license_strs = {package.license for package in metadata.packages if package.license}
+    license_strs = list({package.license for package in metadata.packages if package.license})
     if len(license_strs) == 1:
-        rpm_license_tag, rpm_license_comments = translate_license(target, list(license_strs)[0])
+        rpm_license_tag, rpm_license_comments = translate_license(target, license_strs[0])
     else:
         is_composite = (
             lambda x: (" " in x and " WITH " not in x and "(" not in x and ")" not in x) or "(" in x or ")" in x

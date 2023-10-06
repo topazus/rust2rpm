@@ -180,7 +180,7 @@ def process_project_local(
         name, version = guess_local_project_version_from_path(project)
 
         log.warn(f"Falling back to {name!r} as the name of the project (based on the name of the containing folder).")
-        diffs = (None, None)
+        diffs: tuple[Optional[list[str]], Optional[list[str]]] = (None, None)
 
     else:
         package = metadata.packages[0]
@@ -211,7 +211,7 @@ def resolve_version(crate: str, version: str) -> Optional[str]:
         log.info("Resolving partial version ...")
 
         available_versions = query_available_versions(crate)
-        resolved_version = max(filter(lambda x: x in parsed_version, available_versions), default=None)
+        resolved_version = max(filter(lambda x: x in parsed_version, available_versions), default=None)  # type: ignore
 
         if resolved_version is None:
             log.warn("Partial version does not match any available version.")
