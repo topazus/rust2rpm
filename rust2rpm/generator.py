@@ -5,7 +5,8 @@ Functionality for rendering the spec file template.
 import time
 from typing import Optional
 
-from cargo2rpm.metadata import Metadata, Package, Version, FeatureFlags
+from cargo2rpm.metadata import Metadata, Package, FeatureFlags
+from cargo2rpm.semver import Version
 from cargo2rpm import rpm
 import jinja2
 

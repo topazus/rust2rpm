@@ -10,7 +10,7 @@ import subprocess
 import requests
 from typing import Optional
 
-from cargo2rpm.metadata import Version
+from cargo2rpm.semver import Version
 
 from rust2rpm import log
 

@@ -2,7 +2,8 @@ import os
 import pathlib
 import sys
 
-from cargo2rpm.metadata import FeatureFlags, Version
+from cargo2rpm.metadata import FeatureFlags
+from cargo2rpm.semver import Version
 
 from rust2rpm import log
 from rust2rpm.cli import get_parser

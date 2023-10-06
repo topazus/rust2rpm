@@ -6,7 +6,8 @@ import tarfile
 import tempfile
 from typing import Optional
 
-from cargo2rpm.metadata import Metadata, Version, VersionReq
+from cargo2rpm.metadata import Metadata
+from cargo2rpm.semver import Version, VersionReq
 
 from rust2rpm.cratesio import download_crate, query_available_versions
 from rust2rpm import log
