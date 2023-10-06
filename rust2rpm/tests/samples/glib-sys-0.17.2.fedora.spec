@@ -70,6 +70,7 @@ use the "dox" feature of the "%{crate}" crate.
 %package     -n %{name}+v2_58-devel
 Summary:        %{summary}
 BuildArch:      noarch
+Requires:       pkgconfig(glib-2.0) >= 2.58
 
 %description -n %{name}+v2_58-devel %{_description}
 
@@ -82,6 +83,7 @@ use the "v2_58" feature of the "%{crate}" crate.
 %package     -n %{name}+v2_60-devel
 Summary:        %{summary}
 BuildArch:      noarch
+Requires:       pkgconfig(glib-2.0) >= 2.60
 
 %description -n %{name}+v2_60-devel %{_description}
 
@@ -94,6 +96,7 @@ use the "v2_60" feature of the "%{crate}" crate.
 %package     -n %{name}+v2_62-devel
 Summary:        %{summary}
 BuildArch:      noarch
+Requires:       pkgconfig(glib-2.0) >= 2.62
 
 %description -n %{name}+v2_62-devel %{_description}
 
@@ -106,6 +109,7 @@ use the "v2_62" feature of the "%{crate}" crate.
 %package     -n %{name}+v2_64-devel
 Summary:        %{summary}
 BuildArch:      noarch
+Requires:       pkgconfig(glib-2.0) >= 2.64
 
 %description -n %{name}+v2_64-devel %{_description}
 
@@ -118,6 +122,7 @@ use the "v2_64" feature of the "%{crate}" crate.
 %package     -n %{name}+v2_66-devel
 Summary:        %{summary}
 BuildArch:      noarch
+Requires:       pkgconfig(glib-2.0) >= 2.66
 
 %description -n %{name}+v2_66-devel %{_description}
 
@@ -130,6 +135,7 @@ use the "v2_66" feature of the "%{crate}" crate.
 %package     -n %{name}+v2_68-devel
 Summary:        %{summary}
 BuildArch:      noarch
+Requires:       pkgconfig(glib-2.0) >= 2.68
 
 %description -n %{name}+v2_68-devel %{_description}
 
@@ -142,6 +148,7 @@ use the "v2_68" feature of the "%{crate}" crate.
 %package     -n %{name}+v2_70-devel
 Summary:        %{summary}
 BuildArch:      noarch
+Requires:       pkgconfig(glib-2.0) >= 2.70
 
 %description -n %{name}+v2_70-devel %{_description}
 
@@ -154,6 +161,7 @@ use the "v2_70" feature of the "%{crate}" crate.
 %package     -n %{name}+v2_72-devel
 Summary:        %{summary}
 BuildArch:      noarch
+Requires:       pkgconfig(glib-2.0) >= 2.72
 
 %description -n %{name}+v2_72-devel %{_description}
 
@@ -166,6 +174,7 @@ use the "v2_72" feature of the "%{crate}" crate.
 %package     -n %{name}+v2_74-devel
 Summary:        %{summary}
 BuildArch:      noarch
+Requires:       pkgconfig(glib-2.0) >= 2.74
 
 %description -n %{name}+v2_74-devel %{_description}
 

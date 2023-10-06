@@ -185,7 +185,8 @@ def spec_render_crate(
             conf_key = f"lib+{feature}"
             if requires_features := tomlconf.requires_features:
                 conf_lib_requires[conf_key] = requires_features.get(feature) or list()
-            conf_lib_requires[conf_key] = list()
+            else:
+                conf_lib_requires[conf_key] = list()
 
     if features_hide := tomlconf.features_hide:
         for feature in features_hide:
