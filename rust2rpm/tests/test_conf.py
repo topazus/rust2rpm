@@ -2,7 +2,7 @@ from importlib import resources
 
 import pytest
 
-from rust2rpm.conf import IniConf, TomlConf, to_list
+from rust2rpm.conf import IniConf, TomlConf, to_list, conf_to_test_comments, conf_to_cargo_test_args
 
 
 @pytest.mark.parametrize(
@@ -126,6 +126,12 @@ def test_ini_conf_load(
             {"v2_58", "v2_60", "v2_62", "v2_64", "v2_66", "v2_68", "v2_70", "v2_72", "v2_74", "v2_76"},
             TomlConf(
                 {
+                    "tests": {
+                        "run": ["none"],
+                        "comments": [
+                            "tests are known to be broken upstream: https://github.com/gtk-rs/gtk-rs-core/issues/64"
+                        ],
+                    },
                     "features": {
                         "hide": ["v2_76"],
                     },
@@ -170,6 +176,18 @@ def test_ini_conf_load(
                             ],
                         },
                     }
+                },
+            ),
+        ),
+        (
+            "nix-0.24.1.rust2rpm.toml",
+            set(),
+            TomlConf(
+                {
+                    "tests": {
+                        "run": ["none"],
+                        "comments": ["tests are not reliable in containerized environments"],
+                    },
                 },
             ),
         ),
@@ -297,3 +315,47 @@ def test_conf_toml_from_ini(
     conf = IniConf.load([path], "fedora", features)
     toml = TomlConf.from_conf(conf)
     assert toml == expected
+
+
+@pytest.mark.parametrize(
+    "filename,features,expected",
+    [
+        (
+            "dotenvy-0.15.7.rust2rpm.toml",
+            set(),
+            ["# * files required by doctests are not included in published crates"],
+        ),
+        (
+            "reqwest-0.11.20.rust2rpm.toml",
+            set(),
+            ["# * skip tests which require internet access"],
+        ),
+    ],
+    ids=repr,
+)
+def test_conf_to_test_comments(filename, features: set[str], expected: str):
+    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    conf = TomlConf.load(path, features)
+    assert conf_to_test_comments(conf) == expected
+
+
+@pytest.mark.parametrize(
+    "filename,features,expected",
+    [
+        (
+            "dotenvy-0.15.7.rust2rpm.toml",
+            set(),
+            [" -- --lib", " -- --tests"],
+        ),
+        (
+            "reqwest-0.11.20.rust2rpm.toml",
+            set(),
+            [" -- -- --exact --skip test_allowed_methods --skip test_badssl_modern --skip test_badssl_self_signed"],
+        ),
+    ],
+    ids=repr,
+)
+def test_conf_to_cargo_test_args(filename, features: set[str], expected: str):
+    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    conf = TomlConf.load(path, features)
+    assert conf_to_cargo_test_args(conf) == expected

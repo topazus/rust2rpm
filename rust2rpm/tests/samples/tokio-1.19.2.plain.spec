@@ -20,13 +20,38 @@ Patch:          tokio-patch2.diff
 ExclusiveArch:  %{rust_arches}
 
 BuildRequires:  rust-packaging >= 21
+BuildRequires:  (crate(bytes/default) >= 1.0.0 with crate(bytes/default) < 2.0.0~)
+BuildRequires:  (crate(libc/default) >= 0.2.42 with crate(libc/default) < 0.3.0~)
+BuildRequires:  (crate(memchr/default) >= 2.2.0 with crate(memchr/default) < 3.0.0~)
+BuildRequires:  (crate(mio/default) >= 0.8.1 with crate(mio/default) < 0.9.0~)
+BuildRequires:  (crate(mio/net) >= 0.8.1 with crate(mio/net) < 0.9.0~)
+BuildRequires:  (crate(mio/os-ext) >= 0.8.1 with crate(mio/os-ext) < 0.9.0~)
+BuildRequires:  (crate(mio/os-poll) >= 0.8.1 with crate(mio/os-poll) < 0.9.0~)
+BuildRequires:  (crate(num_cpus/default) >= 1.8.0 with crate(num_cpus/default) < 2.0.0~)
+BuildRequires:  (crate(once_cell/default) >= 1.5.2 with crate(once_cell/default) < 2.0.0~)
+BuildRequires:  (crate(parking_lot/default) >= 0.12.0 with crate(parking_lot/default) < 0.13.0~)
 BuildRequires:  (crate(pin-project-lite/default) >= 0.2.0 with crate(pin-project-lite/default) < 0.3.0~)
+BuildRequires:  (crate(signal-hook-registry/default) >= 1.1.1 with crate(signal-hook-registry/default) < 2.0.0~)
+BuildRequires:  (crate(socket2/all) >= 0.4.4 with crate(socket2/all) < 0.5.0~)
+BuildRequires:  (crate(socket2/default) >= 0.4.4 with crate(socket2/default) < 0.5.0~)
+BuildRequires:  (crate(tokio-macros/default) >= 1.7.0 with crate(tokio-macros/default) < 2.0.0~)
+BuildRequires:  (crate(tracing) >= 0.1.25 with crate(tracing) < 0.2.0~)
+BuildRequires:  (crate(tracing/std) >= 0.1.25 with crate(tracing/std) < 0.2.0~)
+BuildRequires:  (crate(winapi) >= 0.3.8 with crate(winapi) < 0.4.0~)
+BuildRequires:  (crate(winapi/consoleapi) >= 0.3.8 with crate(winapi/consoleapi) < 0.4.0~)
+BuildRequires:  (crate(winapi/handleapi) >= 0.3.8 with crate(winapi/handleapi) < 0.4.0~)
+BuildRequires:  (crate(winapi/mswsock) >= 0.3.8 with crate(winapi/mswsock) < 0.4.0~)
+BuildRequires:  (crate(winapi/namedpipeapi) >= 0.3.8 with crate(winapi/namedpipeapi) < 0.4.0~)
+BuildRequires:  (crate(winapi/std) >= 0.3.8 with crate(winapi/std) < 0.4.0~)
+BuildRequires:  (crate(winapi/threadpoollegacyapiset) >= 0.3.8 with crate(winapi/threadpoollegacyapiset) < 0.4.0~)
+BuildRequires:  (crate(winapi/winsock2) >= 0.3.8 with crate(winapi/winsock2) < 0.4.0~)
+BuildRequires:  (crate(winapi/ws2ipdef) >= 0.3.8 with crate(winapi/ws2ipdef) < 0.4.0~)
+BuildRequires:  (crate(winapi/ws2tcpip) >= 0.3.8 with crate(winapi/ws2tcpip) < 0.4.0~)
 BuildRequires:  rust >= 1.49
 %if %{with check}
 BuildRequires:  (crate(async-stream/default) >= 0.3.0 with crate(async-stream/default) < 0.4.0~)
 BuildRequires:  (crate(futures/async-await) >= 0.3.0 with crate(futures/async-await) < 0.4.0~)
 BuildRequires:  (crate(futures/default) >= 0.3.0 with crate(futures/default) < 0.4.0~)
-BuildRequires:  (crate(libc/default) >= 0.2.42 with crate(libc/default) < 0.3.0~)
 BuildRequires:  (crate(loom/checkpoint) >= 0.5.2 with crate(loom/checkpoint) < 0.6.0~)
 BuildRequires:  (crate(loom/default) >= 0.5.2 with crate(loom/default) < 0.6.0~)
 BuildRequires:  (crate(loom/futures) >= 0.5.2 with crate(loom/futures) < 0.6.0~)
@@ -39,6 +64,7 @@ BuildRequires:  (crate(nix/socket) >= 0.24.0 with crate(nix/socket) < 0.25.0~)
 BuildRequires:  (crate(ntapi/default) >= 0.3.6 with crate(ntapi/default) < 0.4.0~)
 BuildRequires:  (crate(proptest/default) >= 1.0.0 with crate(proptest/default) < 2.0.0~)
 BuildRequires:  (crate(rand/default) >= 0.8.0 with crate(rand/default) < 0.9.0~)
+BuildRequires:  (crate(socket2/all) >= 0.4.0 with crate(socket2/all) < 0.5.0~)
 BuildRequires:  (crate(socket2/default) >= 0.4.0 with crate(socket2/default) < 0.5.0~)
 BuildRequires:  (crate(tempfile/default) >= 3.1.0 with crate(tempfile/default) < 4.0.0~)
 BuildRequires:  (crate(tokio-stream/default) >= 0.1.0 with crate(tokio-stream/default) < 0.2.0~)
@@ -544,14 +570,14 @@ use the "winapi" feature of the "%{crate}" crate.
 %cargo_prep
 
 %build
-%cargo_build
+%cargo_build -a
 
 %install
-%cargo_install
+%cargo_install -a
 
 %if %{with check}
 %check
-%cargo_test
+%cargo_test -a
 %endif
 
 %changelog

@@ -11,7 +11,7 @@ from cargo2rpm import rpm
 import jinja2
 
 from rust2rpm import __version__, log
-from rust2rpm.conf import TomlConf
+from rust2rpm.conf import TomlConf, conf_to_bcond_check, conf_to_test_comments, conf_to_cargo_test_args
 from rust2rpm.licensing import translate_license
 from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, get_required_features_for_binaries
 
@@ -154,9 +154,21 @@ def spec_render_crate(
 
     generator_version = __version__.split(".")[0]
 
-    buildrequires = rpm.buildrequires(package, feature_flags, False)
+    merged_feature_flags = FeatureFlags(
+        all_features=feature_flags.all_features or tomlconf.features_enable_all is True,
+        no_default_features=feature_flags.no_default_features and not tomlconf.features_enable_all,
+        features=list(
+            sorted(
+                set.union(
+                    set(feature_flags.features), set(tomlconf.features_enable) if tomlconf.features_enable else set()
+                )
+            )
+        ),
+    )
+
+    buildrequires = rpm.buildrequires(package, merged_feature_flags, False)
     test_requires = set.difference(
-        rpm.buildrequires(package, feature_flags, True), rpm.buildrequires(package, feature_flags, False)
+        rpm.buildrequires(package, merged_feature_flags, True), rpm.buildrequires(package, merged_feature_flags, False)
     )
 
     rpm_buildrequires = list(sorted(buildrequires))
@@ -223,6 +235,10 @@ def spec_render_crate(
     else:
         conf_supported_arches = None
 
+    rpm_bcond_check = conf_to_bcond_check(tomlconf)
+    rpm_test_comments = conf_to_test_comments(tomlconf)
+    cargo_test_args = conf_to_cargo_test_args(tomlconf)
+
     template_args_common = {
         # Parameters specific to rust2rpm
         "rust2rpm_version": generator_version,
@@ -243,6 +259,8 @@ def spec_render_crate(
         "rpm_provides": rpm_provides,
         "rpm_license_files": license_files,
         "rpm_doc_files": doc_files,
+        "rpm_bcond_check": rpm_bcond_check,
+        "rpm_test_comments": rpm_test_comments,
         # Parameters that control generation of subpackages
         "rpm_binary_package": is_bin,
         "rpm_cdylib_package": is_cdylib,
@@ -260,6 +278,7 @@ def spec_render_crate(
         "conf_bin_requires": tomlconf.requires_bin or list(),
         "conf_lib_requires": conf_lib_requires,
         "conf_supported_arches": conf_supported_arches,
+        "cargo_test_args": cargo_test_args,
         # Parameters derived from command-line flags
         "cargo_args": cargo_args,
         "use_relative_license_paths": relative_license_paths,
@@ -314,7 +333,6 @@ def spec_render_project(
     binaries.sort()
 
     is_bin = metadata.is_bin()
-    is_lib = metadata.is_lib()
     is_cdylib = metadata.is_cdylib()
 
     package = metadata.packages[0]
@@ -323,9 +341,21 @@ def spec_render_project(
 
     generator_version = __version__.split(".")[0]
 
-    buildrequires = rpm.buildrequires(package, feature_flags, False)
+    merged_feature_flags = FeatureFlags(
+        all_features=feature_flags.all_features or tomlconf.features_enable_all is True,
+        no_default_features=feature_flags.no_default_features and not tomlconf.features_enable_all,
+        features=list(
+            sorted(
+                set.union(
+                    set(feature_flags.features), set(tomlconf.features_enable) if tomlconf.features_enable else set()
+                )
+            )
+        ),
+    )
+
+    buildrequires = rpm.buildrequires(package, merged_feature_flags, False)
     test_requires = set.difference(
-        rpm.buildrequires(package, feature_flags, True), rpm.buildrequires(package, feature_flags, False)
+        rpm.buildrequires(package, merged_feature_flags, True), rpm.buildrequires(package, merged_feature_flags, False)
     )
 
     rpm_buildrequires = list(sorted(buildrequires))
@@ -375,6 +405,10 @@ def spec_render_project(
     else:
         conf_supported_arches = None
 
+    rpm_bcond_check = conf_to_bcond_check(tomlconf)
+    rpm_test_comments = conf_to_test_comments(tomlconf)
+    cargo_test_args = conf_to_cargo_test_args(tomlconf)
+
     template_args_common = {
         # Parameters specific to rust2rpm
         "rust2rpm_version": generator_version,
@@ -394,6 +428,8 @@ def spec_render_project(
         "rpm_test_requires": rpm_test_requires,
         "rpm_license_files": license_files,
         "rpm_doc_files": doc_files,
+        "rpm_bcond_check": rpm_bcond_check,
+        "rpm_test_comments": rpm_test_comments,
         # Parameters that control generation of subpackages
         "rpm_binary_package": is_bin,
         "rpm_cdylib_package": is_cdylib,
@@ -408,6 +444,7 @@ def spec_render_project(
         "conf_test_requires": tomlconf.requires_test or list(),
         "conf_bin_requires": tomlconf.requires_bin or list(),
         "conf_supported_arches": conf_supported_arches,
+        "cargo_test_args": cargo_test_args,
         # Parameters derived from command-line flags
         "cargo_args": cargo_args,
         "use_rpmautospec": rpmautospec,
@@ -468,10 +505,22 @@ def spec_render_workspace(
 
     generator_version = __version__.split(".")[0]
 
-    buildrequires = rpm.workspace_buildrequires(metadata, feature_flags, False)
+    merged_feature_flags = FeatureFlags(
+        all_features=feature_flags.all_features or tomlconf.features_enable_all is True,
+        no_default_features=feature_flags.no_default_features and not tomlconf.features_enable_all,
+        features=list(
+            sorted(
+                set.union(
+                    set(feature_flags.features), set(tomlconf.features_enable) if tomlconf.features_enable else set()
+                )
+            )
+        ),
+    )
+
+    buildrequires = rpm.workspace_buildrequires(metadata, merged_feature_flags, False)
     test_requires = set.difference(
-        rpm.workspace_buildrequires(metadata, feature_flags, True),
-        rpm.workspace_buildrequires(metadata, feature_flags, False),
+        rpm.workspace_buildrequires(metadata, merged_feature_flags, True),
+        rpm.workspace_buildrequires(metadata, merged_feature_flags, False),
     )
 
     rpm_buildrequires = list(sorted(buildrequires))
@@ -506,6 +555,10 @@ def spec_render_workspace(
         license_str = " AND ".join(license_strs)
         rpm_license_tag, rpm_license_comments = translate_license(target, license_str)
 
+    rpm_bcond_check = conf_to_bcond_check(tomlconf)
+    rpm_test_comments = conf_to_test_comments(tomlconf)
+    cargo_test_args = conf_to_cargo_test_args(tomlconf)
+
     template_args_common = {
         # Parameters specific to rust2rpm
         "rust2rpm_version": generator_version,
@@ -525,10 +578,13 @@ def spec_render_workspace(
         "rpm_binary_names": binaries,
         "rpm_cdylib_package": is_cdylib,
         "upstream_version": upstream_version,
+        "rpm_bcond_check": rpm_bcond_check,
+        "rpm_test_comments": rpm_test_comments,
         # Parameters derived from rust2rpm.conf
         "conf_buildrequires": tomlconf.requires_build or list(),
         "conf_test_requires": tomlconf.requires_test or list(),
         "conf_bin_requires": tomlconf.requires_bin or list(),
+        "cargo_test_args": cargo_test_args,
         # Parameters derived from command-line flags
         "cargo_args": cargo_args,
         "use_rpmautospec": rpmautospec,

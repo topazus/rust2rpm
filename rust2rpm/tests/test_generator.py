@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 import re
 import time
-import typing
+from typing import Optional, cast
 
 from cargo2rpm.metadata import Metadata, FeatureFlags
 import pytest
@@ -28,10 +28,17 @@ FIXED_DATE = time.gmtime(12345)
 
 
 @pytest.mark.parametrize(
-    "filename", ["cxx-build-1.0.71.json", "dotenvy-0.15.6.json", "nix-0.24.1.json", "tokio-1.19.2.json"]
+    "filename,conf",
+    [
+        ("cxx-build-1.0.71.json", None),
+        ("dotenvy-0.15.6.json", "dotenvy-0.15.7.rust2rpm.toml"),
+        ("glib-sys-0.17.2.json", "glib-sys-0.17.2.rust2rpm.toml"),
+        ("nix-0.24.1.json", "nix-0.24.1.rust2rpm.toml"),
+        ("tokio-1.19.2.json", "tokio-1.19.2.rust2rpm.toml"),
+    ],
 )
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
-def test_spec_file_render_crate(filename: str, target: str):
+def test_spec_file_render_crate(filename: str, conf: Optional[str], target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
     version = crate_name_version.rsplit("-", 1)[1]
@@ -42,6 +49,12 @@ def test_spec_file_render_crate(filename: str, target: str):
     real_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
     metadata = Metadata.from_json(real_path.read_text())
 
+    if conf:
+        toml_path = resources.files("rust2rpm.tests.samples").joinpath(conf)
+        tomlconf = TomlConf.load(str(toml_path), metadata.packages[0].get_feature_names())
+    else:
+        tomlconf = TomlConf()
+
     rendered = spec_render_crate(
         target=target,
         upstream_version=version,
@@ -51,7 +64,7 @@ def test_spec_file_render_crate(filename: str, target: str):
         patch_file_manual=f"{crate}-patch2.diff",
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
-        tomlconf=TomlConf(),
+        tomlconf=tomlconf,
         feature_flags=FeatureFlags(),
         relative_license_paths=False,
         rpmautospec=target == "fedora",
@@ -67,7 +80,7 @@ def test_spec_file_render_crate(filename: str, target: str):
         rendered = re.sub(rf"(Copyright \(c\)) {spec_copyright_year}", r"\1 XXXX", rendered)
 
     fixture_path = resources.files("rust2rpm.tests.samples").joinpath(f"{crate_name_version}.{target}.spec")
-    fixture_path = typing.cast(Path, fixture_path)
+    fixture_path = cast(Path, fixture_path)
 
     if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create test data
@@ -112,7 +125,7 @@ def test_spec_file_render_project(filename: str, target: str):
         rendered = re.sub(rf"(Copyright \(c\)) {spec_copyright_year}", r"\1 XXXX", rendered)
 
     fixture_path = resources.files("rust2rpm.tests.samples").joinpath(f"{crate_name_version}.{target}.spec")
-    fixture_path = typing.cast(Path, fixture_path)
+    fixture_path = cast(Path, fixture_path)
 
     if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create test data
@@ -154,7 +167,7 @@ def test_spec_file_render_workspace(filename: str, target: str):
         rendered = re.sub(rf"(Copyright \(c\)) {spec_copyright_year}", r"\1 XXXX", rendered)
 
     fixture_path = resources.files("rust2rpm.tests.samples").joinpath(f"{crate_name_version}.{target}.spec")
-    fixture_path = typing.cast(Path, fixture_path)
+    fixture_path = cast(Path, fixture_path)
 
     if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create test data
@@ -240,9 +253,9 @@ def test_spec_file_render_workspace(filename: str, target: str):
 )
 def test_drop_foreign_dependencies(filename: str, features: set[str], expected: str):
     before_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
-    before_path = typing.cast(Path, before_path)
+    before_path = cast(Path, before_path)
     after_path = resources.files("rust2rpm.tests.samples").joinpath(expected)
-    after_path = typing.cast(Path, after_path)
+    after_path = cast(Path, after_path)
 
     toml_before = before_path.read_text()
     patched = preprocess_cargo_toml(toml_before, features) or toml_before

@@ -1,0 +1,3 @@
+[tests]
+run = ["none"]
+comments = ["tests are not reliable in containerized environments"]

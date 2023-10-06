@@ -1,6 +1,7 @@
 import configparser
 import os
 import sys
+import textwrap
 import tomllib
 from typing import Any, Optional
 
@@ -449,6 +450,15 @@ class TomlConf:
 
         jsonschema.validate(toml, TOML_SCHEMA)
 
+        if tests := toml.get("tests"):
+            if run := tests.get("run"):
+                if "all" in run:
+                    if len(run) != 1:
+                        raise ConfError(f"Invalid set of tests to run: {run!r}")
+                if "none" in run:
+                    if len(run) != 1:
+                        raise ConfError(f"Invalid set of tests to run: {run!r}")
+
         if features_list := toml.get("features"):
             if enable_list := features_list.get("enable"):
                 for enabled in enable_list:
@@ -544,3 +554,61 @@ def load_config(features: set[str], target: str) -> TomlConf:
 
     tomlconf = TomlConf.from_conf(distconf)
     return tomlconf
+
+
+def conf_to_bcond_check(conf: TomlConf) -> bool:
+    if tests_run := conf.tests_run:
+        return "none" not in tests_run
+    else:
+        return True
+
+
+def conf_to_test_comments(conf: TomlConf) -> list[str]:
+    if conf.tests_comments:
+        comments = conf.tests_comments
+    else:
+        return []
+
+    lines = []
+    for comment in comments:
+        lines.extend(
+            textwrap.wrap(
+                comment,
+                width=80,
+                initial_indent="# * ",
+                subsequent_indent="#   ",
+                break_long_words=False,
+                break_on_hyphens=False,
+            )
+        )
+
+    return lines
+
+
+def conf_to_cargo_test_args(conf: TomlConf) -> list[str]:
+    if skip := conf.tests_skip:
+        skip_flags = []
+        for name in skip:
+            skip_flags.extend(["--skip", name])
+    else:
+        skip_flags = []
+
+    if conf.tests_skip_exact is True:
+        skip_exact_flag = ["--exact"]
+    else:
+        skip_exact_flag = []
+
+    if run := conf.tests_run:
+        if not ("all" in run or "none" in run):
+            multi = []
+            for kind in run:
+                if skip_flags:
+                    multi.append(" " + " ".join(["--", f"--{kind}", "--"] + skip_exact_flag + skip_flags))
+                else:
+                    multi.append(" " + " ".join(["--", f"--{kind}"]))
+            return multi
+
+    if skip_flags:
+        return [" " + " ".join(["--", "--"] + skip_exact_flag + skip_flags)]
+    else:
+        return []

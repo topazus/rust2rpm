@@ -28,6 +28,8 @@
 | `rpm_provides`             | `dict[str, list[str]]` | map of feature names to lists of RPM `Provides` for library sub-packages             |
 | `rpm_license_files`        | `list[str]`            | list of the license files which were detected in crate sources                       |
 | `rpm_doc_files`            | `list[str]`            | list of the documentation files which were detected in crate sources                 |
+| `rpm_bcond_check`          | `bool`                 | flag to switch default value of the `check` bcond                                    |
+| `rpm_test_comments`        | `list[str]`            | comments that document why (specific) tests are disabled                             |
 
 ### Parameters that control generation of subpackages
 
@@ -48,7 +50,7 @@
 | `crate_license`    | `Optional[str]` | crate license (from `Cargo.toml` metadata)                |
 | `upstream_version` | `str`           | upstream crate version (from `crates.io`)                 |
 
-### Parameters derived from rust2rpm.conf
+### Parameters derived from rust2rpm configuration
 
 | parameter name          | type                   | value                                                                                                                    |
 | ----------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -57,6 +59,7 @@
 | `conf_bin_requires`     | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.conf`                                    |
 | `conf_lib_requires`     | `dict[str, list[str]]` | map of feature names to lists of additional RPM `Requires` for library packages specified in `rust2rpm.conf`             |
 | `conf_supported_arches` | `list[str]`            | list of supported architectures (results in `%ifarch` conditionals around `%cargo_build` and `%cargo_test` macros)       |
+| `cargo_test_args`       | `list[str]`            | list of arguments that are passed to `%cargo_test`                                                                       |
 
 ### Parameters derived from command-line flags
 
@@ -106,6 +109,8 @@
 | `rpm_test_requires`        | `list[str]`            | list of RPM `BuildRequires` that are gated by an `%if %{with check}` conditional     |
 | `rpm_license_files`        | `list[str]`            | list of the license files which were detected in crate sources                       |
 | `rpm_doc_files`            | `list[str]`            | list of the documentation files which were detected in crate sources                 |
+| `rpm_bcond_check`          | `bool`                 | flag to switch default value of the `check` bcond                                    |
+| `rpm_test_comments`        | `list[str]`            | comments that document why (specific) tests are disabled                             |
 
 ### Parameters that control generation of subpackages
 
@@ -124,7 +129,7 @@
 | `crate_license`    | `Optional[str]` | crate license (from `Cargo.toml` metadata)                |
 | `upstream_version` | `str`           | upstream crate version (from `crates.io`)                 |
 
-### Parameters derived from rust2rpm.conf
+### Parameters derived from rust2rpm configuration
 
 | parameter name          | type                   | value                                                                                                                    |
 | ----------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -132,6 +137,7 @@
 | `conf_test_requires`    | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf` that are gated by an `%if %{with check}` conditional |
 | `conf_bin_requires`     | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.conf`                                    |
 | `conf_supported_arches` | `list[str]`            | list of supported architectures (results in `%ifarch` conditionals around `%cargo_build` and `%cargo_test` macros)       |
+| `cargo_test_args`       | `list[str]`            | list of arguments that are passed to `%cargo_test`                                                                       |
 
 ### Parameters derived from command-line flags
 
@@ -177,14 +183,17 @@
 | `rpm_doc_files`            | `list[str]`            | list of the documentation files which were detected in crate sources                 |
 | `rpm_binary_names`         | `list[str]`            | list of the names of executables which are built from the project                    |
 | `rpm_cdylib_package`       | `bool`                 | `True` if package ships any shared libraries (`cdylib` targets)                      |
+| `rpm_bcond_check`          | `bool`                 | flag to switch default value of the `check` bcond                                    |
+| `rpm_test_comments`        | `list[str]`            | comments that document why (specific) tests are disabled                             |
 
-### Parameters derived from rust2rpm.conf
+### Parameters derived from rust2rpm configuration
 
 | parameter name       | type                   | value                                                                                                                    |
 | -------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `conf_buildrequires` | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf`                                                      |
 | `conf_test_requires` | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf` that are gated by an `%if %{with check}` conditional |
 | `conf_bin_requires`  | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.conf`                                    |
+| `cargo_test_args`    | `list[str]`            | list of arguments that are passed to `%cargo_test`                                                                       |
 
 ### Parameters derived from command-line flags
 

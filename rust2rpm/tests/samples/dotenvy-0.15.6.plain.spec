@@ -124,7 +124,9 @@ use the "cli" feature of the "%{crate}" crate.
 
 %if %{with check}
 %check
-%cargo_test -f cli
+# * files required by doctests are not included in published crates
+%cargo_test -f cli -- --lib
+%cargo_test -f cli -- --tests
 %endif
 
 %changelog
