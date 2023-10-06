@@ -6,6 +6,8 @@ from urllib.parse import urljoin
 import requests
 import tqdm
 
+from cargo2rpm.semver import Version
+
 from rust2rpm import log
 from rust2rpm.utils import remove_on_error
 
@@ -16,6 +18,20 @@ CACHE_DIR = os.path.join(XDG_CACHE_HOME, "rust2rpm")
 
 class NoVersionsError(Exception):
     pass
+
+
+def query_available_versions(crate: str, stable: bool = True) -> list[Version]:
+    url = urljoin(CRATES_IO_API_URL, f"crates/{crate}/versions")
+    req = requests.get(url, headers={"User-Agent": "rust2rpm"})
+    req.raise_for_status()
+    versions = req.json()["versions"]
+
+    parsed_versions = map(lambda x: Version.parse(x["num"]), filter(lambda x: not x["yanked"], versions))
+
+    if stable:
+        return list(filter(lambda x: x.pre is None, parsed_versions))
+    else:
+        return list(parsed_versions)
 
 
 def query_newest_version(crate: str) -> str:
