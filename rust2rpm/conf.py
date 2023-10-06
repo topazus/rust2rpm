@@ -12,6 +12,7 @@ from rust2rpm import log
 TOML_SCHEMA = {
     "type": "object",
     "properties": {
+        # package properties
         "package": {
             "type": "object",
             "properties": {
@@ -28,10 +29,43 @@ TOML_SCHEMA = {
                     "type": "array",
                     "items": {
                         "type": "string",
+                        "uniqueItems": True,
                     },
                 },
             },
             "additionalProperties": False,
+        },
+        # configure which tests are run
+        "tests": {
+            "type": "object",
+            "properties": {
+                "run": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum": ["none", "all", "lib", "bin", "doc", "bins", "tests"],
+                        "uniqueItems": True,
+                    },
+                },
+                "skip": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "uniqueItems": True,
+                    },
+                },
+                "skip-exact": {
+                    "type": "boolean",
+                },
+                "comments": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+            },
+            "additionalProperties": False,
+            "required": ["comments"],
         },
         # feature flags passed to cargo
         "features": {
@@ -46,6 +80,7 @@ TOML_SCHEMA = {
                     "type": "array",
                     "items": {
                         "type": "string",
+                        "uniqueItems": True,
                     },
                 },
                 # hide feature subpackages
@@ -53,6 +88,7 @@ TOML_SCHEMA = {
                     "type": "array",
                     "items": {
                         "type": "string",
+                        "uniqueItems": True,
                     },
                 },
             },
@@ -67,6 +103,7 @@ TOML_SCHEMA = {
                     "type": "array",
                     "items": {
                         "type": "string",
+                        "uniqueItems": True,
                     },
                 },
                 # additional BuildRequires gated by the "check" bconf
@@ -74,6 +111,7 @@ TOML_SCHEMA = {
                     "type": "array",
                     "items": {
                         "type": "string",
+                        "uniqueItems": True,
                     },
                 },
                 # additional Requires for the -devel subpackage
@@ -81,6 +119,7 @@ TOML_SCHEMA = {
                     "type": "array",
                     "items": {
                         "type": "string",
+                        "uniqueItems": True,
                     },
                 },
                 # additional Requires for the binary subpackage
@@ -88,6 +127,7 @@ TOML_SCHEMA = {
                     "type": "array",
                     "items": {
                         "type": "string",
+                        "uniqueItems": True,
                     },
                 },
                 # additional Requires for feature subpackages
@@ -98,6 +138,7 @@ TOML_SCHEMA = {
                             "type": "array",
                             "items": {
                                 "type": "string",
+                                "uniqueItems": True,
                             },
                         },
                     },
@@ -308,6 +349,34 @@ class TomlConf:
             return package.get("supported-arches")
         else:
             return None
+
+    @property
+    def _tests(self) -> Optional[dict[str, Any]]:
+        return self._data.get("tests")
+
+    @property
+    def tests_run(self) -> Optional[list[str]]:
+        if tests := self._tests:
+            return tests.get("run")
+        return None
+
+    @property
+    def tests_skip(self) -> Optional[list[str]]:
+        if tests := self._tests:
+            return tests.get("skip")
+        return None
+
+    @property
+    def tests_skip_exact(self) -> Optional[bool]:
+        if tests := self._tests:
+            return tests.get("skip-exact")
+        return None
+
+    @property
+    def tests_comments(self) -> Optional[list[str]]:
+        if tests := self._tests:
+            return tests.get("comments")
+        return None
 
     @property
     def _features(self) -> Optional[dict]:

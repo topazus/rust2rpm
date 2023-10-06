@@ -1,0 +1,8 @@
+[tests]
+skip = [
+    "test_allowed_methods",
+    "test_badssl_modern",
+    "test_badssl_self_signed",
+]
+skip-exact = true
+comments = ["skip tests which require internet access"]

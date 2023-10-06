@@ -105,6 +105,23 @@ def test_ini_conf_load(
             ),
         ),
         (
+            "dotenvy-0.15.7.rust2rpm.toml",
+            set(),
+            TomlConf(
+                {
+                    "tests": {
+                        "run": [
+                            "lib",
+                            "tests",
+                        ],
+                        "comments": [
+                            "files required by doctests are not included in published crates",
+                        ],
+                    },
+                },
+            ),
+        ),
+        (
             "glib-sys-0.17.2.rust2rpm.toml",
             {"v2_58", "v2_60", "v2_62", "v2_64", "v2_66", "v2_68", "v2_70", "v2_72", "v2_74", "v2_76"},
             TomlConf(
@@ -153,6 +170,25 @@ def test_ini_conf_load(
                             ],
                         },
                     }
+                },
+            ),
+        ),
+        (
+            "reqwest-0.11.20.rust2rpm.toml",
+            set(),
+            TomlConf(
+                {
+                    "tests": {
+                        "skip": [
+                            "test_allowed_methods",
+                            "test_badssl_modern",
+                            "test_badssl_self_signed",
+                        ],
+                        "skip-exact": True,
+                        "comments": [
+                            "skip tests which require internet access",
+                        ],
+                    },
                 },
             ),
         ),

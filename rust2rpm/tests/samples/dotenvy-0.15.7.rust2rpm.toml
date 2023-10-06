@@ -1,0 +1,3 @@
+[tests]
+run = ["lib", "tests"]
+comments = ["files required by doctests are not included in published crates"]
