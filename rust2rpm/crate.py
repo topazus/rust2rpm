@@ -191,8 +191,8 @@ def process_project_local(
         with toml_temp_copy(toml_path) as temp_toml:
             diffs = make_patches(name, package.version, patch, patch_foreign, temp_toml, features)
 
-        # ensure metadata is up-to-date with changes from patches
-        metadata = Metadata.from_cargo(toml_path)
+            # ensure metadata is up-to-date with changes from patches
+            metadata = Metadata.from_cargo(temp_toml)
 
     return name, version, diffs, metadata, doc_files, license_files
 
@@ -233,14 +233,14 @@ def process_project(
     patch: bool,
     patch_foreign: bool,
     store_crate: bool,
-) -> tuple[str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str]]:
+) -> tuple[str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str], bool]:
     if project_is_path(project) and not project.endswith(".crate"):
         # project points into unpacked sources:
         if store_crate:
             raise ValueError("The '--store-crate' / '-s' flag cannot be used for unpacked sources.")
 
         # process unpacked sources
-        return process_project_local(project, patch, patch_foreign)
+        return (*process_project_local(project, patch, patch_foreign), True)
 
     if project_is_path(project) and project.endswith(".crate"):
         # project points at a local .crate file
@@ -287,4 +287,4 @@ def process_project(
         # ensure metadata is up-to-date with changes from patches
         metadata = Metadata.from_cargo(toml_path)
 
-    return name, version, diffs, metadata, doc_files, license_files
+    return name, version, diffs, metadata, doc_files, license_files, False

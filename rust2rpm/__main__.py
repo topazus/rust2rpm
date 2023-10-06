@@ -11,7 +11,7 @@ from rust2rpm.conf import load_config
 from rust2rpm.crate import process_project
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
-from rust2rpm.generator import spec_render_crate, spec_render_workspace
+from rust2rpm.generator import spec_render_crate, spec_render_project, spec_render_workspace
 from rust2rpm.licensing import dump_sdpx_to_fedora_map, translate_license
 from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
 from rust2rpm.utils import (
@@ -47,7 +47,7 @@ def main():
             parser.error("crate/path argument missing and autodetection failed")
 
     try:
-        project, version, diffs, metadata, doc_files, license_files = process_project(
+        project, version, diffs, metadata, doc_files, license_files, is_local = process_project(
             args.crate, args.version, args.patch, args.patch_foreign, args.store_crate
         )
     except NoVersionsError:
@@ -57,6 +57,11 @@ def main():
     if metadata.is_workspace():
         base_name = project
         rpm_name = project
+
+    elif is_local:
+        base_name = metadata.packages[0].name
+        rpm_name = base_name
+
     else:
         base_name = metadata.packages[0].name
 
@@ -99,7 +104,8 @@ def main():
     else:
         tomlconf = load_config(set(), args.target)
 
-    if not metadata.is_workspace():
+    # package for an actual Rust crate
+    if not metadata.is_workspace() and not is_local:
         package = metadata.packages[0]
 
         if build_meta := Version.parse(package.version).build:
@@ -126,6 +132,34 @@ def main():
             packager=packager,
         )
 
+    # package for non-crate, non-workspace project
+    elif not metadata.is_workspace() and is_local:
+        package = metadata.packages[0]
+
+        if build_meta := Version.parse(package.version).build:
+            log.error(f"Crate version {package.version!r} contains build metadata: '+{build_meta}'")
+            log.error(f"This is not supported by rust2rpm; remove the '+{build_meta}' suffix.")
+            sys.exit(1)
+
+        warn_if_package_uses_restrictive_dependencies(package)
+
+        spec_contents = spec_render_project(
+            metadata=metadata,
+            upstream_version=version,
+            target=args.target,
+            rpm_name=rpm_name,
+            patch_file_automatic=patch_files[0],
+            patch_file_manual=patch_files[1],
+            license_files=license_files,
+            doc_files=doc_files,
+            tomlconf=tomlconf,
+            feature_flags=FeatureFlags(all_features=args.all_features),
+            rpmautospec=args.rpmautospec,
+            auto_changelog_entry=args.auto_changelog_entry,
+            packager=packager,
+        )
+
+    # package for a workspace project
     else:
         try:
             main_package = guess_main_package(metadata, hint=project, interactive=args.interactive)

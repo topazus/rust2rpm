@@ -78,7 +78,7 @@ def test_spec_file_render_crate(filename: str, target: str):
         assert rendered == expected
 
 
-@pytest.mark.parametrize("filename", ["rust2rpm-helper-0.1.3.json"])
+@pytest.mark.parametrize("filename", ["rust2rpm-helper-0.1.3.json", "stgit-2.3.3.json"])
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
 def test_spec_file_render_project(filename: str, target: str):
     crate_name_version = filename.removesuffix(".json")
@@ -128,14 +128,12 @@ def test_spec_file_render_project(filename: str, target: str):
 def test_spec_file_render_workspace(filename: str, target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
-    version = crate_name_version.rsplit("-", 1)[1]
 
     real_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
     metadata = Metadata.from_json(real_path.read_text())
 
     rendered = spec_render_workspace(
         metadata=metadata,
-        upstream_version=version,
         main_package=guess_main_package(metadata),
         target=target,
         rpm_name=crate,

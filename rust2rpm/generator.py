@@ -385,7 +385,7 @@ def spec_render_project(
         "rpm_version": Version.parse(package.version).to_rpm(),
         "rpm_summary": tomlconf.package_summary or summary,
         "rpm_description": tomlconf.package_description or description,
-        "rpm_url": package.homepage or package.repository or "# FIXME",
+        "rpm_url": package.repository or package.homepage or "# FIXME",
         "rpm_license": rpm_license,
         "rpm_license_comments": rpm_license_comments,
         "rpm_patch_file_automatic": patch_file_automatic,
@@ -440,7 +440,6 @@ def spec_render_project(
 def spec_render_workspace(
     *,
     metadata: Metadata,
-    upstream_version: str,
     main_package: Package,
     target: str,
     rpm_name: str,
@@ -461,7 +460,9 @@ def spec_render_workspace(
 
     is_cdylib = metadata.is_cdylib()
 
-    rpm_version = Version.parse(main_package.version).to_rpm()
+    upstream_version = main_package.version
+    rpm_version = Version.parse(upstream_version).to_rpm()
+
     rpm_description = main_package.get_description()
     rpm_summary = main_package.get_summary()
 
