@@ -162,10 +162,10 @@ echo {{ "%r" | format(req) }}
     {% for file in rpm_license_files %}
 %license {{ file }}
     {% endfor %}
-%license LICENSE.dependencies
   {% else %}
 # FIXME: no license files detected
   {% endif %}
+%license LICENSE.dependencies
   {% for file in rpm_doc_files %}
 %doc {{ file }}
   {% endfor %}

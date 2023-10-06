@@ -302,7 +302,6 @@ def spec_render_project(
     doc_files: list[str],
     tomlconf: TomlConf,
     feature_flags: FeatureFlags,
-    relative_license_paths: bool,
     rpmautospec: bool,
     auto_changelog_entry: bool,
     date: Optional[time.struct_time] = None,
@@ -441,6 +440,7 @@ def spec_render_project(
 def spec_render_workspace(
     *,
     metadata: Metadata,
+    upstream_version: str,
     main_package: Package,
     target: str,
     rpm_name: str,
@@ -523,6 +523,7 @@ def spec_render_workspace(
         "rpm_doc_files": doc_files,
         "rpm_binary_names": binaries,
         "rpm_cdylib_package": is_cdylib,
+        "upstream_version": upstream_version,
         # Parameters derived from rust2rpm.conf
         "conf_buildrequires": tomlconf.requires_build or list(),
         "conf_test_requires": tomlconf.requires_test or list(),

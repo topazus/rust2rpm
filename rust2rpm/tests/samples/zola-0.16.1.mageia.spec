@@ -7,7 +7,11 @@ Release:        %mkrel 1
 Summary:        Fast static site generator with everything built-in
 Group:          Development/Rust
 
-License:        MIT
+SourceLicense:  MIT
+# FIXME: paste output of %%cargo_license_summary here
+License:        # FIXME
+# LICENSE.dependencies contains a full license breakdown
+
 URL:            # FIXME
 Source:         # FIXME
 
@@ -115,11 +119,13 @@ A fast static site generator with everything built-in.}
 %description %{_description}
 
 %prep
-%autosetup -n zola-%{version_no_tilde} -p1
+%autosetup -n zola-%{version} -p1
 %cargo_prep
 
 %build
 %cargo_build
+%{cargo_license_summary}
+%{cargo_license} > LICENSE.dependencies
 
 %install
 %cargo_install
@@ -132,6 +138,7 @@ A fast static site generator with everything built-in.}
 %files
 %license LIC1
 %license LIC2
+%license LICENSE.dependencies
 %doc DOC1
 %doc DOC2
 %{_bindir}/zola

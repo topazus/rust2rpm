@@ -99,7 +99,6 @@ def test_spec_file_render_project(filename: str, target: str):
         doc_files=["DOC1", "DOC2"],
         tomlconf=TomlConf(),
         feature_flags=FeatureFlags(),
-        relative_license_paths=False,
         rpmautospec=target == "fedora",
         auto_changelog_entry=True,
         date=FIXED_DATE,
@@ -129,12 +128,14 @@ def test_spec_file_render_project(filename: str, target: str):
 def test_spec_file_render_workspace(filename: str, target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
+    version = crate_name_version.rsplit("-", 1)[1]
 
     real_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
     metadata = Metadata.from_json(real_path.read_text())
 
     rendered = spec_render_workspace(
         metadata=metadata,
+        upstream_version=version,
         main_package=guess_main_package(metadata),
         target=target,
         rpm_name=crate,
