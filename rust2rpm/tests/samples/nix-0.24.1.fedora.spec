@@ -18,7 +18,7 @@ Patch:          nix-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          nix-patch2.diff
 
-BuildRequires:  rust-packaging >= 21
+BuildRequires:  cargo-rpm-macros >= 24
 
 %global _description %{expand:
 Rust friendly bindings to *nix APIs.}

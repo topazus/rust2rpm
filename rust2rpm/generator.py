@@ -16,6 +16,33 @@ from rust2rpm.licensing import translate_license
 from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, get_required_features_for_binaries
 
 
+RUST_PACKAGING_DEPS: dict[int, str] = {
+    21: "rust-packaging >= 21",
+    23: "rust-packaging >= 23",
+    24: "cargo-rpm-macros >= 24",
+    25: "cargo-rpm-macros >= 25",
+}
+
+
+RUST_PACKAGING_TARGET_MIN: dict[str, int] = {
+    "fedora": 24,
+    "mageia": 21,
+    "opensuse": 21,
+    "plain": 21,
+}
+
+
+def min_rust_packaging_dep(package: Package, target: str, is_bin: bool, is_cdylib: bool) -> int:
+    if package_uses_rust_1_60_feature_syntax(package.features):
+        min_dep = 24
+    elif is_bin or is_cdylib:
+        min_dep = 23
+    else:
+        min_dep = 21
+
+    return max((min_dep, RUST_PACKAGING_TARGET_MIN[target]))
+
+
 def spec_file_template(filename: str):
     env = jinja2.Environment(
         loader=jinja2.ChoiceLoader([jinja2.FileSystemLoader(["/"]), jinja2.PackageLoader("rust2rpm", "templates")]),
@@ -192,12 +219,7 @@ def spec_render_crate(
         for feature in features_hide:
             features.remove(feature)
 
-    if package_uses_rust_1_60_feature_syntax(package.features):
-        rust_packaging_dep = "cargo-rpm-macros >= 24"
-    elif is_bin or is_cdylib:
-        rust_packaging_dep = "rust-packaging >= 23"
-    else:
-        rust_packaging_dep = "rust-packaging >= 21"
+    rust_packaging_dep = RUST_PACKAGING_DEPS[min_rust_packaging_dep(package, target, is_bin, is_cdylib)]
 
     if feature_flags.all_features or tomlconf.features_enable_all:
         cargo_args = " -a"
@@ -362,12 +384,7 @@ def spec_render_project(
     rpm_buildrequires = list(sorted(buildrequires))
     rpm_test_requires = list(sorted(test_requires))
 
-    if package_uses_rust_1_60_feature_syntax(package.features):
-        rust_packaging_dep = "cargo-rpm-macros >= 24"
-    elif is_bin or is_cdylib:
-        rust_packaging_dep = "rust-packaging >= 23"
-    else:
-        rust_packaging_dep = "rust-packaging >= 21"
+    rust_packaging_dep = RUST_PACKAGING_DEPS[min_rust_packaging_dep(package, target, is_bin, is_cdylib)]
 
     if feature_flags.all_features or tomlconf.features_enable_all:
         cargo_args = " -a"
@@ -527,10 +544,17 @@ def spec_render_workspace(
     rpm_buildrequires = list(sorted(buildrequires))
     rpm_test_requires = list(sorted(test_requires))
 
-    if any(package_uses_rust_1_60_feature_syntax(package.features) for package in metadata.packages):
-        rust_packaging_dep = "cargo-rpm-macros >= 24"
-    else:
-        rust_packaging_dep = "rust-packaging >= 21"
+    rust_packaging_dep = RUST_PACKAGING_DEPS[
+        max(
+            (
+                24,
+                max(
+                    min_rust_packaging_dep(package, target, package.is_bin(), package.is_cdylib())
+                    for package in metadata.packages
+                ),
+            )
+        )
+    ]
 
     if feature_flags.all_features or tomlconf.features_enable_all:
         cargo_args = " -a"

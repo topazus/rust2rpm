@@ -17,7 +17,7 @@ Patch:          tokio-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          tokio-patch2.diff
 
-BuildRequires:  rust-packaging >= 21
+BuildRequires:  cargo-rpm-macros >= 24
 
 %global _description %{expand:
 An event-driven, non-blocking I/O platform for writing asynchronous I/O

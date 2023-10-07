@@ -16,7 +16,7 @@ Patch:          dotenvy-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          dotenvy-patch2.diff
 
-BuildRequires:  rust-packaging >= 23
+BuildRequires:  cargo-rpm-macros >= 24
 
 %global _description %{expand:
 A well-maintained fork of the dotenv crate.}

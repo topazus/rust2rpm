@@ -23,7 +23,7 @@ Patch:          rust2rpm-helper-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          rust2rpm-helper-patch2.diff
 
-BuildRequires:  rust-packaging >= 23
+BuildRequires:  cargo-rpm-macros >= 24
 
 %global _description %{expand:
 Helper program for rust2rpm.}

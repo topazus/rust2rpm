@@ -19,7 +19,7 @@ Patch:          glib-sys-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          glib-sys-patch2.diff
 
-BuildRequires:  rust-packaging >= 21
+BuildRequires:  cargo-rpm-macros >= 24
 
 %global _description %{expand:
 FFI bindings to libglib-2.0.}

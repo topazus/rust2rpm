@@ -14,7 +14,7 @@ License:        # FIXME
 URL:            # FIXME
 Source:         # FIXME
 
-BuildRequires:  rust-packaging >= 21
+BuildRequires:  cargo-rpm-macros >= 24
 
 %global _description %{expand:
 A fast static site generator with everything built-in.}

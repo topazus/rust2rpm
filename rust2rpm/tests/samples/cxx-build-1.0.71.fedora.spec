@@ -17,7 +17,7 @@ Patch:          cxx-build-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          cxx-build-patch2.diff
 
-BuildRequires:  rust-packaging >= 21
+BuildRequires:  cargo-rpm-macros >= 24
 
 %global _description %{expand:
 C++ code generator for integrating `cxx` crate into a Cargo build.}

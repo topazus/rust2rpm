@@ -16,7 +16,7 @@ Source:         # FIXME
 
 ExclusiveArch:  %{rust_arches}
 
-BuildRequires:  rust-packaging >= 21
+BuildRequires:  cargo-rpm-macros >= 24
 BuildRequires:  (crate(ahash/default) >= 0.8.0 with crate(ahash/default) < 0.9.0~)
 BuildRequires:  (crate(ammonia/default) >= 3.0.0 with crate(ammonia/default) < 4.0.0~)
 BuildRequires:  (crate(anyhow/default) >= 1.0.56 with crate(anyhow/default) < 2.0.0~)
