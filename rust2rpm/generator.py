@@ -32,8 +32,12 @@ RUST_PACKAGING_TARGET_MIN: dict[str, int] = {
 }
 
 
-def min_rust_packaging_dep(package: Package, target: str, is_bin: bool, is_cdylib: bool) -> int:
-    if package_uses_rust_1_60_feature_syntax(package.features):
+def min_rust_packaging_dep(
+    package: Package, target: str, is_bin: bool, is_cdylib: bool, vendor_tarball: Optional[str]
+) -> int:
+    if vendor_tarball:
+        min_dep = 25
+    elif package_uses_rust_1_60_feature_syntax(package.features):
         min_dep = 24
     elif is_bin or is_cdylib:
         min_dep = 23
@@ -150,6 +154,7 @@ def spec_render_crate(
     patch_file_manual: Optional[str],
     license_files: list[str],
     doc_files: list[str],
+    vendor_tarball: Optional[str],
     tomlconf: TomlConf,
     feature_flags: FeatureFlags,
     relative_license_paths: bool,
@@ -219,7 +224,7 @@ def spec_render_crate(
         for feature in features_hide:
             features.remove(feature)
 
-    rust_packaging_dep = RUST_PACKAGING_DEPS[min_rust_packaging_dep(package, target, is_bin, is_cdylib)]
+    rust_packaging_dep = RUST_PACKAGING_DEPS[min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball)]
 
     if feature_flags.all_features or tomlconf.features_enable_all:
         cargo_args = " -a"
@@ -284,6 +289,7 @@ def spec_render_crate(
         "rpm_doc_files": doc_files,
         "rpm_bcond_check": rpm_bcond_check,
         "rpm_test_comments": rpm_test_comments,
+        "rpm_vendor_source": vendor_tarball,
         # Parameters that control generation of subpackages
         "rpm_binary_package": is_bin,
         "rpm_cdylib_package": is_cdylib,
@@ -295,15 +301,19 @@ def spec_render_crate(
         "crate_version": package.version,
         "crate_license": package.license,
         "upstream_version": upstream_version,
+        # Parameters for RPM macros
+        "rpm_autosetup_args": " -a1" if vendor_tarball else "",
+        "cargo_args": cargo_args,
+        "cargo_prep_args": " -v vendor" if vendor_tarball else "",
+        "cargo_test_args": cargo_test_args,
         # Parameters derived from rust2rpm.conf
         "conf_buildrequires": tomlconf.requires_build or list(),
         "conf_test_requires": tomlconf.requires_test or list(),
         "conf_bin_requires": tomlconf.requires_bin or list(),
         "conf_lib_requires": conf_lib_requires,
         "conf_supported_arches": conf_supported_arches,
-        "cargo_test_args": cargo_test_args,
         # Parameters derived from command-line flags
-        "cargo_args": cargo_args,
+        "use_vendor_tarball": vendor_tarball is not None,
         "use_relative_license_paths": relative_license_paths,
         "use_rpmautospec": rpmautospec,
         "make_changelog_entry": auto_changelog_entry,
@@ -342,6 +352,7 @@ def spec_render_project(
     patch_file_manual: Optional[str],
     license_files: list[str],
     doc_files: list[str],
+    vendor_tarball: Optional[str],
     tomlconf: TomlConf,
     feature_flags: FeatureFlags,
     rpmautospec: bool,
@@ -384,7 +395,7 @@ def spec_render_project(
     rpm_buildrequires = list(sorted(buildrequires))
     rpm_test_requires = list(sorted(test_requires))
 
-    rust_packaging_dep = RUST_PACKAGING_DEPS[min_rust_packaging_dep(package, target, is_bin, is_cdylib)]
+    rust_packaging_dep = RUST_PACKAGING_DEPS[min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball)]
 
     if feature_flags.all_features or tomlconf.features_enable_all:
         cargo_args = " -a"
@@ -448,6 +459,7 @@ def spec_render_project(
         "rpm_doc_files": doc_files,
         "rpm_bcond_check": rpm_bcond_check,
         "rpm_test_comments": rpm_test_comments,
+        "rpm_vendor_source": vendor_tarball,
         # Parameters that control generation of subpackages
         "rpm_binary_package": is_bin,
         "rpm_cdylib_package": is_cdylib,
@@ -457,14 +469,18 @@ def spec_render_project(
         "crate_version": package.version,
         "crate_license": package.license,
         "upstream_version": upstream_version,
+        # Parameters for RPM macros
+        "rpm_autosetup_args": " -a1" if vendor_tarball else "",
+        "cargo_args": cargo_args,
+        "cargo_prep_args": " -v vendor" if vendor_tarball else "",
+        "cargo_test_args": cargo_test_args,
         # Parameters derived from rust2rpm.conf
         "conf_buildrequires": tomlconf.requires_build or list(),
         "conf_test_requires": tomlconf.requires_test or list(),
         "conf_bin_requires": tomlconf.requires_bin or list(),
         "conf_supported_arches": conf_supported_arches,
-        "cargo_test_args": cargo_test_args,
         # Parameters derived from command-line flags
-        "cargo_args": cargo_args,
+        "use_vendor_tarball": vendor_tarball is not None,
         "use_rpmautospec": rpmautospec,
         "make_changelog_entry": auto_changelog_entry,
     }
@@ -500,6 +516,7 @@ def spec_render_workspace(
     rpm_name: str,
     license_files: list[str],
     doc_files: list[str],
+    vendor_tarball: Optional[str],
     tomlconf: TomlConf,
     feature_flags: FeatureFlags,
     rpmautospec: bool,
@@ -549,7 +566,7 @@ def spec_render_workspace(
             (
                 24,
                 max(
-                    min_rust_packaging_dep(package, target, package.is_bin(), package.is_cdylib())
+                    min_rust_packaging_dep(package, target, package.is_bin(), package.is_cdylib(), vendor_tarball)
                     for package in metadata.packages
                 ),
             )
@@ -605,13 +622,18 @@ def spec_render_workspace(
         "upstream_version": upstream_version,
         "rpm_bcond_check": rpm_bcond_check,
         "rpm_test_comments": rpm_test_comments,
+        "rpm_vendor_source": vendor_tarball,
+        # Parameters for RPM macros
+        "rpm_autosetup_args": " -a1" if vendor_tarball else "",
+        "cargo_args": cargo_args,
+        "cargo_prep_args": " -v vendor" if vendor_tarball else "",
+        "cargo_test_args": cargo_test_args,
         # Parameters derived from rust2rpm.conf
         "conf_buildrequires": tomlconf.requires_build or list(),
         "conf_test_requires": tomlconf.requires_test or list(),
         "conf_bin_requires": tomlconf.requires_bin or list(),
-        "cargo_test_args": cargo_test_args,
         # Parameters derived from command-line flags
-        "cargo_args": cargo_args,
+        "use_vendor_tarball": vendor_tarball is not None,
         "use_rpmautospec": rpmautospec,
         "make_changelog_entry": auto_changelog_entry,
     }

@@ -47,8 +47,8 @@ def main():
             parser.error("crate/path argument missing and autodetection failed")
 
     try:
-        project, version, diffs, metadata, doc_files, license_files, is_local = process_project(
-            args.crate, args.version, args.patch, args.patch_foreign, args.store_crate
+        project, version, diffs, metadata, doc_files, license_files, is_local, vendor_tarball = process_project(
+            args.crate, args.version, args.patch, args.patch_foreign, args.store_crate, args.vendor
         )
     except NoVersionsError:
         log.error(f"No versions are available for crate {args.crate!r}.")
@@ -118,6 +118,7 @@ def main():
             rpm_name=rpm_name,
             license_files=license_files,
             doc_files=doc_files,
+            vendor_tarball=vendor_tarball,
             tomlconf=tomlconf,
             feature_flags=FeatureFlags(all_features=args.all_features),
             rpmautospec=args.rpmautospec,
@@ -145,6 +146,7 @@ def main():
             patch_file_manual=patch_files[1],
             license_files=license_files,
             doc_files=doc_files,
+            vendor_tarball=vendor_tarball,
             tomlconf=tomlconf,
             feature_flags=FeatureFlags(all_features=args.all_features),
             rpmautospec=args.rpmautospec,
@@ -172,6 +174,7 @@ def main():
             patch_file_manual=patch_files[1],
             license_files=license_files,
             doc_files=doc_files,
+            vendor_tarball=vendor_tarball,
             tomlconf=tomlconf,
             feature_flags=FeatureFlags(all_features=args.all_features),
             relative_license_paths=args.relative_license_paths,

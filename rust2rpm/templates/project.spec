@@ -49,6 +49,9 @@ License:        # FIXME
 URL:            {{ rpm_url }}
 {% endif %}
 Source:         # FIXME
+{% if use_vendor_tarball %}
+Source:         {{ rpm_vendor_source }}
+{% endif %}
 {% if rpm_patch_file_automatic is not none %}
 # Automatically generated patch to strip dependencies and normalize metadata
 Patch:          {{ rpm_patch_file_automatic }}
@@ -69,7 +72,7 @@ ExclusiveArch:  %{rust_arches}
 
 {% endif %}
 BuildRequires:  {{ rust_packaging_dep }}
-{% if include_build_requires %}
+{% if include_build_requires and not use_vendor_tarball %}
   {% for req in rpm_buildrequires %}
 BuildRequires:  {{ req }}
   {% endfor %}
@@ -107,15 +110,15 @@ Requires:       {{ req }}
 
 %prep
 {% if crate_version != rpm_version %}
-%autosetup -n %{crate}-%{crate_version} -p1
+%autosetup -n %{crate}-%{crate_version} -p1{{ rpm_autosetup_args}}
 {% elif crate_version != upstream_version %}
-%autosetup -n %{crate}-%{upstream_version} -p1
+%autosetup -n %{crate}-%{upstream_version} -p1{{ rpm_autosetup_args}}
 {% else %}
-%autosetup -n %{crate}-%{version} -p1
+%autosetup -n %{crate}-%{version} -p1{{ rpm_autosetup_args}}
 {% endif %}
-%cargo_prep
+%cargo_prep{{ cargo_prep_args }}
 
-{% if not include_build_requires %}
+{% if not include_build_requires and not use_vendor_tarball %}
 %generate_buildrequires
 %cargo_generate_buildrequires{{ cargo_args }}
   {% for req in conf_buildrequires %}
@@ -135,6 +138,9 @@ echo {{ "%r" | format(req) }}
 %cargo_build{{ cargo_args }}
 %{cargo_license_summary{{ cargo_args }}}
 %{cargo_license{{ cargo_args }}} > LICENSE.dependencies
+{% if use_vendor_tarball %}
+%{cargo_vendor_manifest}
+{% endif %}
 
 %install
 {% if rpm_cdylib_package and rpm_binary_package %}
@@ -171,6 +177,9 @@ echo {{ "%r" | format(req) }}
 # FIXME: no license files detected
   {% endif %}
 %license LICENSE.dependencies
+{% if use_vendor_tarball %}
+%license cargo-vendor.txt
+{% endif %}
   {% for file in rpm_doc_files %}
 %doc {{ file }}
   {% endfor %}

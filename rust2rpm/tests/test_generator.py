@@ -64,6 +64,7 @@ def test_spec_file_render_crate(filename: str, conf: Optional[str], target: str)
         patch_file_manual=f"{crate}-patch2.diff",
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
+        vendor_tarball=None,
         tomlconf=tomlconf,
         feature_flags=FeatureFlags(),
         relative_license_paths=False,
@@ -91,9 +92,16 @@ def test_spec_file_render_crate(filename: str, conf: Optional[str], target: str)
         assert rendered == expected
 
 
-@pytest.mark.parametrize("filename", ["rust2rpm-helper-0.1.3.json", "stgit-2.3.3.json"])
+@pytest.mark.parametrize(
+    "filename,vendor_tarball",
+    [
+        ("rust2rpm-helper-0.1.3.json", None),
+        ("stgit-2.3.3.json", "stgit-vendor-2.3.3.tar.xz"),
+    ],
+    ids=repr,
+)
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
-def test_spec_file_render_project(filename: str, target: str):
+def test_spec_file_render_project(filename: str, vendor_tarball: Optional[str], target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
     version = crate_name_version.rsplit("-", 1)[1]
@@ -110,6 +118,7 @@ def test_spec_file_render_project(filename: str, target: str):
         patch_file_manual=f"{crate}-patch2.diff",
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
+        vendor_tarball=vendor_tarball,
         tomlconf=TomlConf(),
         feature_flags=FeatureFlags(),
         rpmautospec=target == "fedora",
@@ -136,9 +145,15 @@ def test_spec_file_render_project(filename: str, target: str):
         assert rendered == expected
 
 
-@pytest.mark.parametrize("filename", ["zola-0.16.1.json"])
+@pytest.mark.parametrize(
+    "filename,vendor_tarball",
+    [
+        ("system76-keyboard-configurator-1.3.9.json", None),
+        ("zola-0.16.1.json", "zola-0.16.1-vendor.tar.xz"),
+    ],
+)
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
-def test_spec_file_render_workspace(filename: str, target: str):
+def test_spec_file_render_workspace(filename: str, vendor_tarball: Optional[str], target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
 
@@ -152,6 +167,7 @@ def test_spec_file_render_workspace(filename: str, target: str):
         rpm_name=crate,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
+        vendor_tarball=vendor_tarball,
         tomlconf=TomlConf(),
         feature_flags=FeatureFlags(),
         rpmautospec=target == "fedora",

@@ -13,8 +13,9 @@ License:        # FIXME
 
 URL:            # FIXME
 Source:         # FIXME
+Source:         zola-0.16.1-vendor.tar.xz
 
-BuildRequires:  cargo-rpm-macros >= 24
+BuildRequires:  cargo-rpm-macros >= 25
 
 %global _description %{expand:
 A fast static site generator with everything built-in.}
@@ -22,16 +23,14 @@ A fast static site generator with everything built-in.}
 %description %{_description}
 
 %prep
-%autosetup -n zola-%{version} -p1
-%cargo_prep
-
-%generate_buildrequires
-%cargo_generate_buildrequires
+%autosetup -n zola-%{version} -p1 -a1
+%cargo_prep -v vendor
 
 %build
 %cargo_build
 %{cargo_license_summary}
 %{cargo_license} > LICENSE.dependencies
+%{cargo_vendor_manifest}
 
 %install
 %cargo_install
@@ -45,6 +44,7 @@ A fast static site generator with everything built-in.}
 %license LIC1
 %license LIC2
 %license LICENSE.dependencies
+%license cargo-vendor.txt
 %doc DOC1
 %doc DOC2
 %{_bindir}/zola

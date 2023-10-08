@@ -1,5 +1,6 @@
 import contextlib
 import os
+import pathlib
 import re
 import shutil
 import tarfile
@@ -12,6 +13,7 @@ from cargo2rpm.semver import Version, VersionReq
 from rust2rpm.cratesio import download_crate, query_available_versions
 from rust2rpm import log
 from rust2rpm.patching import make_patches
+from rust2rpm.vendor import generate_vendor_tarball
 
 
 LICENSE_FILE_PATTERN = re.compile(
@@ -162,18 +164,22 @@ def toml_temp_copy(toml_path: str):
 
 
 def process_project_local(
-    project: str, patch: bool, patch_foreign: bool
-) -> tuple[str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str]]:
+    project: str,
+    patch: bool,
+    patch_foreign: bool,
+    vendor: bool,
+) -> tuple[str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str], Optional[str]]:
     if os.path.isdir(project):
         toml_path, doc_files, license_files = local_cargo_dir(project)
+        parent_dir = pathlib.Path(project).parent
     else:
         toml_path, doc_files, license_files = local_toml_file(project)
+        parent_dir = pathlib.Path(project).parent.parent
 
     metadata = Metadata.from_cargo(toml_path)
 
     if len(metadata.packages) > 1:
-        log.warn(f"More than one package in {toml_path!r} crate metadata.")
-        log.warn("Skipping automatic creation of patches.")
+        log.info("Skipping automatic creation of patches for cargo workspace.")
 
         # fall back to the directory name for determining the name / version
         # of the project heuristically
@@ -181,6 +187,11 @@ def process_project_local(
 
         log.warn(f"Falling back to {name!r} as the name of the project (based on the name of the containing folder).")
         diffs: tuple[Optional[list[str]], Optional[list[str]]] = (None, None)
+
+        if vendor:
+            vendor_tarball = generate_vendor_tarball(toml_path, name, version)
+        else:
+            vendor_tarball = None
 
     else:
         package = metadata.packages[0]
@@ -194,7 +205,15 @@ def process_project_local(
             # ensure metadata is up-to-date with changes from patches
             metadata = Metadata.from_cargo(temp_toml)
 
-    return name, version, diffs, metadata, doc_files, license_files
+            if vendor:
+                vendor_tarball = generate_vendor_tarball(temp_toml, name, package.version)
+            else:
+                vendor_tarball = None
+
+    if vendor_tarball:
+        os.rename(vendor_tarball, parent_dir / vendor_tarball)
+
+    return name, version, diffs, metadata, doc_files, license_files, vendor_tarball
 
 
 def resolve_version(crate: str, version: str) -> Optional[str]:
@@ -233,14 +252,20 @@ def process_project(
     patch: bool,
     patch_foreign: bool,
     store_crate: bool,
-) -> tuple[str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str], bool]:
+    vendor: bool,
+) -> tuple[
+    str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str], bool, Optional[str]
+]:
     if project_is_path(project) and not project.endswith(".crate"):
         # project points into unpacked sources:
         if store_crate:
             raise ValueError("The '--store-crate' / '-s' flag cannot be used for unpacked sources.")
 
         # process unpacked sources
-        return (*process_project_local(project, patch, patch_foreign), True)
+        name, version, diffs, metadata, doc_files, license_files, vendor_tarball = process_project_local(
+            project, patch, patch_foreign, vendor
+        )
+        return name, version, diffs, metadata, doc_files, license_files, True, vendor_tarball
 
     if project_is_path(project) and project.endswith(".crate"):
         # project points at a local .crate file
@@ -287,4 +312,9 @@ def process_project(
         # ensure metadata is up-to-date with changes from patches
         metadata = Metadata.from_cargo(toml_path)
 
-    return name, version, diffs, metadata, doc_files, license_files, False
+        if vendor:
+            vendor_tarball = generate_vendor_tarball(toml_path, name, version)
+        else:
+            vendor_tarball = None
+
+    return name, version, diffs, metadata, doc_files, license_files, False, vendor_tarball

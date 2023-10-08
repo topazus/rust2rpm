@@ -99,6 +99,12 @@ def get_parser() -> argparse.ArgumentParser:
         help="Enable interactive mode",
     )
     parser.add_argument(
+        "-V",
+        "--vendor",
+        action="store_true",
+        help="Create a vendor tarball and write a spec for building with vendored dependencies",
+    )
+    parser.add_argument(
         "crate",
         help="crates.io name\n" "path/to/local.crate\n" "path/to/project/",
         nargs="?",

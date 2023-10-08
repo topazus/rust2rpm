@@ -18,12 +18,13 @@ License:        # FIXME
 
 URL:            https://github.com/stacked-git/stgit
 Source:         # FIXME
+Source:         stgit-vendor-2.3.3.tar.xz
 # Automatically generated patch to strip dependencies and normalize metadata
 Patch:          stgit-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          stgit-patch2.diff
 
-BuildRequires:  cargo-rpm-macros >= 24
+BuildRequires:  cargo-rpm-macros >= 25
 
 %global _description %{expand:
 Stack-based patch management for Git.}
@@ -31,16 +32,14 @@ Stack-based patch management for Git.}
 %description %{_description}
 
 %prep
-%autosetup -n %{crate}-%{version} -p1
-%cargo_prep
-
-%generate_buildrequires
-%cargo_generate_buildrequires
+%autosetup -n %{crate}-%{version} -p1 -a1
+%cargo_prep -v vendor
 
 %build
 %cargo_build
 %{cargo_license_summary}
 %{cargo_license} > LICENSE.dependencies
+%{cargo_vendor_manifest}
 
 %install
 %cargo_install
@@ -54,6 +53,7 @@ Stack-based patch management for Git.}
 %license LIC1
 %license LIC2
 %license LICENSE.dependencies
+%license cargo-vendor.txt
 %doc DOC1
 %doc DOC2
 %{_bindir}/stg

@@ -36,6 +36,7 @@ License:        # FIXME
 
 URL:            https://github.com/stacked-git/stgit
 Source:         # FIXME
+Source:         stgit-vendor-2.3.3.tar.xz
 # Automatically generated patch to strip dependencies and normalize metadata
 Patch:          stgit-patch1.diff
 # PATCH-FIX-OPENSUSE stgit-patch2.diff — Manually created patch for downstream crate metadata changes
@@ -43,45 +44,7 @@ Patch:          stgit-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
-BuildRequires:  cargo-rpm-macros >= 24
-BuildRequires:  (crate(anstyle/default) >= 1.0.0 with crate(anstyle/default) < 2.0.0~)
-BuildRequires:  (crate(anstyle/std) >= 1.0.0 with crate(anstyle/std) < 2.0.0~)
-BuildRequires:  (crate(anyhow/default) >= 1.0.0 with crate(anyhow/default) < 2.0.0~)
-BuildRequires:  (crate(bstr) >= 1.6.0 with crate(bstr) < 2.0.0~)
-BuildRequires:  (crate(bstr/std) >= 1.6.0 with crate(bstr/std) < 2.0.0~)
-BuildRequires:  (crate(bzip2-rs/default) >= 0.1.0 with crate(bzip2-rs/default) < 0.2.0~)
-BuildRequires:  (crate(clap) >= 4.4.0 with crate(clap) < 4.5.0~)
-BuildRequires:  (crate(clap/color) >= 4.4.0 with crate(clap/color) < 4.5.0~)
-BuildRequires:  (crate(clap/help) >= 4.4.0 with crate(clap/help) < 4.5.0~)
-BuildRequires:  (crate(clap/std) >= 4.4.0 with crate(clap/std) < 4.5.0~)
-BuildRequires:  (crate(clap/string) >= 4.4.0 with crate(clap/string) < 4.5.0~)
-BuildRequires:  (crate(clap/suggestions) >= 4.4.0 with crate(clap/suggestions) < 4.5.0~)
-BuildRequires:  (crate(clap/usage) >= 4.4.0 with crate(clap/usage) < 4.5.0~)
-BuildRequires:  (crate(clap/wrap_help) >= 4.4.0 with crate(clap/wrap_help) < 4.5.0~)
-BuildRequires:  (crate(ctrlc/default) >= 3.4.0 with crate(ctrlc/default) < 4.0.0~)
-BuildRequires:  (crate(curl/default) >= 0.4.0 with crate(curl/default) < 0.5.0~)
-BuildRequires:  (crate(encoding_rs/default) >= 0.8.0 with crate(encoding_rs/default) < 0.9.0~)
-BuildRequires:  (crate(flate2/default) >= 1.0.0 with crate(flate2/default) < 2.0.0~)
-BuildRequires:  (crate(gix) >= 0.54.0 with crate(gix) < 0.55.0~)
-BuildRequires:  (crate(gix/revision) >= 0.54.0 with crate(gix/revision) < 0.55.0~)
-BuildRequires:  (crate(indexmap/default) >= 2.0.0 with crate(indexmap/default) < 3.0.0~)
-BuildRequires:  (crate(is-terminal/default) >= 0.4.0 with crate(is-terminal/default) < 0.5.0~)
-BuildRequires:  (crate(nom) >= 7.0.0 with crate(nom) < 8.0.0~)
-BuildRequires:  (crate(nom/std) >= 7.0.0 with crate(nom/std) < 8.0.0~)
-BuildRequires:  (crate(serde/default) >= 1.0.0 with crate(serde/default) < 2.0.0~)
-BuildRequires:  (crate(serde/derive) >= 1.0.0 with crate(serde/derive) < 2.0.0~)
-BuildRequires:  (crate(serde_json/default) >= 1.0.0 with crate(serde_json/default) < 2.0.0~)
-BuildRequires:  (crate(strsim/default) >= 0.10.0 with crate(strsim/default) < 0.11.0~)
-BuildRequires:  (crate(tar/default) >= 0.4.0 with crate(tar/default) < 0.5.0~)
-BuildRequires:  (crate(tempfile/default) >= 3.0.0 with crate(tempfile/default) < 4.0.0~)
-BuildRequires:  (crate(termcolor/default) >= 1.1.0 with crate(termcolor/default) < 2.0.0~)
-BuildRequires:  (crate(thiserror/default) >= 1.0.0 with crate(thiserror/default) < 1.1.0~)
-BuildRequires:  (crate(time) >= 0.3.23 with crate(time) < 0.4.0~)
-BuildRequires:  (crate(time/formatting) >= 0.3.23 with crate(time/formatting) < 0.4.0~)
-BuildRequires:  (crate(time/local-offset) >= 0.3.23 with crate(time/local-offset) < 0.4.0~)
-BuildRequires:  (crate(time/macros) >= 0.3.23 with crate(time/macros) < 0.4.0~)
-BuildRequires:  (crate(time/parsing) >= 0.3.23 with crate(time/parsing) < 0.4.0~)
-BuildRequires:  rust >= 1.67.1
+BuildRequires:  cargo-rpm-macros >= 25
 
 %global _description %{expand:
 Stack-based patch management for Git.}
@@ -89,13 +52,14 @@ Stack-based patch management for Git.}
 %description %{_description}
 
 %prep
-%autosetup -n %{crate}-%{version} -p1
-%cargo_prep
+%autosetup -n %{crate}-%{version} -p1 -a1
+%cargo_prep -v vendor
 
 %build
 %cargo_build
 %{cargo_license_summary}
 %{cargo_license} > LICENSE.dependencies
+%{cargo_vendor_manifest}
 
 %install
 %cargo_install
@@ -109,6 +73,7 @@ Stack-based patch management for Git.}
 %license LIC1
 %license LIC2
 %license LICENSE.dependencies
+%license cargo-vendor.txt
 %doc DOC1
 %doc DOC2
 %{_bindir}/stg
