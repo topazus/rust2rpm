@@ -512,6 +512,7 @@ def spec_render_workspace(
     *,
     metadata: Metadata,
     main_package: Package,
+    upstream_version: str,
     target: str,
     rpm_name: str,
     license_files: list[str],
@@ -532,9 +533,7 @@ def spec_render_workspace(
 
     is_cdylib = metadata.is_cdylib()
 
-    upstream_version = main_package.version
     rpm_version = Version.parse(upstream_version).to_rpm()
-
     rpm_description = main_package.get_description()
     rpm_summary = main_package.get_summary()
 

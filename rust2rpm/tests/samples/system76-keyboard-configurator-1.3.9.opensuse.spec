@@ -19,7 +19,7 @@
 %bcond_without check
 
 Name:           system76-keyboard-configurator
-Version:        0.1.0
+Version:        1.3.9
 Release:        0
 Summary:        # FIXME
 Group:          Development/Libraries/Rust
@@ -106,5 +106,5 @@ BuildRequires:  (crate(zbus/default) >= 1.9.1 with crate(zbus/default) < 2.0.0~)
 
 %changelog
 * Thu Jan 01 03:25:45 GMT 1970 Jane Jane <jane@jane.org>
-- Version 0.1.0
+- Version 1.3.9
 - Initial package

@@ -156,6 +156,7 @@ def test_spec_file_render_project(filename: str, vendor_tarball: Optional[str], 
 def test_spec_file_render_workspace(filename: str, vendor_tarball: Optional[str], target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
+    version = crate_name_version.rsplit("-", 1)[1]
 
     real_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
     metadata = Metadata.from_json(real_path.read_text())
@@ -163,6 +164,7 @@ def test_spec_file_render_workspace(filename: str, vendor_tarball: Optional[str]
     rendered = spec_render_workspace(
         metadata=metadata,
         main_package=guess_main_package(metadata),
+        upstream_version=version,
         target=target,
         rpm_name=crate,
         license_files=["LIC1", "LIC2"],

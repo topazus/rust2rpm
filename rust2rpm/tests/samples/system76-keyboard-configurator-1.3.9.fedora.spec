@@ -2,7 +2,7 @@
 %bcond_without check
 
 Name:           system76-keyboard-configurator
-Version:        0.1.0
+Version:        1.3.9
 Release:        %autorelease
 Summary:        # FIXME
 

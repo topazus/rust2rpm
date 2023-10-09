@@ -117,6 +117,7 @@ def main():
         spec_contents = spec_render_workspace(
             metadata=metadata,
             main_package=main_package,
+            upstream_version=version,
             target=args.target,
             rpm_name=rpm_name,
             license_files=license_files,
