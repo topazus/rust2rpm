@@ -1,6 +1,6 @@
 import contextlib
 import os
-import pathlib
+from pathlib import Path
 import re
 import shutil
 import tarfile
@@ -170,10 +170,10 @@ def process_project_local(
 ) -> tuple[str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str], Optional[str]]:
     if os.path.isdir(project):
         toml_path, doc_files, license_files = local_cargo_dir(project)
-        parent_dir = pathlib.Path(project).parent
+        parent_dir = Path(project).parent
     else:
         toml_path, doc_files, license_files = local_toml_file(project)
-        parent_dir = pathlib.Path(project).parent.parent
+        parent_dir = Path(project).parent.parent
 
     metadata = Metadata.from_cargo(toml_path)
 
@@ -188,15 +188,16 @@ def process_project_local(
         diffs: tuple[Optional[list[str]], Optional[list[str]]] = (None, None)
 
         if vendor:
-            vendor_tarball = generate_vendor_tarball(toml_path, name, version)
+            vendor_tarball = generate_vendor_tarball(toml_path, name, version, parent_dir)
         else:
             vendor_tarball = None
 
     else:
         package = metadata.packages[0]
+        features = package.get_feature_names()
+
         name = package.name
         version = package.version
-        features = package.get_feature_names()
 
         with toml_temp_copy(toml_path):
             diffs = make_patches(name, package.version, patch, patch_foreign, toml_path, features)
@@ -205,12 +206,9 @@ def process_project_local(
             metadata = Metadata.from_cargo(toml_path)
 
             if vendor:
-                vendor_tarball = generate_vendor_tarball(toml_path, name, package.version)
+                vendor_tarball = generate_vendor_tarball(toml_path, name, version, parent_dir)
             else:
                 vendor_tarball = None
-
-    if vendor_tarball:
-        os.rename(vendor_tarball, parent_dir / vendor_tarball)
 
     return name, version, diffs, metadata, doc_files, license_files, vendor_tarball
 
@@ -312,7 +310,7 @@ def process_project(
         metadata = Metadata.from_cargo(toml_path)
 
         if vendor:
-            vendor_tarball = generate_vendor_tarball(toml_path, name, version)
+            vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd())
         else:
             vendor_tarball = None
 
