@@ -54,6 +54,10 @@ DOC_FILE_PATTERN = re.compile(
 DOC_FILE_EXCLUDES = re.compile(r"CMakeLists\.txt|versions\.txt|.*\.tpl|.*\.in")
 
 
+class InvalidRequestError(ValueError):
+    pass
+
+
 def local_toml_file(toml_path: str) -> tuple[str, list[str], list[str]]:
     assert os.path.isfile(toml_path)
     assert os.path.basename(toml_path) == "Cargo.toml"
@@ -256,7 +260,7 @@ def process_project(
     if project_is_path(project) and not project.endswith(".crate"):
         # project points into unpacked sources:
         if store_crate:
-            raise ValueError("The '--store-crate' / '-s' flag cannot be used for unpacked sources.")
+            raise InvalidRequestError("The '--store-crate' / '-s' flag cannot be used for unpacked sources.")
 
         # process unpacked sources
         name, version, diffs, metadata, doc_files, license_files, vendor_tarball = process_project_local(
