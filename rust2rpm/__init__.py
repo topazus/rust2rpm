@@ -10,7 +10,7 @@ from rust2rpm import licensing
 #   release of the last minor version.
 #
 # Only the major version is included in the header of generated spec files.
-__version__ = "24.4.2"
+__version__ = "25.0.0"
 
 TARGET_ARCHES = [
     "x86_64",
