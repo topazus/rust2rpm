@@ -1,3 +1,14 @@
+Version 25.0.1
+==============
+
+This release fixes two small issues that were introduced in new features that
+were added in version 25.0.0:
+
+- Using the new "partial version" / version requirement support in conjunction
+  with the `--compat` flag no longer crashes and now works as expected.
+- Invalid TOML syntax in `rust2rpm.toml` configuration files no longer causes a
+  crash, and is handled gracefully instead.
+
 Version 25.0.0
 ==============
 
