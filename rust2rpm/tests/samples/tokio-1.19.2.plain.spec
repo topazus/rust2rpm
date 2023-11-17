@@ -271,6 +271,7 @@ use the "mio" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/net) = 1.19.2
+Requires:       (crate(mio/default) >= 0.8.1 with crate(mio/default) < 0.9.0~)
 Requires:       (crate(mio/net) >= 0.8.1 with crate(mio/net) < 0.9.0~)
 Requires:       (crate(mio/os-ext) >= 0.8.1 with crate(mio/os-ext) < 0.9.0~)
 Requires:       (crate(mio/os-poll) >= 0.8.1 with crate(mio/os-poll) < 0.9.0~)
@@ -340,6 +341,7 @@ use the "parking_lot" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/process) = 1.19.2
+Requires:       (crate(mio/default) >= 0.8.1 with crate(mio/default) < 0.9.0~)
 Requires:       (crate(mio/net) >= 0.8.1 with crate(mio/net) < 0.9.0~)
 Requires:       (crate(mio/os-ext) >= 0.8.1 with crate(mio/os-ext) < 0.9.0~)
 Requires:       (crate(mio/os-poll) >= 0.8.1 with crate(mio/os-poll) < 0.9.0~)
@@ -396,6 +398,7 @@ use the "rt-multi-thread" feature of the "%{crate}" crate.
 Summary:        %{summary}
 BuildArch:      noarch
 Provides:       crate(tokio/signal) = 1.19.2
+Requires:       (crate(mio/default) >= 0.8.1 with crate(mio/default) < 0.9.0~)
 Requires:       (crate(mio/net) >= 0.8.1 with crate(mio/net) < 0.9.0~)
 Requires:       (crate(mio/os-ext) >= 0.8.1 with crate(mio/os-ext) < 0.9.0~)
 Requires:       (crate(mio/os-poll) >= 0.8.1 with crate(mio/os-poll) < 0.9.0~)
