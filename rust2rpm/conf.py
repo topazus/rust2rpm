@@ -468,6 +468,10 @@ class TomlConf:
                 for enabled in enable_list:
                     if enabled not in features:
                         raise ConfError(f'Unrecognized "enabled" feature: {enabled!r}')
+            if hide_list := features_list.get("hide"):
+                for hidden in hide_list:
+                    if hidden not in features:
+                        raise ConfError(f'Unrecognized "hidden" feature: {hidden!r}')
 
         if requires_table := toml.get("requires"):
             if features_list := requires_table.get("features"):

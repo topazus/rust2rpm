@@ -92,7 +92,7 @@ def test_ini_conf_load(
         ),
         (
             "chrono-0.4.23.rust2rpm.toml",
-            set(),
+            {"__doctest"},
             TomlConf(
                 {
                     "features": {
