@@ -1,3 +1,10 @@
+Version 25.0.2
+==============
+
+- Ensure that "hidden" features in the rust2rpm configuration file
+  are valid feature names during validation.
+- Update test fixtures for fixes / changes in cargo2rpm v0.1.13.
+
 Version 25.0.1
 ==============
 
