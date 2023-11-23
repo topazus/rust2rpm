@@ -54,7 +54,7 @@ DOC_FILE_PATTERN = re.compile(
 DOC_FILE_EXCLUDES = re.compile(r"CMakeLists\.txt|versions\.txt|.*\.tpl|.*\.in")
 
 
-class InvalidRequestError(ValueError):
+class InvalidProjectError(ValueError):
     pass
 
 
@@ -259,22 +259,26 @@ def process_project(
 ) -> tuple[
     str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str], bool, Optional[str]
 ]:
-    if project_is_path(project) and not project.endswith(".crate"):
-        # project points into unpacked sources:
-        if store_crate:
-            raise InvalidRequestError("The '--store-crate' / '-s' flag cannot be used for unpacked sources.")
+    if project_is_path(project):
+        if not os.path.exists(project):
+            raise InvalidProjectError(project)
 
-        # process unpacked sources
-        name, version, diffs, metadata, doc_files, license_files, vendor_tarball = process_project_local(
-            project, patch, patch_foreign, vendor
-        )
-        return name, version, diffs, metadata, doc_files, license_files, True, vendor_tarball
+        if project.endswith(".crate"):
+            # project points at a local .crate file
+            crate_file_path = project
 
-    if project_is_path(project) and project.endswith(".crate"):
-        # project points at a local .crate file
-        crate_file_path = project
-        # determine name and version from the filename
-        name, version = parse_crate_file_name(project)
+            # determine name and version from the filename
+            name, version = parse_crate_file_name(project)
+
+        else:
+            # project points at unpacked sources
+            if store_crate:
+                log.warn("The '--store-crate' flag has no effect for unpacked sources.")
+
+            name, version, diffs, metadata, doc_files, license_files, vendor_tarball = process_project_local(
+                project, patch, patch_foreign, vendor
+            )
+            return name, version, diffs, metadata, doc_files, license_files, True, vendor_tarball
 
     else:
         # project is just a crate name
