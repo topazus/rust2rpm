@@ -533,7 +533,12 @@ def spec_render_workspace(
 
     is_cdylib = metadata.is_cdylib()
 
-    rpm_version = Version.parse(upstream_version).to_rpm()
+    try:
+        rpm_version = Version.parse(upstream_version).to_rpm()
+    except ValueError:
+        log.warn(f"Version {upstream_version!r} is not valid according to SemVer.")
+        rpm_version = upstream_version
+
     rpm_description = main_package.get_description()
     rpm_summary = main_package.get_summary()
 

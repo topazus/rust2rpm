@@ -8,7 +8,7 @@ from cargo2rpm.semver import Version
 from rust2rpm import log
 from rust2rpm.cli import get_parser
 from rust2rpm.conf import load_config
-from rust2rpm.crate import InvalidProjectError, process_project
+from rust2rpm.crate import InvalidProjectError, InvalidVersionError, process_project
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_project, spec_render_workspace
@@ -55,6 +55,12 @@ def main():
         sys.exit(1)
     except InvalidProjectError:
         log.error(f"Invalid argument: {args.crate!r} is not a local file or directory")
+        sys.exit(1)
+    except InvalidVersionError:
+        log.error(
+            f"Could not determine project name and version automatically. "
+            "Please specify the project version on the command line."
+        )
         sys.exit(1)
 
     if metadata.is_workspace():

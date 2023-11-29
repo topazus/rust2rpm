@@ -58,6 +58,10 @@ class InvalidProjectError(ValueError):
     pass
 
 
+class InvalidVersionError(ValueError):
+    pass
+
+
 def local_toml_file(toml_path: str) -> tuple[str, list[str], list[str]]:
     assert os.path.isfile(toml_path)
     assert os.path.basename(toml_path) == "Cargo.toml"
@@ -149,14 +153,52 @@ def project_is_path(path: str) -> bool:
     return "/" in path or path in {".", ".."}
 
 
-def guess_local_project_version_from_path(project: str) -> tuple[str, str]:
+def guess_local_project_version_from_dir(dir_name: str) -> tuple[str, str]:
+    """
+    Use a simple heuristic to determine the project name and version from the
+    name of the directory that contains the Cargo.toml file.
+
+    Raises an InvalidVersionError if the automatically determined version is
+    not valid according to SemVer.
+    """
+
+    project = dir_name.rstrip("0123456789.").removesuffix("-")
+    version = dir_name.removeprefix(f"{project}-")
+
+    try:
+        Version.parse(version)
+    except ValueError as exc:
+        raise InvalidVersionError(exc.args)
+
+    return project, version
+
+
+def guess_local_project_version_from_path(project: str, version: Optional[str]) -> tuple[str, str]:
+    """
+    Use a simple heuristic to determine the project name and version from the
+    "project" argument supplied on the command line.
+
+    If the argument points at a file (i.e. a Cargo.toml file), the heuristics
+    use the name of the file's parent directory. If the argument points at a
+    directory, the name of the directory itself is used.
+
+    Raises an InvalidVersionError if the heuristics for automatically
+    determining the project name and version fail, or if the automatically
+    determined version is not valid according to SemVer. In this case,
+    supplying the optional "version" argument on the command line can override
+    the version string.
+    """
+
     if os.path.isdir(project):
         dir_name = os.path.split(os.path.abspath(project))[1]
     else:
         dir_name = os.path.split(os.path.dirname(os.path.abspath(project)))[1]
-    project = dir_name.rstrip("0123456789.").removesuffix("-")
-    version = dir_name.removeprefix(f"{project}-")
-    return project, version
+
+    if version:
+        project = dir_name.removesuffix(f"-{version}")
+        return project, version
+    else:
+        return guess_local_project_version_from_dir(dir_name)
 
 
 @contextlib.contextmanager
@@ -170,6 +212,7 @@ def toml_temp_copy(toml_path: str):
 
 def process_project_local(
     project: str,
+    version: Optional[str],
     patch: bool,
     patch_foreign: bool,
     vendor: bool,
@@ -188,7 +231,7 @@ def process_project_local(
 
         # fall back to the directory name for determining the name / version
         # of the project heuristically
-        name, version = guess_local_project_version_from_path(project)
+        name, version = guess_local_project_version_from_path(project, version)
 
         log.warn(f"Falling back to {name!r} as the name of the project (based on the name of the containing folder).")
         diffs: tuple[Optional[list[str]], Optional[list[str]]] = (None, None)
@@ -276,7 +319,7 @@ def process_project(
                 log.warn("The '--store-crate' flag has no effect for unpacked sources.")
 
             name, version, diffs, metadata, doc_files, license_files, vendor_tarball = process_project_local(
-                project, patch, patch_foreign, vendor
+                project, version, patch, patch_foreign, vendor
             )
             return name, version, diffs, metadata, doc_files, license_files, True, vendor_tarball
 
