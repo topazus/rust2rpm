@@ -1,4 +1,4 @@
-cargo2rpm>=0.1.13
+cargo2rpm>=0.1.14
 jinja2
 jsonschema
 pyparsing
