@@ -1,3 +1,10 @@
+Version 25.0.3
+==============
+
+- Improve heuristics for parsing command-line arguments.
+- Run tests against Python 3.11, 3.12, and 3.13.
+- Require cargo2rpm v0.1.14 for dependency resolution improvements.
+
 Version 25.0.2
 ==============
 
