@@ -1,3 +1,9 @@
+Version 25.0.4
+==============
+
+- Require cargo2rpm v0.1.15 for dependency resolution improvements.
+- Update test fixtures for fixes / changes in cargo2rpm v0.1.15.
+
 Version 25.0.3
 ==============
 
