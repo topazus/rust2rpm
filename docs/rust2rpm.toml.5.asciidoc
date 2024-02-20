@@ -41,6 +41,11 @@ This table contains settings that affect RPM metadata.
   is present, the "cargo build" and "cargo test" steps in the generated spec
   file are wrapped with "%ifarch" conditionals.
 
+*bin-package-name*::
+  This setting can be used to override the name of the subpackage that is
+  generated if there are any "bin" (or "cdylib") targets. The default is to
+  fall back to the name of the current crate ("%{crate}").
+
 === [tests] table
 
 This table contains settings that control which tests are run. If any settings

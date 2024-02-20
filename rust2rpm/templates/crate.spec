@@ -114,7 +114,7 @@ BuildRequires:  {{ req }}
 %description %{_description}
 
 {% if rpm_binary_package or rpm_cdylib_package %}
-%package     -n %{crate}
+%package     -n {{ rpm_binary_package_name }}
 Summary:        %{summary}
   {% if rpm_group is defined %}
 Group:          # FIXME
@@ -126,9 +126,9 @@ License:        # FIXME
 Requires:       {{ req }}
   {% endfor %}
 
-%description -n %{crate} %{_description}
+%description -n {{ rpm_binary_package_name }} %{_description}
 
-%files       -n %{crate}
+%files       -n {{ rpm_binary_package_name }}
   {% if rpm_license_files|length > 0 %}
     {% for file in rpm_license_files %}
 %license {{ file }}

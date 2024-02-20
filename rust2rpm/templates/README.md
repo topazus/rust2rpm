@@ -33,13 +33,14 @@
 
 ### Parameters that control generation of subpackages
 
-| parameter name        | type                  | value                                                                       |
-| --------------------- | --------------------- | --------------------------------------------------------------------------- |
-| `rpm_binary_package`  | `bool`                | `True` if package ships any binaries, `False` for source-only packages      |
-| `rpm_cdylib_package`  | `bool`                | `True` if package ships any shared libraries (`cdylib` targets)             |
-| `rpm_library_package` | `bool`                | `True` if package has a library component, `False` for binary-only packages |
-| `rpm_binary_names`    | `list[str]`           | list of the names of executables which are built from the crate             |
-| `crate_features`      | `list[Optional[str]]` | list of names of features for which sub-packages are generated              |
+| parameter name            | type                  | value                                                                       |
+| ------------------------- | --------------------- | --------------------------------------------------------------------------- |
+| `rpm_binary_package`      | `bool`                | `True` if package ships any binaries, `False` for source-only packages      |
+| `rpm_binary_package_name` | `str`                 | override name of the binary subpackage (default: `%{crate}`)                |
+| `rpm_cdylib_package`      | `bool`                | `True` if package ships any shared libraries (`cdylib` targets)             |
+| `rpm_library_package`     | `bool`                | `True` if package has a library component, `False` for binary-only packages |
+| `rpm_binary_names`        | `list[str]`           | list of the names of executables which are built from the crate             |
+| `crate_features`          | `list[Optional[str]]` | list of names of features for which sub-packages are generated              |
 
 ### Parameters for crate metadata
 
@@ -50,14 +51,14 @@
 | `crate_license`    | `Optional[str]` | crate license (from `Cargo.toml` metadata)                |
 | `upstream_version` | `str`           | upstream crate version (from `crates.io`)                 |
 
-### Parameters derived from rust2rpm configuration
+### Other parameters derived from rust2rpm configuration
 
 | parameter name          | type                   | value                                                                                                                    |
 | ----------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `conf_buildrequires`    | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf`                                                      |
-| `conf_test_requires`    | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf` that are gated by an `%if %{with check}` conditional |
-| `conf_bin_requires`     | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.conf`                                    |
-| `conf_lib_requires`     | `dict[str, list[str]]` | map of feature names to lists of additional RPM `Requires` for library packages specified in `rust2rpm.conf`             |
+| `conf_buildrequires`    | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.toml`                                                      |
+| `conf_test_requires`    | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.toml` that are gated by an `%if %{with check}` conditional |
+| `conf_bin_requires`     | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.toml`                                    |
+| `conf_lib_requires`     | `dict[str, list[str]]` | map of feature names to lists of additional RPM `Requires` for library packages specified in `rust2rpm.toml`             |
 | `conf_supported_arches` | `list[str]`            | list of supported architectures (results in `%ifarch` conditionals around `%cargo_build` and `%cargo_test` macros)       |
 | `cargo_test_args`       | `list[str]`            | list of arguments that are passed to `%cargo_test`                                                                       |
 
@@ -129,13 +130,13 @@
 | `crate_license`    | `Optional[str]` | crate license (from `Cargo.toml` metadata)                |
 | `upstream_version` | `str`           | upstream crate version (from `crates.io`)                 |
 
-### Parameters derived from rust2rpm configuration
+### Other parameters derived from rust2rpm configuration
 
 | parameter name          | type                   | value                                                                                                                    |
 | ----------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `conf_buildrequires`    | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf`                                                      |
-| `conf_test_requires`    | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf` that are gated by an `%if %{with check}` conditional |
-| `conf_bin_requires`     | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.conf`                                    |
+| `conf_buildrequires`    | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.toml`                                                      |
+| `conf_test_requires`    | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.toml` that are gated by an `%if %{with check}` conditional |
+| `conf_bin_requires`     | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.toml`                                    |
 | `conf_supported_arches` | `list[str]`            | list of supported architectures (results in `%ifarch` conditionals around `%cargo_build` and `%cargo_test` macros)       |
 | `cargo_test_args`       | `list[str]`            | list of arguments that are passed to `%cargo_test`                                                                       |
 
@@ -186,13 +187,13 @@
 | `rpm_bcond_check`          | `bool`                 | flag to switch default value of the `check` bcond                                    |
 | `rpm_test_comments`        | `list[str]`            | comments that document why (specific) tests are disabled                             |
 
-### Parameters derived from rust2rpm configuration
+### Other parameters derived from rust2rpm configuration
 
 | parameter name       | type                   | value                                                                                                                    |
 | -------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `conf_buildrequires` | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf`                                                      |
-| `conf_test_requires` | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.conf` that are gated by an `%if %{with check}` conditional |
-| `conf_bin_requires`  | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.conf`                                    |
+| `conf_buildrequires` | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.toml`                                                      |
+| `conf_test_requires` | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.toml` that are gated by an `%if %{with check}` conditional |
+| `conf_bin_requires`  | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.toml`                                    |
 | `cargo_test_args`    | `list[str]`            | list of arguments that are passed to `%cargo_test`                                                                       |
 
 ### Parameters derived from command-line flags

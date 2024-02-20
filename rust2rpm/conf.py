@@ -33,6 +33,10 @@ TOML_SCHEMA = {
                         "uniqueItems": True,
                     },
                 },
+                # override binary subpackage name
+                "bin-package-name": {
+                    "type": "string",
+                },
             },
             "additionalProperties": False,
         },
@@ -348,6 +352,13 @@ class TomlConf:
     def package_supported_arches(self) -> Optional[list[str]]:
         if package := self._package:
             return package.get("supported-arches")
+        else:
+            return None
+
+    @property
+    def package_bin_package_name(self) -> Optional[str]:
+        if package := self._package:
+            return package.get("bin-package-name")
         else:
             return None
 

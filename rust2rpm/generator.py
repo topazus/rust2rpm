@@ -184,6 +184,11 @@ def spec_render_crate(
     is_lib = metadata.is_lib()
     is_cdylib = metadata.is_cdylib()
 
+    if tomlconf.package_bin_package_name is None:
+        bin_name = "%{crate}"
+    else:
+        bin_name = tomlconf.package_bin_package_name
+
     package = metadata.packages[0]
     description = package.get_description()
     summary = package.get_summary()
@@ -303,6 +308,7 @@ def spec_render_crate(
         "rpm_vendor_source": vendor_tarball,
         # Parameters that control generation of subpackages
         "rpm_binary_package": is_bin,
+        "rpm_binary_package_name": bin_name,
         "rpm_cdylib_package": is_cdylib,
         "rpm_library_package": is_lib,
         "rpm_binary_names": binaries,
