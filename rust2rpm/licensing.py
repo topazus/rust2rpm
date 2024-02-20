@@ -10,7 +10,7 @@ SPDX_TO_FEDORA_CSV = os.path.dirname(__file__) + "/spdx_to_fedora.csv"
 
 def translate_slashes(license: str) -> str:
     "Replace all slashes with OR, emit warning"
-    split = [l.strip() for l in license.split("/")]
+    split = [part.strip() for part in license.split("/")]
     if len(split) > 1:
         log.info('Upstream uses deprecated "/" syntax. Replacing with "OR"')
     return " OR ".join(split)

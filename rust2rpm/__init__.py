@@ -1,5 +1,7 @@
 from rust2rpm import licensing
 
+__all__ = ["licensing"]
+
 # Versioning policy:
 #
 # - Increment major version if rendered spec files have changed

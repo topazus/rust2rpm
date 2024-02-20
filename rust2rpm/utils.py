@@ -92,7 +92,7 @@ def guess_crate_name() -> Optional[str]:
 
     if len(specs) > 1:
         log.error(
-            f"Found multiple spec files in the current working directory; "
+            "Found multiple spec files in the current working directory; "
             + "unable to determine crate name automatically."
         )
         return None
@@ -106,12 +106,12 @@ def guess_crate_name() -> Optional[str]:
                 if crate:
                     log.error(
                         f"Found multiple definitions of the '%crate' macro in {spec!r}; "
-                        + f"unable to determine crate name automatically."
+                        + "unable to determine crate name automatically."
                     )
                     return None
                 crate = m.group(1)
                 if "%" in crate:
-                    log.error(f"The value of the %crate macro appears to contain other macros and cannot be parsed.")
+                    log.error("The value of the %crate macro appears to contain other macros and cannot be parsed.")
                     return None
         if crate:
             log.success(f"Found valid spec file {spec!r} for the {crate!r} crate.")

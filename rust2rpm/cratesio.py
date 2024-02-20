@@ -40,12 +40,17 @@ def query_newest_version(crate: str) -> str:
     req.raise_for_status()
     versions = req.json()["versions"]
 
-    is_stable = lambda s: not re.search("alpha|beta|rc|pre", s["num"])
-    is_not_yanked = lambda s: not s["yanked"]
+    def is_stable(s):
+        return not re.search("alpha|beta|rc|pre", s["num"])
+
+    def is_not_yanked(s):
+        return not s["yanked"]
 
     # return the most recent, non-yanked stable version
 
-    is_not_yanked_and_stable = lambda s: is_stable(s) and is_not_yanked(s)
+    def is_not_yanked_and_stable(s):
+        return is_stable(s) and is_not_yanked(s)
+
     not_yanked_and_stable = [*filter(is_not_yanked_and_stable, versions)]
     if len(not_yanked_and_stable) > 0:
         version = not_yanked_and_stable[0]["num"]

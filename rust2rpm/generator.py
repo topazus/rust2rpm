@@ -32,6 +32,17 @@ RUST_PACKAGING_TARGET_MIN: dict[str, int] = {
 }
 
 
+def license_is_composite(license: str) -> bool:
+    return (
+        " " in license
+        and " WITH " not in license
+        and "(" not in license
+        and ")" not in license
+        or "(" in license
+        or ")" in license
+    )
+
+
 def min_rust_packaging_dep(
     package: Package, target: str, is_bin: bool, is_cdylib: bool, vendor_tarball: Optional[str]
 ) -> int:
@@ -589,11 +600,8 @@ def spec_render_workspace(
     if len(license_strs) == 1:
         rpm_license_tag, rpm_license_comments = translate_license(target, license_strs[0])
     else:
-        is_composite = (
-            lambda x: (" " in x and " WITH " not in x and "(" not in x and ")" not in x) or "(" in x or ")" in x
-        )
         license_strs = [
-            license_str if not is_composite(license_str) else f"({license_str})"
+            license_str if not license_is_composite(license_str) else f"({license_str})"
             for license_str in license_strs
             if license_str is not None
         ]

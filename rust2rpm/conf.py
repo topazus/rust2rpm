@@ -157,9 +157,9 @@ def to_list(s, sort=True):
     if not s:
         return []
     if sort:
-        return list(sorted(filter(None, (l.strip() for l in s.splitlines()))))
+        return list(sorted(filter(None, (elem.strip() for elem in s.splitlines()))))
     else:
-        return list(filter(None, (l.strip() for l in s.splitlines())))
+        return list(filter(None, (elem.strip() for elem in s.splitlines())))
 
 
 class ConfError(ValueError):
@@ -531,7 +531,7 @@ def load_config(features: set[str], target: str) -> TomlConf:
     try:
         tomlconf = TomlConf.load("rust2rpm.toml", features)
 
-    except FileNotFoundError as exc:
+    except FileNotFoundError as _exc:
         tomlconf = None
 
     except tomllib.TOMLDecodeError as exc:

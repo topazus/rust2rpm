@@ -6,6 +6,8 @@ from pyparsing import ParseException
 
 from rust2rpm import log, TARGET_ARCHES
 
+__all__ = ["ParseException", "parse_and_evaluate", "IDENT_CHARS"]
+
 pp.ParserElement.enablePackrat()
 
 # ConfigurationPredicate :

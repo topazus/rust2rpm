@@ -58,7 +58,7 @@ def main():
         sys.exit(1)
     except InvalidVersionError:
         log.error(
-            f"Could not determine project name and version automatically. "
+            "Could not determine project name and version automatically. "
             "Please specify the project version on the command line."
         )
         sys.exit(1)
@@ -185,7 +185,7 @@ def main():
             sys.exit(1)
 
         if vendor_tarball and not (package.is_bin() or package.is_cdylib()):
-            log.error(f"Building library-only crates with vendored dependencies is not supported.")
+            log.error("Building library-only crates with vendored dependencies is not supported.")
             sys.exit(1)
 
         warn_if_package_uses_restrictive_dependencies(package)
