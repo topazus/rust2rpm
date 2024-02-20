@@ -48,6 +48,14 @@ def get_parser() -> argparse.ArgumentParser:
         help="Do not automatically drop foreign dependencies in Cargo.toml",
     )
     parser.add_argument(
+        "-I",
+        "--ignore-missing-license-files",
+        action="store_true",
+        default=False,
+        dest="ignore_missing_license_files",
+        help=argparse.SUPPRESS,
+    )
+    parser.add_argument(
         "-p",
         "--patch",
         action="store_true",

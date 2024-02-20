@@ -63,6 +63,17 @@ def main():
         )
         sys.exit(1)
 
+    if not license_files and not args.ignore_missing_license_files:
+        log.error(
+            "No license files were detected. "
+            "In almost all cases, this is an issue with the upstream project that should be reported."
+        )
+        log.info(
+            "To temporarily ignore this issue, use the '--ignore-missing-license-files' / '-I' flag - "
+            "for example, when manually including license files from the upstream project, or for test builds."
+        )
+        sys.exit(1)
+
     if metadata.is_workspace():
         base_name = project
         rpm_name = project

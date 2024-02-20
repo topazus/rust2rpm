@@ -344,9 +344,6 @@ def process_project(
 
     # process files from  a .crate archive
     with files_from_crate(crate_file_path, name, version) as (toml_path, doc_files, license_files):
-        if not license_files:
-            log.error(f"No license files detected in {name!r}.")
-
         metadata = Metadata.from_cargo(toml_path)
 
         if len(metadata.packages) > 1:
