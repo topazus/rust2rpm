@@ -1,3 +1,16 @@
+Version 25.1.0
+==============
+
+- The case of "no detected license files" now causes a fatal error instead of
+  only a logged message.
+- The name of the "binary" package (i.e. the subpackage that is generated if
+  "bin" or "cdylib" targets exist in a crate) can now be overridden with the
+  `package.bin-package-name` setting in `rust2rpm.toml`.
+- Invalid version requirements (i.e. those that would translate to more than
+  two RPM comparators) are now handled more gracefully.
+- A new warning is logged if the RPM Summary that is generated from crate
+  metadata is too long (i.e. longer than 72 characters).
+
 Version 25.0.4
 ==============
 
