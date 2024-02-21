@@ -190,23 +190,29 @@ def main():
 
         warn_if_package_uses_restrictive_dependencies(package)
 
-        spec_contents = spec_render_crate(
-            metadata=metadata,
-            upstream_version=version,
-            target=args.target,
-            rpm_name=rpm_name,
-            patch_file_automatic=patch_files[0],
-            patch_file_manual=patch_files[1],
-            license_files=license_files,
-            doc_files=doc_files,
-            vendor_tarball=vendor_tarball,
-            tomlconf=tomlconf,
-            feature_flags=FeatureFlags(all_features=args.all_features),
-            relative_license_paths=args.relative_license_paths,
-            rpmautospec=args.rpmautospec,
-            auto_changelog_entry=args.auto_changelog_entry,
-            packager=packager,
-        )
+        try:
+            spec_contents = spec_render_crate(
+                metadata=metadata,
+                upstream_version=version,
+                target=args.target,
+                rpm_name=rpm_name,
+                patch_file_automatic=patch_files[0],
+                patch_file_manual=patch_files[1],
+                license_files=license_files,
+                doc_files=doc_files,
+                vendor_tarball=vendor_tarball,
+                tomlconf=tomlconf,
+                feature_flags=FeatureFlags(all_features=args.all_features),
+                relative_license_paths=args.relative_license_paths,
+                rpmautospec=args.rpmautospec,
+                auto_changelog_entry=args.auto_changelog_entry,
+                packager=packager,
+            )
+        except ValueError as exc:
+            # this can happen for weird version requirements in ancient crates
+            # that cannot be translated correctly into RPM dependencies
+            log.error(f"Could not generate spec file due to invalid version requirement: {str(exc)}")
+            sys.exit(1)
 
     if args.stdout:
         print(f"# {spec_file}")

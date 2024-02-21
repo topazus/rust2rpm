@@ -214,10 +214,16 @@ def spec_render_crate(
         ),
     )
 
-    buildrequires = rpm.buildrequires(package, merged_feature_flags, False)
-    test_requires = set.difference(
-        rpm.buildrequires(package, merged_feature_flags, True), rpm.buildrequires(package, merged_feature_flags, False)
-    )
+    try:
+        buildrequires_with_dev = rpm.buildrequires(package, merged_feature_flags, True)
+        buildrequires_without_dev = rpm.buildrequires(package, merged_feature_flags, False)
+
+        buildrequires = buildrequires_without_dev
+        test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
+    except ValueError:
+        # some ancient Rust crates have metadata that might be considered "invalid" by today's standards,
+        # causing generation of BuildRequires to fail
+        raise
 
     rpm_buildrequires = list(sorted(buildrequires))
     rpm_test_requires = list(sorted(test_requires))
