@@ -193,6 +193,13 @@ def spec_render_crate(
     description = package.get_description()
     summary = package.get_summary()
 
+    if summary is not None and len(summary) > 72:
+        log.warn(
+            "Heuristics for generating a short Summary failed. "
+            "The generated Summary string is too long (>72 characters) and needs to be shortened manually. "
+            "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'."
+        )
+
     # enforce consistent ordering of feature subpackages
     features: list[Optional[str]] = list(sorted(package.get_feature_names()))
     if "default" in features:
