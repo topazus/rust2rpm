@@ -45,12 +45,120 @@ TOML_SCHEMA = {
                 "cargo-install-lib": {
                     "type": "boolean",
                 },
+                # additional source files
+                "extra-sources": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "file": {
+                                "type": "string",
+                            },
+                            "number": {
+                                "type": "integer",
+                            },
+                            "comments": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                },
+                            },
+                        },
+                        "additionalProperties": False,
+                    },
+                },
+                # additional packaged files
+                "extra-files": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
                 # rename binaries to avoid conflicts
                 "bin-renames": {
                     "type": "object",
                     "patternProperties": {
                         "^.*$": {
                             "type": "string",
+                        },
+                    },
+                    "additionalProperties": False,
+                },
+            },
+            "additionalProperties": False,
+        },
+        # additional commands for scriptlets
+        "scripts": {
+            "type": "object",
+            "properties": {
+                "prep": {
+                    "type": "object",
+                    "properties": {
+                        "pre": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                            },
+                        },
+                        "post": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                            },
+                        },
+                    },
+                    "additionalProperties": False,
+                },
+                "build": {
+                    "type": "object",
+                    "properties": {
+                        "pre": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                            },
+                        },
+                        "post": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                            },
+                        },
+                    },
+                    "additionalProperties": False,
+                },
+                "install": {
+                    "type": "object",
+                    "properties": {
+                        "pre": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                            },
+                        },
+                        "post": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                            },
+                        },
+                    },
+                    "additionalProperties": False,
+                },
+                "check": {
+                    "type": "object",
+                    "properties": {
+                        "pre": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                            },
+                        },
+                        "post": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                            },
                         },
                     },
                     "additionalProperties": False,
@@ -335,6 +443,27 @@ class IniConf:
         return IniConf(**settings)  # type: ignore
 
 
+class Source:
+    def __init__(self, data: dict):
+        self._data = data
+
+    @property
+    def file(self) -> str:
+        return self._data["file"]
+
+    @property
+    def number(self) -> int:
+        return self._data["number"]
+
+    @property
+    def comments(self) -> list[str]:
+        return self._data["comments"]
+
+    @property
+    def whitespace(self) -> str:
+        return " " * (16 - (len("Source") + len(str(self.number)) + 1))
+
+
 class TomlConf:
     def __init__(self, data: Optional[dict] = None):
         self._data = data or dict()
@@ -395,9 +524,114 @@ class TomlConf:
             return None
 
     @property
+    def package_extra_sources(self) -> Optional[list[Source]]:
+        if package := self._package:
+            if sources := package.get("extra-sources"):
+                return [Source(source) for source in sources]
+            else:
+                return None
+        else:
+            return None
+
+    @property
+    def package_extra_files(self) -> Optional[list[str]]:
+        if package := self._package:
+            return package.get("extra-files")
+        else:
+            return None
+
+    @property
     def package_bin_renames(self) -> Optional[dict[str, str]]:
         if package := self._package:
             return package.get("bin-renames")
+        else:
+            return None
+
+    @property
+    def _scripts(self) -> Optional[dict[str, dict[str, list[str]]]]:
+        return self._data.get("scripts")
+
+    @property
+    def _scripts_prep(self) -> Optional[dict[str, list[str]]]:
+        if scripts := self._scripts:
+            return scripts.get("prep")
+        else:
+            return None
+
+    @property
+    def scripts_prep_pre(self) -> Optional[list[str]]:
+        if scripts_prep := self._scripts_prep:
+            return scripts_prep.get("pre")
+        else:
+            return None
+
+    @property
+    def scripts_prep_post(self) -> Optional[list[str]]:
+        if scripts_prep := self._scripts_prep:
+            return scripts_prep.get("post")
+        else:
+            return None
+
+    @property
+    def _scripts_build(self) -> Optional[dict[str, list[str]]]:
+        if scripts := self._scripts:
+            return scripts.get("build")
+        else:
+            return None
+
+    @property
+    def scripts_build_pre(self) -> Optional[list[str]]:
+        if scripts_build := self._scripts_build:
+            return scripts_build.get("pre")
+        else:
+            return None
+
+    @property
+    def scripts_build_post(self) -> Optional[list[str]]:
+        if scripts_build := self._scripts_build:
+            return scripts_build.get("post")
+        else:
+            return None
+
+    @property
+    def _scripts_install(self) -> Optional[dict[str, list[str]]]:
+        if scripts := self._scripts:
+            return scripts.get("install")
+        else:
+            return None
+
+    @property
+    def scripts_install_pre(self) -> Optional[list[str]]:
+        if scripts_install := self._scripts_install:
+            return scripts_install.get("pre")
+        else:
+            return None
+
+    @property
+    def scripts_install_post(self) -> Optional[list[str]]:
+        if scripts_install := self._scripts_install:
+            return scripts_install.get("post")
+        else:
+            return None
+
+    @property
+    def _scripts_check(self) -> Optional[dict[str, list[str]]]:
+        if scripts := self._scripts:
+            return scripts.get("check")
+        else:
+            return None
+
+    @property
+    def scripts_check_pre(self) -> Optional[list[str]]:
+        if scripts_check := self._scripts_check:
+            return scripts_check.get("pre")
+        else:
+            return None
+
+    @property
+    def scripts_check_post(self) -> Optional[list[str]]:
+        if scripts_check := self._scripts_check:
+            return scripts_check.get("post")
         else:
             return None
 

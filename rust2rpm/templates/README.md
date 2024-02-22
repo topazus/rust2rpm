@@ -30,6 +30,9 @@
 | `rpm_doc_files`            | `list[str]`            | list of the documentation files which were detected in crate sources                 |
 | `rpm_bcond_check`          | `bool`                 | flag to switch default value of the `check` bcond                                    |
 | `rpm_test_comments`        | `list[str]`            | comments that document why (specific) tests are disabled                             |
+| `rpm_vendor_source`        | `Optional[str]`        | name of the vendor tarball in case vendored sources are used                         |
+| `rpm_extra_sources`        | `list[Source]`         | additional source files with number and comments                                     |
+| `rpm_extra_files`          | `list[str]`            | additional files to be included (only applies if there is a non-devel package)       |
 
 ### Parameters that control generation of subpackages
 
@@ -43,6 +46,19 @@
 | `crate_features`          | `list[Optional[str]]` | list of names of features for which sub-packages are generated              |
 | `cargo_install_lib`       | `bool`                | prevent installation of library sources if `False` (default: `True`)        |
 | `cargo_install_bin`       | `bool`                | prevent installation of binary targets if `False` (default: `True`)         |
+
+### Parameters that allow injecting additional commands into scriptlets
+
+| parameter name            | type                  | value                                                         |
+| ------------------------- | --------------------- | ------------------------------------------------------------- |
+| `rpm_prep_pre`            | `list[str]`           | additional commands that are injected before `%cargo_prep`    |
+| `rpm_prep_post`           | `list[str]`           | additional commands that are injected after `%cargo_prep`     |
+| `rpm_build_pre`           | `list[str]`           | additional commands that are injected before `%cargo_build`   |
+| `rpm_build_post`          | `list[str]`           | additional commands that are injected after `%cargo_build`    |
+| `rpm_install_pre`         | `list[str]`           | additional commands that are injected before `%cargo_install` |
+| `rpm_install_post`        | `list[str]`           | additional commands that are injected after `%cargo_install`  |
+| `rpm_check_pre`           | `list[str]`           | additional commands that are injected before `%cargo_check`   |
+| `rpm_check_post`          | `list[str]`           | additional commands that are injected after `%cargo_check`    |
 
 ### Parameters for crate metadata
 
@@ -115,6 +131,9 @@
 | `rpm_doc_files`            | `list[str]`            | list of the documentation files which were detected in crate sources                 |
 | `rpm_bcond_check`          | `bool`                 | flag to switch default value of the `check` bcond                                    |
 | `rpm_test_comments`        | `list[str]`            | comments that document why (specific) tests are disabled                             |
+| `rpm_vendor_source`        | `Optional[str]`        | name of the vendor tarball in case vendored sources are used                         |
+| `rpm_extra_sources`        | `list[Source]`         | additional source files with number and comments                                     |
+| `rpm_extra_files`          | `list[str]`            | additional files to be included (only applies if there is a non-devel package)       |
 
 ### Parameters that control generation of subpackages
 
@@ -123,6 +142,19 @@
 | `rpm_binary_package`  | `bool`                | `True` if package ships any binaries, `False` for source-only packages      |
 | `rpm_cdylib_package`  | `bool`                | `True` if package ships any shared libraries (`cdylib` targets)             |
 | `rpm_binary_names`    | `list[str]`           | list of the names of executables which are built from the crate             |
+
+### Parameters that allow injecting additional commands into scriptlets
+
+| parameter name            | type                  | value                                                         |
+| ------------------------- | --------------------- | ------------------------------------------------------------- |
+| `rpm_prep_pre`            | `list[str]`           | additional commands that are injected before `%cargo_prep`    |
+| `rpm_prep_post`           | `list[str]`           | additional commands that are injected after `%cargo_prep`     |
+| `rpm_build_pre`           | `list[str]`           | additional commands that are injected before `%cargo_build`   |
+| `rpm_build_post`          | `list[str]`           | additional commands that are injected after `%cargo_build`    |
+| `rpm_install_pre`         | `list[str]`           | additional commands that are injected before `%cargo_install` |
+| `rpm_install_post`        | `list[str]`           | additional commands that are injected after `%cargo_install`  |
+| `rpm_check_pre`           | `list[str]`           | additional commands that are injected before `%cargo_check`   |
+| `rpm_check_post`          | `list[str]`           | additional commands that are injected after `%cargo_check`    |
 
 ### Parameters for crate metadata
 
@@ -190,6 +222,22 @@
 | `rpm_cdylib_package`       | `bool`                 | `True` if package ships any shared libraries (`cdylib` targets)                      |
 | `rpm_bcond_check`          | `bool`                 | flag to switch default value of the `check` bcond                                    |
 | `rpm_test_comments`        | `list[str]`            | comments that document why (specific) tests are disabled                             |
+| `rpm_vendor_source`        | `Optional[str]`        | name of the vendor tarball in case vendored sources are used                         |
+| `rpm_extra_sources`        | `list[Source]`         | additional source files with number and comments                                     |
+| `rpm_extra_files`          | `list[str]`            | additional files to be included (only applies if there is a non-devel package)       |
+
+### Parameters that allow injecting additional commands into scriptlets
+
+| parameter name            | type                  | value                                                         |
+| ------------------------- | --------------------- | ------------------------------------------------------------- |
+| `rpm_prep_pre`            | `list[str]`           | additional commands that are injected before `%cargo_prep`    |
+| `rpm_prep_post`           | `list[str]`           | additional commands that are injected after `%cargo_prep`     |
+| `rpm_build_pre`           | `list[str]`           | additional commands that are injected before `%cargo_build`   |
+| `rpm_build_post`          | `list[str]`           | additional commands that are injected after `%cargo_build`    |
+| `rpm_install_pre`         | `list[str]`           | additional commands that are injected before `%cargo_install` |
+| `rpm_install_post`        | `list[str]`           | additional commands that are injected after `%cargo_install`  |
+| `rpm_check_pre`           | `list[str]`           | additional commands that are injected before `%cargo_check`   |
+| `rpm_check_post`          | `list[str]`           | additional commands that are injected after `%cargo_check`    |
 
 ### Other parameters derived from rust2rpm configuration
 

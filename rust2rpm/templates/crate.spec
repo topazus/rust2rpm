@@ -67,6 +67,12 @@ Source:         %{crates_source}
 {% if use_vendor_tarball %}
 Source:         {{ rpm_vendor_source }}
 {% endif %}
+{% for source in rpm_extra_sources %}
+{% for comment in source.comments %}
+# {{ comment }}
+{% endfor %}
+Source{{ source.number }}:{{ source.whitespace }}{{ source.file }}
+{% endfor %}
 {% if rpm_patch_file_automatic is not none %}
 # Automatically generated patch to strip dependencies and normalize metadata
 Patch:          {{ rpm_patch_file_automatic }}
@@ -151,6 +157,9 @@ Requires:       {{ req }}
   {% for bin in rpm_binary_names %}
 %{_bindir}/{{ bin }}
   {% endfor %}
+  {% for file in rpm_extra_files %}
+{{ file }}
+  {% endfor %}
 
 {% endif -%}
 
@@ -218,7 +227,13 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 {% else %}
 %autosetup -n %{crate}-%{version} -p1{{ rpm_autosetup_args}}
 {% endif %}
+{% for command in rpm_prep_pre %}
+{{ command }}
+{% endfor %}
 %cargo_prep{{ cargo_prep_args }}
+{% for command in rpm_prep_post %}
+{{ command }}
+{% endfor %}
 
 {% if not include_build_requires and not use_vendor_tarball %}
 %generate_buildrequires
@@ -237,6 +252,9 @@ echo {{ "%r" | format(req) }}
 {% endif -%}
 
 %build
+{% for command in rpm_build_pre %}
+{{ command }}
+{% endfor %}
 {% if conf_supported_arches %}
 %ifarch %{supported_arches}
 {% endif %}
@@ -251,8 +269,14 @@ echo {{ "%r" | format(req) }}
 {% if use_vendor_tarball %}
 %{cargo_vendor_manifest}
 {% endif %}
+{% for command in rpm_build_post %}
+{{ command }}
+{% endfor %}
 
 %install
+{% for command in rpm_install_pre %}
+{{ command }}
+{% endfor %}
 {% if rpm_cdylib_package and (rpm_library_package or rpm_binary_package) %}
 %cargo_install{{ cargo_args }}
 # FIXME: install shared library
@@ -264,12 +288,18 @@ echo {{ "%r" | format(req) }}
 {{ rpm_bin_rename }}
 {% endfor %}
 {% endif %}
+{% for command in rpm_install_post %}
+{{ command }}
+{% endfor %}
 
 %if %{with check}
 {% if conf_supported_arches %}
 %ifarch %{supported_arches}
 {% endif %}
 %check
+{% for command in rpm_check_pre %}
+{{ command }}
+{% endfor %}
 {% if cargo_test_args %}
 {% if rpm_test_comments %}
 {% for comment in rpm_test_comments %}
@@ -285,6 +315,9 @@ echo {{ "%r" | format(req) }}
 {% if conf_supported_arches %}
 %endif
 {% endif %}
+{% for command in rpm_check_post %}
+{{ command }}
+{% endfor %}
 %endif
 
 %changelog

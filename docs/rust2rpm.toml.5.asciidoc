@@ -58,11 +58,38 @@ This table contains settings that affect RPM metadata.
   to be installed to %{_bindir} even if a "bin" target is auto-detected or the
   crate defines any "bin" target explicitly. The default value is "true".
 
-*bin-name-map*::
+*extra-sources*::
+  This setting can be used to specify additional Sources to be included in the
+  generated spec file. The expected value for this key is an array of objects
+  with three properties - "number", "file", and "comments". The integer "number"
+  is used to set a predictable number of the Source file in the spec, the "file"
+  is expected to be a string that contains an URL or a plain file name, and
+  "comments" is an array of strings which are prepended to the Source line as
+  comment lines.
+
+*extra-files*::
+  This setting allows injecting additional files into the "%files" section of
+  the "binary" subpackage in the generated spec file (if it exists). The value
+  is expected to be an array of strings, where each element of the array will
+  end up on a separate line in the "%files" list. Specifying "extra-files" for
+  a library-only Rust crate has no effect.
+
+*bin-renames*::
   This nested table can be used to specify a re-mapping of executable names
   to avoid conflicts with other packages. To cause a rename of an existing
   "bin" target with name "foo" to a new name "bar", add a key-value pair
   like foo = "bar" to this table.
+
+=== [scripts] table
+
+This table contains settings which allow injecting additional commands into the
+"%prep", "%build", "%install", and "%check" scriptlets, both before and after
+the respective "%cargo_*" macro.
+
+There is a corresponding nested table for each of these scriptlets ("prep",
+"build", "install", "check"), with two properties each ("pre" and "post") - both
+of which accept an array of strings as value. Each element of these arrays is
+injected as a separate line into the spec file.
 
 === [tests] table
 
