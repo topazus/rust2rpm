@@ -58,6 +58,12 @@ This table contains settings that affect RPM metadata.
   to be installed to %{_bindir} even if a "bin" target is auto-detected or the
   crate defines any "bin" target explicitly. The default value is "true".
 
+*bin-name-map*::
+  This nested table can be used to specify a re-mapping of executable names
+  to avoid conflicts with other packages. To cause a rename of an existing
+  "bin" target with name "foo" to a new name "bar", add a key-value pair
+  like foo = "bar" to this table.
+
 === [tests] table
 
 This table contains settings that control which tests are run. If any settings

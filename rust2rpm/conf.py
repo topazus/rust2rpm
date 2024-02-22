@@ -45,6 +45,16 @@ TOML_SCHEMA = {
                 "cargo-install-lib": {
                     "type": "boolean",
                 },
+                # rename binaries to avoid conflicts
+                "bin-renames": {
+                    "type": "object",
+                    "patternProperties": {
+                        "^.*$": {
+                            "type": "string",
+                        },
+                    },
+                    "additionalProperties": False,
+                },
             },
             "additionalProperties": False,
         },
@@ -381,6 +391,13 @@ class TomlConf:
     def package_cargo_install_lib(self) -> Optional[bool]:
         if package := self._package:
             return package.get("cargo-install-lib")
+        else:
+            return None
+
+    @property
+    def package_bin_renames(self) -> Optional[dict[str, str]]:
+        if package := self._package:
+            return package.get("bin-renames")
         else:
             return None
 

@@ -150,6 +150,9 @@ echo {{ "%r" | format(req) }}
 # FIXME: install shared library
 {% else %}
 %cargo_install{{ cargo_args }}
+{% for rpm_bin_rename in rpm_bin_renames %}
+{{ rpm_bin_rename }}
+{% endfor %}
 {% endif %}
 
 %if %{with check}

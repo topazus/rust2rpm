@@ -63,6 +63,7 @@
 | `conf_lib_requires`     | `dict[str, list[str]]` | map of feature names to lists of additional RPM `Requires` for library packages specified in `rust2rpm.toml`             |
 | `conf_supported_arches` | `list[str]`            | list of supported architectures (results in `%ifarch` conditionals around `%cargo_build` and `%cargo_test` macros)       |
 | `cargo_test_args`       | `list[str]`            | list of arguments that are passed to `%cargo_test`                                                                       |
+| `rpm_bin_renames`       | `list[str]`            | list of "mv" commands to rename binaries installed in `%{_bindir}`                                                       |
 
 ### Parameters derived from command-line flags
 
@@ -141,6 +142,7 @@
 | `conf_bin_requires`     | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.toml`                                    |
 | `conf_supported_arches` | `list[str]`            | list of supported architectures (results in `%ifarch` conditionals around `%cargo_build` and `%cargo_test` macros)       |
 | `cargo_test_args`       | `list[str]`            | list of arguments that are passed to `%cargo_test`                                                                       |
+| `rpm_bin_renames`       | `list[str]`            | list of "mv" commands to rename binaries installed in `%{_bindir}`                                                       |
 
 ### Parameters derived from command-line flags
 
@@ -197,6 +199,7 @@
 | `conf_test_requires` | `list[str]`            | list of additional RPM `BuildRequires` specified in `rust2rpm.toml` that are gated by an `%if %{with check}` conditional |
 | `conf_bin_requires`  | `list[str]`            | list of additional RPM `Requires` for the binary package specified in `rust2rpm.toml`                                    |
 | `cargo_test_args`    | `list[str]`            | list of arguments that are passed to `%cargo_test`                                                                       |
+| `rpm_bin_renames`       | `list[str]`            | list of "mv" commands to rename binaries installed in `%{_bindir}`                                                       |
 
 ### Parameters derived from command-line flags
 

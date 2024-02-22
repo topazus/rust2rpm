@@ -67,6 +67,15 @@ def min_rust_packaging_dep(
     return max((min_dep, RUST_PACKAGING_TARGET_MIN[target]))
 
 
+def renames_from_bin_name_map(bin_name_map: Optional[dict[str, str]]) -> list[str]:
+    if bin_name_map is None:
+        return []
+
+    return [
+        f"mv %{{buildroot}}/%{{_bindir}}/{old} %{{buildroot}}/%{{_bindir}}/{new}" for old, new in bin_name_map.items()
+    ]
+
+
 def spec_file_template(filename: str):
     env = jinja2.Environment(
         loader=jinja2.ChoiceLoader([jinja2.FileSystemLoader(["/"]), jinja2.PackageLoader("rust2rpm", "templates")]),
@@ -187,7 +196,15 @@ def spec_render_crate(
     template = spec_file_template("crate.spec")
 
     # enforce consistent ordering of binaries
-    binaries = [*metadata.get_binaries()]
+    if bin_renames := tomlconf.package_bin_renames:
+        binaries = []
+        for old_name in metadata.get_binaries():
+            if new_name := bin_renames.get(old_name):
+                binaries.append(new_name)
+            else:
+                binaries.append(old_name)
+    else:
+        binaries = [*metadata.get_binaries()]
     binaries.sort()
 
     is_bin = metadata.is_bin()
@@ -353,12 +370,13 @@ def spec_render_crate(
         "cargo_args": cargo_args,
         "cargo_prep_args": " -v vendor" if vendor_tarball else "",
         "cargo_test_args": cargo_test_args,
-        # Parameters derived from rust2rpm.conf
+        # Parameters derived from rust2rpm.toml
         "conf_buildrequires": tomlconf.requires_build or list(),
         "conf_test_requires": tomlconf.requires_test or list(),
         "conf_bin_requires": tomlconf.requires_bin or list(),
         "conf_lib_requires": conf_lib_requires,
         "conf_supported_arches": conf_supported_arches,
+        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package_bin_renames),
         # Parameters derived from command-line flags
         "use_vendor_tarball": vendor_tarball is not None,
         "use_relative_license_paths": relative_license_paths,
@@ -410,7 +428,15 @@ def spec_render_project(
     template = spec_file_template("project.spec")
 
     # enforce consistent ordering of binaries
-    binaries = [*metadata.get_binaries()]
+    if bin_renames := tomlconf.package_bin_renames:
+        binaries = []
+        for old_name in metadata.get_binaries():
+            if new_name := bin_renames.get(old_name):
+                binaries.append(new_name)
+            else:
+                binaries.append(old_name)
+    else:
+        binaries = [*metadata.get_binaries()]
     binaries.sort()
 
     is_bin = metadata.is_bin()
@@ -523,11 +549,12 @@ def spec_render_project(
         "cargo_args": cargo_args,
         "cargo_prep_args": " -v vendor" if vendor_tarball else "",
         "cargo_test_args": cargo_test_args,
-        # Parameters derived from rust2rpm.conf
+        # Parameters derived from rust2rpm.toml
         "conf_buildrequires": tomlconf.requires_build or list(),
         "conf_test_requires": tomlconf.requires_test or list(),
         "conf_bin_requires": tomlconf.requires_bin or list(),
         "conf_supported_arches": conf_supported_arches,
+        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package_bin_renames),
         # Parameters derived from command-line flags
         "use_vendor_tarball": vendor_tarball is not None,
         "use_rpmautospec": rpmautospec,
@@ -577,7 +604,15 @@ def spec_render_workspace(
     template = spec_file_template("workspace.spec")
 
     # enforce consistent ordering of binaries
-    binaries = [*metadata.get_binaries()]
+    if bin_renames := tomlconf.package_bin_renames:
+        binaries = []
+        for old_name in metadata.get_binaries():
+            if new_name := bin_renames.get(old_name):
+                binaries.append(new_name)
+            else:
+                binaries.append(old_name)
+    else:
+        binaries = [*metadata.get_binaries()]
     binaries.sort()
 
     is_cdylib = metadata.is_cdylib()
@@ -680,10 +715,11 @@ def spec_render_workspace(
         "cargo_args": cargo_args,
         "cargo_prep_args": " -v vendor" if vendor_tarball else "",
         "cargo_test_args": cargo_test_args,
-        # Parameters derived from rust2rpm.conf
+        # Parameters derived from rust2rpm.toml
         "conf_buildrequires": tomlconf.requires_build or list(),
         "conf_test_requires": tomlconf.requires_test or list(),
         "conf_bin_requires": tomlconf.requires_bin or list(),
+        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package_bin_renames),
         # Parameters derived from command-line flags
         "use_vendor_tarball": vendor_tarball is not None,
         "use_rpmautospec": rpmautospec,
