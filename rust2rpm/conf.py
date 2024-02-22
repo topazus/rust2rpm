@@ -65,6 +65,7 @@ TOML_SCHEMA = {
                             },
                         },
                         "additionalProperties": False,
+                        "required": ["file", "number"],
                     },
                 },
                 # additional packaged files
@@ -457,7 +458,7 @@ class Source:
 
     @property
     def comments(self) -> list[str]:
-        return self._data["comments"]
+        return self._data.get("comments") or list()
 
     @property
     def whitespace(self) -> str:
