@@ -2,7 +2,7 @@
 %bcond_without check
 
 # prevent library files from being installed
-%global __cargo_is_lib() 0
+%global cargo_install_lib 0
 
 %global crate rust2rpm-helper
 
@@ -25,7 +25,7 @@ Patch:          rust2rpm-helper-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
-BuildRequires:  rust-packaging >= 23
+BuildRequires:  cargo-rpm-macros >= 26
 BuildRequires:  (crate(anyhow/default) >= 1.0.0 with crate(anyhow/default) < 2.0.0~)
 BuildRequires:  (crate(cfg-expr/default) >= 0.15.0 with crate(cfg-expr/default) < 0.16.0~)
 BuildRequires:  (crate(clap/default) >= 4.0.0 with crate(clap/default) < 5.0.0~)

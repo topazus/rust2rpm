@@ -21,6 +21,7 @@ RUST_PACKAGING_DEPS: dict[int, str] = {
     23: "rust-packaging >= 23",
     24: "cargo-rpm-macros >= 24",
     25: "cargo-rpm-macros >= 25",
+    26: "cargo-rpm-macros >= 26",
 }
 
 
@@ -44,9 +45,17 @@ def license_is_composite(license: str) -> bool:
 
 
 def min_rust_packaging_dep(
-    package: Package, target: str, is_bin: bool, is_cdylib: bool, vendor_tarball: Optional[str]
+    package: Package,
+    target: str,
+    is_bin: bool,
+    is_cdylib: bool,
+    vendor_tarball: Optional[str],
+    cargo_install_lib: bool,
+    cargo_install_bin: bool,
 ) -> int:
-    if vendor_tarball:
+    if (not cargo_install_lib) or (not cargo_install_bin):
+        min_dep = 26
+    elif vendor_tarball:
         min_dep = 25
     elif package_uses_rust_1_60_feature_syntax(package.features):
         min_dep = 24
@@ -161,6 +170,7 @@ def spec_render_crate(
     upstream_version: str,
     target: str,
     rpm_name: str,
+    compat: bool,
     patch_file_automatic: Optional[str],
     patch_file_manual: Optional[str],
     license_files: list[str],
@@ -183,6 +193,9 @@ def spec_render_crate(
     is_bin = metadata.is_bin()
     is_lib = metadata.is_lib()
     is_cdylib = metadata.is_cdylib()
+
+    cargo_install_lib = (tomlconf.package_cargo_install_lib is not False) and (vendor_tarball is None)
+    cargo_install_bin = (tomlconf.package_cargo_install_bin is not False) and (not compat)
 
     if tomlconf.package_bin_package_name is None:
         bin_name = "%{crate}"
@@ -253,7 +266,9 @@ def spec_render_crate(
         for feature in features_hide:
             features.remove(feature)
 
-    rust_packaging_dep = RUST_PACKAGING_DEPS[min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball)]
+    rust_packaging_dep = RUST_PACKAGING_DEPS[
+        min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball, cargo_install_lib, cargo_install_bin)
+    ]
 
     if feature_flags.all_features or tomlconf.features_enable_all:
         cargo_args = " -a"
@@ -326,6 +341,8 @@ def spec_render_crate(
         "rpm_library_package": is_lib,
         "rpm_binary_names": binaries,
         "crate_features": features,
+        "cargo_install_lib": cargo_install_lib,
+        "cargo_install_bin": cargo_install_bin,
         # Parameters for crate metadata
         "crate_name": package.name,
         "crate_version": package.version,
@@ -425,7 +442,9 @@ def spec_render_project(
     rpm_buildrequires = list(sorted(buildrequires))
     rpm_test_requires = list(sorted(test_requires))
 
-    rust_packaging_dep = RUST_PACKAGING_DEPS[min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball)]
+    rust_packaging_dep = RUST_PACKAGING_DEPS[
+        min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball, False, True)
+    ]
 
     if feature_flags.all_features or tomlconf.features_enable_all:
         cargo_args = " -a"
@@ -600,7 +619,9 @@ def spec_render_workspace(
             (
                 24,
                 max(
-                    min_rust_packaging_dep(package, target, package.is_bin(), package.is_cdylib(), vendor_tarball)
+                    min_rust_packaging_dep(
+                        package, target, package.is_bin(), package.is_cdylib(), vendor_tarball, True, True
+                    )
                     for package in metadata.packages
                 ),
             )

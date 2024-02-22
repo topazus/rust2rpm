@@ -14,9 +14,14 @@
 %global debug_package %{nil}
 {% endif %}
 
-{% if use_vendor_tarball %}
+{% if not cargo_install_lib %}
 # prevent library files from being installed
-%global __cargo_is_lib() 0
+%global cargo_install_lib 0
+
+{% endif %}
+{% if not cargo_install_bin %}
+# prevent executables from being installed
+%global cargo_install_bin 0
 
 {% endif %}
 %global crate {{ crate_name }}
@@ -113,7 +118,7 @@ BuildRequires:  {{ req }}
 
 %description %{_description}
 
-{% if rpm_binary_package or rpm_cdylib_package %}
+{% if (rpm_binary_package or rpm_cdylib_package) and cargo_install_bin %}
 %package     -n {{ rpm_binary_package_name }}
 Summary:        %{summary}
   {% if rpm_group is defined %}
@@ -149,7 +154,7 @@ Requires:       {{ req }}
 
 {% endif -%}
 
-{% if rpm_library_package and not use_vendor_tarball %}
+{% if rpm_library_package and cargo_install_lib %}
   {% for feature in crate_features %}
     {% if feature is none %}
       {% set pkg = "   devel" %}

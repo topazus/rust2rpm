@@ -191,11 +191,14 @@ def main():
         warn_if_package_uses_restrictive_dependencies(package)
 
         try:
+            compat = args.compat or args.suffix is not None
+
             spec_contents = spec_render_crate(
                 metadata=metadata,
                 upstream_version=version,
                 target=args.target,
                 rpm_name=rpm_name,
+                compat=compat,
                 patch_file_automatic=patch_files[0],
                 patch_file_manual=patch_files[1],
                 license_files=license_files,

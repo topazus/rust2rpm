@@ -46,6 +46,18 @@ This table contains settings that affect RPM metadata.
   generated if there are any "bin" (or "cdylib") targets. The default is to
   fall back to the name of the current crate ("%{crate}").
 
+*cargo-install-lib*::
+  This setting controls whether library sources are installed by the
+  %cargo_install macro. Setting "false" for this key causes crate sources not
+  to be installed to %{crate_instdir} even if a library target is auto-detected
+  or the crate defines a [lib] target explicitly. The default value is "true".
+
+*cargo-install-bin*::
+  This setting controls whether binary targets are installed by the
+  %cargo_install macro. Setting "false" for this key causes "bin" targets not
+  to be installed to %{_bindir} even if a "bin" target is auto-detected or the
+  crate defines any "bin" target explicitly. The default value is "true".
+
 === [tests] table
 
 This table contains settings that control which tests are run. If any settings

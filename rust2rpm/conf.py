@@ -37,6 +37,14 @@ TOML_SCHEMA = {
                 "bin-package-name": {
                     "type": "string",
                 },
+                # override installation of binary targets
+                "cargo-install-bin": {
+                    "type": "boolean",
+                },
+                # override installation of library sources
+                "cargo-install-lib": {
+                    "type": "boolean",
+                },
             },
             "additionalProperties": False,
         },
@@ -359,6 +367,20 @@ class TomlConf:
     def package_bin_package_name(self) -> Optional[str]:
         if package := self._package:
             return package.get("bin-package-name")
+        else:
+            return None
+
+    @property
+    def package_cargo_install_bin(self) -> Optional[bool]:
+        if package := self._package:
+            return package.get("cargo-install-bin")
+        else:
+            return None
+
+    @property
+    def package_cargo_install_lib(self) -> Optional[bool]:
+        if package := self._package:
+            return package.get("cargo-install-lib")
         else:
             return None
 

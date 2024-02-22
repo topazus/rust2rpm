@@ -2,7 +2,7 @@
 %bcond_without check
 
 # prevent library files from being installed
-%global __cargo_is_lib() 0
+%global cargo_install_lib 0
 
 %global crate stgit
 
@@ -28,7 +28,7 @@ Patch:          stgit-patch2.diff
 
 ExclusiveArch:  %{rust_arches}
 
-BuildRequires:  cargo-rpm-macros >= 25
+BuildRequires:  cargo-rpm-macros >= 26
 
 %global _description %{expand:
 Stack-based patch management for Git.}

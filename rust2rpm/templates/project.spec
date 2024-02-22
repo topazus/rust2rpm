@@ -12,7 +12,7 @@
 {% endif %}
 
 # prevent library files from being installed
-%global __cargo_is_lib() 0
+%global cargo_install_lib 0
 
 %global crate {{ crate_name }}
 {% if crate_version != rpm_version %}

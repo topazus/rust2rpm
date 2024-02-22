@@ -60,6 +60,7 @@ def test_spec_file_render_crate(filename: str, conf: Optional[str], target: str)
         upstream_version=version,
         metadata=metadata,
         rpm_name=rpm_name,
+        compat=False,
         patch_file_automatic=f"{crate}-patch1.diff",
         patch_file_manual=f"{crate}-patch2.diff",
         license_files=["LIC1", "LIC2"],

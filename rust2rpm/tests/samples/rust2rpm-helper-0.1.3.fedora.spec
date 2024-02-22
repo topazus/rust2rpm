@@ -2,7 +2,7 @@
 %bcond_without check
 
 # prevent library files from being installed
-%global __cargo_is_lib() 0
+%global cargo_install_lib 0
 
 %global crate rust2rpm-helper
 
@@ -23,7 +23,7 @@ Patch:          rust2rpm-helper-patch1.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          rust2rpm-helper-patch2.diff
 
-BuildRequires:  cargo-rpm-macros >= 24
+BuildRequires:  cargo-rpm-macros >= 26
 
 %global _description %{expand:
 Helper program for rust2rpm.}

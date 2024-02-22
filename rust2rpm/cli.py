@@ -98,6 +98,7 @@ def get_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--compat",
         action="store_true",
+        default=False,
         help="Create a compat package with appropriate version suffix",
     )
     parser.add_argument(

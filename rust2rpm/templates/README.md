@@ -41,6 +41,8 @@
 | `rpm_library_package`     | `bool`                | `True` if package has a library component, `False` for binary-only packages |
 | `rpm_binary_names`        | `list[str]`           | list of the names of executables which are built from the crate             |
 | `crate_features`          | `list[Optional[str]]` | list of names of features for which sub-packages are generated              |
+| `cargo_install_lib`       | `bool`                | prevent installation of library sources if `False` (default: `True`)        |
+| `cargo_install_bin`       | `bool`                | prevent installation of binary targets if `False` (default: `True`)         |
 
 ### Parameters for crate metadata
 
