@@ -186,7 +186,6 @@ def spec_render_crate(
     doc_files: list[str],
     vendor_tarball: Optional[str],
     tomlconf: TomlConf,
-    feature_flags: FeatureFlags,
     relative_license_paths: bool,
     rpmautospec: bool,
     auto_changelog_entry: bool,
@@ -239,21 +238,15 @@ def spec_render_crate(
 
     generator_version = __version__.split(".")[0]
 
-    merged_feature_flags = FeatureFlags(
-        all_features=feature_flags.all_features or tomlconf.features_enable_all is True,
-        no_default_features=feature_flags.no_default_features and not tomlconf.features_enable_all,
-        features=list(
-            sorted(
-                set.union(
-                    set(feature_flags.features), set(tomlconf.features_enable) if tomlconf.features_enable else set()
-                )
-            )
-        ),
+    feature_flags = FeatureFlags(
+        all_features=tomlconf.features_enable_all is True,
+        no_default_features=False,
+        features=list(sorted(set(tomlconf.features_enable) if tomlconf.features_enable else set())),
     )
 
     try:
-        buildrequires_with_dev = rpm.buildrequires(package, merged_feature_flags, True)
-        buildrequires_without_dev = rpm.buildrequires(package, merged_feature_flags, False)
+        buildrequires_with_dev = rpm.buildrequires(package, feature_flags, True)
+        buildrequires_without_dev = rpm.buildrequires(package, feature_flags, False)
 
         buildrequires = buildrequires_without_dev
         test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
@@ -287,7 +280,7 @@ def spec_render_crate(
         min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball, cargo_install_lib, cargo_install_bin)
     ]
 
-    if feature_flags.all_features or tomlconf.features_enable_all:
+    if feature_flags.all_features:
         cargo_args = " -a"
     elif required_features := get_required_features_for_binaries(package):
         # remove required features that are already part of the enabled feature set
@@ -430,7 +423,6 @@ def spec_render_project(
     doc_files: list[str],
     vendor_tarball: Optional[str],
     tomlconf: TomlConf,
-    feature_flags: FeatureFlags,
     rpmautospec: bool,
     auto_changelog_entry: bool,
     date: Optional[time.struct_time] = None,
@@ -459,21 +451,15 @@ def spec_render_project(
 
     generator_version = __version__.split(".")[0]
 
-    merged_feature_flags = FeatureFlags(
-        all_features=feature_flags.all_features or tomlconf.features_enable_all is True,
-        no_default_features=feature_flags.no_default_features and not tomlconf.features_enable_all,
-        features=list(
-            sorted(
-                set.union(
-                    set(feature_flags.features), set(tomlconf.features_enable) if tomlconf.features_enable else set()
-                )
-            )
-        ),
+    feature_flags = FeatureFlags(
+        all_features=tomlconf.features_enable_all is True,
+        no_default_features=False,
+        features=list(sorted(set(tomlconf.features_enable) if tomlconf.features_enable else set())),
     )
 
-    buildrequires = rpm.buildrequires(package, merged_feature_flags, False)
+    buildrequires = rpm.buildrequires(package, feature_flags, False)
     test_requires = set.difference(
-        rpm.buildrequires(package, merged_feature_flags, True), rpm.buildrequires(package, merged_feature_flags, False)
+        rpm.buildrequires(package, feature_flags, True), rpm.buildrequires(package, feature_flags, False)
     )
 
     rpm_buildrequires = list(sorted(buildrequires))
@@ -483,7 +469,7 @@ def spec_render_project(
         min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball, False, True)
     ]
 
-    if feature_flags.all_features or tomlconf.features_enable_all:
+    if feature_flags.all_features:
         cargo_args = " -a"
     elif required_features := get_required_features_for_binaries(package):
         # remove required features that are already part of the enabled feature set
@@ -617,7 +603,6 @@ def spec_render_workspace(
     doc_files: list[str],
     vendor_tarball: Optional[str],
     tomlconf: TomlConf,
-    feature_flags: FeatureFlags,
     rpmautospec: bool,
     auto_changelog_entry: bool,
     date: Optional[time.struct_time] = None,
@@ -650,22 +635,16 @@ def spec_render_workspace(
 
     generator_version = __version__.split(".")[0]
 
-    merged_feature_flags = FeatureFlags(
-        all_features=feature_flags.all_features or tomlconf.features_enable_all is True,
-        no_default_features=feature_flags.no_default_features and not tomlconf.features_enable_all,
-        features=list(
-            sorted(
-                set.union(
-                    set(feature_flags.features), set(tomlconf.features_enable) if tomlconf.features_enable else set()
-                )
-            )
-        ),
+    feature_flags = FeatureFlags(
+        all_features=tomlconf.features_enable_all is True,
+        no_default_features=False,
+        features=list(sorted(set(tomlconf.features_enable) if tomlconf.features_enable else set())),
     )
 
-    buildrequires = rpm.workspace_buildrequires(metadata, merged_feature_flags, False)
+    buildrequires = rpm.workspace_buildrequires(metadata, feature_flags, False)
     test_requires = set.difference(
-        rpm.workspace_buildrequires(metadata, merged_feature_flags, True),
-        rpm.workspace_buildrequires(metadata, merged_feature_flags, False),
+        rpm.workspace_buildrequires(metadata, feature_flags, True),
+        rpm.workspace_buildrequires(metadata, feature_flags, False),
     )
 
     rpm_buildrequires = list(sorted(buildrequires))
@@ -685,7 +664,7 @@ def spec_render_workspace(
         )
     ]
 
-    if feature_flags.all_features or tomlconf.features_enable_all:
+    if feature_flags.all_features:
         cargo_args = " -a"
     elif features_enable := tomlconf.features_enable:
         # list of features is already sorted when parsing the configuration file

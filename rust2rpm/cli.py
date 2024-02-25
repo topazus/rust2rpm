@@ -85,11 +85,6 @@ def get_parser() -> argparse.ArgumentParser:
         help="Put all license files in main license directory",
     )
     parser.add_argument(
-        "--all-features",
-        action="store_true",
-        help="Activate all available features",
-    )
-    parser.add_argument(
         "--compat",
         action="store_true",
         default=False,

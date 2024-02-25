@@ -2,7 +2,6 @@ import os
 import pathlib
 import sys
 
-from cargo2rpm.metadata import FeatureFlags
 from cargo2rpm.semver import Version
 
 from rust2rpm import log
@@ -139,7 +138,6 @@ def main():
             doc_files=doc_files,
             vendor_tarball=vendor_tarball,
             tomlconf=tomlconf,
-            feature_flags=FeatureFlags(all_features=args.all_features),
             rpmautospec=args.rpmautospec,
             auto_changelog_entry=args.auto_changelog_entry,
             packager=packager,
@@ -167,7 +165,6 @@ def main():
             doc_files=doc_files,
             vendor_tarball=vendor_tarball,
             tomlconf=tomlconf,
-            feature_flags=FeatureFlags(all_features=args.all_features),
             rpmautospec=args.rpmautospec,
             auto_changelog_entry=args.auto_changelog_entry,
             packager=packager,
@@ -201,7 +198,6 @@ def main():
                 doc_files=doc_files,
                 vendor_tarball=vendor_tarball,
                 tomlconf=tomlconf,
-                feature_flags=FeatureFlags(all_features=args.all_features),
                 relative_license_paths=args.relative_license_paths,
                 rpmautospec=args.rpmautospec,
                 auto_changelog_entry=args.auto_changelog_entry,

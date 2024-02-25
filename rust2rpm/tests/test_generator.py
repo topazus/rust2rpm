@@ -5,10 +5,9 @@ import re
 import time
 from typing import Optional, cast
 
-from cargo2rpm.metadata import Metadata, FeatureFlags
+from cargo2rpm.metadata import Metadata
 import pytest
 
-from rust2rpm.cli import get_parser
 from rust2rpm.conf import TomlConf
 from rust2rpm.generator import spec_render_crate, spec_render_project, spec_render_workspace
 from rust2rpm.metadata import guess_main_package
@@ -43,9 +42,7 @@ def test_spec_file_render_crate(filename: str, conf: Optional[str], target: str)
     crate = crate_name_version.rsplit("-", 1)[0]
     version = crate_name_version.rsplit("-", 1)[1]
 
-    args = get_parser().parse_args(["foobar", f"--target={target}", "-a" if target == "fedora" else "--no-rpmautospec"])
     rpm_name = package_name_suffixed(crate, None)
-
     real_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
     metadata = Metadata.from_json(real_path.read_text())
 
@@ -67,7 +64,6 @@ def test_spec_file_render_crate(filename: str, conf: Optional[str], target: str)
         doc_files=["DOC1", "DOC2"],
         vendor_tarball=None,
         tomlconf=tomlconf,
-        feature_flags=FeatureFlags(),
         relative_license_paths=False,
         rpmautospec=target == "fedora",
         auto_changelog_entry=True,
@@ -121,7 +117,6 @@ def test_spec_file_render_project(filename: str, vendor_tarball: Optional[str], 
         doc_files=["DOC1", "DOC2"],
         vendor_tarball=vendor_tarball,
         tomlconf=TomlConf(),
-        feature_flags=FeatureFlags(),
         rpmautospec=target == "fedora",
         auto_changelog_entry=True,
         date=FIXED_DATE,
@@ -172,7 +167,6 @@ def test_spec_file_render_workspace(filename: str, vendor_tarball: Optional[str]
         doc_files=["DOC1", "DOC2"],
         vendor_tarball=vendor_tarball,
         tomlconf=TomlConf(),
-        feature_flags=FeatureFlags(),
         rpmautospec=target == "fedora",
         auto_changelog_entry=True,
         date=FIXED_DATE,
