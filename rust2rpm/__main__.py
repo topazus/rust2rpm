@@ -217,22 +217,15 @@ def main():
             log.error(f"Could not generate spec file due to invalid version requirement: {str(exc)}")
             sys.exit(1)
 
-    if args.stdout:
-        print(f"# {spec_file}")
-        print(spec_contents)
-        for fname, diff in zip(patch_files, diffs):
-            if fname and diff:
-                print(f"# {fname}")
-                print("\n".join(diff) + "\n")
-    else:
-        with open(spec_file, "w") as fobj:
-            fobj.write(spec_contents)
-        log.success(f"Generated: {fobj.name}")
-        for fname, diff in zip(patch_files, diffs):
-            if fname and diff:
-                with open(fname, "w") as fobj:
-                    fobj.write("\n".join(diff) + "\n")
-                log.success(f"Generated: {fobj.name}")
+    with open(spec_file, "w") as fobj:
+        fobj.write(spec_contents)
+    log.success(f"Generated: {fobj.name}")
+
+    for fname, diff in zip(patch_files, diffs):
+        if fname and diff:
+            with open(fname, "w") as fobj:
+                fobj.write("\n".join(diff) + "\n")
+            log.success(f"Generated: {fobj.name}")
 
 
 if __name__ == "__main__":

@@ -31,7 +31,6 @@ def get_parser() -> argparse.ArgumentParser:
         dest="existence_check",
         help="Do not check whether the package already exists in dist-git",
     )
-    parser.add_argument("-", "--stdout", action="store_true", help="Print spec and patches into stdout")
     parser.add_argument(
         "-t",
         "--target",

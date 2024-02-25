@@ -148,11 +148,6 @@ need to be explicitly specified.
 
 === Deprecated options
 
-*-, --stdout*::
-  Write generated spec and patch files to stdout instead of writing to files.
-  *NOTE*: The output written by rust2rpm when using this option is hard to parse
-  when more than one file is written.
-
 *--suffix*=_SUFFIX_::
   Generate a spec file for an alternative version of a crate, applying the
   specified version suffix to the package name. This option has been
