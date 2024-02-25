@@ -85,10 +85,7 @@ def main():
     else:
         base_name = metadata.packages[0].name
 
-        if args.suffix:
-            log.warn("The '--suffix' argument is deprecated, use the '--compat' flag instead.")
-            rpm_name = package_name_suffixed(base_name, args.suffix)
-        elif args.compat:
+        if args.compat:
             rpm_name = package_name_compat(base_name, version)
         else:
             rpm_name = package_name_suffixed(base_name, None)
@@ -103,10 +100,11 @@ def main():
     if args.target in {"fedora"} and args.existence_check and not os.path.exists(spec_file):
         # No specfile, so this is probably a new package
         if package_info := get_package_info(rpm_name):
-            if args.suffix:
+            if args.compat:
+                version_suffix = rpm_name.removeprefix(base_name)
                 log.warn(
-                    f"Version {args.suffix}.* of the crate {base_name!r} is already "
-                    + f"packaged for Fedora: {package_info['full_url']}"
+                    f"Version {version_suffix}.* of the crate {base_name!r} is already "
+                    f"packaged for Fedora: {package_info['full_url']}"
                 )
             else:
                 log.warn(f"Crate {base_name!r} is already packaged for Fedora: {package_info['full_url']}")
@@ -191,14 +189,12 @@ def main():
         warn_if_package_uses_restrictive_dependencies(package)
 
         try:
-            compat = args.compat or args.suffix is not None
-
             spec_contents = spec_render_crate(
                 metadata=metadata,
                 upstream_version=version,
                 target=args.target,
                 rpm_name=rpm_name,
-                compat=compat,
+                compat=args.compat,
                 patch_file_automatic=patch_files[0],
                 patch_file_manual=patch_files[1],
                 license_files=license_files,

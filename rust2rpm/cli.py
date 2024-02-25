@@ -90,11 +90,6 @@ def get_parser() -> argparse.ArgumentParser:
         help="Activate all available features",
     )
     parser.add_argument(
-        "--suffix",
-        action="store",
-        help="Package suffix",
-    )
-    parser.add_argument(
         "--compat",
         action="store_true",
         default=False,

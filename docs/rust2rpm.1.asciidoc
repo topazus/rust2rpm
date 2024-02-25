@@ -148,11 +148,6 @@ need to be explicitly specified.
 
 === Deprecated options
 
-*--suffix*=_SUFFIX_::
-  Generate a spec file for an alternative version of a crate, applying the
-  specified version suffix to the package name. This option has been
-  superseded by the _--compat_ flag.
-
 *--all-features*::
   Generate a spec file where the _-a_ / _--all-features_ flag will be passed to
   all calls of cargo. It is recommended to set this permanently in a

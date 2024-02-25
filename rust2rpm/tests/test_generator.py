@@ -44,7 +44,7 @@ def test_spec_file_render_crate(filename: str, conf: Optional[str], target: str)
     version = crate_name_version.rsplit("-", 1)[1]
 
     args = get_parser().parse_args(["foobar", f"--target={target}", "-a" if target == "fedora" else "--no-rpmautospec"])
-    rpm_name = package_name_suffixed(crate, args.suffix)
+    rpm_name = package_name_suffixed(crate, None)
 
     real_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
     metadata = Metadata.from_json(real_path.read_text())
