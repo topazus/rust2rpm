@@ -40,11 +40,7 @@
 Name:           {{ rpm_name }}
 Version:        {{ rpm_version }}
 Release:        {{ rpm_release }}
-{% if rpm_summary is none %}
-Summary:        # FIXME
-{% else %}
 Summary:        {{ rpm_summary }}
-{% endif %}
 {% if rpm_group is defined %}
 Group:          {{ rpm_group }}
 {% endif %}
