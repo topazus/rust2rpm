@@ -31,7 +31,8 @@
 | `rpm_bcond_check`          | `bool`                 | flag to switch default value of the `check` bcond                                    |
 | `rpm_test_comments`        | `list[str]`            | comments that document why (specific) tests are disabled                             |
 | `rpm_vendor_source`        | `Optional[str]`        | name of the vendor tarball in case vendored sources are used                         |
-| `rpm_extra_sources`        | `list[Source]`         | additional source files with number and comments                                     |
+| `rpm_extra_sources`        | `list[SourceOrPatch]`  | additional source files with number and comments                                     |
+| `rpm_extra_patches`        | `list[SourceOrPatch]`  | additional patch files with number and comments                                      |
 | `rpm_extra_files`          | `list[str]`            | additional files to be included (only applies if there is a non-devel package)       |
 
 ### Parameters that control generation of subpackages
@@ -132,8 +133,9 @@
 | `rpm_bcond_check`          | `bool`                 | flag to switch default value of the `check` bcond                                    |
 | `rpm_test_comments`        | `list[str]`            | comments that document why (specific) tests are disabled                             |
 | `rpm_vendor_source`        | `Optional[str]`        | name of the vendor tarball in case vendored sources are used                         |
-| `rpm_extra_sources`        | `list[Source]`         | additional source files with number and comments                                     |
-| `rpm_extra_files`          | `list[str]`            | additional files to be included (only applies if there is a non-devel package)       |
+| `rpm_extra_sources`        | `list[SourceOrPatch]`  | additional source files with number and comments                                     |
+| `rpm_extra_patches`        | `list[SourceOrPatch]`  | additional patch files with number and comments                                      |
+| `rpm_extra_files`          | `list[str]`            | additional files to be included in the built package                                 |
 
 ### Parameters that control generation of subpackages
 
@@ -223,8 +225,9 @@
 | `rpm_bcond_check`          | `bool`                 | flag to switch default value of the `check` bcond                                    |
 | `rpm_test_comments`        | `list[str]`            | comments that document why (specific) tests are disabled                             |
 | `rpm_vendor_source`        | `Optional[str]`        | name of the vendor tarball in case vendored sources are used                         |
-| `rpm_extra_sources`        | `list[Source]`         | additional source files with number and comments                                     |
-| `rpm_extra_files`          | `list[str]`            | additional files to be included (only applies if there is a non-devel package)       |
+| `rpm_extra_sources`        | `list[SourceOrPatch]`  | additional source files with number and comments                                     |
+| `rpm_extra_patches`        | `list[SourceOrPatch]`  | additional patch files with number and comments                                      |
+| `rpm_extra_files`          | `list[str]`            | additional files to be included in the built package                                 |
 
 ### Parameters that allow injecting additional commands into scriptlets
 

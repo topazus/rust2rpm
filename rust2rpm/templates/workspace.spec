@@ -41,6 +41,12 @@ Source:         {{ rpm_vendor_source }}
 {% endfor %}
 Source{{ source.number }}:{{ source.whitespace }}{{ source.file }}
 {% endfor %}
+{% for patch in rpm_extra_patches %}
+{% for comment in patch.comments %}
+# {{ comment }}
+{% endfor %}
+Patch{{ patch.number }}:{{ patch.whitespace }}{{ patch.file }}
+{% endfor %}
 
 {% if conf_supported_arches %}
 ExclusiveArch:  {{ conf_supported_arches }}

@@ -351,6 +351,7 @@ def spec_render_crate(
         "rpm_test_comments": rpm_test_comments,
         "rpm_vendor_source": vendor_tarball,
         "rpm_extra_sources": tomlconf.package_extra_sources or list(),
+        "rpm_extra_patches": tomlconf.package_extra_patches or list(),
         "rpm_extra_files": tomlconf.package_extra_files or list(),
         # Parameters that control generation of subpackages
         "rpm_binary_package": is_bin,
@@ -552,6 +553,7 @@ def spec_render_project(
         "rpm_test_comments": rpm_test_comments,
         "rpm_vendor_source": vendor_tarball,
         "rpm_extra_sources": tomlconf.package_extra_sources or list(),
+        "rpm_extra_patches": tomlconf.package_extra_patches or list(),
         "rpm_extra_files": tomlconf.package_extra_files or list(),
         # Parameters that control generation of subpackages
         "rpm_binary_package": is_bin,
@@ -743,6 +745,7 @@ def spec_render_workspace(
         "rpm_test_comments": rpm_test_comments,
         "rpm_vendor_source": vendor_tarball,
         "rpm_extra_sources": tomlconf.package_extra_sources or list(),
+        "rpm_extra_patches": tomlconf.package_extra_patches or list(),
         "rpm_extra_files": tomlconf.package_extra_files or list(),
         # Parameters that allow injecting additional commands into scriptlets
         "rpm_prep_pre": tomlconf.scripts_prep_pre or list(),

@@ -68,6 +68,29 @@ TOML_SCHEMA = {
                         "required": ["file", "number"],
                     },
                 },
+                # additional patch files
+                "extra-patches": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "file": {
+                                "type": "string",
+                            },
+                            "number": {
+                                "type": "integer",
+                            },
+                            "comments": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                },
+                            },
+                        },
+                        "additionalProperties": False,
+                        "required": ["file", "number"],
+                    },
+                },
                 # additional packaged files
                 "extra-files": {
                     "type": "array",
@@ -444,7 +467,7 @@ class IniConf:
         return IniConf(**settings)  # type: ignore
 
 
-class Source:
+class SourceOrPatch:
     def __init__(self, data: dict):
         self._data = data
 
@@ -525,10 +548,20 @@ class TomlConf:
             return None
 
     @property
-    def package_extra_sources(self) -> Optional[list[Source]]:
+    def package_extra_sources(self) -> Optional[list[SourceOrPatch]]:
         if package := self._package:
             if sources := package.get("extra-sources"):
-                return [Source(source) for source in sources]
+                return [SourceOrPatch(source) for source in sources]
+            else:
+                return None
+        else:
+            return None
+
+    @property
+    def package_extra_patches(self) -> Optional[list[SourceOrPatch]]:
+        if package := self._package:
+            if patches := package.get("extra-patches"):
+                return [SourceOrPatch(patch) for patch in patches]
             else:
                 return None
         else:

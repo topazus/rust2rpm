@@ -81,6 +81,12 @@ Patch:          {{ rpm_patch_file_automatic }}
 {% endif %}
 Patch:          {{ rpm_patch_file_manual }}
 {% endif %}
+{% for patch in rpm_extra_patches %}
+{% for comment in patch.comments %}
+# {{ comment }}
+{% endfor %}
+Patch{{ patch.number }}:{{ patch.whitespace }}{{ patch.file }}
+{% endfor %}
 
 {% if rust2rpm_target != "fedora" %}
 ExclusiveArch:  %{rust_arches}
