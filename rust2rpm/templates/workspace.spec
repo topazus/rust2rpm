@@ -36,13 +36,13 @@ Source:         # FIXME
 Source:         {{ rpm_vendor_source }}
 {% endif %}
 {% for source in rpm_extra_sources %}
-{% for comment in source.comments %}
+{% for comment in source.comment_lines %}
 # {{ comment }}
 {% endfor %}
 Source{{ source.number }}:{{ source.whitespace }}{{ source.file }}
 {% endfor %}
 {% for patch in rpm_extra_patches %}
-{% for comment in patch.comments %}
+{% for comment in patch.comment_lines %}
 # {{ comment }}
 {% endfor %}
 Patch{{ patch.number }}:{{ patch.whitespace }}{{ patch.file }}

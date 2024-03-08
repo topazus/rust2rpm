@@ -49,7 +49,7 @@ Source:         # FIXME
 Source:         {{ rpm_vendor_source }}
 {% endif %}
 {% for source in rpm_extra_sources %}
-{% for comment in source.comments %}
+{% for comment in source.comment_lines %}
 # {{ comment }}
 {% endfor %}
 Source{{ source.number }}:{{ source.whitespace }}{{ source.file }}
@@ -64,10 +64,13 @@ Patch:          {{ rpm_patch_file_automatic }}
 {% else %}
 # Manually created patch for downstream crate metadata changes
 {% endif %}
+{% for comment_line in rpm_patch_file_comments %}
+{{ comment_line }}
+{% endfor %}
 Patch:          {{ rpm_patch_file_manual }}
 {% endif %}
 {% for patch in rpm_extra_patches %}
-{% for comment in patch.comments %}
+{% for comment in patch.comment_lines %}
 # {{ comment }}
 {% endfor %}
 Patch{{ patch.number }}:{{ patch.whitespace }}{{ patch.file }}

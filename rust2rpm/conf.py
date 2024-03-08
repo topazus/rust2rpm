@@ -45,6 +45,13 @@ TOML_SCHEMA = {
                 "cargo-install-lib": {
                     "type": "boolean",
                 },
+                # comments for manual Cargo.toml patches (rust2rpm -p)
+                "cargo-toml-patch-comments": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
                 # additional source files
                 "extra-sources": {
                     "type": "array",
@@ -484,6 +491,10 @@ class SourceOrPatch:
         return self._data.get("comments") or list()
 
     @property
+    def comment_lines(self) -> list[str]:
+        return conf_comments_to_spec_comments(self.comments)
+
+    @property
     def whitespace(self) -> str:
         return " " * (16 - (len("Source") + len(str(self.number)) + 1))
 
@@ -546,6 +557,17 @@ class TomlConf:
             return package.get("cargo-install-lib")
         else:
             return None
+
+    @property
+    def package_cargo_toml_patch_comments(self) -> Optional[list[str]]:
+        if package := self._package:
+            return package.get("cargo-toml-patch-comments")
+        else:
+            return None
+
+    @property
+    def package_cargo_toml_patch_comment_lines(self) -> Optional[list[str]]:
+        return conf_comments_to_spec_comments(self.package_cargo_toml_patch_comments)
 
     @property
     def package_extra_sources(self) -> Optional[list[SourceOrPatch]]:
@@ -932,10 +954,8 @@ def conf_to_bcond_check(conf: TomlConf) -> bool:
         return True
 
 
-def conf_to_test_comments(conf: TomlConf) -> list[str]:
-    if conf.tests_comments:
-        comments = conf.tests_comments
-    else:
+def conf_comments_to_spec_comments(comments: Optional[list[str]]) -> list[str]:
+    if not comments:
         return []
 
     lines = []

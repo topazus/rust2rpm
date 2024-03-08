@@ -11,7 +11,7 @@ from cargo2rpm import rpm
 import jinja2
 
 from rust2rpm import __version__, log
-from rust2rpm.conf import TomlConf, conf_to_bcond_check, conf_to_test_comments, conf_to_cargo_test_args
+from rust2rpm.conf import TomlConf, conf_to_bcond_check, conf_comments_to_spec_comments, conf_to_cargo_test_args
 from rust2rpm.licensing import translate_license
 from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, get_required_features_for_binaries
 
@@ -324,7 +324,7 @@ def spec_render_crate(
         conf_supported_arches = None
 
     rpm_bcond_check = conf_to_bcond_check(tomlconf)
-    rpm_test_comments = conf_to_test_comments(tomlconf)
+    rpm_test_comments = conf_comments_to_spec_comments(tomlconf.tests_comments)
     cargo_test_args = conf_to_cargo_test_args(tomlconf)
 
     template_args_common = {
@@ -341,6 +341,7 @@ def spec_render_crate(
         "rpm_license_comments": rpm_license_comments,
         "rpm_patch_file_automatic": patch_file_automatic,
         "rpm_patch_file_manual": patch_file_manual,
+        "rpm_patch_file_comments": tomlconf.package_cargo_toml_patch_comment_lines,
         "rpm_buildrequires": rpm_buildrequires,
         "rpm_test_requires": rpm_test_requires,
         "rpm_requires": rpm_requires,
@@ -527,7 +528,7 @@ def spec_render_project(
         conf_supported_arches = None
 
     rpm_bcond_check = conf_to_bcond_check(tomlconf)
-    rpm_test_comments = conf_to_test_comments(tomlconf)
+    rpm_test_comments = conf_comments_to_spec_comments(tomlconf.tests_comments)
     cargo_test_args = conf_to_cargo_test_args(tomlconf)
 
     template_args_common = {
@@ -545,6 +546,7 @@ def spec_render_project(
         "rpm_license_comments": rpm_license_comments,
         "rpm_patch_file_automatic": patch_file_automatic,
         "rpm_patch_file_manual": patch_file_manual,
+        "rpm_patch_file_comments": tomlconf.package_cargo_toml_patch_comment_lines,
         "rpm_buildrequires": rpm_buildrequires,
         "rpm_test_requires": rpm_test_requires,
         "rpm_license_files": license_files,
@@ -719,7 +721,7 @@ def spec_render_workspace(
         rpm_license_tag, rpm_license_comments = translate_license(target, license_str)
 
     rpm_bcond_check = conf_to_bcond_check(tomlconf)
-    rpm_test_comments = conf_to_test_comments(tomlconf)
+    rpm_test_comments = conf_comments_to_spec_comments(tomlconf.tests_comments)
     cargo_test_args = conf_to_cargo_test_args(tomlconf)
 
     template_args_common = {

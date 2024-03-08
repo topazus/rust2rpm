@@ -152,6 +152,13 @@ def main():
             log.error(f"This is not supported by rust2rpm; remove the '+{build_meta}' suffix.")
             sys.exit(1)
 
+        if tomlconf.package_cargo_toml_patch_comments and patch_files[1] is None:
+            log.error(
+                "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
+                "but Cargo.toml was not patched."
+            )
+            sys.exit(1)
+
         warn_if_package_uses_restrictive_dependencies(package)
 
         spec_contents = spec_render_project(
@@ -181,6 +188,13 @@ def main():
 
         if vendor_tarball and not (package.is_bin() or package.is_cdylib()):
             log.error("Building library-only crates with vendored dependencies is not supported.")
+            sys.exit(1)
+
+        if tomlconf.package_cargo_toml_patch_comments and patch_files[1] is None:
+            log.error(
+                "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
+                "but Cargo.toml was not patched."
+            )
             sys.exit(1)
 
         warn_if_package_uses_restrictive_dependencies(package)
