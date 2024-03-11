@@ -178,6 +178,7 @@ def spec_render_crate(
     metadata: Metadata,
     upstream_version: str,
     target: str,
+    legacy: bool,
     rpm_name: str,
     compat: bool,
     patch_file_automatic: Optional[str],
@@ -331,6 +332,7 @@ def spec_render_crate(
         # Parameters specific to rust2rpm
         "rust2rpm_version": generator_version,
         "rust2rpm_target": target,
+        "rust2rpm_legacy": legacy,
         "rust_packaging_dep": rust_packaging_dep,
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
@@ -424,6 +426,7 @@ def spec_render_project(
     metadata: Metadata,
     upstream_version: str,
     target: str,
+    legacy: bool,
     rpm_name: str,
     patch_file_automatic: Optional[str],
     patch_file_manual: Optional[str],
@@ -535,6 +538,7 @@ def spec_render_project(
         # Parameters specific to rust2rpm
         "rust2rpm_version": generator_version,
         "rust2rpm_target": target,
+        "rust2rpm_legacy": legacy,
         "rust_packaging_dep": rust_packaging_dep,
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
@@ -621,6 +625,7 @@ def spec_render_workspace(
     main_package: Package,
     upstream_version: str,
     target: str,
+    legacy: bool,
     rpm_name: str,
     license_files: list[str],
     doc_files: list[str],
@@ -728,6 +733,7 @@ def spec_render_workspace(
         # Parameters specific to rust2rpm
         "rust2rpm_version": generator_version,
         "rust2rpm_target": target,
+        "rust2rpm_legacy": legacy,
         "rust_packaging_dep": rust_packaging_dep,
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,

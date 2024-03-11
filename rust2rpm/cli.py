@@ -103,6 +103,12 @@ def get_parser() -> argparse.ArgumentParser:
         help="Create a vendor tarball and write a spec for building with vendored dependencies",
     )
     parser.add_argument(
+        "-l",
+        "--legacy",
+        action="store_true",
+        help="Generate a spec file that is compatible with older versions of RPM",
+    )
+    parser.add_argument(
         "crate",
         help="crates.io name\n" "path/to/local.crate\n" "path/to/project/",
         nargs="?",

@@ -54,6 +54,7 @@ def test_spec_file_render_crate(filename: str, conf: Optional[str], target: str)
 
     rendered = spec_render_crate(
         target=target,
+        legacy=False,
         upstream_version=version,
         metadata=metadata,
         rpm_name=rpm_name,
@@ -108,6 +109,7 @@ def test_spec_file_render_project(filename: str, vendor_tarball: Optional[str], 
 
     rendered = spec_render_project(
         target=target,
+        legacy=False,
         upstream_version=version,
         metadata=metadata,
         rpm_name=crate,
@@ -162,6 +164,7 @@ def test_spec_file_render_workspace(filename: str, vendor_tarball: Optional[str]
         main_package=guess_main_package(metadata),
         upstream_version=version,
         target=target,
+        legacy=False,
         rpm_name=crate,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],

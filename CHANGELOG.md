@@ -1,3 +1,16 @@
+Unreleased
+==========
+
+Added:
+
+- Support for generating spec files that target distributions with older
+  versions of RPM was implemented. Currently, the only difference between
+  "normal" and "legacy" mode is whether the `SourceLicense` tag is present in
+  generated spec files. Support for this tag was added in RPM 4.18, but RHEL 9
+  is currently on RPM 4.16. In "legacy" mode (i.e. when targeting EPEL 9), the
+  `SourceLicense` tag in generated spec files is replaced with a comment. To
+  enable "legacy" mode, pass the new `--legacy` flag on the CLI.
+
 Version 26.0.0
 ==============
 

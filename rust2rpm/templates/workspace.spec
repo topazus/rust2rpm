@@ -22,7 +22,11 @@ Summary:        {{ rpm_summary }}
 Group:          {{ rpm_group }}
 {% endif %}
 
+{% if rust2rpm_legacy %}
+# Source License: {{ rpm_license|default("# FIXME") }}
+{% else %}
 SourceLicense:  {{ rpm_license|default("# FIXME") }}
+{% endif %}
 # FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown
