@@ -5,13 +5,13 @@ Functionality for rendering the spec file template.
 import time
 from typing import Optional
 
-from cargo2rpm.metadata import Metadata, Package, FeatureFlags
+from cargo2rpm.metadata import FeatureFlags, Metadata, Package
 from cargo2rpm.semver import Version
 from cargo2rpm import rpm
 import jinja2
 
 from rust2rpm import __version__, log
-from rust2rpm.conf import TomlConf, conf_to_bcond_check, conf_comments_to_spec_comments, conf_to_cargo_test_args
+from rust2rpm.conf import TomlConf
 from rust2rpm.licensing import translate_license
 from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, get_required_features_for_binaries
 
@@ -74,6 +74,61 @@ def renames_from_bin_name_map(bin_name_map: Optional[dict[str, str]]) -> list[st
     return [
         f"mv %{{buildroot}}/%{{_bindir}}/{old} %{{buildroot}}/%{{_bindir}}/{new}" for old, new in bin_name_map.items()
     ]
+
+
+def cargo_args_from_flags(
+    feature_flags: FeatureFlags, required_features: set[str], enabled_by_default: set[str]
+) -> str:
+    if feature_flags.all_features:
+        cargo_args = " -a"
+
+    elif required_features:
+        # remove required features that are already part of the enabled feature set
+        for f in enabled_by_default:
+            if f in required_features:
+                required_features.remove(f)
+
+        # merge, de-duplicate, and re-sort lists of enabled features
+        if features_enable := feature_flags.features:
+            enabled_features = sorted(set.union(set(required_features), set(features_enable)))
+        else:
+            enabled_features = sorted(required_features)
+
+        if feature_flags.no_default_features:
+            cargo_args_list = ["-n"]
+        else:
+            cargo_args_list = []
+
+        if len(enabled_features) > 0:
+            cargo_args_list.append(f"-f {','.join(enabled_features)}")
+
+        if cargo_args_list:
+            cargo_args = " " + " ".join(cargo_args_list)
+        else:
+            cargo_args = ""
+
+    elif feature_flags.features:
+        # list of features is already sorted when parsing the configuration file
+        if feature_flags.no_default_features:
+            cargo_args_list = ["-n"]
+        else:
+            cargo_args_list = []
+
+        if len(feature_flags.features) > 0:
+            cargo_args_list.append(f"-f {','.join(feature_flags.features)}")
+
+        if cargo_args_list:
+            cargo_args = " " + " ".join(cargo_args_list)
+        else:
+            cargo_args = ""
+
+    elif feature_flags.no_default_features:
+        cargo_args = " -n"
+
+    else:
+        cargo_args = ""
+
+    return cargo_args
 
 
 def spec_file_template(filename: str):
@@ -244,12 +299,7 @@ def spec_render_crate(
     features.insert(1, "default")
 
     generator_version = __version__.split(".")[0]
-
-    feature_flags = FeatureFlags(
-        all_features=tomlconf.features_enable_all is True,
-        no_default_features=False,
-        features=list(sorted(set(tomlconf.features_enable) if tomlconf.features_enable else set())),
-    )
+    feature_flags = tomlconf.to_feature_flags()
 
     try:
         buildrequires_with_dev = rpm.buildrequires(package, feature_flags, True)
@@ -287,30 +337,9 @@ def spec_render_crate(
         min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball, cargo_install_lib, cargo_install_bin)
     ]
 
-    if feature_flags.all_features:
-        cargo_args = " -a"
-    elif required_features := get_required_features_for_binaries(package):
-        # remove required features that are already part of the enabled feature set
-        enabled_by_default = package.get_enabled_features_transitive(feature_flags)[0]
-        for f in enabled_by_default:
-            if f in required_features:
-                required_features.remove(f)
-
-        # merge, de-duplicate, and re-sort lists of enabled features
-        if features_enable := tomlconf.features_enable:
-            enabled_features = sorted(set.union(set(required_features), set(features_enable)))
-        else:
-            enabled_features = sorted(required_features)
-
-        if len(enabled_features) > 0:
-            cargo_args = f" -f {','.join(enabled_features)}"
-        else:
-            cargo_args = ""
-    elif tomlconf.features_enable:
-        # list of features is already sorted when parsing the configuration file
-        cargo_args = f" -f {','.join(tomlconf.features_enable)}"
-    else:
-        cargo_args = ""
+    required_features = get_required_features_for_binaries(package)
+    features_enabled_by_default = package.get_enabled_features_transitive(feature_flags)[0]
+    cargo_args = cargo_args_from_flags(feature_flags, required_features, features_enabled_by_default)
 
     if license_str := metadata.packages[0].license:
         rpm_license, rpm_license_comments = translate_license(target, license_str)
@@ -324,9 +353,9 @@ def spec_render_crate(
     else:
         conf_supported_arches = None
 
-    rpm_bcond_check = conf_to_bcond_check(tomlconf)
-    rpm_test_comments = conf_comments_to_spec_comments(tomlconf.tests_comments)
-    cargo_test_args = conf_to_cargo_test_args(tomlconf)
+    rpm_bcond_check = tomlconf.to_bcond_check()
+    rpm_test_comments = tomlconf.tests_comment_lines
+    cargo_test_args = tomlconf.to_cargo_test_args()
 
     template_args_common = {
         # Parameters specific to rust2rpm
@@ -474,12 +503,7 @@ def spec_render_project(
     rpm_description = tomlconf.package_description or package.get_description()
 
     generator_version = __version__.split(".")[0]
-
-    feature_flags = FeatureFlags(
-        all_features=tomlconf.features_enable_all is True,
-        no_default_features=False,
-        features=list(sorted(set(tomlconf.features_enable) if tomlconf.features_enable else set())),
-    )
+    feature_flags = tomlconf.to_feature_flags()
 
     buildrequires = rpm.buildrequires(package, feature_flags, False)
     test_requires = set.difference(
@@ -493,30 +517,9 @@ def spec_render_project(
         min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball, False, True)
     ]
 
-    if feature_flags.all_features:
-        cargo_args = " -a"
-    elif required_features := get_required_features_for_binaries(package):
-        # remove required features that are already part of the enabled feature set
-        enabled_by_default = package.get_enabled_features_transitive(feature_flags)[0]
-        for f in enabled_by_default:
-            if f in required_features:
-                required_features.remove(f)
-
-        # merge, de-duplicate, and re-sort lists of enabled features
-        if features_enable := tomlconf.features_enable:
-            enabled_features = sorted(set.union(set(required_features), set(features_enable)))
-        else:
-            enabled_features = sorted(required_features)
-
-        if len(enabled_features) > 0:
-            cargo_args = f" -f {','.join(enabled_features)}"
-        else:
-            cargo_args = ""
-    elif tomlconf.features_enable:
-        # list of features is already sorted when parsing the configuration file
-        cargo_args = f" -f {','.join(tomlconf.features_enable)}"
-    else:
-        cargo_args = ""
+    required_features = get_required_features_for_binaries(package)
+    features_enabled_by_default = package.get_enabled_features_transitive(feature_flags)[0]
+    cargo_args = cargo_args_from_flags(feature_flags, required_features, features_enabled_by_default)
 
     if license_str := metadata.packages[0].license:
         rpm_license, rpm_license_comments = translate_license(target, license_str)
@@ -530,9 +533,9 @@ def spec_render_project(
     else:
         conf_supported_arches = None
 
-    rpm_bcond_check = conf_to_bcond_check(tomlconf)
-    rpm_test_comments = conf_comments_to_spec_comments(tomlconf.tests_comments)
-    cargo_test_args = conf_to_cargo_test_args(tomlconf)
+    rpm_bcond_check = tomlconf.to_bcond_check()
+    rpm_test_comments = tomlconf.tests_comment_lines
+    cargo_test_args = tomlconf.to_cargo_test_args()
 
     template_args_common = {
         # Parameters specific to rust2rpm
@@ -674,12 +677,7 @@ def spec_render_workspace(
     rpm_description = tomlconf.package_description or main_package.get_description()
 
     generator_version = __version__.split(".")[0]
-
-    feature_flags = FeatureFlags(
-        all_features=tomlconf.features_enable_all is True,
-        no_default_features=False,
-        features=list(sorted(set(tomlconf.features_enable) if tomlconf.features_enable else set())),
-    )
+    feature_flags = tomlconf.to_feature_flags()
 
     buildrequires = rpm.workspace_buildrequires(metadata, feature_flags, False)
     test_requires = set.difference(
@@ -704,13 +702,7 @@ def spec_render_workspace(
         )
     ]
 
-    if feature_flags.all_features:
-        cargo_args = " -a"
-    elif features_enable := tomlconf.features_enable:
-        # list of features is already sorted when parsing the configuration file
-        cargo_args = f" -f {','.join(features_enable)}"
-    else:
-        cargo_args = ""
+    cargo_args = cargo_args_from_flags(feature_flags, set(), set())
 
     license_strs = list({package.license for package in metadata.packages if package.license})
     if len(license_strs) == 1:
@@ -725,9 +717,9 @@ def spec_render_workspace(
         license_str = " AND ".join(license_strs)
         rpm_license_tag, rpm_license_comments = translate_license(target, license_str)
 
-    rpm_bcond_check = conf_to_bcond_check(tomlconf)
-    rpm_test_comments = conf_comments_to_spec_comments(tomlconf.tests_comments)
-    cargo_test_args = conf_to_cargo_test_args(tomlconf)
+    rpm_bcond_check = tomlconf.to_bcond_check()
+    rpm_test_comments = tomlconf.tests_comment_lines
+    cargo_test_args = tomlconf.to_cargo_test_args()
 
     template_args_common = {
         # Parameters specific to rust2rpm

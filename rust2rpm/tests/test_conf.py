@@ -2,7 +2,7 @@ from importlib import resources
 
 import pytest
 
-from rust2rpm.conf import IniConf, TomlConf, to_list, conf_comments_to_spec_comments, conf_to_cargo_test_args
+from rust2rpm.conf import IniConf, TomlConf, to_list, conf_comments_to_spec_comments
 
 
 @pytest.mark.parametrize(
@@ -358,4 +358,4 @@ def test_conf_to_test_comments(filename, features: set[str], expected: str):
 def test_conf_to_cargo_test_args(filename, features: set[str], expected: str):
     path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
     conf = TomlConf.load(path, features)
-    assert conf_to_cargo_test_args(conf) == expected
+    assert conf.to_cargo_test_args() == expected

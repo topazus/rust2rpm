@@ -5,6 +5,7 @@ import textwrap
 import tomllib
 from typing import Any, Optional
 
+from cargo2rpm.metadata import FeatureFlags
 import jsonschema
 
 from rust2rpm import log
@@ -245,6 +246,10 @@ TOML_SCHEMA = {
                         "uniqueItems": True,
                     },
                 },
+                # pass "--no-default-features"
+                "disable-default": {
+                    "type": "boolean",
+                },
                 # hide feature subpackages
                 "hide": {
                     "type": "array",
@@ -472,6 +477,26 @@ class IniConf:
         settings["conf_file"] = len(confs) == 1
 
         return IniConf(**settings)  # type: ignore
+
+
+def conf_comments_to_spec_comments(comments: Optional[list[str]]) -> list[str]:
+    if not comments:
+        return []
+
+    lines = []
+    for comment in comments:
+        lines.extend(
+            textwrap.wrap(
+                comment,
+                width=80,
+                initial_indent="# * ",
+                subsequent_indent="#   ",
+                break_long_words=False,
+                break_on_hyphens=False,
+            )
+        )
+
+    return lines
 
 
 class SourceOrPatch:
@@ -720,6 +745,10 @@ class TomlConf:
         return None
 
     @property
+    def tests_comment_lines(self) -> Optional[list[str]]:
+        return conf_comments_to_spec_comments(self.tests_comments)
+
+    @property
     def _features(self) -> Optional[dict]:
         return self._data.get("features")
 
@@ -734,6 +763,13 @@ class TomlConf:
     def features_enable(self) -> Optional[list[str]]:
         if features := self._features:
             return features.get("enable")
+        else:
+            return None
+
+    @property
+    def features_disable_default(self) -> Optional[bool]:
+        if features := self._features:
+            return features.get("disable-default")
         else:
             return None
 
@@ -805,6 +841,11 @@ class TomlConf:
             if "none" in tests_run:
                 if len(tests_run) != 1:
                     raise ConfError(f"Invalid set of tests to run: {tests_run!r}")
+
+        # validate the "features.enable-all" and "features.disable-default" settings:
+        # both cannot be enabled at the same time
+        if conf.features_enable_all is True and conf.features_disable_default is True:
+            raise ConfError("Conflicting settings for features: 'enable-all' and 'disable-default'")
 
         # validate the "features.enable" setting:
         # list elements must be valid feature names
@@ -881,6 +922,47 @@ class TomlConf:
 
         return TomlConf(settings)
 
+    def to_bcond_check(self) -> bool:
+        if tests_run := self.tests_run:
+            return "none" not in tests_run
+        else:
+            return True
+
+    def to_feature_flags(self) -> FeatureFlags:
+        return FeatureFlags(
+            all_features=self.features_enable_all is True,
+            no_default_features=self.features_disable_default is True,
+            features=list(sorted(set(self.features_enable) if self.features_enable else set())),
+        )
+
+    def to_cargo_test_args(self) -> list[str]:
+        if skip := self.tests_skip:
+            skip_flags = []
+            for name in skip:
+                skip_flags.extend(["--skip", name])
+        else:
+            skip_flags = []
+
+        if self.tests_skip_exact is True:
+            skip_exact_flag = ["--exact"]
+        else:
+            skip_exact_flag = []
+
+        if run := self.tests_run:
+            if not ("all" in run or "none" in run):
+                multi = []
+                for kind in run:
+                    if skip_flags:
+                        multi.append(" " + " ".join(["--", f"--{kind}", "--"] + skip_exact_flag + skip_flags))
+                    else:
+                        multi.append(" " + " ".join(["--", f"--{kind}"]))
+                return multi
+
+        if skip_flags:
+            return [" " + " ".join(["--", "--"] + skip_exact_flag + skip_flags)]
+        else:
+            return []
+
 
 def load_config(features: set[str], target: str) -> TomlConf:
     # attempt to load rust2rpm.toml
@@ -945,59 +1027,3 @@ def load_config(features: set[str], target: str) -> TomlConf:
 
     tomlconf = TomlConf.from_conf(distconf)
     return tomlconf
-
-
-def conf_to_bcond_check(conf: TomlConf) -> bool:
-    if tests_run := conf.tests_run:
-        return "none" not in tests_run
-    else:
-        return True
-
-
-def conf_comments_to_spec_comments(comments: Optional[list[str]]) -> list[str]:
-    if not comments:
-        return []
-
-    lines = []
-    for comment in comments:
-        lines.extend(
-            textwrap.wrap(
-                comment,
-                width=80,
-                initial_indent="# * ",
-                subsequent_indent="#   ",
-                break_long_words=False,
-                break_on_hyphens=False,
-            )
-        )
-
-    return lines
-
-
-def conf_to_cargo_test_args(conf: TomlConf) -> list[str]:
-    if skip := conf.tests_skip:
-        skip_flags = []
-        for name in skip:
-            skip_flags.extend(["--skip", name])
-    else:
-        skip_flags = []
-
-    if conf.tests_skip_exact is True:
-        skip_exact_flag = ["--exact"]
-    else:
-        skip_exact_flag = []
-
-    if run := conf.tests_run:
-        if not ("all" in run or "none" in run):
-            multi = []
-            for kind in run:
-                if skip_flags:
-                    multi.append(" " + " ".join(["--", f"--{kind}", "--"] + skip_exact_flag + skip_flags))
-                else:
-                    multi.append(" " + " ".join(["--", f"--{kind}"]))
-            return multi
-
-    if skip_flags:
-        return [" " + " ".join(["--", "--"] + skip_exact_flag + skip_flags)]
-    else:
-        return []

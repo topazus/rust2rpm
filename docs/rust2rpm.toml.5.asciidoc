@@ -152,6 +152,14 @@ flags that are passed to cargo.
   Setting *enable* to a non-empty array requires the *enable-all* setting to be
   unspecified or to be "false".
 
+*disable-default*::
+  When enabled, this setting causes the "-n" / "--no-default-features" flag to
+  be passed to all cargo calls. This should only be used in circumstances where
+  applications need to be built with non-default features (for example,
+  switching from the default crypto backend to OpenSSL). This setting MUST NOT
+  be enabled when building library crates, since the resulting packages might
+  build, but the built packages will likely fail to install.
+
 *hide*::
   This setting can be used to prevent subpackages for crate features and
   implicit features for optional dependencies from being generated in the spec
