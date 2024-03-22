@@ -21,8 +21,6 @@
 # prevent library files from being installed
 %global cargo_install_lib 0
 
-%global crate rust2rpm-helper
-
 Name:           rust2rpm-helper
 Version:        0.1.3
 Release:        0

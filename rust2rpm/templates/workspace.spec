@@ -10,10 +10,11 @@
 {% endif %}
 %bcond_with check
 {% endif %}
-
 {% if rpm_version != upstream_version %}
+
 %global upstream_version {{ upstream_version }}
 {% endif %}
+
 Name:           {{ rpm_name }}
 Version:        {{ rpm_version }}
 Release:        {{ rpm_release }}

@@ -21,8 +21,6 @@
 # prevent library files from being installed
 %global cargo_install_lib 0
 
-%global crate stgit
-
 Name:           stgit
 Version:        2.3.3
 Release:        0

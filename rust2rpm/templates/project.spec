@@ -13,12 +13,11 @@
 
 # prevent library files from being installed
 %global cargo_install_lib 0
-
-%global crate {{ crate_name }}
 {% if crate_version != rpm_version %}
+
 %global crate_version {{ crate_version }}
-{% endif %}
-{% if crate_version != upstream_version %}
+{% elif crate_version != upstream_version %}
+
 %global upstream_version {{ upstream_version }}
 {% endif %}
 

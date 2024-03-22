@@ -164,7 +164,6 @@
 
 | parameter name     | type            | value                                                     |
 | ------------------ | --------------- | --------------------------------------------------------- |
-| `crate_name`       | `str`           | crate name (from `Cargo.toml` metadata)                   |
 | `crate_version`    | `str`           | crate version (from `Cargo.toml` metadata, SemVer format) |
 | `crate_license`    | `Optional[str]` | crate license (from `Cargo.toml` metadata)                |
 | `upstream_version` | `str`           | upstream crate version (from `crates.io`)                 |
