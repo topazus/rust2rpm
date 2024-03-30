@@ -76,6 +76,7 @@ BuildRequires:  {{ req }}
     {% endfor %}
 %endif
   {% endif %}
+{% endif %}
   {% for req in conf_buildrequires %}
 BuildRequires:  {{ req }}
   {% endfor %}
@@ -86,7 +87,6 @@ BuildRequires:  {{ req }}
   {% endfor %}
 %endif
   {% endif %}
-{% endif %}
 {% for req in conf_bin_requires %}
 Requires:       {{ req }}
 {% endfor %}
@@ -118,19 +118,8 @@ Requires:       {{ req }}
 {% if not include_build_requires and not use_vendor_tarball %}
 %generate_buildrequires
 %cargo_generate_buildrequires{{ cargo_args }}
-  {% for req in conf_buildrequires %}
-echo {{ "%r" | format(req) }}
-  {% endfor %}
-  {% if conf_test_requires %}
-%if %{with check}
-  {% for req in conf_test_requires %}
-echo {{ "%r" | format(req) }}
-  {% endfor %}
-%endif
-  {% endif %}
 
-{% endif -%}
-
+{% endif %}
 %build
 {% for command in rpm_build_pre %}
 {{ command }}

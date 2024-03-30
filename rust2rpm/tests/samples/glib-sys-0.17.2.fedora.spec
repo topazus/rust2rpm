@@ -20,6 +20,7 @@ Patch:          glib-sys-patch1.diff
 Patch:          glib-sys-patch2.diff
 
 BuildRequires:  cargo-rpm-macros >= 24
+BuildRequires:  pkgconfig(glib-2.0) >= 2.56
 
 %global _description %{expand:
 FFI bindings to libglib-2.0.}
@@ -190,7 +191,6 @@ use the "v2_74" feature of the "%{crate}" crate.
 
 %generate_buildrequires
 %cargo_generate_buildrequires
-echo 'pkgconfig(glib-2.0) >= 2.56'
 
 %build
 %cargo_build
