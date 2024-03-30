@@ -265,6 +265,20 @@ def main():
             )
             sys.exit(1)
 
+        if tomlconf.package_url:
+            log.error(
+                "The rust2rpm.toml configuration file specifies an override for the package URL, "
+                "but this is not valid for crates packaged from crates.io."
+            )
+            sys.exit(1)
+
+        if tomlconf.package_source_url:
+            log.error(
+                "The rust2rpm.toml configuration file specifies an override for the Source URL, "
+                "but this is not valid for crates packaged from crates.io."
+            )
+            sys.exit(1)
+
         warn_if_package_uses_restrictive_dependencies(package)
 
         try:

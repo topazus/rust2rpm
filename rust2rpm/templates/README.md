@@ -28,7 +28,7 @@
 | `rpm_license_comments`     | `Optional[str]`        | additional information returned by license string translation                        |
 | `rpm_patch_file_automatic` | `Optional[str]`        | name of the automatically generated patch file                                       |
 | `rpm_patch_file_manual`    | `Optional[str]`        | name of the manually generated patch file                                            |
-| `rpm_patch_file_comments`  | `list[str]`            | additional lines of comments for the manually generated patch file                                      |
+| `rpm_patch_file_comments`  | `list[str]`            | additional lines of comments for the manually generated patch file                   |
 | `rpm_buildrequires`        | `list[str]`            | list of RPM `BuildRequires`                                                          |
 | `rpm_test_requires`        | `list[str]`            | list of RPM `BuildRequires` that are gated by an `%if %{with check}` conditional     |
 | `rpm_requires`             | `dict[str, list[str]]` | map of feature names to lists of RPM `Requires` for library sub-packages             |
@@ -135,11 +135,12 @@
 | `rpm_summary`              | `Optional[str]`        | RPM package summary (derived from `package.description` value from `Cargo.toml`)     |
 | `rpm_description`          | `Optional[str]`        | RPM package description (derived from `package.description` value from `Cargo.toml`) |
 | `rpm_url`                  | `Optional[str]`        | URL for the crate (either homepage or repository URL)                                |
+| `rpm_source_url`           | `Optional[str]`        | URL for the source of the project                                                    |
 | `rpm_license`              | `Optional[str]`        | RPM License tag (derived from `package.license` value from `Cargo.toml`)             |
 | `rpm_license_comments`     | `Optional[str]`        | additional information returned by license string translation                        |
 | `rpm_patch_file_automatic` | `Optional[str]`        | name of the automatically generated patch file                                       |
 | `rpm_patch_file_manual`    | `Optional[str]`        | name of the manually generated patch file                                            |
-| `rpm_patch_file_comments`  | `list[str]`            | additional lines of comments for the manually generated patch file                                      |
+| `rpm_patch_file_comments`  | `list[str]`            | additional lines of comments for the manually generated patch file                   |
 | `rpm_buildrequires`        | `list[str]`            | list of RPM `BuildRequires`                                                          |
 | `rpm_test_requires`        | `list[str]`            | list of RPM `BuildRequires` that are gated by an `%if %{with check}` conditional     |
 | `rpm_license_files`        | `list[str]`            | list of the license files which were detected in crate sources                       |
@@ -233,6 +234,8 @@
 | `rpm_version`              | `str`                  | RPM package Version (translated to RPM format from SemVer)                           |
 | `rpm_summary`              | `Optional[str]`        | RPM package summary (derived from `package.description` value from `Cargo.toml`)     |
 | `rpm_description`          | `Optional[str]`        | RPM package description (derived from `package.description` value from `Cargo.toml`) |
+| `rpm_url`                  | `Optional[str]`        | URL for the crate (either homepage or repository URL)                                |
+| `rpm_source_url`           | `Optional[str]`        | URL for the source of the project                                                    |
 | `rpm_license`              | `Optional[str]`        | RPM License tag (derived from `package.license` value from `Cargo.toml`)             |
 | `rpm_license_comments`     | `Optional[str]`        | additional information returned by license string translation                        |
 | `rpm_buildrequires`        | `list[str]`            | list of RPM `BuildRequires`                                                          |

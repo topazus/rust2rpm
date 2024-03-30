@@ -49,10 +49,8 @@ License:        # FIXME
 {{ rpm_license_comments }}
 {% endif %}
 
-{% if rpm_url %}
 URL:            {{ rpm_url }}
-{% endif %}
-Source:         # FIXME
+Source:         {{ rpm_source_url }}
 {% if use_vendor_tarball %}
 Source:         {{ rpm_vendor_source }}
 {% endif %}

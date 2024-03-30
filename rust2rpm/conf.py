@@ -26,6 +26,14 @@ TOML_SCHEMA = {
                 "description": {
                     "type": "string",
                 },
+                # override package project URL
+                "url": {
+                    "type": "string",
+                },
+                # override package source URL
+                "source-url": {
+                    "type": "string",
+                },
                 # supported target architectures
                 "supported-arches": {
                     "type": "array",
@@ -557,6 +565,20 @@ class TomlConf:
     def package_description(self) -> Optional[str]:
         if package := self._package:
             return package.get("description")
+        else:
+            return None
+
+    @property
+    def package_url(self) -> Optional[str]:
+        if package := self._package:
+            return package.get("url")
+        else:
+            return None
+
+    @property
+    def package_source_url(self) -> Optional[str]:
+        if package := self._package:
+            return package.get("source-url")
         else:
             return None
 

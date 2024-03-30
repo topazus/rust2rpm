@@ -34,6 +34,20 @@ This table contains settings that affect RPM metadata.
   TOML string (for longer / multi-line descriptions, triple-quoted multi-line
   strings can be used).
 
+*url*::
+  This setting allows specifying the homepage of the packaged project which is
+  used as the value of the "URL" tag in the generated spec file. This setting is
+  only valid for non-crate and workspace projects and can be used when the
+  upstream project does not specify a homepage or repository URL in its
+  metadata.
+
+*source-url*::
+  This setting allows specifying the download URL for the source code of the
+  packaged project. It is used as the value of the "Source" tag in the generated
+  spec file. This setting is only valid for non-crate and workspace projects and
+  can be used for persisting the download URL which cannot be known in advance
+  for non-crate and workspace projects.
+
 *supported-arches*::
   This setting can be used to specify that the crate only has support for
   limited  architectures (i.e. not all CPU architectures that are supported by

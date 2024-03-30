@@ -40,8 +40,8 @@ License:        # FIXME
 {{ rpm_license_comments }}
 {% endif %}
 
-URL:            # FIXME
-Source:         # FIXME
+URL:            {{ rpm_url }}
+Source:         {{ rpm_source_url }}
 {% if use_vendor_tarball %}
 Source:         {{ rpm_vendor_source }}
 {% endif %}
