@@ -866,7 +866,7 @@ class TomlConf:
         if feature_requires := conf.requires_features:
             for feature in feature_requires.keys():
                 if feature not in features:
-                    raise ConfError(f'Unrecognized "Requires" for feature: {enabled!r}')
+                    raise ConfError(f'Unrecognized "Requires" for feature: {feature!r}')
 
         # warn when conflicting settings are used
         if (conf.features_enable_all is True) and (conf.features_hide is not None and len(conf.features_hide) > 0):
