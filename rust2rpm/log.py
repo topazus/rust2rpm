@@ -23,7 +23,7 @@ def success(message: str):
 
 
 def info(message: str):
-    _eprint(colored("\n".join(_wrap(message, "•")), "grey"))
+    _eprint("\n".join(_wrap(message, "•")))
 
 
 def warn(message: str):
