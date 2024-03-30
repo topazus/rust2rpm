@@ -13,6 +13,11 @@
 {% if not (rpm_binary_package or rpm_cdylib_package) or not cargo_install_bin %}
 %global debug_package %{nil}
 {% endif %}
+{% if build_rustflags_debuginfo %}
+
+# build with reduced debuginfo to work around memory limits
+%global rustflags_debuginfo {{ build_rustflags_debuginfo }}
+{% endif %}
 
 {% if not cargo_install_lib %}
 # prevent library files from being installed

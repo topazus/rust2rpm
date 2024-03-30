@@ -363,6 +363,8 @@ def spec_render_crate(
         "rust2rpm_target": target,
         "rust2rpm_legacy": legacy,
         "rust_packaging_dep": rust_packaging_dep,
+        # Paramters that control compiler flags
+        "build_rustflags_debuginfo": tomlconf.package_debuginfo_level,
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": Version.parse(package.version).to_rpm(),
@@ -543,6 +545,8 @@ def spec_render_project(
         "rust2rpm_target": target,
         "rust2rpm_legacy": legacy,
         "rust_packaging_dep": rust_packaging_dep,
+        # Paramters that control compiler flags
+        "build_rustflags_debuginfo": tomlconf.package_debuginfo_level,
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": Version.parse(package.version).to_rpm(),
@@ -727,6 +731,8 @@ def spec_render_workspace(
         "rust2rpm_target": target,
         "rust2rpm_legacy": legacy,
         "rust_packaging_dep": rust_packaging_dep,
+        # Paramters that control compiler flags
+        "build_rustflags_debuginfo": tomlconf.package_debuginfo_level,
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": rpm_version,

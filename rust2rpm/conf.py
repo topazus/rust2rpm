@@ -46,6 +46,11 @@ TOML_SCHEMA = {
                 "cargo-install-lib": {
                     "type": "boolean",
                 },
+                # override default debuginfo level (2)
+                "debuginfo-level": {
+                    "type": "integer",
+                    "enum": [0, 1, 2],
+                },
                 # comments for manual Cargo.toml patches (rust2rpm -p)
                 "cargo-toml-patch-comments": {
                     "type": "array",
@@ -580,6 +585,13 @@ class TomlConf:
     def package_cargo_install_lib(self) -> Optional[bool]:
         if package := self._package:
             return package.get("cargo-install-lib")
+        else:
+            return None
+
+    @property
+    def package_debuginfo_level(self) -> Optional[int]:
+        if package := self._package:
+            return package.get("debuginfo-level")
         else:
             return None
 

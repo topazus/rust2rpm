@@ -10,6 +10,11 @@
 {% endif %}
 %bcond_with check
 {% endif %}
+{% if build_rustflags_debuginfo %}
+
+# build with reduced debuginfo to work around memory limits
+%global rustflags_debuginfo {{ build_rustflags_debuginfo }}
+{% endif %}
 {% if rpm_version != upstream_version %}
 
 %global upstream_version {{ upstream_version }}
