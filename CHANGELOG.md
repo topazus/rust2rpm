@@ -1,5 +1,10 @@
-Unreleased
+Version 26.1.0
 ==========
+
+This release includes some quality-of-life improvements and fixes for minor
+issues. Some of the changes in this release cause slightly different spec files
+to be generated in some cases, but the changes are backwards-compatible with
+spec files that were generated with rust2rpm v26.
 
 Added:
 
@@ -14,6 +19,28 @@ Added:
   cargo in `rust2rpm.toml` was added. With this change, all flags and arguments
   that affect feature flags that are passed to cargo can now be configured via
   `rust2rpm.toml`.
+- Support for specifying the `debuginfo` level in `rust2rpm.toml` was added.
+  This setting is propagated via the `%rustflags_debuginfo` macro.
+- Support for specifying the "URL" and "Source" URL was added for packages that
+  use the "project" or "workspace" templates. This setting can be used to avoid
+  two "FIXME" items in generated spec files.
+
+Changed:
+
+- The template for "project" packages (i.e. non-workspace crates that are not
+  packaged from crates.io) no longer defines the `%crate` macro, which is
+  unused in this template.
+- Statically known `BuildRequires` (i.e. from the `requires.build` setting in
+  `rust2rpm.toml`) are no longer added dynamically in `%generate_buildrequires`,
+  but statically as normal `BuildRequires`. This makes it possible to add
+  dependencies that need to be present in `%prep` (which is run before
+  dynamically generated `BuildRequires` are processed and installed).
+
+Fixed:
+
+- Fixed exception handling in the validation logic for `rust2rpm.toml` files.
+- Removed "gray" color from "info" level log messages. This should fix the
+  issue where these messages were "invisible" in some terminal color schemes.
 
 Version 26.0.0
 ==============
