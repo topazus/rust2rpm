@@ -50,6 +50,9 @@ License:        # FIXME
 {% endif %}
 
 URL:            {{ rpm_url }}
+{% if rpm_vcs %}
+VCS:            {{ rpm_vcs }}
+{% endif %}
 Source:         {{ rpm_source_url }}
 {% if use_vendor_tarball %}
 Source:         {{ rpm_vendor_source }}

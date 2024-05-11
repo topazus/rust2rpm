@@ -103,6 +103,13 @@ def get_parser() -> argparse.ArgumentParser:
         help="Create a vendor tarball and write a spec for building with vendored dependencies",
     )
     parser.add_argument(
+        "--vcs-type",
+        action="store",
+        choices=("none", "git", "svn", "hg", "quilt", "bzr"),
+        default="none",
+        help="Define source code repository type for Vcs tag",
+    )
+    parser.add_argument(
         "-l",
         "--legacy",
         action="store_true",
