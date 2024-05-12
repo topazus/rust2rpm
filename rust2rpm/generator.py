@@ -230,7 +230,7 @@ def template_args_plain(date: Optional[time.struct_time], packager: Optional[str
 def make_vcs(package: Package, tomlconf: TomlConf) -> str:
     repository = tomlconf.package_repository or package.repository
     homepage = tomlconf.package_url or package.homepage
-    vcs_type = tomlconf.package_vcs_type
+    vcs_type = tomlconf.package_vcs_type or 'git'
     if vcs_type == "none":
         vcs_type = None
     if not repository or homepage == repository or not vcs_type:

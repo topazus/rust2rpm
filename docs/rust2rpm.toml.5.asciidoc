@@ -55,6 +55,7 @@ This table contains settings that affect RPM metadata.
 *vcs-type*::
   This setting allows specifying the version control type. It is used to
   create VCS tag in rpm spec file. Special value "none" disables VCS creation.
+  Defaults to "git" value.
 
 *supported-arches*::
   This setting can be used to specify that the crate only has support for
