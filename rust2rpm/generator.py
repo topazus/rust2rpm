@@ -227,12 +227,15 @@ def template_args_plain(date: Optional[time.struct_time], packager: Optional[str
 
     return kwargs
 
-def make_vcs(package: Package, vcs_type='git') -> str:
+def make_vcs(package: Package, tomlconf: TomlConf) -> str:
+    repository = tomlconf.package_repository or package.repository
+    homepage = tomlconf.package_url or package.homepage
+    vcs_type = tomlconf.package_vcs_type
     if vcs_type == "none":
         vcs_type = None
-    if not package.repository or package.homepage == package.repository or not vcs_type:
+    if not repository or homepage == repository or not vcs_type:
         return ''
-    return '{vcs_type}:{address}'.format(vcs_type=vcs_type, address=package.repository)
+    return '{vcs_type}:{address}'.format(vcs_type=vcs_type, address=repository)
 
 def spec_render_crate(
     *,
@@ -253,7 +256,6 @@ def spec_render_crate(
     auto_changelog_entry: bool,
     date: Optional[time.struct_time] = None,
     packager: Optional[str],
-    vcs_type: Optional[str],
 ) -> str:
     template = spec_file_template("crate.spec")
 
@@ -390,7 +392,7 @@ def spec_render_crate(
         "rpm_doc_files": doc_files,
         "rpm_bcond_check": rpm_bcond_check,
         "rpm_test_comments": rpm_test_comments,
-        "rpm_vcs": make_vcs(package, vcs_type),
+        "rpm_vcs": make_vcs(package, tomlconf),
         "rpm_vendor_source": vendor_tarball,
         "rpm_extra_sources": tomlconf.package_extra_sources or list(),
         "rpm_extra_patches": tomlconf.package_extra_patches or list(),
@@ -477,7 +479,6 @@ def spec_render_project(
     auto_changelog_entry: bool,
     date: Optional[time.struct_time] = None,
     packager: Optional[str],
-    vcs_type: Optional[str],
 ) -> str:
     template = spec_file_template("project.spec")
 
@@ -574,7 +575,7 @@ def spec_render_project(
         "rpm_doc_files": doc_files,
         "rpm_bcond_check": rpm_bcond_check,
         "rpm_test_comments": rpm_test_comments,
-        "rpm_vcs": make_vcs(package, vcs_type),
+        "rpm_vcs": make_vcs(package, tomlconf),
         "rpm_vendor_source": vendor_tarball,
         "rpm_extra_sources": tomlconf.package_extra_sources or list(),
         "rpm_extra_patches": tomlconf.package_extra_patches or list(),
@@ -653,7 +654,6 @@ def spec_render_workspace(
     auto_changelog_entry: bool,
     date: Optional[time.struct_time] = None,
     packager: Optional[str],
-    vcs_type: Optional[str],
 ) -> str:
     template = spec_file_template("workspace.spec")
 

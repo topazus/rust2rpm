@@ -48,6 +48,14 @@ This table contains settings that affect RPM metadata.
   can be used for persisting the download URL which cannot be known in advance
   for non-crate and workspace projects.
 
+*repository*::
+  This setting allows specifying the version control system URL. It is used to
+  create VCS tag in rpm spec file.
+
+*vcs-type*::
+  This setting allows specifying the version control type. It is used to
+  create VCS tag in rpm spec file. Special value "none" disables VCS creation.
+
 *supported-arches*::
   This setting can be used to specify that the crate only has support for
   limited  architectures (i.e. not all CPU architectures that are supported by

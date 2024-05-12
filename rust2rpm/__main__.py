@@ -208,7 +208,6 @@ def main():
             rpmautospec=args.rpmautospec,
             auto_changelog_entry=args.auto_changelog_entry,
             packager=packager,
-            vcs_type=args.vcs_type,
         )
 
     # package for non-crate, non-workspace project
@@ -244,7 +243,6 @@ def main():
             rpmautospec=args.rpmautospec,
             auto_changelog_entry=args.auto_changelog_entry,
             packager=packager,
-            vcs_type=args.vcs_type,
         )
 
     # package for an actual Rust crate
@@ -301,7 +299,6 @@ def main():
                 rpmautospec=args.rpmautospec,
                 auto_changelog_entry=args.auto_changelog_entry,
                 packager=packager,
-                vcs_type=args.vcs_type,
             )
         except ValueError as exc:
             # this can happen for weird version requirements in ancient crates

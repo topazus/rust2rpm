@@ -34,6 +34,15 @@ TOML_SCHEMA = {
                 "source-url": {
                     "type": "string",
                 },
+                # override package repository URL
+                "repository": {
+                    "type": "string",
+                },
+                # provide package repository type
+                "vcs-type": {
+                    "type": "string",
+                    # "enum": ["none", "git", "svn", "hg", "quilt", "bzr"],
+                },
                 # supported target architectures
                 "supported-arches": {
                     "type": "array",
@@ -359,6 +368,7 @@ class IniConf:
         bin_requires: Optional[list[str]] = None,
         lib_requires: Optional[dict[Optional[str], list[str]]] = None,
         conf_file: bool = False,
+        vcs_type: Optional[str] = None,
     ):
         self.summary: Optional[str] = summary
         self.supported_arches: list[str] = supported_arches or list()
@@ -370,6 +380,7 @@ class IniConf:
         self.bin_requires: list[str] = bin_requires or list()
         self.lib_requires: dict[Optional[str], list[str]] = lib_requires or dict()
         self.conf_file: bool = conf_file
+        self.vcs_type: Optional[str] = vcs_type
 
     def __eq__(self, other):
         if not isinstance(other, IniConf):
@@ -579,6 +590,20 @@ class TomlConf:
     def package_source_url(self) -> Optional[str]:
         if package := self._package:
             return package.get("source-url")
+        else:
+            return None
+
+    @property
+    def package_repository(self) -> Optional[str]:
+        if package := self._package:
+            return package.get("repository")
+        else:
+            return None
+
+    @property
+    def package_vcs_type(self) -> Optional[str]:
+        if package := self._package:
+            return package.get("vcs-type")
         else:
             return None
 
