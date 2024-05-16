@@ -1,5 +1,16 @@
+Version 26.1.1
+==============
+
+This release includes a minor bugfix for including additional Source and Patch
+files in `rust2rpm.toml` - comments are no longer accidentally prefixed with
+`# ` twice.
+
+Additionally, the tox configuration now includes a workaround to use the stable
+Python ABI when building against a version of CPython that is not officially
+supported by PyO3 yet.
+
 Version 26.1.0
-==========
+==============
 
 This release includes some quality-of-life improvements and fixes for minor
 issues. Some of the changes in this release cause slightly different spec files
