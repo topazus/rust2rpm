@@ -68,8 +68,8 @@ Source:         %{crates_source}
 Source:         {{ rpm_vendor_source }}
 {% endif %}
 {% for source in rpm_extra_sources %}
-{% for comment in source.comment_lines %}
-# {{ comment }}
+{% for comment_line in source.comment_lines %}
+{{ comment_line }}
 {% endfor %}
 Source{{ source.number }}:{{ source.whitespace }}{{ source.file }}
 {% endfor %}
@@ -89,8 +89,8 @@ Patch:          {{ rpm_patch_file_automatic }}
 Patch:          {{ rpm_patch_file_manual }}
 {% endif %}
 {% for patch in rpm_extra_patches %}
-{% for comment in patch.comment_lines %}
-# {{ comment }}
+{% for comment_line in patch.comment_lines %}
+{{ comment_line }}
 {% endfor %}
 Patch{{ patch.number }}:{{ patch.whitespace }}{{ patch.file }}
 {% endfor %}
