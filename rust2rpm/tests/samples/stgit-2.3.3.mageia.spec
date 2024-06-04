@@ -11,7 +11,6 @@ Summary:        Stack-based patch management for Git
 Group:          Development/Rust
 
 # Upstream license specification: GPL-2.0-only
-SourceLicense:  GPLv2
 # FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown

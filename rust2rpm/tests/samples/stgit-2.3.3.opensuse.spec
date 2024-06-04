@@ -27,7 +27,6 @@ Release:        0
 Summary:        Stack-based patch management for Git
 Group:          Development/Libraries/Rust
 
-SourceLicense:  GPL-2.0-only
 # FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown

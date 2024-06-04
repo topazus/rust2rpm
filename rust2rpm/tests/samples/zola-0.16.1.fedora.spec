@@ -6,7 +6,6 @@ Version:        0.16.1
 Release:        %autorelease
 Summary:        Fast static site generator with everything built-in
 
-SourceLicense:  MIT
 # FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown
