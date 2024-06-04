@@ -512,7 +512,7 @@ def conf_comments_to_spec_comments(comments: Optional[list[str]]) -> list[str]:
     return lines
 
 
-class SourceOrPatch:
+class Source:
     def __init__(self, data: dict):
         self._data = data
 
@@ -535,6 +535,31 @@ class SourceOrPatch:
     @property
     def whitespace(self) -> str:
         return " " * (16 - (len("Source") + len(str(self.number)) + 1))
+
+
+class Patch:
+    def __init__(self, data: dict):
+        self._data = data
+
+    @property
+    def file(self) -> str:
+        return self._data["file"]
+
+    @property
+    def number(self) -> int:
+        return self._data["number"]
+
+    @property
+    def comments(self) -> list[str]:
+        return self._data.get("comments") or list()
+
+    @property
+    def comment_lines(self) -> list[str]:
+        return conf_comments_to_spec_comments(self.comments)
+
+    @property
+    def whitespace(self) -> str:
+        return " " * (16 - (len("Patch") + len(str(self.number)) + 1))
 
 
 class TomlConf:
@@ -629,20 +654,20 @@ class TomlConf:
         return conf_comments_to_spec_comments(self.package_cargo_toml_patch_comments)
 
     @property
-    def package_extra_sources(self) -> Optional[list[SourceOrPatch]]:
+    def package_extra_sources(self) -> Optional[list[Source]]:
         if package := self._package:
             if sources := package.get("extra-sources"):
-                return [SourceOrPatch(source) for source in sources]
+                return [Source(source) for source in sources]
             else:
                 return None
         else:
             return None
 
     @property
-    def package_extra_patches(self) -> Optional[list[SourceOrPatch]]:
+    def package_extra_patches(self) -> Optional[list[Patch]]:
         if package := self._package:
             if patches := package.get("extra-patches"):
-                return [SourceOrPatch(patch) for patch in patches]
+                return [Patch(patch) for patch in patches]
             else:
                 return None
         else:

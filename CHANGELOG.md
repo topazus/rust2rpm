@@ -1,3 +1,10 @@
+Unreleased
+==========
+
+Fixed:
+
+- The off-by-one indent error for files listed as `extra-patches` was fixed.
+
 Version 26.1.1
 ==============
 
