@@ -97,6 +97,11 @@ def get_parser() -> argparse.ArgumentParser:
         help="Enable interactive mode",
     )
     parser.add_argument(
+        "--non-interactive",
+        action="store_true",
+        help="Run fully non-interactive",
+    )
+    parser.add_argument(
         "-V",
         "--vendor",
         action="store_true",

@@ -113,10 +113,12 @@ def main():
     do_patch = args.patch or tomlconf.package_cargo_toml_patch_comments is not None
     do_patch_foreign = args.patch_foreign
     do_vendor = args.vendor or args.target == "epel8"
+    
+    non_interactive = args.non_interactive
 
     try:
         project, version, diffs, metadata, doc_files, license_files, is_local, vendor_tarball = process_project(
-            args.crate, args.version, do_patch, do_patch_foreign, args.store_crate, do_vendor
+            args.crate, args.version, do_patch, do_patch_foreign, args.store_crate, do_vendor, non_interactive
         )
     except NoVersionsError:
         log.error(f"No versions are available for crate {args.crate!r}.")

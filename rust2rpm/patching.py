@@ -1,10 +1,12 @@
 import ast
+import glob
 from datetime import datetime, timezone
 from difflib import unified_diff
 import re
 import os
 import shutil
 import subprocess
+import sys
 from typing import Optional
 
 from rust2rpm import cfg, log
@@ -169,7 +171,7 @@ def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> Optiona
 
 
 def make_patches(
-    name: str, version: str, patch: bool, patch_foreign: bool, toml_path: str, features: set[str]
+    name: str, version: str, patch: bool, patch_foreign: bool, toml_path: str, features: set[str], non_interactive: bool
 ) -> tuple[Optional[list[str]], Optional[list[str]]]:
     """Returns up to two patches (automatic and manual).
 
@@ -191,6 +193,7 @@ def make_patches(
     #    If this succeeded, remove the original Cargo.toml file, write the
     #    changed contents back to disk, and generate a diff.
     # 2) if requested, open Cargo.toml in an editor for further, manual changes
+    #    unless non_interactive is True, in which case the last patch is attempted
     #
     # The changes from *both* steps must be reflected in the Cargo.toml file
     # that ends up on disk after this function returns. Otherwise, the
@@ -213,9 +216,26 @@ def make_patches(
         toml_after = toml_before
 
     if patch:
-        # open editor for Cargo.toml
-        editor = detect_editor()
-        subprocess.check_call([editor, toml_path])
+        if non_interactive:
+            # Try to apply the provided patch with more relaxed `fuzz`
+            # then re-create the patch that %autosetup can use with fuzz=0
+            try:
+                # TODO: use the actual {base_name}-fix-metadata.diff instead of glob
+                patch_file = glob.glob("*-fix-metadata.diff")
+                if len(patch_file) != 1:
+                    log.error("Could not find the appropriate fix-metadata.diff patch file")
+                    sys.exit(1)
+                patch_file = patch_file[0]
+                subprocess.check_call(["patch", "--strip=1", toml_path, patch_file])
+            except subprocess.CalledProcessError:
+                log.error(
+                    f"Could not apply the patch file, please review it manually"
+                )
+                sys.exit(1)
+        else:
+            # Otherwise, open editor for Cargo.toml
+            editor = detect_editor()
+            subprocess.check_call([editor, toml_path])
 
         with open(toml_path) as file:
             toml_after2 = file.read()
