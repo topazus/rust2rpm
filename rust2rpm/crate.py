@@ -19,7 +19,7 @@ from rust2rpm.vendor import generate_vendor_tarball
 LICENSE_FILE_PATTERN = re.compile(
     r"""
     COPYING(?:[.-].*)?|COPYRIGHT(?:[.-].*)?|
-    EULA(?:[.-].*)?|[Ll]icen[cs]e.*|
+    EULA(?:[.-].*)?|[Ll]icen[cs]e(?![.]rs$).*|
     (?:.*[.-])?(?:UN)?LICEN[CS]E(?:[.-].*)?|NOTICE(?:[.-].*)?|
     PATENTS(?:[.-].*)?|
     (?:agpl|l?gpl)[.-].*|CC-BY-.*|
