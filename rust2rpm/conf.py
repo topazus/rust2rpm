@@ -390,7 +390,7 @@ class IniConf:
         )
 
     @staticmethod
-    def load(filenames: list[str], target: str, features: set[str]) -> "IniConf":
+    def load(filenames: list[str], target: str, features: Optional[set[str]]) -> "IniConf":
         conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
         confs = conf.read(filenames)
 
@@ -425,12 +425,13 @@ class IniConf:
             "bin.requires",
         ]
 
-        # the "default" feature is always implicitly defined
-        if "default" not in features:
-            features.add("default")
+        if features is not None:
+            # the "default" feature is always implicitly defined
+            if "default" not in features:
+                features.add("default")
 
-        for feature in features:
-            valid_keys.append(f"lib+{feature}.requires")
+            for feature in features:
+                valid_keys.append(f"lib+{feature}.requires")
 
         # check section names
         for section in conf.keys():
@@ -481,11 +482,12 @@ class IniConf:
                 settings["lib_requires"] = dict()
             settings["lib_requires"][None] = to_list(lib_requires)  # type: ignore
 
-        for feature in features:
-            if lib_feature_requires := merged.get(f"lib+{feature}.requires"):
-                if "lib_requires" not in settings.keys():
-                    settings["lib_requires"] = dict()
-                settings["lib_requires"][feature] = to_list(lib_feature_requires)  # type: ignore
+        if features is not None:
+            for feature in features:
+                if lib_feature_requires := merged.get(f"lib+{feature}.requires"):
+                    if "lib_requires" not in settings.keys():
+                        settings["lib_requires"] = dict()
+                    settings["lib_requires"][feature] = to_list(lib_feature_requires)  # type: ignore
 
         settings["conf_file"] = len(confs) == 1
 
@@ -879,7 +881,7 @@ class TomlConf:
             return None
 
     @staticmethod
-    def load(path: str, features: set[str]) -> "TomlConf":
+    def load(path: str, features: Optional[set[str]]) -> "TomlConf":
         with open(path, "rb") as file:
             toml = tomllib.load(file)
 
@@ -888,7 +890,7 @@ class TomlConf:
         conf = TomlConf(toml)
 
         # the "default" feature is always implicitly defined
-        if "default" not in features:
+        if features and "default" not in features:
             features.add("default")
 
         # validate the "tests.run" setting:
@@ -906,26 +908,27 @@ class TomlConf:
         if conf.features_enable_all is True and conf.features_disable_default is True:
             raise ConfError("Conflicting settings for features: 'enable-all' and 'disable-default'")
 
-        # validate the "features.enable" setting:
-        # list elements must be valid feature names
-        if enable_list := conf.features_enable:
-            for enabled in enable_list:
-                if enabled not in features:
-                    raise ConfError(f'Unrecognized "enabled" feature: {enabled!r}')
+        if features is not None:
+            # validate the "features.enable" setting:
+            # list elements must be valid feature names
+            if enable_list := conf.features_enable:
+                for enabled in enable_list:
+                    if enabled not in features:
+                        raise ConfError(f'Unrecognized "enabled" feature: {enabled!r}')
 
-        # validate the "features.hide" setting:
-        # list elements must be valid feature names
-        if hide_list := conf.features_hide:
-            for hidden in hide_list:
-                if hidden not in features:
-                    raise ConfError(f'Unrecognized "hidden" feature: {hidden!r}')
+            # validate the "features.hide" setting:
+            # list elements must be valid feature names
+            if hide_list := conf.features_hide:
+                for hidden in hide_list:
+                    if hidden not in features:
+                        raise ConfError(f'Unrecognized "hidden" feature: {hidden!r}')
 
-        # validate the "requires.features" setting
-        # dictionary keys must be valid feature names
-        if feature_requires := conf.requires_features:
-            for feature in feature_requires.keys():
-                if feature not in features:
-                    raise ConfError(f'Unrecognized "Requires" for feature: {feature!r}')
+            # validate the "requires.features" setting
+            # dictionary keys must be valid feature names
+            if feature_requires := conf.requires_features:
+                for feature in feature_requires.keys():
+                    if feature not in features:
+                        raise ConfError(f'Unrecognized "Requires" for feature: {feature!r}')
 
         # warn when conflicting settings are used
         if (conf.features_enable_all is True) and (conf.features_hide is not None and len(conf.features_hide) > 0):
@@ -1023,7 +1026,7 @@ class TomlConf:
             return []
 
 
-def load_config(features: set[str], target: str) -> TomlConf:
+def load_config(features: Optional[set[str]], target: str) -> TomlConf:
     # attempt to load rust2rpm.toml
     try:
         tomlconf = TomlConf.load("rust2rpm.toml", features)

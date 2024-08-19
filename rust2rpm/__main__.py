@@ -108,6 +108,9 @@ def main():
         if args.crate is None:
             parser.error("crate/path argument missing and autodetection failed")
 
+    # validate config and exit early if config is invalid
+    load_config(None, args.target)
+
     try:
         project, version, diffs, metadata, doc_files, license_files, is_local, vendor_tarball = process_project(
             args.crate, args.version, args.patch, args.patch_foreign, args.store_crate, args.vendor
