@@ -129,9 +129,9 @@ Requires:       {{ req }}
 
 %prep
 {% if crate_version != rpm_version %}
-%autosetup -n %{crate}-%{crate_version} -p1{{ rpm_autosetup_args}}
+%autosetup -n {{ rpm_name }}-%{crate_version} -p1{{ rpm_autosetup_args}}
 {% elif crate_version != upstream_version %}
-%autosetup -n %{crate}-%{upstream_version} -p1{{ rpm_autosetup_args}}
+%autosetup -n {{ rpm_name }}-%{upstream_version} -p1{{ rpm_autosetup_args}}
 {% else %}
 %autosetup -n %{crate}-%{version} -p1{{ rpm_autosetup_args}}
 {% endif %}
