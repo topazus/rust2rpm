@@ -333,12 +333,7 @@ TOML_SCHEMA = {
 
 
 def to_list(s, sort=True):
-    if not s:
-        return []
-    if sort:
-        return list(sorted(filter(None, (elem.strip() for elem in s.splitlines()))))
-    else:
-        return list(filter(None, (elem.strip() for elem in s.splitlines())))
+    return list(sorted(filter(None, (elem.strip() for elem in s.splitlines()))))
 
 
 class ConfError(ValueError):
