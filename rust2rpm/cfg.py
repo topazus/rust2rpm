@@ -104,7 +104,7 @@ def evaluate_predicate(name: str, value: str, target_arch: str) -> bool:
             # On linux systems, "target_vendor" is always "unknown".
             return value == "unknown"
 
-        case _:
+        case _:  # pragma nocover
             log.warn(f'Ignoring invalid predicate \'"{name}" = "{value}"\' in cfg-expression.')
             return False
 
@@ -144,7 +144,7 @@ def evaluate(expr, target_arch: str, nested: bool = False) -> bool:
             return evaluate_predicate(variable, v, target_arch)
         case [variable] if nested:
             return evaluate_atom(variable)
-        case _:
+        case _:  # pragma nocover
             raise ValueError
 
 
