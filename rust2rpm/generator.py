@@ -114,13 +114,8 @@ def cargo_args_from_flags(
         else:
             cargo_args_list = []
 
-        if len(feature_flags.features) > 0:
-            cargo_args_list.append(f"-f {','.join(feature_flags.features)}")
-
-        if cargo_args_list:
-            cargo_args = " " + " ".join(cargo_args_list)
-        else:
-            cargo_args = ""
+        cargo_args_list.append(f"-f {','.join(feature_flags.features)}")
+        cargo_args = " " + " ".join(cargo_args_list)
 
     elif feature_flags.no_default_features:
         cargo_args = " -n"
