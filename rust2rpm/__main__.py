@@ -109,11 +109,13 @@ def main():
             parser.error("crate/path argument missing and autodetection failed")
 
     # validate config and exit early if config is invalid
-    load_config(None, args.target)
+    tomlconf = load_config(None, args.target)
+    do_patch = args.patch or tomlconf.package_cargo_toml_patch_comments is not None
+    do_patch_foreign = args.patch_foreign
 
     try:
         project, version, diffs, metadata, doc_files, license_files, is_local, vendor_tarball = process_project(
-            args.crate, args.version, args.patch, args.patch_foreign, args.store_crate, args.vendor
+            args.crate, args.version, do_patch, do_patch_foreign, args.store_crate, args.vendor
         )
     except NoVersionsError:
         log.error(f"No versions are available for crate {args.crate!r}.")
@@ -182,6 +184,7 @@ def main():
 
     packager = detect_packager()
 
+    # reload and re-validate config with known feature names
     if not metadata.is_workspace():
         tomlconf = load_config(metadata.packages[0].get_feature_names(), args.target)
     else:

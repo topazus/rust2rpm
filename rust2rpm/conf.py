@@ -459,16 +459,18 @@ class IniConf:
         if unwanted_features := merged.get("unwanted-features"):
             settings["unwanted_features"] = to_list(unwanted_features)
 
-            for unwanted_feature in settings["unwanted_features"]:
-                if unwanted_feature not in features:
-                    raise ConfError(f'Unrecognized "unwanted" feature: {unwanted_feature!r}')
+            if features is not None:
+                for unwanted_feature in settings["unwanted_features"]:
+                    if unwanted_feature not in features:
+                        raise ConfError(f'Unrecognized "unwanted" feature: {unwanted_feature!r}')
 
         if enabled_features := merged.get("enabled-features"):
             settings["enabled_features"] = to_list(enabled_features)
 
-            for enabled_feature in settings["enabled_features"]:
-                if enabled_feature not in features:
-                    raise ConfError(f'Unrecognized "enabled" feature: {enabled_feature!r}')
+            if features is not None:
+                for enabled_feature in settings["enabled_features"]:
+                    if enabled_feature not in features:
+                        raise ConfError(f'Unrecognized "enabled" feature: {enabled_feature!r}')
 
         if buildrequires := merged.get("buildrequires"):
             settings["buildrequires"] = to_list(buildrequires)
