@@ -11,7 +11,7 @@ from rust2rpm.conf import load_config, TomlConf
 from rust2rpm.crate import InvalidProjectError, InvalidVersionError, process_project
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
-from rust2rpm.generator import spec_render_crate, spec_render_project, spec_render_workspace
+from rust2rpm.generator import spec_render_crate, spec_render_epel8, spec_render_project, spec_render_workspace
 from rust2rpm.licensing import dump_sdpx_to_fedora_map, translate_license
 from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
 from rust2rpm.utils import (
@@ -112,10 +112,11 @@ def main():
     tomlconf = load_config(None, args.target)
     do_patch = args.patch or tomlconf.package_cargo_toml_patch_comments is not None
     do_patch_foreign = args.patch_foreign
+    do_vendor = args.vendor or args.target == "epel8"
 
     try:
         project, version, diffs, metadata, doc_files, license_files, is_local, vendor_tarball = process_project(
-            args.crate, args.version, do_patch, do_patch_foreign, args.store_crate, args.vendor
+            args.crate, args.version, do_patch, do_patch_foreign, args.store_crate, do_vendor
         )
     except NoVersionsError:
         log.error(f"No versions are available for crate {args.crate!r}.")
@@ -193,8 +194,70 @@ def main():
     # basic validation for extra sources and patches
     validate_extra_sources_patches(tomlconf, vendor_tarball, patch_files)
 
+    # special handling for epel8 target
+    if args.target == "epel8":
+        if metadata.is_workspace():
+            try:
+                package = guess_main_package(metadata, hint=project, interactive=args.interactive)
+            except ValueError:
+                sys.exit(1)
+        else:
+            package = metadata.packages[0]
+
+        if build_meta := Version.parse(package.version).build:
+            log.error(f"Crate version {package.version!r} contains build metadata: '+{build_meta}'")
+            log.error(f"This is not supported by rust2rpm; remove the '+{build_meta}' suffix.")
+            sys.exit(1)
+
+        if vendor_tarball and not (package.is_bin() or package.is_cdylib()):
+            log.error("Building library-only crates with vendored dependencies is not supported.")
+            sys.exit(1)
+
+        if tomlconf.package_cargo_toml_patch_comments and patch_files[1] is None:
+            log.error(
+                "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
+                "but Cargo.toml was not patched."
+            )
+            sys.exit(1)
+
+        if tomlconf.package_url:
+            log.error(
+                "The rust2rpm.toml configuration file specifies an override for the package URL, "
+                "but this is not valid for crates packaged from crates.io."
+            )
+            sys.exit(1)
+
+        if tomlconf.package_source_url:
+            log.error(
+                "The rust2rpm.toml configuration file specifies an override for the Source URL, "
+                "but this is not valid for crates packaged from crates.io."
+            )
+            sys.exit(1)
+
+        warn_if_package_uses_restrictive_dependencies(package)
+
+        try:
+            spec_contents = spec_render_epel8(
+                metadata=metadata,
+                rpm_name=rpm_name,
+                patch_file_automatic=patch_files[0],
+                patch_file_manual=patch_files[1],
+                license_files=license_files,
+                doc_files=doc_files,
+                vendor_tarball=vendor_tarball,
+                tomlconf=tomlconf,
+                rpmautospec=args.rpmautospec,
+                auto_changelog_entry=args.auto_changelog_entry,
+                packager=packager,
+            )
+        except ValueError as exc:
+            # this can happen for weird version requirements in ancient crates
+            # that cannot be translated correctly into RPM dependencies
+            log.error(f"Could not generate spec file due to invalid version requirement: {str(exc)}")
+            sys.exit(1)
+
     # package for a workspace project
-    if metadata.is_workspace():
+    elif metadata.is_workspace():
         try:
             main_package = guess_main_package(metadata, hint=project, interactive=args.interactive)
         except ValueError:

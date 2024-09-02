@@ -17,6 +17,7 @@ from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, get_require
 
 
 RUST_PACKAGING_DEPS: dict[int, str] = {
+    0: "rust-toolset",
     21: "rust-packaging >= 21",
     23: "rust-packaging >= 23",
     24: "cargo-rpm-macros >= 24",
@@ -143,6 +144,27 @@ def template_args_fedora(date: Optional[time.struct_time], packager: Optional[st
     kwargs["include_build_requires"] = False
     kwargs["include_provides"] = False
     kwargs["include_requires"] = False
+
+    if rpmautospec:
+        kwargs["rpm_release"] = "%autorelease"
+    else:
+        kwargs["rpm_release"] = "1%{?dist}"
+
+    rpm_changelog_date_format = "%a %b %d %Y"
+    if date:
+        kwargs["rpm_changelog_date"] = time.strftime(rpm_changelog_date_format, date)
+    else:
+        kwargs["rpm_changelog_date"] = time.strftime(rpm_changelog_date_format)
+
+    kwargs["rpm_changelog_packager"] = packager or "rust2rpm <nobody@fedoraproject.org>"
+
+    return kwargs
+
+
+def template_args_epel8(date: Optional[time.struct_time], packager: Optional[str], rpmautospec: bool) -> dict:
+    kwargs: dict[str, str | bool] = dict()
+
+    kwargs["include_build_requires"] = False
 
     if rpmautospec:
         kwargs["rpm_release"] = "%autorelease"
@@ -435,6 +457,165 @@ def spec_render_crate(
             template_args_target = template_args_plain(date, packager)
         case _:
             raise ValueError(f"Unknown target {target!r} (this should never happen)")
+
+    spec_contents = template.render(
+        **template_args_common,
+        **template_args_target,
+    )
+
+    if not spec_contents.endswith("\n"):
+        spec_contents += "\n"
+
+    return spec_contents
+
+
+def spec_render_epel8(
+    *,
+    metadata: Metadata,
+    rpm_name: str,
+    patch_file_automatic: Optional[str],
+    patch_file_manual: Optional[str],
+    license_files: list[str],
+    doc_files: list[str],
+    vendor_tarball: Optional[str],
+    tomlconf: TomlConf,
+    rpmautospec: bool,
+    auto_changelog_entry: bool,
+    date: Optional[time.struct_time] = None,
+    packager: Optional[str],
+) -> str:
+    template = spec_file_template("epel8.spec")
+
+    # enforce consistent ordering of binaries
+    if bin_renames := tomlconf.package_bin_renames:
+        binaries = []
+        for old_name in metadata.get_binaries():
+            if new_name := bin_renames.get(old_name):
+                binaries.append(new_name)
+            else:
+                binaries.append(old_name)
+    else:
+        binaries = [*metadata.get_binaries()]
+    binaries.sort()
+
+    if tomlconf.package_bin_package_name is None:
+        bin_name = "%{crate}"
+    else:
+        bin_name = tomlconf.package_bin_package_name
+
+    package = metadata.packages[0]
+
+    if rpm_summary := tomlconf.package_summary:
+        if len(rpm_summary) > 80:
+            log.warn("The package Summary specified in rust2rpm.toml is too long (>80 characters).")
+    elif rpm_summary := package.get_summary():
+        if len(rpm_summary) > 80:
+            log.warn(
+                "Heuristics for generating a short Summary failed. "
+                "The generated Summary string is too long (>80 characters) and needs to be shortened manually. "
+                "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'."
+            )
+    else:
+        rpm_summary = "# FIXME"
+
+    rpm_description = tomlconf.package_description or package.get_description()
+
+    # enforce consistent ordering of feature subpackages
+    features: list[Optional[str]] = list(sorted(package.get_feature_names()))
+    if "default" in features:
+        features.remove("default")
+    features.insert(0, None)
+    features.insert(1, "default")
+
+    generator_version = __version__.split(".")[0]
+    feature_flags = tomlconf.to_feature_flags()
+
+    conf_lib_requires = dict()
+    for feature in features:
+        if feature is None:
+            conf_key = "lib"
+            conf_lib_requires[conf_key] = tomlconf.requires_lib or list()
+        else:
+            conf_key = f"lib+{feature}"
+            if requires_features := tomlconf.requires_features:
+                conf_lib_requires[conf_key] = requires_features.get(feature) or list()
+            else:
+                conf_lib_requires[conf_key] = list()
+
+    if features_hide := tomlconf.features_hide:
+        for feature in features_hide:
+            features.remove(feature)
+
+    rust_packaging_dep = RUST_PACKAGING_DEPS[0]
+
+    required_features = get_required_features_for_binaries(package)
+    features_enabled_by_default = package.get_enabled_features_transitive(feature_flags)[0]
+    cargo_args = cargo_args_from_flags(feature_flags, required_features, features_enabled_by_default)
+
+    if license_str := metadata.packages[0].license:
+        rpm_license, rpm_license_comments = translate_license("fedora", license_str)
+    else:
+        log.warn("No license information in crate metadata.")
+        rpm_license = None
+        rpm_license_comments = "# FIXME: No license information in crate metadata."
+
+    rpm_bcond_check = tomlconf.to_bcond_check()
+    rpm_test_comments = tomlconf.tests_comment_lines
+    cargo_test_args = tomlconf.to_cargo_test_args()
+
+    template_args_common = {
+        # Parameters specific to rust2rpm
+        "rust2rpm_version": generator_version,
+        "rust_packaging_dep": rust_packaging_dep,
+        # Paramters that control compiler flags
+        "build_rustflags_debuginfo": tomlconf.package_debuginfo_level,
+        # Parameters for RPM package metadata
+        "rpm_name": rpm_name,
+        "rpm_version": Version.parse(package.version).to_rpm(),
+        "rpm_summary": rpm_summary,
+        "rpm_description": rpm_description,
+        "rpm_license": rpm_license,
+        "rpm_license_comments": rpm_license_comments,
+        "rpm_patch_file_automatic": patch_file_automatic,
+        "rpm_patch_file_manual": patch_file_manual,
+        "rpm_patch_file_comments": tomlconf.package_cargo_toml_patch_comment_lines,
+        "rpm_license_files": license_files,
+        "rpm_doc_files": doc_files,
+        "rpm_bcond_check": rpm_bcond_check,
+        "rpm_test_comments": rpm_test_comments,
+        "rpm_vendor_source": vendor_tarball,
+        "rpm_extra_sources": tomlconf.package_extra_sources or list(),
+        "rpm_extra_patches": tomlconf.package_extra_patches or list(),
+        "rpm_extra_files": tomlconf.package_extra_files or list(),
+        # Parameters that control generation of subpackages
+        "rpm_binary_package_name": bin_name,
+        "rpm_binary_names": binaries,
+        # Parameters that allow injecting additional commands into scriptlets
+        "rpm_prep_pre": tomlconf.scripts_prep_pre or list(),
+        "rpm_prep_post": tomlconf.scripts_prep_post or list(),
+        "rpm_build_pre": tomlconf.scripts_build_pre or list(),
+        "rpm_build_post": tomlconf.scripts_build_post or list(),
+        "rpm_install_pre": tomlconf.scripts_install_pre or list(),
+        "rpm_install_post": tomlconf.scripts_install_post or list(),
+        "rpm_check_pre": tomlconf.scripts_check_pre or list(),
+        "rpm_check_post": tomlconf.scripts_check_post or list(),
+        # Parameters for crate metadata
+        "crate_name": package.name,
+        "crate_license": package.license,
+        # Parameters for RPM macros
+        "cargo_args": cargo_args,
+        "cargo_test_args": cargo_test_args,
+        # Parameters derived from rust2rpm.toml
+        "conf_buildrequires": tomlconf.requires_build or list(),
+        "conf_test_requires": tomlconf.requires_test or list(),
+        "conf_bin_requires": tomlconf.requires_bin or list(),
+        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package_bin_renames),
+        # Parameters derived from command-line flags
+        "use_rpmautospec": rpmautospec,
+        "make_changelog_entry": auto_changelog_entry,
+    }
+
+    template_args_target = template_args_epel8(date, packager, rpmautospec)
 
     spec_contents = template.render(
         **template_args_common,

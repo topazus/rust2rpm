@@ -407,7 +407,7 @@ class IniConf:
         merged = conf[target]
 
         # validate configuration file
-        valid_targets = ["fedora", "mageia", "opensuse", "plain"]
+        valid_targets = ["fedora", "epel8", "mageia", "opensuse", "plain"]
         valid_keys = [
             "summary",
             "supported-arches",

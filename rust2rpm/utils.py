@@ -152,7 +152,7 @@ def detect_rpmautospec(default_target: str, spec_file: Path):
     """
 
     # We default to on only for selected distros for now…
-    if default_target not in {"fedora"}:
+    if default_target not in {"fedora", "epel8"}:
         return False
 
     try:

@@ -35,7 +35,7 @@ def get_parser() -> argparse.ArgumentParser:
         "-t",
         "--target",
         action="store",
-        choices=("plain", "fedora", "mageia", "opensuse"),
+        choices=("plain", "fedora", "epel8", "mageia", "opensuse"),
         default=default_target,
         help="Distribution target",
     )
