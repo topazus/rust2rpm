@@ -42,6 +42,9 @@ Summary:        {{ rpm_summary }}
 {% if rpm_group %}
 Group:          {{ rpm_group }}
 {% endif %}
+{% if rust2rpm_target == "mageia" and not (rpm_binary_package or rpm_cdylib_package) or not cargo_install_bin %}
+BuildArch:      noarch
+{% endif %}
 
 {% if crate_license != rpm_license %}
 # Upstream license specification: {{ crate_license|default("(missing)") }}
@@ -87,7 +90,7 @@ Patch:          {{ rpm_patch_file_manual }}
 Patch{{ patch.number }}:{{ patch.whitespace }}{{ patch.file }}
 {% endfor %}
 
-{% if rust2rpm_target != "fedora" %}
+{% if rust2rpm_target != "fedora" and rust2rpm_target != "mageia" %}
 ExclusiveArch:  %{rust_arches}
 
 {% endif %}
@@ -128,7 +131,7 @@ BuildRequires:  {{ req }}
 {% if (rpm_binary_package or rpm_cdylib_package) and cargo_install_bin %}
 %package     -n {{ rpm_binary_package_name }}
 Summary:        %{summary}
-  {% if rpm_group %}
+  {% if rpm_group and rust2rpm_target != "mageia" %}
 Group:          # FIXME
   {% endif %}
 # FIXME: paste output of %%cargo_license_summary here
@@ -175,7 +178,7 @@ Requires:       {{ req }}
     {% endif %}
 %package     {{ pkg }}
 Summary:        %{summary}
-    {% if rpm_group %}
+    {% if rpm_group and rust2rpm_target != "mageia" %}
 Group:          {{ rpm_group }}
     {% endif %}
 BuildArch:      noarch

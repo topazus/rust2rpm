@@ -192,7 +192,7 @@ class ParametersMageia(TargetParameters, metaclass=ABCMeta):
     @property
     def include_build_requires(self) -> bool:
         """Toggle between dynamically generated and static BuildRequires."""
-        return True
+        return False
 
     @property
     def include_requires(self) -> bool:

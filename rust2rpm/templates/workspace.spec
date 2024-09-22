@@ -54,7 +54,7 @@ Patch{{ patch.number }}:{{ patch.whitespace }}{{ patch.file }}
 
 {% if conf_supported_arches %}
 ExclusiveArch:  {{ conf_supported_arches }}
-{% elif rust2rpm_target != "fedora" %}
+{% elif rust2rpm_target != "fedora" and rust2rpm_target != "mageia" %}
 ExclusiveArch:  %{rust_arches}
 
 {% endif %}

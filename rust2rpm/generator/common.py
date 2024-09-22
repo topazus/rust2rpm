@@ -24,7 +24,7 @@ RUST_PACKAGING_DEPS: dict[int, str] = {
 
 RUST_PACKAGING_TARGET_MIN: dict[str, int] = {
     "fedora": 24,
-    "mageia": 21,
+    "mageia": 24,
     "opensuse": 21,
     "plain": 21,
 }
