@@ -18,37 +18,7 @@ Patch:          cargo-c-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          cargo-c-fix-metadata.diff
 
-ExclusiveArch:  %{rust_arches}
-
-BuildRequires:  rust-packaging >= 23
-BuildRequires:  (crate(anyhow/default) >= 1.0.0 with crate(anyhow/default) < 2.0.0~)
-BuildRequires:  (crate(cargo-util/default) >= 0.2.0 with crate(cargo-util/default) < 0.3.0~)
-BuildRequires:  (crate(cargo/default) >= 0.79.0 with crate(cargo/default) < 0.80.0~)
-BuildRequires:  (crate(cbindgen) >= 0.26.0 with crate(cbindgen) < 0.27.0~)
-BuildRequires:  (crate(cc/default) >= 1.0.0 with crate(cc/default) < 2.0.0~)
-BuildRequires:  (crate(clap/cargo) >= 4.0.29 with crate(clap/cargo) < 5.0.0~)
-BuildRequires:  (crate(clap/color) >= 4.0.29 with crate(clap/color) < 5.0.0~)
-BuildRequires:  (crate(clap/default) >= 4.0.29 with crate(clap/default) < 5.0.0~)
-BuildRequires:  (crate(clap/derive) >= 4.0.29 with crate(clap/derive) < 5.0.0~)
-BuildRequires:  (crate(glob/default) >= 0.3.0 with crate(glob/default) < 0.4.0~)
-BuildRequires:  (crate(itertools/default) >= 0.12.0 with crate(itertools/default) < 0.13.0~)
-BuildRequires:  (crate(log/default) >= 0.4.0 with crate(log/default) < 0.5.0~)
-BuildRequires:  (crate(regex/default) >= 1.5.6 with crate(regex/default) < 2.0.0~)
-BuildRequires:  (crate(semver/default) >= 1.0.3 with crate(semver/default) < 2.0.0~)
-BuildRequires:  (crate(serde/default) >= 1.0.123 with crate(serde/default) < 2.0.0~)
-BuildRequires:  (crate(serde_derive/default) >= 1.0.0 with crate(serde_derive/default) < 2.0.0~)
-BuildRequires:  (crate(serde_json/default) >= 1.0.62 with crate(serde_json/default) < 2.0.0~)
-BuildRequires:  (crate(toml/default) >= 0.8.0 with crate(toml/default) < 0.9.0~)
-BuildRequires:  (crate(windows-sys/Win32_Foundation) >= 0.52.0 with crate(windows-sys/Win32_Foundation) < 0.53.0~)
-BuildRequires:  (crate(windows-sys/Win32_Security) >= 0.52.0 with crate(windows-sys/Win32_Security) < 0.53.0~)
-BuildRequires:  (crate(windows-sys/Win32_Storage_FileSystem) >= 0.52.0 with crate(windows-sys/Win32_Storage_FileSystem) < 0.53.0~)
-BuildRequires:  (crate(windows-sys/Win32_System_Console) >= 0.52.0 with crate(windows-sys/Win32_System_Console) < 0.53.0~)
-BuildRequires:  (crate(windows-sys/Win32_System_IO) >= 0.52.0 with crate(windows-sys/Win32_System_IO) < 0.53.0~)
-BuildRequires:  (crate(windows-sys/Win32_System_JobObjects) >= 0.52.0 with crate(windows-sys/Win32_System_JobObjects) < 0.53.0~)
-BuildRequires:  (crate(windows-sys/Win32_System_SystemServices) >= 0.52.0 with crate(windows-sys/Win32_System_SystemServices) < 0.53.0~)
-BuildRequires:  (crate(windows-sys/Win32_System_Threading) >= 0.52.0 with crate(windows-sys/Win32_System_Threading) < 0.53.0~)
-BuildRequires:  (crate(windows-sys/default) >= 0.52.0 with crate(windows-sys/default) < 0.53.0~)
-BuildRequires:  rust >= 1.76
+BuildRequires:  cargo-rpm-macros >= 24
 
 %global _description %{expand:
 Helper program to build and install c-like libraries.}
@@ -57,7 +27,6 @@ Helper program to build and install c-like libraries.}
 
 %package     -n %{crate}
 Summary:        %{summary}
-Group:          # FIXME
 # FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown
@@ -77,7 +46,6 @@ License:        # FIXME
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description    devel %{_description}
@@ -94,7 +62,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -107,7 +74,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+vendored-openssl-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+vendored-openssl-devel %{_description}
@@ -121,6 +87,9 @@ use the "vendored-openssl" feature of the "%{crate}" crate.
 %prep
 %autosetup -n %{crate}-%{crate_version} -p1
 %cargo_prep
+
+%generate_buildrequires
+%cargo_generate_buildrequires
 
 %build
 %cargo_build

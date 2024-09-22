@@ -22,21 +22,7 @@ Patch:          rust2rpm-helper-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          rust2rpm-helper-fix-metadata.diff
 
-ExclusiveArch:  %{rust_arches}
-
 BuildRequires:  cargo-rpm-macros >= 26
-BuildRequires:  (crate(anyhow/default) >= 1.0.0 with crate(anyhow/default) < 2.0.0~)
-BuildRequires:  (crate(cfg-expr/default) >= 0.15.0 with crate(cfg-expr/default) < 0.16.0~)
-BuildRequires:  (crate(clap/default) >= 4.0.0 with crate(clap/default) < 5.0.0~)
-BuildRequires:  (crate(clap/derive) >= 4.0.0 with crate(clap/derive) < 5.0.0~)
-BuildRequires:  (crate(env_logger/default) >= 0.10.0 with crate(env_logger/default) < 0.11.0~)
-BuildRequires:  (crate(log/default) >= 0.4.0 with crate(log/default) < 0.5.0~)
-BuildRequires:  (crate(similar/default) >= 2.0.0 with crate(similar/default) < 3.0.0~)
-BuildRequires:  (crate(toml_edit/default) >= 0.19.0 with crate(toml_edit/default) < 0.20.0~)
-BuildRequires:  rust >= 1.65.0
-%if %{with check}
-BuildRequires:  (crate(pretty_assertions/default) >= 1.0.0 with crate(pretty_assertions/default) < 2.0.0~)
-%endif
 
 %global _description %{expand:
 Helper program for rust2rpm.}
@@ -46,6 +32,9 @@ Helper program for rust2rpm.}
 %prep
 %autosetup -n rust2rpm-helper-%{version} -p1
 %cargo_prep
+
+%generate_buildrequires
+%cargo_generate_buildrequires
 
 %build
 %cargo_build

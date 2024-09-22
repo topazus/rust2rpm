@@ -11,6 +11,7 @@ Version:        0.17.2
 Release:        %mkrel 1
 Summary:        FFI bindings to libglib-2.0
 Group:          Development/Rust
+BuildArch:      noarch
 
 License:        MIT
 URL:            https://crates.io/crates/glib-sys
@@ -20,16 +21,7 @@ Patch:          glib-sys-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          glib-sys-fix-metadata.diff
 
-ExclusiveArch:  %{rust_arches}
-
-BuildRequires:  rust-packaging >= 21
-BuildRequires:  (crate(libc/default) >= 0.2.0 with crate(libc/default) < 0.3.0~)
-BuildRequires:  (crate(system-deps/default) >= 6.0.0 with crate(system-deps/default) < 7.0.0~)
-BuildRequires:  rust >= 1.64
-%if %{with check}
-BuildRequires:  (crate(shell-words/default) >= 1.0.0 with crate(shell-words/default) < 2.0.0~)
-BuildRequires:  (crate(tempfile/default) >= 3.0.0 with crate(tempfile/default) < 4.0.0~)
-%endif
+BuildRequires:  cargo-rpm-macros >= 24
 BuildRequires:  pkgconfig(glib-2.0) >= 2.56
 
 %global _description %{expand:
@@ -39,7 +31,6 @@ FFI bindings to libglib-2.0.}
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.56
 
@@ -57,7 +48,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -70,7 +60,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+dox-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+dox-devel %{_description}
@@ -83,7 +72,6 @@ use the "dox" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_58-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.58
 
@@ -97,7 +85,6 @@ use the "v2_58" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_60-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.60
 
@@ -111,7 +98,6 @@ use the "v2_60" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_62-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.62
 
@@ -125,7 +111,6 @@ use the "v2_62" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_64-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.64
 
@@ -139,7 +124,6 @@ use the "v2_64" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_66-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.66
 
@@ -153,7 +137,6 @@ use the "v2_66" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_68-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.68
 
@@ -167,7 +150,6 @@ use the "v2_68" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_70-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.70
 
@@ -181,7 +163,6 @@ use the "v2_70" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_72-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.72
 
@@ -195,7 +176,6 @@ use the "v2_72" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_74-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.74
 
@@ -210,6 +190,9 @@ use the "v2_74" feature of the "%{crate}" crate.
 %prep
 %autosetup -n %{crate}-%{version} -p1
 %cargo_prep
+
+%generate_buildrequires
+%cargo_generate_buildrequires
 
 %build
 %cargo_build

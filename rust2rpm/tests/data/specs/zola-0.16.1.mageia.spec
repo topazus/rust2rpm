@@ -15,8 +15,6 @@ URL:            # FIXME
 Source:         # FIXME
 Source:         zola-0.16.1-vendor.tar.xz
 
-ExclusiveArch:  %{rust_arches}
-
 BuildRequires:  cargo-rpm-macros >= 25
 
 %global _description %{expand:

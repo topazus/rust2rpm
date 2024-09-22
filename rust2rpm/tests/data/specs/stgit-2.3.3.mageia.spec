@@ -22,8 +22,6 @@ Patch:          stgit-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          stgit-fix-metadata.diff
 
-ExclusiveArch:  %{rust_arches}
-
 BuildRequires:  cargo-rpm-macros >= 26
 
 %global _description %{expand:

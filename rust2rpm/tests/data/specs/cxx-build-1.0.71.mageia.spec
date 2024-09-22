@@ -9,6 +9,7 @@ Version:        1.0.71
 Release:        %mkrel 1
 Summary:        C++ code generator for integrating cxx crate into a Cargo build
 Group:          Development/Rust
+BuildArch:      noarch
 
 License:        MIT OR Apache-2.0
 URL:            https://crates.io/crates/cxx-build
@@ -18,26 +19,7 @@ Patch:          cxx-build-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          cxx-build-fix-metadata.diff
 
-ExclusiveArch:  %{rust_arches}
-
-BuildRequires:  rust-packaging >= 21
-BuildRequires:  (crate(cc/default) >= 1.0.49 with crate(cc/default) < 2.0.0~)
-BuildRequires:  (crate(codespan-reporting/default) >= 0.11.0 with crate(codespan-reporting/default) < 0.12.0~)
-BuildRequires:  (crate(once_cell/default) >= 1.9.0 with crate(once_cell/default) < 2.0.0~)
-BuildRequires:  (crate(proc-macro2) >= 1.0.39 with crate(proc-macro2) < 2.0.0~)
-BuildRequires:  (crate(proc-macro2/span-locations) >= 1.0.39 with crate(proc-macro2/span-locations) < 2.0.0~)
-BuildRequires:  (crate(quote) >= 1.0.0 with crate(quote) < 2.0.0~)
-BuildRequires:  (crate(scratch/default) >= 1.0.0 with crate(scratch/default) < 2.0.0~)
-BuildRequires:  (crate(syn) >= 1.0.95 with crate(syn) < 2.0.0~)
-BuildRequires:  (crate(syn/clone-impls) >= 1.0.95 with crate(syn/clone-impls) < 2.0.0~)
-BuildRequires:  (crate(syn/full) >= 1.0.95 with crate(syn/full) < 2.0.0~)
-BuildRequires:  (crate(syn/parsing) >= 1.0.95 with crate(syn/parsing) < 2.0.0~)
-BuildRequires:  (crate(syn/printing) >= 1.0.95 with crate(syn/printing) < 2.0.0~)
-BuildRequires:  rust >= 1.48
-%if %{with check}
-BuildRequires:  (crate(cxx-gen/default) >= 0.7.0 with crate(cxx-gen/default) < 0.8.0~)
-BuildRequires:  (crate(pkg-config/default) >= 0.3.0 with crate(pkg-config/default) < 0.4.0~)
-%endif
+BuildRequires:  cargo-rpm-macros >= 24
 
 %global _description %{expand:
 C++ code generator for integrating `cxx` crate into a Cargo build.}
@@ -46,7 +28,6 @@ C++ code generator for integrating `cxx` crate into a Cargo build.}
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description    devel %{_description}
@@ -63,7 +44,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -76,7 +56,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+experimental-async-fn-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+experimental-async-fn-devel %{_description}
@@ -89,7 +68,6 @@ use the "experimental-async-fn" feature of the "%{crate}" crate.
 
 %package     -n %{name}+parallel-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+parallel-devel %{_description}
@@ -103,6 +81,9 @@ use the "parallel" feature of the "%{crate}" crate.
 %prep
 %autosetup -n %{crate}-%{version} -p1
 %cargo_prep
+
+%generate_buildrequires
+%cargo_generate_buildrequires
 
 %build
 %cargo_build

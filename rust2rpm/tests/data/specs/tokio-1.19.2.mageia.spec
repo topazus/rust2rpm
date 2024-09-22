@@ -9,6 +9,7 @@ Version:        1.19.2
 Release:        %mkrel 1
 Summary:        Event-driven, non-blocking I/O platform for writing asynchronous I/O backed applications
 Group:          Development/Rust
+BuildArch:      noarch
 
 License:        MIT
 URL:            https://crates.io/crates/tokio
@@ -18,60 +19,7 @@ Patch:          tokio-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          tokio-fix-metadata.diff
 
-ExclusiveArch:  %{rust_arches}
-
-BuildRequires:  rust-packaging >= 21
-BuildRequires:  (crate(bytes/default) >= 1.0.0 with crate(bytes/default) < 2.0.0~)
-BuildRequires:  (crate(libc/default) >= 0.2.42 with crate(libc/default) < 0.3.0~)
-BuildRequires:  (crate(memchr/default) >= 2.2.0 with crate(memchr/default) < 3.0.0~)
-BuildRequires:  (crate(mio/default) >= 0.8.1 with crate(mio/default) < 0.9.0~)
-BuildRequires:  (crate(mio/net) >= 0.8.1 with crate(mio/net) < 0.9.0~)
-BuildRequires:  (crate(mio/os-ext) >= 0.8.1 with crate(mio/os-ext) < 0.9.0~)
-BuildRequires:  (crate(mio/os-poll) >= 0.8.1 with crate(mio/os-poll) < 0.9.0~)
-BuildRequires:  (crate(num_cpus/default) >= 1.8.0 with crate(num_cpus/default) < 2.0.0~)
-BuildRequires:  (crate(once_cell/default) >= 1.5.2 with crate(once_cell/default) < 2.0.0~)
-BuildRequires:  (crate(parking_lot/default) >= 0.12.0 with crate(parking_lot/default) < 0.13.0~)
-BuildRequires:  (crate(pin-project-lite/default) >= 0.2.0 with crate(pin-project-lite/default) < 0.3.0~)
-BuildRequires:  (crate(signal-hook-registry/default) >= 1.1.1 with crate(signal-hook-registry/default) < 2.0.0~)
-BuildRequires:  (crate(socket2/all) >= 0.4.4 with crate(socket2/all) < 0.5.0~)
-BuildRequires:  (crate(socket2/default) >= 0.4.4 with crate(socket2/default) < 0.5.0~)
-BuildRequires:  (crate(tokio-macros/default) >= 1.7.0 with crate(tokio-macros/default) < 2.0.0~)
-BuildRequires:  (crate(tracing) >= 0.1.25 with crate(tracing) < 0.2.0~)
-BuildRequires:  (crate(tracing/std) >= 0.1.25 with crate(tracing/std) < 0.2.0~)
-BuildRequires:  (crate(winapi) >= 0.3.8 with crate(winapi) < 0.4.0~)
-BuildRequires:  (crate(winapi/consoleapi) >= 0.3.8 with crate(winapi/consoleapi) < 0.4.0~)
-BuildRequires:  (crate(winapi/handleapi) >= 0.3.8 with crate(winapi/handleapi) < 0.4.0~)
-BuildRequires:  (crate(winapi/mswsock) >= 0.3.8 with crate(winapi/mswsock) < 0.4.0~)
-BuildRequires:  (crate(winapi/namedpipeapi) >= 0.3.8 with crate(winapi/namedpipeapi) < 0.4.0~)
-BuildRequires:  (crate(winapi/std) >= 0.3.8 with crate(winapi/std) < 0.4.0~)
-BuildRequires:  (crate(winapi/threadpoollegacyapiset) >= 0.3.8 with crate(winapi/threadpoollegacyapiset) < 0.4.0~)
-BuildRequires:  (crate(winapi/winsock2) >= 0.3.8 with crate(winapi/winsock2) < 0.4.0~)
-BuildRequires:  (crate(winapi/ws2ipdef) >= 0.3.8 with crate(winapi/ws2ipdef) < 0.4.0~)
-BuildRequires:  (crate(winapi/ws2tcpip) >= 0.3.8 with crate(winapi/ws2tcpip) < 0.4.0~)
-BuildRequires:  rust >= 1.49
-%if %{with check}
-BuildRequires:  (crate(async-stream/default) >= 0.3.0 with crate(async-stream/default) < 0.4.0~)
-BuildRequires:  (crate(futures/async-await) >= 0.3.0 with crate(futures/async-await) < 0.4.0~)
-BuildRequires:  (crate(futures/default) >= 0.3.0 with crate(futures/default) < 0.4.0~)
-BuildRequires:  (crate(loom/checkpoint) >= 0.5.2 with crate(loom/checkpoint) < 0.6.0~)
-BuildRequires:  (crate(loom/default) >= 0.5.2 with crate(loom/default) < 0.6.0~)
-BuildRequires:  (crate(loom/futures) >= 0.5.2 with crate(loom/futures) < 0.6.0~)
-BuildRequires:  (crate(mio-aio/default) >= 0.6.0 with crate(mio-aio/default) < 0.7.0~)
-BuildRequires:  (crate(mio-aio/tokio) >= 0.6.0 with crate(mio-aio/tokio) < 0.7.0~)
-BuildRequires:  (crate(mockall/default) >= 0.11.1 with crate(mockall/default) < 0.12.0~)
-BuildRequires:  (crate(nix) >= 0.24.0 with crate(nix) < 0.25.0~)
-BuildRequires:  (crate(nix/fs) >= 0.24.0 with crate(nix/fs) < 0.25.0~)
-BuildRequires:  (crate(nix/socket) >= 0.24.0 with crate(nix/socket) < 0.25.0~)
-BuildRequires:  (crate(ntapi/default) >= 0.3.6 with crate(ntapi/default) < 0.4.0~)
-BuildRequires:  (crate(proptest/default) >= 1.0.0 with crate(proptest/default) < 2.0.0~)
-BuildRequires:  (crate(rand/default) >= 0.8.0 with crate(rand/default) < 0.9.0~)
-BuildRequires:  (crate(socket2/all) >= 0.4.0 with crate(socket2/all) < 0.5.0~)
-BuildRequires:  (crate(socket2/default) >= 0.4.0 with crate(socket2/default) < 0.5.0~)
-BuildRequires:  (crate(tempfile/default) >= 3.1.0 with crate(tempfile/default) < 4.0.0~)
-BuildRequires:  (crate(tokio-stream/default) >= 0.1.0 with crate(tokio-stream/default) < 0.2.0~)
-BuildRequires:  (crate(tokio-test/default) >= 0.4.0 with crate(tokio-test/default) < 0.5.0~)
-BuildRequires:  (crate(wasm-bindgen-test/default) >= 0.3.0 with crate(wasm-bindgen-test/default) < 0.4.0~)
-%endif
+BuildRequires:  cargo-rpm-macros >= 24
 
 %global _description %{expand:
 An event-driven, non-blocking I/O platform for writing asynchronous I/O
@@ -81,7 +29,6 @@ backed applications.}
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description    devel %{_description}
@@ -98,7 +45,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -111,7 +57,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+bytes-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+bytes-devel %{_description}
@@ -124,7 +69,6 @@ use the "bytes" feature of the "%{crate}" crate.
 
 %package     -n %{name}+fs-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+fs-devel %{_description}
@@ -137,7 +81,6 @@ use the "fs" feature of the "%{crate}" crate.
 
 %package     -n %{name}+full-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+full-devel %{_description}
@@ -150,7 +93,6 @@ use the "full" feature of the "%{crate}" crate.
 
 %package     -n %{name}+io-std-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+io-std-devel %{_description}
@@ -163,7 +105,6 @@ use the "io-std" feature of the "%{crate}" crate.
 
 %package     -n %{name}+io-util-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+io-util-devel %{_description}
@@ -176,7 +117,6 @@ use the "io-util" feature of the "%{crate}" crate.
 
 %package     -n %{name}+libc-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+libc-devel %{_description}
@@ -189,7 +129,6 @@ use the "libc" feature of the "%{crate}" crate.
 
 %package     -n %{name}+macros-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+macros-devel %{_description}
@@ -202,7 +141,6 @@ use the "macros" feature of the "%{crate}" crate.
 
 %package     -n %{name}+memchr-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+memchr-devel %{_description}
@@ -215,7 +153,6 @@ use the "memchr" feature of the "%{crate}" crate.
 
 %package     -n %{name}+mio-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+mio-devel %{_description}
@@ -228,7 +165,6 @@ use the "mio" feature of the "%{crate}" crate.
 
 %package     -n %{name}+net-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+net-devel %{_description}
@@ -241,7 +177,6 @@ use the "net" feature of the "%{crate}" crate.
 
 %package     -n %{name}+num_cpus-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+num_cpus-devel %{_description}
@@ -254,7 +189,6 @@ use the "num_cpus" feature of the "%{crate}" crate.
 
 %package     -n %{name}+once_cell-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+once_cell-devel %{_description}
@@ -267,7 +201,6 @@ use the "once_cell" feature of the "%{crate}" crate.
 
 %package     -n %{name}+parking_lot-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+parking_lot-devel %{_description}
@@ -280,7 +213,6 @@ use the "parking_lot" feature of the "%{crate}" crate.
 
 %package     -n %{name}+process-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+process-devel %{_description}
@@ -293,7 +225,6 @@ use the "process" feature of the "%{crate}" crate.
 
 %package     -n %{name}+rt-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+rt-devel %{_description}
@@ -306,7 +237,6 @@ use the "rt" feature of the "%{crate}" crate.
 
 %package     -n %{name}+rt-multi-thread-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+rt-multi-thread-devel %{_description}
@@ -319,7 +249,6 @@ use the "rt-multi-thread" feature of the "%{crate}" crate.
 
 %package     -n %{name}+signal-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+signal-devel %{_description}
@@ -332,7 +261,6 @@ use the "signal" feature of the "%{crate}" crate.
 
 %package     -n %{name}+signal-hook-registry-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+signal-hook-registry-devel %{_description}
@@ -345,7 +273,6 @@ use the "signal-hook-registry" feature of the "%{crate}" crate.
 
 %package     -n %{name}+socket2-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+socket2-devel %{_description}
@@ -358,7 +285,6 @@ use the "socket2" feature of the "%{crate}" crate.
 
 %package     -n %{name}+stats-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+stats-devel %{_description}
@@ -371,7 +297,6 @@ use the "stats" feature of the "%{crate}" crate.
 
 %package     -n %{name}+sync-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+sync-devel %{_description}
@@ -384,7 +309,6 @@ use the "sync" feature of the "%{crate}" crate.
 
 %package     -n %{name}+test-util-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+test-util-devel %{_description}
@@ -397,7 +321,6 @@ use the "test-util" feature of the "%{crate}" crate.
 
 %package     -n %{name}+time-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+time-devel %{_description}
@@ -410,7 +333,6 @@ use the "time" feature of the "%{crate}" crate.
 
 %package     -n %{name}+tokio-macros-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+tokio-macros-devel %{_description}
@@ -423,7 +345,6 @@ use the "tokio-macros" feature of the "%{crate}" crate.
 
 %package     -n %{name}+tracing-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+tracing-devel %{_description}
@@ -436,7 +357,6 @@ use the "tracing" feature of the "%{crate}" crate.
 
 %package     -n %{name}+winapi-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+winapi-devel %{_description}
@@ -450,6 +370,9 @@ use the "winapi" feature of the "%{crate}" crate.
 %prep
 %autosetup -n %{crate}-%{version} -p1
 %cargo_prep
+
+%generate_buildrequires
+%cargo_generate_buildrequires -a
 
 %build
 %cargo_build -a

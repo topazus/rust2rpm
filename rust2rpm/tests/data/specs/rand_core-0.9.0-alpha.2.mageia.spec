@@ -10,6 +10,7 @@ Version:        0.9.0~alpha.2
 Release:        %mkrel 1
 Summary:        Core random number generator traits and tools for implementation
 Group:          Development/Rust
+BuildArch:      noarch
 
 License:        MIT OR Apache-2.0
 URL:            https://crates.io/crates/rand_core
@@ -19,11 +20,7 @@ Patch:          rand_core-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          rand_core-fix-metadata.diff
 
-ExclusiveArch:  %{rust_arches}
-
 BuildRequires:  cargo-rpm-macros >= 24
-BuildRequires:  (crate(zerocopy) >= 0.7.33 with crate(zerocopy) < 0.8.0~)
-BuildRequires:  rust >= 1.61
 
 %global _description %{expand:
 Core random number generator traits and tools for implementation.}
@@ -32,7 +29,6 @@ Core random number generator traits and tools for implementation.}
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description    devel %{_description}
@@ -49,7 +45,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -62,7 +57,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+alloc-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+alloc-devel %{_description}
@@ -75,7 +69,6 @@ use the "alloc" feature of the "%{crate}" crate.
 
 %package     -n %{name}+getrandom-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+getrandom-devel %{_description}
@@ -88,7 +81,6 @@ use the "getrandom" feature of the "%{crate}" crate.
 
 %package     -n %{name}+serde-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+serde-devel %{_description}
@@ -101,7 +93,6 @@ use the "serde" feature of the "%{crate}" crate.
 
 %package     -n %{name}+std-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+std-devel %{_description}
@@ -115,6 +106,9 @@ use the "std" feature of the "%{crate}" crate.
 %prep
 %autosetup -n %{crate}-%{crate_version} -p1
 %cargo_prep
+
+%generate_buildrequires
+%cargo_generate_buildrequires
 
 %build
 %cargo_build
