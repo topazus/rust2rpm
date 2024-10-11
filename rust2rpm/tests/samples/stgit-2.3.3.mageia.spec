@@ -33,7 +33,7 @@ Stack-based patch management for Git.}
 %description %{_description}
 
 %prep
-%autosetup -n %{crate}-%{version} -p1 -a1
+%autosetup -n stgit-%{version} -p1 -a1
 %cargo_prep -v vendor
 
 %build

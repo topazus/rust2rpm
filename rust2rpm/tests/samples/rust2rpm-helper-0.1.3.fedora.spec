@@ -29,7 +29,7 @@ Helper program for rust2rpm.}
 %description %{_description}
 
 %prep
-%autosetup -n %{crate}-%{version} -p1
+%autosetup -n rust2rpm-helper-%{version} -p1
 %cargo_prep
 
 %generate_buildrequires
