@@ -116,6 +116,12 @@ def get_parser() -> ArgumentParser:
         help="Generate a spec file that is compatible with older versions of RPM",
     )
     parser.add_argument(
+        "-v",
+        "--validate-only",
+        action="store_true",
+        help="Validate rust2rpm.toml config file and exit",
+    )
+    parser.add_argument(
         "crate",
         help="crates.io name\n" "path/to/local.crate\n" "path/to/project/",
         nargs="?",
@@ -150,6 +156,7 @@ class CliArgs:
     do_show_license_map: bool
     do_store_crate: bool
     do_translate_license: bool
+    do_validate_only: bool
     do_vendor: bool
 
     @staticmethod
@@ -176,5 +183,6 @@ class CliArgs:
             do_show_license_map=parsed.show_license_map,
             do_store_crate=parsed.store_crate,
             do_translate_license=parsed.translate_license,
+            do_validate_only=parsed.validate_only,
             do_vendor=parsed.vendor,
         )

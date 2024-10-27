@@ -129,6 +129,10 @@ need to be explicitly specified.
   cargo "workspace" project). This is only required when the "main" crate
   within a cargo workspace cannot be determined with heuristics.
 
+*-v, --validate-only*::
+  Only load configuration files, validate them, and exit. Crate metadata is not
+  loaded in this mode, so not all configuration options can be fully validated.
+
 === Options affecting spec file generation
 
 *-a, --rpmautospec, --no-rpmautospec*::

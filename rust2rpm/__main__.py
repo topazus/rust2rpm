@@ -111,6 +111,9 @@ def main():
 
     # validate config and exit early if config is invalid
     tomlconf = load_config(target)
+    if args.do_validate_only:
+        sys.exit(0)
+
     do_patch = args.do_patch or tomlconf.package_cargo_toml_patch_comments is not None
     do_patch_foreign = args.do_patch_foreign
     do_vendor = args.do_vendor or target == "epel8"
