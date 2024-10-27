@@ -66,6 +66,70 @@ TOML_SCHEMA = {
                         "type": "string",
                     },
                 },
+                # override heuristics for %license files
+                "license-files": {
+                    "anyOf": [
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "uniqueItems": True,
+                            },
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "include": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "uniqueItems": True,
+                                    },
+                                },
+                                "exclude": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "uniqueItems": True,
+                                    },
+                                },
+                            },
+                            "additionalProperties": False,
+                        },
+                    ],
+                },
+                # override heuristics for %doc files
+                "doc-files": {
+                    "anyOf": [
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "uniqueItems": True,
+                            },
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "include": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "uniqueItems": True,
+                                    },
+                                },
+                                "exclude": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "uniqueItems": True,
+                                    },
+                                },
+                            },
+                            "additionalProperties": False,
+                        },
+                    ],
+                },
                 # additional source files
                 "extra-sources": {
                     "type": "array",
@@ -721,6 +785,20 @@ class TomlConf:
     @property
     def package_cargo_toml_patch_comment_lines(self) -> Optional[list[str]]:
         return conf_comments_to_spec_comments(self.package_cargo_toml_patch_comments)
+
+    @property
+    def package_license_files(self) -> Optional[list[str] | dict[str, list[str]]]:
+        if package := self._package:
+            return package.get("license-files")
+        else:
+            return None
+
+    @property
+    def package_doc_files(self) -> Optional[list[str] | dict[str, list[str]]]:
+        if package := self._package:
+            return package.get("doc-files")
+        else:
+            return None
 
     @property
     def package_extra_sources(self) -> Optional[list[Source]]:
