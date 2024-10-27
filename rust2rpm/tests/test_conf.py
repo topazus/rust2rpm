@@ -1,4 +1,5 @@
 from importlib import resources
+import os
 
 import pytest
 
@@ -407,3 +408,24 @@ def test_conf_to_cargo_test_args(filename, features: set[str], expected: str):
 def test_load_config(filename: str, features: set[str]):
     path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
     load_config("fedora", features, path)
+
+
+@pytest.mark.parametrize(
+    "filename,features",
+    [
+        ("askalono-cli-0.4.6.rust2rpm.conf", {"diagnostics"}),
+        ("chrono-0.4.23.rust2rpm.conf", {"__doctest"}),
+        ("example-full.rust2rpm.conf", {"foo", "bar", "baz"}),
+        ("example-most.rust2rpm.conf", {"foo", "bar", "baz"}),
+        ("example-some.rust2rpm.conf", set()),
+        (
+            "glib-sys-0.17.2.rust2rpm.conf",
+            {"v2_58", "v2_60", "v2_62", "v2_64", "v2_66", "v2_68", "v2_70", "v2_72", "v2_74", "v2_76"},
+        ),
+        ("libsqlite3-sys-0.25.2.rust2rpm.conf", {"sqlcipher"}),
+    ],
+)
+def test_conf_upgrade(filename: str, features: set[str]):
+    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    assert os.path.exists(path)
+    IniConf.load([path], "fedora", features).upgrade(features)

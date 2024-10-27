@@ -490,6 +490,68 @@ class IniConf:
 
         return IniConf(**settings)  # type: ignore
 
+    def upgrade(self, features: Optional[set[str]]) -> "TomlConf":
+        # check if the written config would be valid
+        old = TomlConf.from_conf(self)
+
+        lines = []
+
+        if self.summary or self.supported_arches:
+            lines.append("[package]")
+            if summary := self.summary:
+                lines.append(f'summary = "{summary}"')
+            if supported_arches := self.supported_arches:
+                lines.append("supported-arches = [")
+                lines.extend([f'    "{arch}",' for arch in supported_arches])
+                lines.append("]")
+            lines.append("")
+
+        if self.all_features or self.unwanted_features or self.enabled_features:
+            lines.append("[features]")
+            if self.all_features is True:
+                lines.append("enable-all = true")
+            if enabled_features := self.enabled_features:
+                lines.append("enable = [")
+                lines.extend([f'    "{feature}",' for feature in enabled_features])
+                lines.append("]")
+            if unwanted_features := self.unwanted_features:
+                lines.append("hide = [")
+                lines.extend([f'    "{feature}",' for feature in unwanted_features])
+                lines.append("]")
+            lines.append("")
+
+        if self.buildrequires or self.testrequires or self.bin_requires or self.lib_requires:
+            lines.append("[requires]")
+            if buildrequires := self.buildrequires:
+                lines.append("build = [")
+                lines.extend([f'    "{dep}",' for dep in buildrequires])
+                lines.append("]")
+            if testrequires := self.testrequires:
+                lines.append("test = [")
+                lines.extend([f'    "{dep}",' for dep in testrequires])
+                lines.append("]")
+            if bin_requires := self.bin_requires:
+                lines.append("bin = [")
+                lines.extend([f'    "{dep}",' for dep in bin_requires])
+                lines.append("]")
+            if lib_requires := self.lib_requires:
+                if no_feature_deps := lib_requires.pop(None, []):
+                    lines.append("lib = [")
+                    lines.extend([f'    "{dep}",' for dep in no_feature_deps])
+                    lines.append("]")
+                for feature, feature_deps in lib_requires.items():
+                    lines.append(f"features.{feature} = [")
+                    lines.extend([f'    "{dep}",' for dep in feature_deps])
+                    lines.append("]")
+            lines.append("")
+
+        new = TomlConf.from_str("\n".join(lines), features)
+
+        # check if contents are equivalent
+        assert old == new, ConfError("Failed to convert rust2rpm.conf to rust2rpm.toml automatically.")
+
+        return new
+
 
 def conf_comments_to_spec_comments(comments: Optional[list[str]]) -> list[str]:
     if not comments:
@@ -887,9 +949,14 @@ class TomlConf:
 
     @staticmethod
     def load(path: str, features: Optional[set[str]]) -> "TomlConf":
-        with open(path, "rb") as file:
-            toml = tomllib.load(file)
+        with open(path, "r") as file:
+            contents = file.read()
 
+        return TomlConf.from_str(contents, features)
+
+    @staticmethod
+    def from_str(value: str, features: Optional[set[str]]) -> "TomlConf":
+        toml = tomllib.loads(value)
         jsonschema.validate(toml, TOML_SCHEMA)
 
         conf = TomlConf(toml)
