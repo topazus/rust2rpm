@@ -6,7 +6,7 @@ from typing import Optional
 from cargo2rpm.semver import Version
 
 from rust2rpm import log
-from rust2rpm.cli import get_parser
+from rust2rpm.cli import CliArgs, Target
 from rust2rpm.conf import load_config, TomlConf
 from rust2rpm.crate import InvalidProjectError, InvalidVersionError, process_project
 from rust2rpm.cratesio import NoVersionsError
@@ -14,6 +14,7 @@ from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_epel8, spec_render_project, spec_render_workspace
 from rust2rpm.licensing import dump_sdpx_to_fedora_map, translate_license
 from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
+from rust2rpm.sysinfo import get_default_target
 from rust2rpm.utils import (
     detect_packager,
     detect_rpmautospec,
@@ -88,41 +89,41 @@ def validate_extra_sources_patches(
 
 @exit_on_common_errors()
 def main():
-    parser = get_parser()
-    args = parser.parse_args()
+    args = CliArgs.parse()
+    target = args.target or Target(get_default_target())
+    name = args.crate or guess_crate_name()
 
-    if args.show_license_map:
+    if name is None:
+        log.error("crate/path argument missing and autodetection failed")
+        sys.exit(1)
+
+    if args.do_show_license_map:
         dump_sdpx_to_fedora_map(sys.stdout)
         return
 
-    if args.translate_license:
-        license_str, comments = translate_license(args.target, args.crate)
+    if args.do_translate_license:
+        license_str, comments = translate_license(target, name)
         if comments:
             for comment in comments.split("\n"):
                 log.info(comment)
         print(license_str)
         return
 
-    if args.crate is None:
-        args.crate = guess_crate_name()
-        if args.crate is None:
-            parser.error("crate/path argument missing and autodetection failed")
-
     # validate config and exit early if config is invalid
-    tomlconf = load_config(None, args.target)
-    do_patch = args.patch or tomlconf.package_cargo_toml_patch_comments is not None
-    do_patch_foreign = args.patch_foreign
-    do_vendor = args.vendor or args.target == "epel8"
+    tomlconf = load_config(None, target)
+    do_patch = args.do_patch or tomlconf.package_cargo_toml_patch_comments is not None
+    do_patch_foreign = args.do_patch_foreign
+    do_vendor = args.do_vendor or target == "epel8"
 
     try:
         project, version, diffs, metadata, doc_files, license_files, is_local, vendor_tarball = process_project(
-            args.crate, args.version, do_patch, do_patch_foreign, args.store_crate, do_vendor
+            name, args.version, do_patch, do_patch_foreign, args.do_store_crate, do_vendor
         )
     except NoVersionsError:
-        log.error(f"No versions are available for crate {args.crate!r}.")
+        log.error(f"No versions are available for crate {name!r}.")
         sys.exit(1)
     except InvalidProjectError:
-        log.error(f"Invalid argument: {args.crate!r} is not a local file or directory")
+        log.error(f"Invalid argument: {name!r} is not a local file or directory")
         sys.exit(1)
     except InvalidVersionError:
         log.error(
@@ -131,7 +132,7 @@ def main():
         )
         sys.exit(1)
 
-    if not license_files and not args.ignore_missing_license_files:
+    if not license_files and not args.do_ignore_missing_license_files:
         log.error(
             "No license files were detected. "
             "In almost all cases, this is an issue with the upstream project that should be reported."
@@ -153,7 +154,7 @@ def main():
     else:
         base_name = metadata.packages[0].name
 
-        if args.compat:
+        if args.do_compat:
             rpm_name = package_name_compat(base_name, version)
         else:
             rpm_name = package_name_suffixed(base_name, None)
@@ -165,10 +166,10 @@ def main():
 
     spec_file = pathlib.Path(f"{rpm_name}.spec")
 
-    if args.target in {"fedora"} and args.existence_check and not os.path.exists(spec_file):
+    if target in {"fedora"} and args.do_existence_check and not os.path.exists(spec_file):
         # No specfile, so this is probably a new package
         if package_info := get_package_info(rpm_name):
-            if args.compat:
+            if args.do_compat:
                 version_suffix = rpm_name.removeprefix(base_name)
                 log.warn(
                     f"Version {version_suffix}.* of the crate {base_name!r} is already "
@@ -180,25 +181,27 @@ def main():
             log.info("Re-run with --no-existence-check to create a new spec file from scratch.")
             sys.exit(1)
 
-    if args.rpmautospec is None:
-        args.rpmautospec = detect_rpmautospec(args.target, spec_file)
+    if args.do_rpmautospec is None:
+        do_rpmautospec = detect_rpmautospec(target, spec_file)
+    else:
+        do_rpmautospec = args.do_rpmautospec
 
     packager = detect_packager()
 
     # reload and re-validate config with known feature names
     if not metadata.is_workspace():
-        tomlconf = load_config(metadata.packages[0].get_feature_names(), args.target)
+        tomlconf = load_config(metadata.packages[0].get_feature_names(), target)
     else:
-        tomlconf = load_config(set(), args.target)
+        tomlconf = load_config(set(), target)
 
     # basic validation for extra sources and patches
     validate_extra_sources_patches(tomlconf, vendor_tarball, patch_files)
 
     # special handling for epel8 target
-    if args.target == "epel8":
+    if target == "epel8":
         if metadata.is_workspace():
             try:
-                package = guess_main_package(metadata, hint=project, interactive=args.interactive)
+                package = guess_main_package(metadata, hint=project, interactive=args.do_interactive)
             except ValueError:
                 sys.exit(1)
         else:
@@ -246,8 +249,8 @@ def main():
                 doc_files=doc_files,
                 vendor_tarball=vendor_tarball,
                 tomlconf=tomlconf,
-                rpmautospec=args.rpmautospec,
-                auto_changelog_entry=args.auto_changelog_entry,
+                rpmautospec=do_rpmautospec,
+                auto_changelog_entry=args.do_auto_changelog_entry,
                 packager=packager,
             )
         except ValueError as exc:
@@ -259,7 +262,7 @@ def main():
     # package for a workspace project
     elif metadata.is_workspace():
         try:
-            main_package = guess_main_package(metadata, hint=project, interactive=args.interactive)
+            main_package = guess_main_package(metadata, hint=project, interactive=args.do_interactive)
         except ValueError:
             sys.exit(1)
 
@@ -267,15 +270,15 @@ def main():
             metadata=metadata,
             main_package=main_package,
             upstream_version=version,
-            target=args.target,
-            legacy=args.legacy,
+            target=target,
+            legacy=args.do_legacy,
             rpm_name=rpm_name,
             license_files=license_files,
             doc_files=doc_files,
             vendor_tarball=vendor_tarball,
             tomlconf=tomlconf,
-            rpmautospec=args.rpmautospec,
-            auto_changelog_entry=args.auto_changelog_entry,
+            rpmautospec=do_rpmautospec,
+            auto_changelog_entry=args.do_auto_changelog_entry,
             packager=packager,
         )
 
@@ -300,8 +303,8 @@ def main():
         spec_contents = spec_render_project(
             metadata=metadata,
             upstream_version=version,
-            target=args.target,
-            legacy=args.legacy,
+            target=target,
+            legacy=args.do_legacy,
             rpm_name=rpm_name,
             patch_file_automatic=patch_files[0],
             patch_file_manual=patch_files[1],
@@ -309,8 +312,8 @@ def main():
             doc_files=doc_files,
             vendor_tarball=vendor_tarball,
             tomlconf=tomlconf,
-            rpmautospec=args.rpmautospec,
-            auto_changelog_entry=args.auto_changelog_entry,
+            rpmautospec=do_rpmautospec,
+            auto_changelog_entry=args.do_auto_changelog_entry,
             packager=packager,
         )
 
@@ -354,19 +357,19 @@ def main():
             spec_contents = spec_render_crate(
                 metadata=metadata,
                 upstream_version=version,
-                target=args.target,
-                legacy=args.legacy,
+                target=target,
+                legacy=args.do_legacy,
                 rpm_name=rpm_name,
-                compat=args.compat,
+                compat=args.do_compat,
                 patch_file_automatic=patch_files[0],
                 patch_file_manual=patch_files[1],
                 license_files=license_files,
                 doc_files=doc_files,
                 vendor_tarball=vendor_tarball,
                 tomlconf=tomlconf,
-                relative_license_paths=args.relative_license_paths,
-                rpmautospec=args.rpmautospec,
-                auto_changelog_entry=args.auto_changelog_entry,
+                relative_license_paths=args.do_relative_license_paths,
+                rpmautospec=do_rpmautospec,
+                auto_changelog_entry=args.do_auto_changelog_entry,
                 packager=packager,
             )
         except ValueError as exc:

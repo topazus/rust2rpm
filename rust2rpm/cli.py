@@ -1,12 +1,22 @@
 import argparse
+from argparse import ArgumentParser, RawTextHelpFormatter
+from dataclasses import dataclass
+from enum import StrEnum
 
-from rust2rpm.sysinfo import get_default_target
+
+class Target(StrEnum):
+    FEDORA = "fedora"
+    OPENSUSE = "opensuse"
+    EPEL8 = "epel8"
+    MAGEIA = "mageia"
+    PLAIN = "plain"
 
 
-def get_parser() -> argparse.ArgumentParser:
-    default_target = get_default_target()
+TARGET_NAMES = [target.value for target in Target]
 
-    parser = argparse.ArgumentParser("rust2rpm", formatter_class=argparse.RawTextHelpFormatter)
+
+def get_parser() -> ArgumentParser:
+    parser = ArgumentParser("rust2rpm", formatter_class=RawTextHelpFormatter)
     parser.add_argument(
         "--show-license-map",
         action="store_true",
@@ -20,14 +30,12 @@ def get_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-auto-changelog-entry",
         action="store_false",
-        default=True,
         dest="auto_changelog_entry",
         help="Do not generate a changelog entry",
     )
     parser.add_argument(
         "--no-existence-check",
         action="store_false",
-        default=True,
         dest="existence_check",
         help="Do not check whether the package already exists in dist-git",
     )
@@ -35,14 +43,13 @@ def get_parser() -> argparse.ArgumentParser:
         "-t",
         "--target",
         action="store",
-        choices=("plain", "fedora", "epel8", "mageia", "opensuse"),
-        default=default_target,
+        choices=TARGET_NAMES,
+        default=None,
         help="Distribution target",
     )
     parser.add_argument(
         "--no-patch-foreign",
         action="store_false",
-        default=True,
         dest="patch_foreign",
         help="Do not automatically drop foreign dependencies in Cargo.toml",
     )
@@ -50,7 +57,6 @@ def get_parser() -> argparse.ArgumentParser:
         "-I",
         "--ignore-missing-license-files",
         action="store_true",
-        default=False,
         dest="ignore_missing_license_files",
         help=argparse.SUPPRESS,
     )
@@ -71,11 +77,13 @@ def get_parser() -> argparse.ArgumentParser:
         "--rpmautospec",
         action="store_true",
         default=None,
+        dest="rpmautospec",
         help="Use autorelease and autochangelog features",
     )
     parser.add_argument(
         "--no-rpmautospec",
         action="store_false",
+        default=None,
         dest="rpmautospec",
         help="Do not use rpmautospec",
     )
@@ -87,7 +95,6 @@ def get_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--compat",
         action="store_true",
-        default=False,
         help="Create a compat package with appropriate version suffix",
     )
     parser.add_argument(
@@ -120,3 +127,54 @@ def get_parser() -> argparse.ArgumentParser:
     )
 
     return parser
+
+
+@dataclass(frozen=True)
+class CliArgs:
+    # arguments
+    crate: str | None
+    version: str | None
+    target: Target | None
+
+    # flags (keep sorted alphabetically)
+    do_auto_changelog_entry: bool
+    do_compat: bool
+    do_existence_check: bool
+    do_ignore_missing_license_files: bool
+    do_interactive: bool
+    do_legacy: bool
+    do_patch_foreign: bool
+    do_patch: bool
+    do_relative_license_paths: bool
+    do_rpmautospec: bool | None
+    do_show_license_map: bool
+    do_store_crate: bool
+    do_translate_license: bool
+    do_vendor: bool
+
+    @staticmethod
+    def parse(args: list[str] | None = None) -> "CliArgs":
+        parser = get_parser()
+        parsed = parser.parse_args(args)
+
+        return CliArgs(
+            # arguments
+            crate=parsed.crate,
+            version=parsed.version,
+            target=Target(parsed.target) if parsed.target else None,
+            # flags (keep sorted alphabetically)
+            do_auto_changelog_entry=parsed.auto_changelog_entry,
+            do_compat=parsed.compat,
+            do_existence_check=parsed.existence_check,
+            do_ignore_missing_license_files=parsed.ignore_missing_license_files,
+            do_interactive=parsed.interactive,
+            do_legacy=parsed.legacy,
+            do_patch_foreign=parsed.patch_foreign,
+            do_patch=parsed.patch,
+            do_relative_license_paths=parsed.relative_license_paths,
+            do_rpmautospec=parsed.rpmautospec,
+            do_show_license_map=parsed.show_license_map,
+            do_store_crate=parsed.store_crate,
+            do_translate_license=parsed.translate_license,
+            do_vendor=parsed.vendor,
+        )
