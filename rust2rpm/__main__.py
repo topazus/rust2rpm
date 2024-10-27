@@ -110,7 +110,7 @@ def main():
         return
 
     # validate config and exit early if config is invalid
-    tomlconf = load_config(None, target)
+    tomlconf = load_config(target)
     do_patch = args.do_patch or tomlconf.package_cargo_toml_patch_comments is not None
     do_patch_foreign = args.do_patch_foreign
     do_vendor = args.do_vendor or target == "epel8"
@@ -190,9 +190,9 @@ def main():
 
     # reload and re-validate config with known feature names
     if not metadata.is_workspace():
-        tomlconf = load_config(metadata.packages[0].get_feature_names(), target)
+        tomlconf = load_config(target, metadata.packages[0].get_feature_names())
     else:
-        tomlconf = load_config(set(), target)
+        tomlconf = load_config(target, set())
 
     # basic validation for extra sources and patches
     validate_extra_sources_patches(tomlconf, vendor_tarball, patch_files)

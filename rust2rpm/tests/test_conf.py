@@ -2,7 +2,7 @@ from importlib import resources
 
 import pytest
 
-from rust2rpm.conf import IniConf, TomlConf, to_list, conf_comments_to_spec_comments
+from rust2rpm.conf import IniConf, TomlConf, load_config, to_list, conf_comments_to_spec_comments
 
 
 @pytest.mark.parametrize(
@@ -384,3 +384,26 @@ def test_conf_to_cargo_test_args(filename, features: set[str], expected: str):
     path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
     conf = TomlConf.load(path, features)
     assert conf.to_cargo_test_args() == expected
+
+
+@pytest.mark.parametrize(
+    "filename,features",
+    [
+        ("askalono-cli-0.4.6.rust2rpm.toml", {"diagnostics"}),
+        ("bindgen-cli-0.69.4.rust2rpm.toml", set()),
+        ("chrono-0.4.23.rust2rpm.toml", {"__doctest"}),
+        ("difftastic-0.61.0.rust2rpm.toml", set()),
+        ("dotenvy-0.15.7.rust2rpm.toml", set()),
+        (
+            "glib-sys-0.17.2.rust2rpm.toml",
+            {"v2_58", "v2_60", "v2_62", "v2_64", "v2_66", "v2_68", "v2_70", "v2_72", "v2_74", "v2_76"},
+        ),
+        ("libsqlite3-sys-0.25.2.rust2rpm.toml", {"sqlcipher"}),
+        ("nix-0.24.1.rust2rpm.toml", set()),
+        ("reqwest-0.11.20.rust2rpm.toml", set()),
+        ("tokio-1.19.2.rust2rpm.toml", set()),
+    ],
+)
+def test_load_config(filename: str, features: set[str]):
+    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    load_config("fedora", features, path)

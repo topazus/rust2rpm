@@ -1031,12 +1031,16 @@ class TomlConf:
             return []
 
 
-def load_config(features: Optional[set[str]], target: str) -> TomlConf:
-    # attempt to load rust2rpm.toml
+def load_config(target: str, features: Optional[set[str]] = None, path: Optional[str] = None) -> TomlConf:
+    # if specifed, load from path, else fall back to "rust2rpm.toml"
     try:
-        tomlconf = TomlConf.load("rust2rpm.toml", features)
+        tomlconf = TomlConf.load(path or "rust2rpm.toml", features)
 
-    except FileNotFoundError as _exc:
+    except FileNotFoundError:
+        if path is not None:
+            log.error(f"File not found: {path}")
+            sys.exit(1)
+
         tomlconf = None
 
     except tomllib.TOMLDecodeError as exc:
@@ -1054,7 +1058,7 @@ def load_config(features: Optional[set[str]], target: str) -> TomlConf:
                 if isinstance(elem, int):
                     err_path += f"[{elem}]"
                 else:
-                    err_path += f"/{elem}"
+                    err_path += f".{elem}"
             log.error(f"Invalid rust2rpm.toml file (invalid setting at {err_path!r}):")
             log.error(exc.message)
         sys.exit(1)
@@ -1091,6 +1095,8 @@ def load_config(features: Optional[set[str]], target: str) -> TomlConf:
             + "be removed in a future release of rust2rpm. Please migrate settings "
             + "to the new TOML based format (rust2rpm.toml)."
         )
+        tomlconf = TomlConf.from_conf(distconf)
+        return tomlconf
 
-    tomlconf = TomlConf.from_conf(distconf)
-    return tomlconf
+    else:
+        return TomlConf()
