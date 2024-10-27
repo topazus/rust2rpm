@@ -1,0 +1,11 @@
+[package]
+cargo-toml-patch-comments = [
+    "drop crossterm/windows",
+    "unpin libmimalloc-sys",
+    """\
+relax upper bounds on:
+- assert_cmd
+- bumpalo
+- home
+- ignore""",
+]

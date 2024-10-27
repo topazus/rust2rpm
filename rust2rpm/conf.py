@@ -497,16 +497,24 @@ def conf_comments_to_spec_comments(comments: Optional[list[str]]) -> list[str]:
 
     lines = []
     for comment in comments:
-        lines.extend(
-            textwrap.wrap(
-                comment,
-                width=80,
-                initial_indent="# * ",
-                subsequent_indent="#   ",
-                break_long_words=False,
-                break_on_hyphens=False,
+        # single-line comments: wrap to 80 columns
+        if "\n" not in comment.strip():
+            lines.extend(
+                textwrap.wrap(
+                    comment,
+                    width=80,
+                    initial_indent="# * ",
+                    subsequent_indent="#   ",
+                    break_long_words=False,
+                    break_on_hyphens=False,
+                )
             )
-        )
+
+        # multi-line comments: assume pre-formatted
+        else:
+            first, *rest = [line.strip() for line in comment.splitlines()]
+            lines.append(f"# * {first}")
+            lines.extend([f"#   {line}" for line in rest])
 
     return lines
 

@@ -343,6 +343,31 @@ def test_conf_to_test_comments(filename, features: set[str], expected: str):
     "filename,features,expected",
     [
         (
+            "difftastic-0.61.0.rust2rpm.toml",
+            set(),
+            [
+                "# * drop crossterm/windows",
+                "# * unpin libmimalloc-sys",
+                "# * relax upper bounds on:",
+                "#   - assert_cmd",
+                "#   - bumpalo",
+                "#   - home",
+                "#   - ignore",
+            ],
+        ),
+    ],
+    ids=repr,
+)
+def test_conf_to_patch_comments(filename, features: set[str], expected: str):
+    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    conf = TomlConf.load(path, features)
+    assert conf_comments_to_spec_comments(conf.package_cargo_toml_patch_comments) == expected
+
+
+@pytest.mark.parametrize(
+    "filename,features,expected",
+    [
+        (
             "dotenvy-0.15.7.rust2rpm.toml",
             set(),
             [" -- --lib", " -- --tests"],
