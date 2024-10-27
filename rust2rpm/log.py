@@ -4,6 +4,7 @@ indents multi-line messages, and uses colors for errors (red), warnings
 (yellow), and success (green), and prints output to STDERR only.
 """
 
+import shutil
 import sys
 import textwrap
 
@@ -14,7 +15,10 @@ def _eprint(message: str):
     print(message, file=sys.stderr)
 
 
-def _wrap(message: str, prefix: str):
+def _wrap(message: str, prefix: str, width: int | None = None):
+    if not width:
+        width = shutil.get_terminal_size().columns
+
     return textwrap.wrap(message, 80, initial_indent=f"{prefix} ", subsequent_indent=" " * (len(prefix) + 1))
 
 
