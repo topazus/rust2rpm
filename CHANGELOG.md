@@ -1,9 +1,36 @@
-Unreleased
-==========
+Version 26.2.0
+==============
+
+Added:
+
+- Experimental support for spec files that target EPEL 8 was added.
+
+Changed:
+
+- Printed log statements are no longer formatted to a hard-coded line width
+  of 80 characters but instead wrap text to the current width of the terminal
+  window and only use 80 columns as a fallback for non-interactive use.
+- The editor for patching `Cargo.toml` is now always launched independently of
+  the presence of the `-p` / `--patch` CLI flag if `rust2rpm.toml` contains a
+  non-empty `package.cargo-toml-patch-comments` setting.
+- Configuration files (`rust2rpm.toml`, `rust2rpm.conf`) are now read twice in
+  order to cause a failure early (and not potentially *after* having manually
+  patched a `Cargo.toml` file).
 
 Fixed:
 
+- The template for "project" type packages was adapted for the previous
+  removal of the definition of the `%crate` macro.
+- The `SourceLicense` tag is no longer included in generated spec files when
+  using vendored dependencies.
 - The off-by-one indent error for files listed as `extra-patches` was fixed.
+
+Internals:
+
+- Test coverage for configuration loading and validation was improved.
+- Test coverage for formatting cargo flags for use in templates was improved.
+- Test coverage for the old / fallback cfg-expression parser and evaluator
+  (used if the `rust2rpm-helper` executable is not available) was improved.
 
 Version 26.1.1
 ==============

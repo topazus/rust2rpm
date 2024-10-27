@@ -12,7 +12,7 @@ __all__ = ["licensing"]
 #   release of the last minor version.
 #
 # Only the major version is included in the header of generated spec files.
-__version__ = "26.1.1"
+__version__ = "26.2.0"
 
 TARGET_ARCHES = [
     "x86_64",
