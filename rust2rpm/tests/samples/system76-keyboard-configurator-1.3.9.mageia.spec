@@ -7,7 +7,7 @@ Release:        %mkrel 1
 Summary:        # FIXME
 Group:          Development/Rust
 
-SourceLicense:  GPLv3+
+SourceLicense:  GPL-3.0-or-later
 # FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown

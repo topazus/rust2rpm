@@ -12,7 +12,6 @@ from rust2rpm.crate import InvalidProjectError, InvalidVersionError, process_pro
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_epel8, spec_render_project, spec_render_workspace
-from rust2rpm.licensing import dump_sdpx_to_fedora_map, translate_license
 from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
 from rust2rpm.sysinfo import get_default_target
 from rust2rpm.utils import (
@@ -96,18 +95,6 @@ def main():
     if name is None:
         log.error("crate/path argument missing and autodetection failed")
         sys.exit(1)
-
-    if args.do_show_license_map:
-        dump_sdpx_to_fedora_map(sys.stdout)
-        return
-
-    if args.do_translate_license:
-        license_str, comments = translate_license(target, name)
-        if comments:
-            for comment in comments.split("\n"):
-                log.info(comment)
-        print(license_str)
-        return
 
     # validate config and exit early if config is invalid
     tomlconf = load_config(target)

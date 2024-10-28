@@ -10,8 +10,7 @@ Release:        %mkrel 1
 Summary:        C++ code generator for integrating cxx crate into a Cargo build
 Group:          Development/Rust
 
-# Upstream license specification: MIT OR Apache-2.0
-License:        MIT or ASL 2.0
+License:        MIT OR Apache-2.0
 URL:            https://crates.io/crates/cxx-build
 Source:         %{crates_source}
 # Automatically generated patch to strip dependencies and normalize metadata

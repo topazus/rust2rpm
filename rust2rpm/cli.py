@@ -18,16 +18,6 @@ TARGET_NAMES = [target.value for target in Target]
 def get_parser() -> ArgumentParser:
     parser = ArgumentParser("rust2rpm", formatter_class=RawTextHelpFormatter)
     parser.add_argument(
-        "--show-license-map",
-        action="store_true",
-        help="Print license mappings and exit",
-    )
-    parser.add_argument(
-        "--translate-license",
-        action="store_true",
-        help="Print mapping for specified license and exit",
-    )
-    parser.add_argument(
         "--no-auto-changelog-entry",
         action="store_false",
         dest="auto_changelog_entry",
@@ -153,9 +143,7 @@ class CliArgs:
     do_patch: bool
     do_relative_license_paths: bool
     do_rpmautospec: bool | None
-    do_show_license_map: bool
     do_store_crate: bool
-    do_translate_license: bool
     do_validate_only: bool
     do_vendor: bool
 
@@ -180,9 +168,7 @@ class CliArgs:
             do_patch=parsed.patch,
             do_relative_license_paths=parsed.relative_license_paths,
             do_rpmautospec=parsed.rpmautospec,
-            do_show_license_map=parsed.show_license_map,
             do_store_crate=parsed.store_crate,
-            do_translate_license=parsed.translate_license,
             do_validate_only=parsed.validate_only,
             do_vendor=parsed.vendor,
         )

@@ -12,7 +12,6 @@ import jinja2
 
 from rust2rpm import __version__, log
 from rust2rpm.conf import TomlConf
-from rust2rpm.licensing import translate_license
 from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, get_required_features_for_binaries
 
 
@@ -75,6 +74,15 @@ def renames_from_bin_name_map(bin_name_map: Optional[dict[str, str]]) -> list[st
     return [
         f"mv %{{buildroot}}/%{{_bindir}}/{old} %{{buildroot}}/%{{_bindir}}/{new}" for old, new in bin_name_map.items()
     ]
+
+
+def normalize_spdx_expr(license: str) -> str:
+    if "/" in license:
+        log.info("Replacing deprecated '/' operator in SPDX license expression with 'OR'")
+        parts = [part.strip() for part in license.split("/")]
+        return " OR ".join(parts)
+    else:
+        return license
 
 
 def cargo_args_from_flags(
@@ -359,7 +367,7 @@ def spec_render_crate(
     cargo_args = cargo_args_from_flags(feature_flags, required_features, features_enabled_by_default)
 
     if license_str := metadata.packages[0].license:
-        rpm_license, rpm_license_comments = translate_license(target, license_str)
+        rpm_license, rpm_license_comments = normalize_spdx_expr(license_str), None
     else:
         log.warn("No license information in crate metadata.")
         rpm_license = None
@@ -553,7 +561,7 @@ def spec_render_epel8(
     cargo_args = cargo_args_from_flags(feature_flags, required_features, features_enabled_by_default)
 
     if license_str := metadata.packages[0].license:
-        rpm_license, rpm_license_comments = translate_license("fedora", license_str)
+        rpm_license, rpm_license_comments = normalize_spdx_expr(license_str), None
     else:
         log.warn("No license information in crate metadata.")
         rpm_license = None
@@ -700,7 +708,7 @@ def spec_render_project(
     cargo_args = cargo_args_from_flags(feature_flags, required_features, features_enabled_by_default)
 
     if license_str := metadata.packages[0].license:
-        rpm_license, rpm_license_comments = translate_license(target, license_str)
+        rpm_license, rpm_license_comments = normalize_spdx_expr(license_str), None
     else:
         log.warn("No license information in crate metadata.")
         rpm_license = None
@@ -887,7 +895,7 @@ def spec_render_workspace(
 
     license_strs = list({package.license for package in metadata.packages if package.license})
     if len(license_strs) == 1:
-        rpm_license_tag, rpm_license_comments = translate_license(target, license_strs[0])
+        rpm_license_tag, rpm_license_comments = normalize_spdx_expr(license_strs[0]), None
     else:
         license_strs = [
             license_str if not license_is_composite(license_str) else f"({license_str})"
@@ -896,7 +904,7 @@ def spec_render_workspace(
         ]
         license_strs.sort()
         license_str = " AND ".join(license_strs)
-        rpm_license_tag, rpm_license_comments = translate_license(target, license_str)
+        rpm_license_tag, rpm_license_comments = normalize_spdx_expr(license_str), None
 
     rpm_bcond_check = tomlconf.to_bcond_check()
     rpm_test_comments = tomlconf.tests_comment_lines
