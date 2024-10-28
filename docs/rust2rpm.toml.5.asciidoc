@@ -85,6 +85,20 @@ This table contains settings that affect RPM metadata.
   comments, and individual comments are formatted and line-wrapped to 80
   characters.
 
+*license-files*::
+  This setting can be used to override the heuristics for detecting "%license"
+  files of a project. It accepts either a list of strings (to override
+  automatic detection entirely) or an object with "include" and / or "exclude"
+  properties, both of which accept lists of strings. In both cases, all values
+  are interpreted as paths or globs relative to the project root.
+
+*doc-files*::
+  This setting can be used to override the heuristics for detecting "%doc"
+  files of a project. It accepts either a list of strings (to override
+  automatic detection entirely) or an object with "include" and / or "exclude"
+  properties, both of which accept lists of strings. In both cases, all values
+  are interpreted as paths or globs relative to the project root.
+
 *extra-sources*::
   This setting can be used to specify additional Sources to be included in the
   generated spec file. The expected value for this key is an array of objects
