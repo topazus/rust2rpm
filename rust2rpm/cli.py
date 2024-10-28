@@ -17,51 +17,45 @@ TARGET_NAMES = [target.value for target in Target]
 
 def get_parser() -> ArgumentParser:
     parser = ArgumentParser("rust2rpm", formatter_class=RawTextHelpFormatter)
+
+    # ==================== #
+    # positional arguments #
+    # ==================== #
+
+    # crate: str | None = None
     parser.add_argument(
-        "--no-auto-changelog-entry",
-        action="store_false",
-        dest="auto_changelog_entry",
-        help="Do not generate a changelog entry",
+        "crate",
+        nargs="?",
+        help="crates.io name\n" "path/to/local.crate\n" "path/to/project/",
     )
+
+    # version: str | None = None
     parser.add_argument(
-        "--no-existence-check",
-        action="store_false",
-        dest="existence_check",
-        help="Do not check whether the package already exists in dist-git",
+        "version",
+        nargs="?",
+        help="crates.io version",
     )
+
+    # ==================== #
+    # options with a value #
+    # ==================== #
+
+    # target: str | None = None
     parser.add_argument(
         "-t",
         "--target",
         action="store",
         choices=TARGET_NAMES,
         default=None,
+        dest="target",
         help="Distribution target",
     )
-    parser.add_argument(
-        "--no-patch-foreign",
-        action="store_false",
-        dest="patch_foreign",
-        help="Do not automatically drop foreign dependencies in Cargo.toml",
-    )
-    parser.add_argument(
-        "-I",
-        "--ignore-missing-license-files",
-        action="store_true",
-        dest="ignore_missing_license_files",
-        help=argparse.SUPPRESS,
-    )
-    parser.add_argument(
-        "-p",
-        "--patch",
-        action="store_true",
-        help="Do manual patching of Cargo.toml",
-    )
-    parser.add_argument(
-        "-s",
-        "--store-crate",
-        action="store_true",
-        help="Store crate in current directory",
-    )
+
+    # ==================== #
+    # flag-only options    #
+    # ==================== #
+
+    # rpmautospec: bool | None = None
     parser.add_argument(
         "-a",
         "--rpmautospec",
@@ -77,49 +71,108 @@ def get_parser() -> ArgumentParser:
         dest="rpmautospec",
         help="Do not use rpmautospec",
     )
+
+    # auto_changelog_entry: bool = True
     parser.add_argument(
-        "--relative-license-paths",
-        action="store_true",
-        help="Put all license files in main license directory",
+        "--no-auto-changelog-entry",
+        action="store_false",
+        dest="auto_changelog_entry",
+        help="Do not generate a changelog entry",
     )
+
+    # compat: bool = False
     parser.add_argument(
         "--compat",
         action="store_true",
+        dest="compat",
         help="Create a compat package with appropriate version suffix",
     )
+
+    # ignore_missing_license_files: bool = False
+    parser.add_argument(
+        "-I",
+        "--ignore-missing-license-files",
+        action="store_true",
+        dest="ignore_missing_license_files",
+        help=argparse.SUPPRESS,
+    )
+
+    # existence_check: bool = True
+    parser.add_argument(
+        "--no-existence-check",
+        action="store_false",
+        dest="existence_check",
+        help="Do not check whether the package already exists in dist-git",
+    )
+
+    # interactive: bool = False
     parser.add_argument(
         "-i",
         "--interactive",
         action="store_true",
+        dest="interactive",
         help="Enable interactive mode",
     )
-    parser.add_argument(
-        "-V",
-        "--vendor",
-        action="store_true",
-        help="Create a vendor tarball and write a spec for building with vendored dependencies",
-    )
+
+    # legacy: bool = False
     parser.add_argument(
         "-l",
         "--legacy",
         action="store_true",
+        dest="legacy",
         help="Generate a spec file that is compatible with older versions of RPM",
     )
+
+    # patch: bool = False
+    parser.add_argument(
+        "-p",
+        "--patch",
+        action="store_true",
+        dest="patch",
+        help="Do manual patching of Cargo.toml",
+    )
+
+    # patch_foreign: bool = True
+    parser.add_argument(
+        "--no-patch-foreign",
+        action="store_false",
+        dest="patch_foreign",
+        help="Do not automatically drop foreign dependencies in Cargo.toml",
+    )
+
+    # relative_license_paths: bool = False
+    parser.add_argument(
+        "--relative-license-paths",
+        action="store_true",
+        dest="relative_license_paths",
+        help="Put all license files in main license directory",
+    )
+
+    # store_crate: bool = False
+    parser.add_argument(
+        "-s",
+        "--store-crate",
+        action="store_true",
+        dest="store_crate",
+        help="Store crate in current directory",
+    )
+
+    # validate_only: bool = False
     parser.add_argument(
         "-v",
         "--validate-only",
         action="store_true",
+        dest="validate_only",
         help="Validate rust2rpm.toml config file and exit",
     )
+
+    # vendor: bool = False
     parser.add_argument(
-        "crate",
-        help="crates.io name\n" "path/to/local.crate\n" "path/to/project/",
-        nargs="?",
-    )
-    parser.add_argument(
-        "version",
-        nargs="?",
-        help="crates.io version",
+        "-V",
+        "--vendor",
+        action="store_true",
+        dest="vendor",
+        help="Create a vendor tarball and write a spec for building with vendored dependencies",
     )
 
     return parser
