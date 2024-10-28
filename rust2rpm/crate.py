@@ -10,6 +10,7 @@ from typing import Optional
 from cargo2rpm.metadata import Metadata
 from cargo2rpm.semver import Version, VersionReq
 
+from rust2rpm.conf import TomlConf
 from rust2rpm.cratesio import download_crate, query_available_versions
 from rust2rpm import log
 from rust2rpm.patching import make_patches
@@ -62,23 +63,23 @@ class InvalidVersionError(ValueError):
     pass
 
 
-def local_toml_file(toml_path: str) -> tuple[str, list[str], list[str]]:
+def local_toml_file(toml_path: str, tomlconf: TomlConf) -> tuple[str, list[str], list[str]]:
     assert os.path.isfile(toml_path)
     assert os.path.basename(toml_path) == "Cargo.toml"
 
     parent = os.path.dirname(toml_path)
-    doc_files = get_doc_files(parent)
-    license_files = get_license_files(parent)
+    doc_files = get_doc_files(parent, tomlconf)
+    license_files = get_license_files(parent, tomlconf)
 
     return toml_path, doc_files, license_files
 
 
-def local_cargo_dir(project_dir: str) -> tuple[str, list[str], list[str]]:
+def local_cargo_dir(project_dir: str, tomlconf: TomlConf) -> tuple[str, list[str], list[str]]:
     assert os.path.isdir(project_dir)
 
     toml_path = os.path.join(project_dir, "Cargo.toml")
-    doc_files = get_doc_files(project_dir)
-    license_files = get_license_files(project_dir)
+    doc_files = get_doc_files(project_dir, tomlconf)
+    license_files = get_license_files(project_dir, tomlconf)
 
     return toml_path, doc_files, license_files
 
@@ -89,7 +90,7 @@ def parse_crate_file_name(path: str) -> tuple[str, str]:
 
 
 @contextlib.contextmanager
-def files_from_crate(crate_path: str, crate_name: str, crate_version: str):
+def files_from_crate(crate_path: str, crate_name: str, crate_version: str, tomlconf: TomlConf):
     """Unpacks crate_path and returns path to toml file, list of doc files, list of license files"""
     # -> tuple[str, list[str], list[str]]
 
@@ -107,31 +108,48 @@ def files_from_crate(crate_path: str, crate_name: str, crate_version: str):
             raise IOError("Crate does not contain a Cargo.toml file.")
 
         root_path = f"{tmpdir}/{crate_name}-{crate_version}"
-        doc_files = get_doc_files(root_path)
-        license_files = get_license_files(root_path)
+        doc_files = get_doc_files(root_path, tomlconf)
+        license_files = get_license_files(root_path, tomlconf)
 
         yield toml_path, doc_files, license_files
 
 
-def get_license_files(path: str) -> list[str]:
+def get_license_files(path: str, tomlconf: TomlConf) -> list[str]:
     """Heuristic match on file names to detect license files"""
 
-    results: list[str] = []
+    results: set[str] = set()
 
     for root, dirs, files in os.walk(path, topdown=True):
         dirs[:] = [d for d in dirs if d not in LICENSE_EXCLUDE_DIRS]
         for f in files:
             if LICENSE_FILE_PATTERN.match(f):
-                results.append(os.path.relpath(os.path.join(root, f), path))
+                results.add(os.path.relpath(os.path.join(root, f), path))
 
-    results.sort()
-    return results
+    if override := tomlconf.package_license_files:
+        if isinstance(override, list):
+            return override
+        if isinstance(override, dict):
+            includes = override.get("include", list())
+            excludes = override.get("exclude", list())
+
+            for include in includes:
+                if include in results:
+                    log.info("Manually included %license file already detected by heuristics")
+                    continue
+                results.add(include)
+            for exclude in excludes:
+                if exclude not in results:
+                    log.info("Manually excluded %license file not detected by heuristics")
+                    continue
+                results.remove(exclude)
+
+    return list(sorted(results))
 
 
-def get_doc_files(path: str) -> list[str]:
+def get_doc_files(path: str, tomlconf: TomlConf) -> list[str]:
     """Heuristic match on file names to detect documentation files"""
 
-    results: list[str] = []
+    results: set[str] = set()
 
     for root, dirs, files in os.walk(path, topdown=True):
         dirs[:] = []
@@ -143,10 +161,27 @@ def get_doc_files(path: str) -> list[str]:
             ):
                 relpath = os.path.relpath(os.path.join(root, f), path)
                 if not relpath.startswith("target/"):
-                    results.append(relpath)
+                    results.add(relpath)
 
-    results.sort()
-    return results
+    if override := tomlconf.package_doc_files:
+        if isinstance(override, list):
+            return override
+        if isinstance(override, dict):
+            includes = override.get("include", list())
+            excludes = override.get("exclude", list())
+
+            for include in includes:
+                if include in results:
+                    log.info("Manually included %doc file already detected by heuristics")
+                    continue
+                results.add(include)
+            for exclude in excludes:
+                if exclude not in results:
+                    log.info("Manually excluded %doc file not detected by heuristics")
+                    continue
+                results.remove(exclude)
+
+    return list(sorted(results))
 
 
 def project_is_path(path: str) -> bool:
@@ -216,12 +251,13 @@ def process_project_local(
     patch: bool,
     patch_foreign: bool,
     vendor: bool,
+    tomlconf: TomlConf,
 ) -> tuple[str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str], Optional[str]]:
     if os.path.isdir(project):
-        toml_path, doc_files, license_files = local_cargo_dir(project)
+        toml_path, doc_files, license_files = local_cargo_dir(project, tomlconf)
         parent_dir = Path(project).parent
     else:
-        toml_path, doc_files, license_files = local_toml_file(project)
+        toml_path, doc_files, license_files = local_toml_file(project, tomlconf)
         parent_dir = Path(project).parent.parent
 
     metadata = Metadata.from_cargo(toml_path)
@@ -299,6 +335,7 @@ def process_project(
     patch_foreign: bool,
     store_crate: bool,
     vendor: bool,
+    tomlconf: TomlConf,
 ) -> tuple[
     str, str, tuple[Optional[list[str]], Optional[list[str]]], Metadata, list[str], list[str], bool, Optional[str]
 ]:
@@ -319,7 +356,7 @@ def process_project(
                 log.warn("The '--store-crate' flag has no effect for unpacked sources.")
 
             name, version, diffs, metadata, doc_files, license_files, vendor_tarball = process_project_local(
-                project, version, patch, patch_foreign, vendor
+                project, version, patch, patch_foreign, vendor, tomlconf
             )
             return name, version, diffs, metadata, doc_files, license_files, True, vendor_tarball
 
@@ -343,7 +380,7 @@ def process_project(
             shutil.copy2(crate_file_path, copy_target)
 
     # process files from  a .crate archive
-    with files_from_crate(crate_file_path, name, version) as (toml_path, doc_files, license_files):
+    with files_from_crate(crate_file_path, name, version, tomlconf) as (toml_path, doc_files, license_files):
         metadata = Metadata.from_cargo(toml_path)
 
         if len(metadata.packages) > 1:

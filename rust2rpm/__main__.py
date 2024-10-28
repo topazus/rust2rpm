@@ -107,7 +107,13 @@ def main():
 
     try:
         project, version, diffs, metadata, doc_files, license_files, is_local, vendor_tarball = process_project(
-            name, args.version, do_patch, do_patch_foreign, args.do_store_crate, do_vendor
+            name,
+            args.version,
+            do_patch,
+            do_patch_foreign,
+            args.do_store_crate,
+            do_vendor,
+            tomlconf,
         )
     except NoVersionsError:
         log.error(f"No versions are available for crate {name!r}.")
