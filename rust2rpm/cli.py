@@ -118,5 +118,11 @@ def get_parser() -> argparse.ArgumentParser:
         nargs="?",
         help="crates.io version",
     )
+    parser.add_argument(
+        "-r",
+        "--recursive",
+        action="store_true",
+        help="recursively generate spec files",
+    )
 
     return parser
