@@ -6,7 +6,7 @@ import tarfile
 import re
 import tomllib
 import traceback
-from colorama import Fore
+from termcolor import cprint
 
 from cargo2rpm.semver import Version
 
@@ -154,8 +154,8 @@ def main(overrides = None):
                 print(traceback.format_exc())
                 errors.append(i)
             if errors:
-                print(Fore.RED +f"the following packages did not package scsessfully. please investigate them")
-                print(Fore.RED + ", ".join(errors))
+                cprint(f"the following packages did not package scsessfully. please investigate them", "red")
+                cprint( (", ".join(errors)), "red")
         exit()
 
 
