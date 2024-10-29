@@ -2,6 +2,11 @@ import os
 import pathlib
 import sys
 from typing import Optional
+import tarfile
+import re
+import tomllib
+import traceback
+from colorama import Fore
 
 from cargo2rpm.semver import Version
 
@@ -87,9 +92,12 @@ def validate_extra_sources_patches(
 
 
 @exit_on_common_errors()
-def main():
+def main(overrides: dict = {}):
     parser = get_parser()
     args = parser.parse_args()
+
+    for ovrdarg, value in overrides.items():
+        setattr(args, ovrdarg, value)
 
     if args.show_license_map:
         dump_sdpx_to_fedora_map(sys.stdout)
@@ -102,6 +110,54 @@ def main():
                 log.info(comment)
         print(license_str)
         return
+
+    if args.recursive:
+        print(f"now processing: {args.crate}")
+        main({"recursive":False, "store_crate": True})
+        pwd :str = os.getcwd()
+        if not any(value in args.crate for value in (".", "/")):
+            crate = list((filter(lambda x : re.match(rf"{args.crate}.*.crate", x),os.listdir())))[0]
+            with tarfile.open(crate, mode='r') as tar_ref:
+                tar_ref.extractall("./tempcrate")
+            os.chdir('./tempcrate')
+            os.chdir(os.listdir()[0])
+
+        else:
+            os.chdir(args.crate)
+        with open("./Cargo.lock", mode="rb") as f:
+            lockfile = tomllib.load(f)
+        lockfile = [x["name"] for x in lockfile["package"]]
+        print(f"checking {len(lockfile)} packages for existence in dist-git")
+        need_packaging = [(get_package_info(f"rust-{x}")is None) for x in lockfile]
+        os.chdir(pwd)
+        try:
+            os.remove("./tempcrate/*")
+        except FileNotFoundError:
+            pass
+        print(f"generating spec files for the folowing packages: {', '.join(need_packaging)}")
+        errors: list[str]= []
+        for i in need_packaging:
+            print(f"processing {i}")
+            try:
+                main({  "recursive": False,
+                    "store_crate": False,
+                    "ignore_missing_license_files": True,
+                    "crate": i,
+                    "no_existence_check": True,
+                    "patch": False,
+
+
+                })
+            except:
+                print(traceback.format_exc())
+                errors.append(i)
+            if errors:
+                print(Fore.RED +f"the following packages did not package scsessfully. please investigate them")
+                print(Fore.RED + ", ".join(errors))
+        exit()
+
+
+
 
     if args.crate is None:
         args.crate = guess_crate_name()
