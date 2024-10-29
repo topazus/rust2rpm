@@ -92,7 +92,9 @@ def validate_extra_sources_patches(
 
 
 @exit_on_common_errors()
-def main(overrides: dict = {}):
+def main(overrides = None):
+    if not overrides:
+        overrides = {}
     parser = get_parser()
     args = parser.parse_args()
 
