@@ -7,7 +7,7 @@ from rust2rpm.conf import IniConf, TomlConf, conf_comments_to_spec_comments, loa
 
 
 @pytest.mark.parametrize(
-    "string,expected",
+    ("string", "expected"),
     [
         ("1\n2", ["1", "2"]),
         ("1\n\n   2", ["1", "2"]),
@@ -21,7 +21,7 @@ def test_to_list(string: str, expected: list[str]):
 
 
 @pytest.mark.parametrize(
-    "filename,features,expected",
+    ("filename", "features", "expected"),
     [
         (
             "askalono-cli-0.4.6.rust2rpm.conf",
@@ -76,7 +76,7 @@ def test_ini_conf_load(
 
 
 @pytest.mark.parametrize(
-    "filename,features,expected",
+    ("filename", "features", "expected"),
     [
         (
             "askalono-cli-0.4.6.rust2rpm.toml",
@@ -224,7 +224,7 @@ def test_toml_conf_load(
 
 
 @pytest.mark.parametrize(
-    "filename,features,expected",
+    ("filename", "features", "expected"),
     [
         (
             "askalono-cli-0.4.6.rust2rpm.conf",
@@ -319,7 +319,7 @@ def test_conf_toml_from_ini(
 
 
 @pytest.mark.parametrize(
-    "filename,features,expected",
+    ("filename", "features", "expected"),
     [
         (
             "dotenvy-0.15.7.rust2rpm.toml",
@@ -341,7 +341,7 @@ def test_conf_to_test_comments(filename: str, features: set[str], expected: str)
 
 
 @pytest.mark.parametrize(
-    "filename,features,expected",
+    ("filename", "features", "expected"),
     [
         (
             "difftastic-0.61.0.rust2rpm.toml",
@@ -366,7 +366,7 @@ def test_conf_to_patch_comments(filename: str, features: set[str], expected: str
 
 
 @pytest.mark.parametrize(
-    "filename,features,expected",
+    ("filename", "features", "expected"),
     [
         (
             "dotenvy-0.15.7.rust2rpm.toml",
@@ -388,7 +388,7 @@ def test_conf_to_cargo_test_args(filename: str, features: set[str], expected: st
 
 
 @pytest.mark.parametrize(
-    "filename,features",
+    ("filename", "features"),
     [
         ("askalono-cli-0.4.6.rust2rpm.toml", {"diagnostics"}),
         ("bindgen-cli-0.69.4.rust2rpm.toml", set()),
@@ -411,7 +411,7 @@ def test_load_config(filename: str, features: set[str]):
 
 
 @pytest.mark.parametrize(
-    "filename,features",
+    ("filename", "features"),
     [
         ("askalono-cli-0.4.6.rust2rpm.conf", {"diagnostics"}),
         ("chrono-0.4.23.rust2rpm.conf", {"__doctest"}),

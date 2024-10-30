@@ -17,7 +17,7 @@ def test_pyparsing_run_tests():
 
 
 @pytest.mark.parametrize(
-    "expr, expected",
+    ("expr", "expected"),
     [
         ('cfg(target_os = "macos")', False),
         ("cfg(any(foo, bar))", False),

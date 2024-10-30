@@ -7,7 +7,7 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
 
 # test input derived from test fixtures in cargo2rpm
 @pytest.mark.parametrize(
-    "name,features,expected",
+    ("name", "features", "expected"),
     [
         (
             "ahash-0.8.3",
@@ -443,7 +443,7 @@ def test_package_uses_rust_1_60_feature_syntax(name: str, features: dict[str, li
 
 
 @pytest.mark.parametrize(
-    "comp,expected",
+    ("comp", "expected"),
     [
         (Comparator(Operator.TILDE, 0, 1, None, None), False),
         (Comparator(Operator.TILDE, 0, None, None, None), False),

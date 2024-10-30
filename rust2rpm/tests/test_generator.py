@@ -32,7 +32,7 @@ FIXED_DATE = time.gmtime(12345)
 
 
 @pytest.mark.parametrize(
-    "filename,conf",
+    ("filename", "conf"),
     [
         ("cxx-build-1.0.71.json", None),
         ("dotenvy-0.15.6.json", "dotenvy-0.15.7.rust2rpm.toml"),
@@ -96,7 +96,7 @@ def test_spec_file_render_crate(filename: str, conf: str | None, target: str):
 
 
 @pytest.mark.parametrize(
-    "filename,conf",
+    ("filename", "conf"),
     [
         ("bindgen-cli-0.69.4.json", "bindgen-cli-0.69.4.rust2rpm.toml"),
     ],
@@ -145,7 +145,7 @@ def test_spec_file_render_epel8(filename: str, conf: str | None):
 
 
 @pytest.mark.parametrize(
-    "filename,vendor_tarball",
+    ("filename", "vendor_tarball"),
     [
         ("rust2rpm-helper-0.1.3.json", None),
         ("stgit-2.3.3.json", "stgit-vendor-2.3.3.tar.xz"),
@@ -198,7 +198,7 @@ def test_spec_file_render_project(filename: str, vendor_tarball: str | None, tar
 
 
 @pytest.mark.parametrize(
-    "filename,vendor_tarball",
+    ("filename", "vendor_tarball"),
     [
         ("system76-keyboard-configurator-1.3.9.json", None),
         ("zola-0.16.1.json", "zola-0.16.1-vendor.tar.xz"),
@@ -249,7 +249,7 @@ def test_spec_file_render_workspace(filename: str, vendor_tarball: str | None, t
 
 
 @pytest.mark.parametrize(
-    "filename,features,expected",
+    ("filename", "features", "expected"),
     [
         (
             "cxx-build-1.0.71.toml",
@@ -340,7 +340,7 @@ def test_drop_foreign_dependencies(filename: str, features: set[str], expected: 
 
 
 @pytest.mark.parametrize(
-    "flags,required,enabled,expected",
+    ("flags", "required", "enabled", "expected"),
     [
         (FeatureFlags(), set(), set(), ""),
         (FeatureFlags(), {"test"}, set(), " -f test"),

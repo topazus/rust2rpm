@@ -4,7 +4,7 @@ from rust2rpm.cli import CliArgs
 
 
 @pytest.mark.parametrize(
-    "args,expected",
+    ("args", "expected"),
     [
         (
             [],

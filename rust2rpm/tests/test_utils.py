@@ -4,7 +4,7 @@ from rust2rpm.utils import package_name_compat, package_name_suffixed
 
 
 @pytest.mark.parametrize(
-    "crate,suffix,expected",
+    ("crate", "suffix", "expected"),
     [
         ("syn", "0.4", "rust-syn0.4"),
         ("syn", "1", "rust-syn1"),
@@ -18,7 +18,7 @@ def test_package_name_suffixed(crate: str, suffix: str, expected: str):
 
 
 @pytest.mark.parametrize(
-    "crate,version,expected",
+    ("crate", "version", "expected"),
     [
         ("syn", "0.4.0", "rust-syn0.4"),
         ("syn", "1.0.109", "rust-syn1"),
