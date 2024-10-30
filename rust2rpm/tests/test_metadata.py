@@ -7,10 +7,10 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
 
 # test input derived from test fixtures in cargo2rpm
 @pytest.mark.parametrize(
-    ("name", "features", "expected"),
+    ("features", "expected"),
     [
+        # ahash-0.8.3
         (
-            "ahash-0.8.3",
             {
                 "atomic-polyfill": ["dep:atomic-polyfill", "once_cell/atomic-polyfill"],
                 "compile-time-rng": ["const-random"],
@@ -24,25 +24,29 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             True,
         ),
+        # assert_cmd-2.0.8
         (
-            "assert_cmd-2.0.8",
             {
                 "color": ["dep:yansi", "dep:concolor", "concolor?/std", "predicates/color"],
                 "color-auto": ["color", "concolor?/auto"],
             },
             True,
         ),
+        # assert_fs-1.0.10
         (
-            "assert_fs-1.0.10",
             {
                 "color": ["dep:yansi", "dep:concolor", "predicates/color"],
                 "color-auto": ["color", "concolor?/auto"],
             },
             True,
         ),
-        ("autocfg-1.1.0", {}, False),
+        # autocfg-1.1.0
         (
-            "bstr-1.2.0",
+            {},
+            False,
+        ),
+        # bstr-1.2.0
+        (
             {
                 "alloc": ["serde?/alloc"],
                 "default": ["std", "unicode"],
@@ -52,8 +56,8 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             True,
         ),
+        # cfg-if-1.0.0
         (
-            "cfg-if-1.0.0",
             {
                 "compiler_builtins": ["dep:compiler_builtins"],
                 "core": ["dep:core"],
@@ -61,8 +65,8 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             False,
         ),
+        # clap-4.1.4
         (
-            "clap-4.1.4",
             {
                 "cargo": ["dep:once_cell"],
                 "color": ["dep:is-terminal", "dep:termcolor"],
@@ -86,8 +90,8 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             True,
         ),
+        # gstreamer-0.19.7
         (
-            "gstreamer-0.19.7",
             {
                 "default": [],
                 "dox": ["ffi/dox", "glib/dox", "serde"],
@@ -100,14 +104,18 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             True,
         ),
+        # human-panic-1.1.0
         (
-            "human-panic-1.1.0",
             {"color": ["dep:termcolor", "dep:concolor"], "default": ["color"], "nightly": []},
             True,
         ),
-        ("hyperfine-1.15.0", {"windows_process_extensions_main_thread_handle": []}, False),
+        # hyperfine-1.15.0
         (
-            "libc-0.2.139",
+            {"windows_process_extensions_main_thread_handle": []},
+            False,
+        ),
+        # libc-0.2.139
+        (
             {
                 "align": [],
                 "const-extern-fn": [],
@@ -120,8 +128,8 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             False,
         ),
+        # predicates-2.1.5
         (
-            "predicates-2.1.5",
             {
                 "color": ["dep:yansi", "dep:concolor", "concolor?/std"],
                 "color-auto": ["color", "concolor?/auto"],
@@ -134,14 +142,18 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             True,
         ),
+        # proc-macro2-1.0.50
         (
-            "proc-macro2-1.0.50",
             {"default": ["proc-macro"], "nightly": [], "proc-macro": [], "span-locations": []},
             False,
         ),
-        ("quote-1.0.23", {"default": ["proc-macro"], "proc-macro": ["proc-macro2/proc-macro"]}, False),
+        # quote-1.0.23
         (
-            "rand-0.8.5",
+            {"default": ["proc-macro"], "proc-macro": ["proc-macro2/proc-macro"]},
+            False,
+        ),
+        # rand-0.8.5
+        (
             {
                 "alloc": ["rand_core/alloc"],
                 "default": ["std", "std_rng"],
@@ -161,8 +173,8 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             False,
         ),
+        # rand_core-0.6.4
         (
-            "rand_core-0.6.4",
             {
                 "alloc": [],
                 "getrandom": ["dep:getrandom"],
@@ -172,9 +184,13 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             False,
         ),
-        ("rpm-sequoia-1.2.0", {"default": ["sequoia-openpgp/crypto-nettle"]}, False),
+        # rpm-sequoia-1.2.0
         (
-            "rust_decimal-1.28.0",
+            {"default": ["sequoia-openpgp/crypto-nettle"]},
+            False,
+        ),
+        # rust_decimal-1.28.0
+        (
             {
                 "arbitrary": ["dep:arbitrary"],
                 "borsh": ["dep:borsh"],
@@ -228,8 +244,8 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             True,
         ),
+        # rustix-0.36.8
         (
-            "rustix-0.36.8",
             {
                 "all-apis": [
                     "fs",
@@ -283,8 +299,8 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             False,
         ),
+        # serde-1.0.152
         (
-            "serde-1.0.152",
             {
                 "alloc": [],
                 "default": ["std"],
@@ -296,9 +312,13 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             False,
         ),
-        ("serde_derive-1.0.152", {"default": [], "deserialize_in_place": []}, False),
+        # serde_derive-1.0.152
         (
-            "syn-1.0.107",
+            {"default": [], "deserialize_in_place": []},
+            False,
+        ),
+        # syn-1.0.107
+        (
             {
                 "clone-impls": [],
                 "default": ["derive", "parsing", "printing", "clone-impls", "proc-macro"],
@@ -316,8 +336,8 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             False,
         ),
+        # time-0.3.17
         (
-            "time-0.3.17",
             {
                 "alloc": ["serde?/alloc"],
                 "default": ["std"],
@@ -336,8 +356,8 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             True,
         ),
+        # tokio-1.25.0
         (
-            "tokio-1.25.0",
             {
                 "bytes": ["dep:bytes"],
                 "default": [],
@@ -410,9 +430,13 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             False,
         ),
-        ("unicode-xid-0.2.4", {"bench": [], "default": [], "no_std": []}, False),
+        # unicode-xid-0.2.4
         (
-            "zbus-3.8.0",
+            {"bench": [], "default": [], "no_std": []},
+            False,
+        ),
+        # zbus-3.8.0
+        (
             {
                 "async-executor": ["dep:async-executor"],
                 "async-io": ["dep:async-io", "async-executor", "async-task", "async-lock"],
@@ -435,10 +459,14 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
             },
             True,
         ),
-        ("zoxide-0.9.0", {"default": [], "nix-dev": []}, False),
+        # zoxide-0.9.0
+        (
+            {"default": [], "nix-dev": []},
+            False,
+        ),
     ],
 )
-def test_package_uses_rust_1_60_feature_syntax(name: str, features: dict[str, list[str]], *, expected: bool):
+def test_package_uses_rust_1_60_feature_syntax(features: dict[str, list[str]], *, expected: bool):
     assert package_uses_rust_1_60_feature_syntax(features) == expected
 
 
