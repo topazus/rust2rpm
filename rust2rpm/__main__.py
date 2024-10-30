@@ -6,7 +6,8 @@ import tarfile
 import re
 import tomllib
 import traceback
-from termcolor import cprint
+import termcolor
+import contextlib
 
 from cargo2rpm.semver import Version
 
@@ -118,7 +119,7 @@ def main(overrides = None):
         main({"recursive":False, "store_crate": True})
         pwd :str = os.getcwd()
         if not any(value in args.crate for value in (".", "/")):
-            crate = list((filter(lambda x : re.match(rf"{args.crate}.*.crate", x),os.listdir())))[0]
+            crate = list((filter(lambda x : re.match(rf"{re.escape(args.crate)}.*\.crate", x),os.listdir())))[0]
             with tarfile.open(crate, mode='r') as tar_ref:
                 tar_ref.extractall("./tempcrate")
             os.chdir('./tempcrate')
@@ -135,7 +136,7 @@ def main(overrides = None):
         try:
             os.remove("./tempcrate/*")
         except FileNotFoundError:
-            pass
+            contextlib.suppress
         print(f"generating spec files for the folowing packages: {', '.join(need_packaging)}")
         errors: list[str]= []
         for i in need_packaging:
@@ -154,8 +155,8 @@ def main(overrides = None):
                 print(traceback.format_exc())
                 errors.append(i)
             if errors:
-                cprint(f"the following packages did not package scsessfully. please investigate them", "red")
-                cprint( (", ".join(errors)), "red")
+                termcolor.cprint(f"the following packages did not package scsessfully. please investigate them", "red")
+                termcolor.cprint( (", ".join(errors)), "red")
         exit()
 
 
