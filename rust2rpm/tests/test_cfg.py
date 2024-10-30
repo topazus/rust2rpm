@@ -12,7 +12,7 @@ def test_pyparsing_run_tests():
         cfg(any(foo, bar))
         cfg(all(unix, target_pointer_width = "32"))
         cfg(not(foo))
-        """
+        """,
     )
 
 

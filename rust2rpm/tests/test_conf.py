@@ -130,7 +130,7 @@ def test_ini_conf_load(
                     "tests": {
                         "run": ["none"],
                         "comments": [
-                            "tests are known to be broken upstream: https://github.com/gtk-rs/gtk-rs-core/issues/64"
+                            "tests are known to be broken upstream: https://github.com/gtk-rs/gtk-rs-core/issues/64",
                         ],
                     },
                     "features": {
@@ -176,7 +176,7 @@ def test_ini_conf_load(
                                 "pkgconfig(sqlcipher)",
                             ],
                         },
-                    }
+                    },
                 },
             ),
         ),
@@ -301,7 +301,7 @@ def test_toml_conf_load(
                                 "pkgconfig(sqlcipher)",
                             ],
                         },
-                    }
+                    },
                 },
             ),
         ),

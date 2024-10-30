@@ -17,7 +17,9 @@ from rust2rpm.utils import detect_packager, detect_rpmautospec, exit_on_common_e
 
 
 def validate_extra_sources_patches(
-    tomlconf: TomlConf, vendor_tarball: str | None, patch_files: tuple[str | None, str | None]
+    tomlconf: TomlConf,
+    vendor_tarball: str | None,
+    patch_files: tuple[str | None, str | None],
 ):
     if extra_sources := tomlconf.package_extra_sources:
         min_source_number = 2 if vendor_tarball else 1
@@ -26,13 +28,13 @@ def validate_extra_sources_patches(
             if extra_source.number == 0:
                 log.error(
                     f"Extra source {extra_source.file!r} conflicts with the primary tarball. "
-                    f"Use a number larger than {min_source_number} instead."
+                    f"Use a number larger than {min_source_number} instead.",
                 )
                 sys.exit(1)
             if extra_source.number == 1 and vendor_tarball:
                 log.error(
                     f"Extra source {extra_source.file!r} conflicts with the vendor tarball. "
-                    f"Use a number larger than {min_source_number} instead."
+                    f"Use a number larger than {min_source_number} instead.",
                 )
                 sys.exit(1)
 
@@ -40,7 +42,7 @@ def validate_extra_sources_patches(
             if extra_source.number < 2:
                 log.warn(
                     f"Extra source {extra_source.file!r} might conflict with other files in the future. "
-                    "Using source numbers >= 2 is recommended."
+                    "Using source numbers >= 2 is recommended.",
                 )
 
     if extra_patches := tomlconf.package_extra_patches:
@@ -54,19 +56,19 @@ def validate_extra_sources_patches(
             if extra_patch.number == 0 and patch_files[0]:
                 log.error(
                     f"Extra patch {extra_patch.file!r} conflicts with the automatically generated patch. "
-                    f"Use a number larger than {min_patch_number} instead."
+                    f"Use a number larger than {min_patch_number} instead.",
                 )
                 sys.exit(1)
             if extra_patch.number == 0 and patch_files[1]:
                 log.error(
                     f"Extra patch {extra_patch.file!r} conflicts with the manually created patch. "
-                    f"Use a number larger than {min_patch_number} instead."
+                    f"Use a number larger than {min_patch_number} instead.",
                 )
                 sys.exit(1)
             if extra_patch.number == 1 and patch_files[0] and patch_files[1]:
                 log.error(
                     f"Extra patch {extra_patch.file!r} conflicts with the manually created patch. "
-                    f"Use a number larger than {min_patch_number} instead."
+                    f"Use a number larger than {min_patch_number} instead.",
                 )
                 sys.exit(1)
 
@@ -74,7 +76,7 @@ def validate_extra_sources_patches(
             if extra_patch.number < 2:
                 log.warn(
                     f"Extra patch {extra_patch.file!r} might conflict with other patches in the future. "
-                    "Using patch numbers >= 2 is recommended."
+                    "Using patch numbers >= 2 is recommended.",
                 )
 
 
@@ -160,18 +162,18 @@ def main():
     except InvalidVersionError:
         log.error(
             "Could not determine project name and version automatically. "
-            "Please specify the project version on the command line."
+            "Please specify the project version on the command line.",
         )
         sys.exit(1)
 
     if not project.license_files and not args.do_ignore_missing_license_files:
         log.error(
             "No license files were detected. "
-            "In almost all cases, this is an issue with the upstream project that should be reported."
+            "In almost all cases, this is an issue with the upstream project that should be reported.",
         )
         log.info(
             "To temporarily ignore this issue, use the '--ignore-missing-license-files' / '-I' flag - "
-            "for example, when manually including license files from the upstream project, or for test builds."
+            "for example, when manually including license files from the upstream project, or for test builds.",
         )
         sys.exit(1)
 
@@ -189,7 +191,7 @@ def main():
                 version_suffix = project.rpm_name.removeprefix(project.name)
                 log.warn(
                     f"Version {version_suffix}.* of the crate {project.name!r} is already "
-                    f"packaged for Fedora: {package_info['full_url']}"
+                    f"packaged for Fedora: {package_info['full_url']}",
                 )
             else:
                 log.warn(f"Crate {project.name!r} is already packaged for Fedora: {package_info['full_url']}")
@@ -235,21 +237,21 @@ def main():
         if tomlconf.package_cargo_toml_patch_comments and patch_files[1] is None:
             log.error(
                 "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
-                "but Cargo.toml was not patched."
+                "but Cargo.toml was not patched.",
             )
             sys.exit(1)
 
         if tomlconf.package_url:
             log.error(
                 "The rust2rpm.toml configuration file specifies an override for the package URL, "
-                "but this is not valid for crates packaged from crates.io."
+                "but this is not valid for crates packaged from crates.io.",
             )
             sys.exit(1)
 
         if tomlconf.package_source_url:
             log.error(
                 "The rust2rpm.toml configuration file specifies an override for the Source URL, "
-                "but this is not valid for crates packaged from crates.io."
+                "but this is not valid for crates packaged from crates.io.",
             )
             sys.exit(1)
 
@@ -310,7 +312,7 @@ def main():
         if tomlconf.package_cargo_toml_patch_comments and patch_files[1] is None:
             log.error(
                 "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
-                "but Cargo.toml was not patched."
+                "but Cargo.toml was not patched.",
             )
             sys.exit(1)
 
@@ -349,21 +351,21 @@ def main():
         if tomlconf.package_cargo_toml_patch_comments and patch_files[1] is None:
             log.error(
                 "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
-                "but Cargo.toml was not patched."
+                "but Cargo.toml was not patched.",
             )
             sys.exit(1)
 
         if tomlconf.package_url:
             log.error(
                 "The rust2rpm.toml configuration file specifies an override for the package URL, "
-                "but this is not valid for crates packaged from crates.io."
+                "but this is not valid for crates packaged from crates.io.",
             )
             sys.exit(1)
 
         if tomlconf.package_source_url:
             log.error(
                 "The rust2rpm.toml configuration file specifies an override for the Source URL, "
-                "but this is not valid for crates packaged from crates.io."
+                "but this is not valid for crates packaged from crates.io.",
             )
             sys.exit(1)
 

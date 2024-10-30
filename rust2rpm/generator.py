@@ -78,7 +78,9 @@ def normalize_spdx_expr(expr: str) -> str:
 
 
 def cargo_args_from_flags(
-    feature_flags: FeatureFlags, required_features: set[str], enabled_by_default: set[str]
+    feature_flags: FeatureFlags,
+    required_features: set[str],
+    enabled_by_default: set[str],
 ) -> str:
     if feature_flags.all_features:
         cargo_args = " -a"
@@ -302,7 +304,7 @@ def spec_render_crate(
             log.warn(
                 "Heuristics for generating a short Summary failed. "
                 "The generated Summary string is too long (>80 characters) and needs to be shortened manually. "
-                "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'."
+                "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'.",
             )
     else:
         rpm_summary = "# FIXME"
@@ -522,7 +524,7 @@ def spec_render_epel8(
             log.warn(
                 "Heuristics for generating a short Summary failed. "
                 "The generated Summary string is too long (>80 characters) and needs to be shortened manually. "
-                "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'."
+                "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'.",
             )
     else:
         rpm_summary = "# FIXME"
@@ -682,7 +684,7 @@ def spec_render_project(
             log.warn(
                 "Heuristics for generating a short Summary failed. "
                 "The generated Summary string is too long (>80 characters) and needs to be shortened manually. "
-                "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'."
+                "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'.",
             )
     else:
         rpm_summary = "# FIXME"
@@ -868,7 +870,7 @@ def spec_render_workspace(
             log.warn(
                 "Heuristics for generating a short Summary failed. "
                 "The generated Summary string is too long (>80 characters) and needs to be shortened manually. "
-                "This setting can be persisted with a 'package.summary' setting in rust2rpm.toml."
+                "This setting can be persisted with a 'package.summary' setting in rust2rpm.toml.",
             )
     else:
         rpm_summary = "# FIXME"
@@ -903,7 +905,7 @@ def spec_render_workspace(
                     )
                     for package in metadata.packages
                 ),
-            )
+            ),
         )
     ]
 

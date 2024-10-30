@@ -122,7 +122,7 @@ def evaluate_atom(name: str) -> bool:
             log.warn(
                 f"Ignoring unknown identifier {name!r} in cfg-expression. "
                 + 'only "unix", "windows", and "miri" are standard identifiers; '
-                + 'any non-standard "--cfg" flags are ignored.'
+                + 'any non-standard "--cfg" flags are ignored.',
             )
             return False
 

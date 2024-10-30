@@ -199,7 +199,7 @@ class Project(metaclass=ABCMeta):
             name, version = guess_local_project_version_from_path(path, version)
 
             log.warn(
-                f"Falling back to {name!r} as the name of the project (based on the name of the containing folder)."
+                f"Falling back to {name!r} as the name of the project (based on the name of the containing folder).",
             )
             diffs: tuple[list[str] | None, list[str] | None] = (None, None)
 
@@ -258,7 +258,12 @@ class Project(metaclass=ABCMeta):
     ) -> "Project":
         toml_path = os.path.join(path, "Cargo.toml")
         return Project.from_cargo_toml_path(
-            toml_path, version, conf, patch=patch, patch_foreign=patch_foreign, vendor=vendor
+            toml_path,
+            version,
+            conf,
+            patch=patch,
+            patch_foreign=patch_foreign,
+            vendor=vendor,
         )
 
     @staticmethod
@@ -275,7 +280,14 @@ class Project(metaclass=ABCMeta):
         name, version = parse_crate_file_name(os.path.basename(path))
 
         return CrateProject.from_crate_file(
-            path, name, version, conf, compat=compat, patch=patch, patch_foreign=patch_foreign, vendor=vendor
+            path,
+            name,
+            version,
+            conf,
+            compat=compat,
+            patch=patch,
+            patch_foreign=patch_foreign,
+            vendor=vendor,
         )
 
     @staticmethod

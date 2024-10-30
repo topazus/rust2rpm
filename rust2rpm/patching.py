@@ -49,7 +49,11 @@ def file_mtime_in_iso_format(path: str) -> str:
 
 
 def make_diff_from_lines(
-    diff_path: str, lines_before: list[str], mtime_before: str, lines_after: list[str], mtime_after: str
+    diff_path: str,
+    lines_before: list[str],
+    mtime_before: str,
+    lines_after: list[str],
+    mtime_after: str,
 ) -> list[str]:
     return list(
         unified_diff(
@@ -60,7 +64,7 @@ def make_diff_from_lines(
             fromfiledate=mtime_before,
             tofiledate=mtime_after,
             lineterm="",
-        )
+        ),
     )
 
 
@@ -70,7 +74,7 @@ def preprocess_cargo_toml(contents: str, features: set[str]) -> str | None:
     else:
         log.warn(
             "Falling back to broken built-in implementation for stripping non-applicable "
-            + "target-specific depdendencies: rust2rpm-helper is not installed"
+            + "target-specific depdendencies: rust2rpm-helper is not installed",
         )
         return preprocess_cargo_toml_fallback(contents, features)
 
@@ -80,7 +84,10 @@ def preprocess_cargo_toml_helper(contents: str) -> str | None:
     # S607: allowing use of "rust2rpm-helper" from $PATH is intentional
 
     ret1 = subprocess.run(  # noqa: S603
-        ["rust2rpm-helper", "normalize-version", "-"], input=contents, text=True, stdout=subprocess.PIPE  # noqa: S607
+        ["rust2rpm-helper", "normalize-version", "-"],  # noqa: S607
+        input=contents,
+        text=True,
+        stdout=subprocess.PIPE,
     )
     ret1.check_returncode()
     patched1 = ret1.stdout or contents
@@ -219,7 +226,11 @@ def make_patches(
 
         mtime_after1 = file_mtime_in_iso_format(toml_path)
         diff1 = make_diff_from_lines(
-            diff_path, toml_before.splitlines(), mtime_before, toml_after.splitlines(), mtime_after1
+            diff_path,
+            toml_before.splitlines(),
+            mtime_before,
+            toml_after.splitlines(),
+            mtime_after1,
         )
     else:
         toml_after = toml_before
@@ -234,7 +245,11 @@ def make_patches(
 
         mtime_after2 = file_mtime_in_iso_format(toml_path)
         diff2 = make_diff_from_lines(
-            diff_path, toml_after.splitlines(), mtime_before, toml_after2.splitlines(), mtime_after2
+            diff_path,
+            toml_after.splitlines(),
+            mtime_before,
+            toml_after2.splitlines(),
+            mtime_after2,
         )
 
     return diff1, diff2

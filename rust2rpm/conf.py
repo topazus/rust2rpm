@@ -636,7 +636,7 @@ def conf_comments_to_spec_comments(comments: list[str] | None) -> list[str]:
                     subsequent_indent="#   ",
                     break_long_words=False,
                     break_on_hyphens=False,
-                )
+                ),
             )
 
         # multi-line comments: assume pre-formatted
@@ -1088,7 +1088,7 @@ class TomlConf:
             log.warn(
                 "Conflicting settings for features: "
                 "All features are enabled for the build but some feature subpackages are hidden. "
-                "This is likely an error."
+                "This is likely an error.",
             )
 
         return conf
@@ -1228,7 +1228,7 @@ def load_config(target: str, features: set[str] | None = None, path: str | None 
     except FileExistsError:
         log.error(
             "More than one *rust2rpm.conf file is present in this directory. "
-            + "Ensure that there is only one, and that it has the correct contents."
+            + "Ensure that there is only one, and that it has the correct contents.",
         )
         sys.exit(1)
 
@@ -1241,7 +1241,7 @@ def load_config(target: str, features: set[str] | None = None, path: str | None 
         log.warn(
             "The rust2rpm.conf file format is deprecated and support for it will "
             + "be removed in a future release of rust2rpm. Please migrate settings "
-            + "to the new TOML based format (rust2rpm.toml)."
+            + "to the new TOML based format (rust2rpm.toml).",
         )
         tomlconf = TomlConf.from_conf(distconf)
         return tomlconf
