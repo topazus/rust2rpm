@@ -77,23 +77,23 @@ def filter_files(typ: str, path: str, files: set[str], overrides: list[str] | di
 
         for entry in overrides:
             if "*" in entry or "?" in entry:
-                matches = list(sorted(glob(f"{path}/{entry}")))
+                matches = sorted(glob(f"{path}/{entry}"))
                 if not matches:
                     log.warn(f"No matches for specified %{typ} file glob: {entry!r}")
                 results.update(os.path.relpath(match, path) for match in matches)
             else:
                 results.add(entry)
 
-        return list(sorted(results))
+        return sorted(results)
 
     if isinstance(overrides, dict):
         results = files.copy()
 
-        includes = overrides.get("include", list())
-        excludes = overrides.get("exclude", list())
+        includes = overrides.get("include", [])
+        excludes = overrides.get("exclude", [])
 
-        include_list: list[str] = list()
-        exclude_list: list[str] = list()
+        include_list: list[str] = []
+        exclude_list: list[str] = []
 
         for include in includes:
             if "*" in include or "?" in include:
@@ -128,7 +128,7 @@ def filter_files(typ: str, path: str, files: set[str], overrides: list[str] | di
         for exclude in exclude_list:
             results.remove(exclude)
 
-        return list(sorted(results))
+        return sorted(results)
 
 
 def get_license_files(path: str, tomlconf: TomlConf) -> list[str]:
@@ -145,7 +145,7 @@ def get_license_files(path: str, tomlconf: TomlConf) -> list[str]:
     if overrides := tomlconf.package_license_files:
         return filter_files("license", path, results, overrides)
 
-    return list(sorted(results))
+    return sorted(results)
 
 
 def get_doc_files(path: str, tomlconf: TomlConf) -> list[str]:
@@ -168,4 +168,4 @@ def get_doc_files(path: str, tomlconf: TomlConf) -> list[str]:
     if overrides := tomlconf.package_doc_files:
         return filter_files("doc", path, results, overrides)
 
-    return list(sorted(results))
+    return sorted(results)

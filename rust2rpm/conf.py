@@ -397,7 +397,7 @@ TOML_SCHEMA = {
 
 def to_list(s: str, *, sort: bool = True) -> list[str]:
     if sort:
-        return list(sorted(filter(None, (elem.strip() for elem in s.splitlines()))))
+        return sorted(filter(None, (elem.strip() for elem in s.splitlines())))
     else:
         return list(filter(None, (elem.strip() for elem in s.splitlines())))
 
@@ -422,14 +422,14 @@ class IniConf:
         conf_file: bool = False,
     ):
         self.summary: str | None = summary
-        self.supported_arches: list[str] = supported_arches or list()
+        self.supported_arches: list[str] = supported_arches or []
         self.all_features: bool | None = all_features
-        self.unwanted_features: list[str] = unwanted_features or list()
-        self.enabled_features: list[str] = enabled_features or list()
-        self.buildrequires: list[str] = buildrequires or list()
-        self.testrequires: list[str] = testrequires or list()
-        self.bin_requires: list[str] = bin_requires or list()
-        self.lib_requires: dict[str | None, list[str]] = lib_requires or dict()
+        self.unwanted_features: list[str] = unwanted_features or []
+        self.enabled_features: list[str] = enabled_features or []
+        self.buildrequires: list[str] = buildrequires or []
+        self.testrequires: list[str] = testrequires or []
+        self.bin_requires: list[str] = bin_requires or []
+        self.lib_requires: dict[str | None, list[str]] = lib_requires or {}
         self.conf_file: bool = conf_file
 
     def __eq__(self, other: object) -> bool:
@@ -505,7 +505,7 @@ class IniConf:
                 raise ConfError(f"Invalid key: {key!r}")
 
         # parse configuration and validate settings
-        settings = dict()
+        settings = {}
 
         if summary := merged.get("summary"):
             settings["summary"] = summary
@@ -542,14 +542,14 @@ class IniConf:
 
         if lib_requires := merged.get("lib.requires"):
             if "lib_requires" not in settings.keys():
-                settings["lib_requires"] = dict()
+                settings["lib_requires"] = {}
             settings["lib_requires"][None] = to_list(lib_requires)  # type: ignore
 
         if features is not None:
             for feature in features:
                 if lib_feature_requires := merged.get(f"lib+{feature}.requires"):
                     if "lib_requires" not in settings.keys():
-                        settings["lib_requires"] = dict()
+                        settings["lib_requires"] = {}
                     settings["lib_requires"][feature] = to_list(lib_feature_requires)  # type: ignore
 
         settings["conf_file"] = len(confs) == 1
@@ -662,7 +662,7 @@ class Source:
 
     @property
     def comments(self) -> list[str]:
-        return self._data.get("comments") or list()
+        return self._data.get("comments") or []
 
     @property
     def comment_lines(self) -> list[str]:
@@ -687,7 +687,7 @@ class Patch:
 
     @property
     def comments(self) -> list[str]:
-        return self._data.get("comments") or list()
+        return self._data.get("comments") or []
 
     @property
     def comment_lines(self) -> list[str]:
@@ -700,7 +700,7 @@ class Patch:
 
 class TomlConf:
     def __init__(self, data: dict | None = None):
-        self._data = data or dict()
+        self._data = data or {}
 
     def __repr__(self) -> str:
         return repr(self._data)
@@ -1095,9 +1095,9 @@ class TomlConf:
 
     @staticmethod
     def from_conf(conf: IniConf) -> "TomlConf":
-        settings: dict[str, Any] = dict()
+        settings: dict[str, Any] = {}
 
-        package: dict[str, Any] = dict()
+        package: dict[str, Any] = {}
         if conf.summary:
             package["summary"] = conf.summary
         if conf.supported_arches:
@@ -1105,7 +1105,7 @@ class TomlConf:
         if package:
             settings["package"] = package
 
-        features: dict[str, Any] = dict()
+        features: dict[str, Any] = {}
         if conf.all_features is not None:
             features["enable-all"] = conf.all_features
         if conf.enabled_features:
@@ -1115,7 +1115,7 @@ class TomlConf:
         if features:
             settings["features"] = features
 
-        requires: dict[str, Any] = dict()
+        requires: dict[str, Any] = {}
         if conf.buildrequires:
             requires["build"] = conf.buildrequires
         if conf.testrequires:
@@ -1128,7 +1128,7 @@ class TomlConf:
                     requires["lib"] = value
                 else:
                     if "features" not in requires.keys():
-                        requires["features"] = dict()
+                        requires["features"] = {}
                     requires["features"][key] = value
         if requires:
             settings["requires"] = requires
@@ -1147,7 +1147,7 @@ class TomlConf:
         return FeatureFlags(
             all_features=self.features_enable_all is True,
             no_default_features=self.features_disable_default is True,
-            features=list(sorted(set(self.features_enable) if self.features_enable else set())),
+            features=sorted(set(self.features_enable) if self.features_enable else set()),
         )
 
     def to_cargo_test_args(self) -> list[str]:

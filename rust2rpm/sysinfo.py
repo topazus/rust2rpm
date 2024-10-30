@@ -10,7 +10,7 @@ def read_os_release() -> dict[str, str]:
         with open("/usr/lib/os-release") as file:
             contents = file.read()
 
-    data = dict()
+    data = {}
 
     for line in contents.splitlines():
         line = line.rstrip()

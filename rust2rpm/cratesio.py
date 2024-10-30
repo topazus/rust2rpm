@@ -23,7 +23,7 @@ def query_available_versions(crate: str, *, stable: bool = True) -> list[Version
     req.raise_for_status()
     versions = req.json()["versions"]
 
-    parsed_versions = map(lambda x: Version.parse(x["num"]), filter(lambda x: not x["yanked"], versions))
+    parsed_versions = (Version.parse(x["num"]) for x in filter(lambda x: not x["yanked"], versions))
 
     if stable:
         return list(filter(lambda x: x.pre is None, parsed_versions))
