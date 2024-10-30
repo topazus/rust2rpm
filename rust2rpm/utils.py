@@ -139,9 +139,9 @@ def package_name_compat(name: str, version: str) -> str:
     if sv.major > 0:
         suffix = str(sv.major)
     elif sv.minor > 0:
-        suffix = f"0.{str(sv.minor)}"
+        suffix = f"0.{sv.minor}"
     else:
-        suffix = f"0.0.{str(sv.patch)}"
+        suffix = f"0.0.{sv.patch}"
     return package_name_suffixed(name, suffix)
 
 

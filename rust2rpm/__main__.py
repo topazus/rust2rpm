@@ -273,7 +273,7 @@ def main():
         except ValueError as exc:
             # this can happen for weird version requirements in ancient crates
             # that cannot be translated correctly into RPM dependencies
-            log.error(f"Could not generate spec file due to invalid version requirement: {str(exc)}")
+            log.error(f"Could not generate spec file due to invalid version requirement: {exc!s}")
             sys.exit(1)
 
     # package for a workspace project
@@ -392,7 +392,7 @@ def main():
         except ValueError as exc:
             # this can happen for weird version requirements in ancient crates
             # that cannot be translated correctly into RPM dependencies
-            log.error(f"Could not generate spec file due to invalid version requirement: {str(exc)}")
+            log.error(f"Could not generate spec file due to invalid version requirement: {exc!s}")
             sys.exit(1)
 
     else:

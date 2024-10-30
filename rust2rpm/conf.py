@@ -1130,13 +1130,13 @@ class TomlConf:
             multi = []
             for kind in run:
                 if skip_flags:
-                    multi.append(" " + " ".join(["--", f"--{kind}", "--"] + skip_exact_flag + skip_flags))
+                    multi.append(" " + " ".join(["--", f"--{kind}", "--", *skip_exact_flag, *skip_flags]))
                 else:
                     multi.append(" " + " ".join(["--", f"--{kind}"]))
             return multi
 
         if skip_flags:
-            return [" " + " ".join(["--", "--"] + skip_exact_flag + skip_flags)]
+            return [" " + " ".join(["--", "--", *skip_exact_flag, *skip_flags])]
 
         return []
 
