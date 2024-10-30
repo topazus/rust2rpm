@@ -489,8 +489,7 @@ class IniConf:
             if "default" not in features:
                 features.add("default")
 
-            for feature in features:
-                valid_keys.append(f"lib+{feature}.requires")
+            valid_keys.extend(f"lib+{feature}.requires" for feature in features)
 
         # check section names
         for section in conf.keys():

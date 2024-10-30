@@ -75,7 +75,7 @@ select = [
     "NPY",    # numpy
     # "FAST",   # FastAPI (preview)
     "AIR",    # airflow
-    # "PERF",   # perflint
+    "PERF",   # perflint
     "FURB",   # refurb
     # "DOC",    # pydoclint (preview)
     # "RUF",    # ruff
