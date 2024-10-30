@@ -220,7 +220,7 @@ class Project(metaclass=ABCMeta):
             )
 
         # RET505: removing this else branch makes this less readable
-        else:  # noqa RET505
+        else:  # noqa: RET505
             package = metadata.packages[0]
             features = package.get_feature_names()
 

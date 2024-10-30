@@ -238,7 +238,7 @@ def make_patches(
     if patch:
         # open editor for Cargo.toml
         editor = detect_editor()
-        subprocess.check_call([editor, toml_path])  # noqa S607
+        subprocess.check_call([editor, toml_path])  # noqa: S603
 
         with open(toml_path) as file:
             toml_after2 = file.read()
