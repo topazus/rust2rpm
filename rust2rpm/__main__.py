@@ -402,7 +402,7 @@ def main():
         fobj.write(spec_contents)
     log.success(f"Generated: {fobj.name}")
 
-    for fname, diff in zip(patch_files, project.diffs):
+    for fname, diff in zip(patch_files, project.diffs, strict=True):
         if fname and diff:
             with open(fname, "w") as fobj:
                 fobj.write("\n".join(diff) + "\n")
