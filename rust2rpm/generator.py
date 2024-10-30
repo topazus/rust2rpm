@@ -3,7 +3,6 @@ Functionality for rendering the spec file template.
 """
 
 import time
-from typing import Optional
 
 import jinja2
 from cargo2rpm import rpm
@@ -48,7 +47,7 @@ def min_rust_packaging_dep(
     target: str,
     is_bin: bool,
     is_cdylib: bool,
-    vendor_tarball: Optional[str],
+    vendor_tarball: str | None,
     cargo_install_lib: bool,
     cargo_install_bin: bool,
 ) -> int:
@@ -66,7 +65,7 @@ def min_rust_packaging_dep(
     return max((min_dep, RUST_PACKAGING_TARGET_MIN[target]))
 
 
-def renames_from_bin_name_map(bin_name_map: Optional[dict[str, str]]) -> list[str]:
+def renames_from_bin_name_map(bin_name_map: dict[str, str] | None) -> list[str]:
     if bin_name_map is None:
         return []
 
@@ -145,7 +144,7 @@ def spec_file_template(filename: str):
     return env.get_template(filename)
 
 
-def template_args_fedora(date: Optional[time.struct_time], packager: Optional[str], rpmautospec: bool) -> dict:
+def template_args_fedora(date: time.struct_time | None, packager: str | None, rpmautospec: bool) -> dict:
     kwargs: dict[str, str | bool] = dict()
 
     kwargs["include_build_requires"] = False
@@ -168,7 +167,7 @@ def template_args_fedora(date: Optional[time.struct_time], packager: Optional[st
     return kwargs
 
 
-def template_args_epel8(date: Optional[time.struct_time], packager: Optional[str], rpmautospec: bool) -> dict:
+def template_args_epel8(date: time.struct_time | None, packager: str | None, rpmautospec: bool) -> dict:
     kwargs: dict[str, str | bool] = dict()
 
     kwargs["include_build_requires"] = False
@@ -189,7 +188,7 @@ def template_args_epel8(date: Optional[time.struct_time], packager: Optional[str
     return kwargs
 
 
-def template_args_mageia(date: Optional[time.struct_time], packager: Optional[str]) -> dict:
+def template_args_mageia(date: time.struct_time | None, packager: str | None) -> dict:
     kwargs: dict[str, str | bool] = dict()
 
     kwargs["include_build_requires"] = True
@@ -210,7 +209,7 @@ def template_args_mageia(date: Optional[time.struct_time], packager: Optional[st
     return kwargs
 
 
-def template_args_opensuse(date: Optional[time.struct_time], packager: Optional[str]) -> dict:
+def template_args_opensuse(date: time.struct_time | None, packager: str | None) -> dict:
     kwargs: dict[str, str | bool] = dict()
 
     kwargs["include_build_requires"] = True
@@ -232,7 +231,7 @@ def template_args_opensuse(date: Optional[time.struct_time], packager: Optional[
     return kwargs
 
 
-def template_args_plain(date: Optional[time.struct_time], packager: Optional[str]) -> dict:
+def template_args_plain(date: time.struct_time | None, packager: str | None) -> dict:
     kwargs: dict[str, str | bool] = dict()
 
     kwargs["include_build_requires"] = True
@@ -260,17 +259,17 @@ def spec_render_crate(
     legacy: bool,
     rpm_name: str,
     compat: bool,
-    patch_file_automatic: Optional[str],
-    patch_file_manual: Optional[str],
+    patch_file_automatic: str | None,
+    patch_file_manual: str | None,
     license_files: list[str],
     doc_files: list[str],
-    vendor_tarball: Optional[str],
+    vendor_tarball: str | None,
     tomlconf: TomlConf,
     relative_license_paths: bool,
     rpmautospec: bool,
     auto_changelog_entry: bool,
-    date: Optional[time.struct_time] = None,
-    packager: Optional[str],
+    date: time.struct_time | None = None,
+    packager: str | None,
 ) -> str:
     template = spec_file_template("crate.spec")
 
@@ -316,7 +315,7 @@ def spec_render_crate(
     rpm_description = tomlconf.package_description or package.get_description()
 
     # enforce consistent ordering of feature subpackages
-    features: list[Optional[str]] = list(sorted(package.get_feature_names()))
+    features: list[str | None] = list(sorted(package.get_feature_names()))
     if "default" in features:
         features.remove("default")
     features.insert(0, None)
@@ -480,16 +479,16 @@ def spec_render_epel8(
     *,
     metadata: Metadata,
     rpm_name: str,
-    patch_file_automatic: Optional[str],
-    patch_file_manual: Optional[str],
+    patch_file_automatic: str | None,
+    patch_file_manual: str | None,
     license_files: list[str],
     doc_files: list[str],
-    vendor_tarball: Optional[str],
+    vendor_tarball: str | None,
     tomlconf: TomlConf,
     rpmautospec: bool,
     auto_changelog_entry: bool,
-    date: Optional[time.struct_time] = None,
-    packager: Optional[str],
+    date: time.struct_time | None = None,
+    packager: str | None,
 ) -> str:
     template = spec_file_template("epel8.spec")
 
@@ -528,7 +527,7 @@ def spec_render_epel8(
     rpm_description = tomlconf.package_description or package.get_description()
 
     # enforce consistent ordering of feature subpackages
-    features: list[Optional[str]] = list(sorted(package.get_feature_names()))
+    features: list[str | None] = list(sorted(package.get_feature_names()))
     if "default" in features:
         features.remove("default")
     features.insert(0, None)
@@ -642,16 +641,16 @@ def spec_render_project(
     target: str,
     legacy: bool,
     rpm_name: str,
-    patch_file_automatic: Optional[str],
-    patch_file_manual: Optional[str],
+    patch_file_automatic: str | None,
+    patch_file_manual: str | None,
     license_files: list[str],
     doc_files: list[str],
-    vendor_tarball: Optional[str],
+    vendor_tarball: str | None,
     tomlconf: TomlConf,
     rpmautospec: bool,
     auto_changelog_entry: bool,
-    date: Optional[time.struct_time] = None,
-    packager: Optional[str],
+    date: time.struct_time | None = None,
+    packager: str | None,
 ) -> str:
     template = spec_file_template("project.spec")
 
@@ -820,12 +819,12 @@ def spec_render_workspace(
     rpm_name: str,
     license_files: list[str],
     doc_files: list[str],
-    vendor_tarball: Optional[str],
+    vendor_tarball: str | None,
     tomlconf: TomlConf,
     rpmautospec: bool,
     auto_changelog_entry: bool,
-    date: Optional[time.struct_time] = None,
-    packager: Optional[str],
+    date: time.struct_time | None = None,
+    packager: str | None,
 ) -> str:
     template = spec_file_template("workspace.spec")
 

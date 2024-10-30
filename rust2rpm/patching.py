@@ -3,9 +3,8 @@ import os
 import re
 import shutil
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from difflib import unified_diff
-from typing import Optional
 
 from rust2rpm import cfg, log
 from rust2rpm.utils import detect_editor
@@ -46,7 +45,7 @@ def filter_out_features_re(dropped_features: set[str]) -> re.Pattern:
 
 def file_mtime_in_iso_format(path: str) -> str:
     mtime = os.stat(path).st_mtime
-    return datetime.fromtimestamp(mtime, timezone.utc).isoformat()
+    return datetime.fromtimestamp(mtime, UTC).isoformat()
 
 
 def make_diff_from_lines(
@@ -65,7 +64,7 @@ def make_diff_from_lines(
     )
 
 
-def preprocess_cargo_toml(contents: str, features: set[str]) -> Optional[str]:
+def preprocess_cargo_toml(contents: str, features: set[str]) -> str | None:
     if shutil.which("rust2rpm-helper"):
         return preprocess_cargo_toml_helper(contents)
     else:
@@ -76,7 +75,7 @@ def preprocess_cargo_toml(contents: str, features: set[str]) -> Optional[str]:
         return preprocess_cargo_toml_fallback(contents, features)
 
 
-def preprocess_cargo_toml_helper(contents: str) -> Optional[str]:
+def preprocess_cargo_toml_helper(contents: str) -> str | None:
     ret1 = subprocess.run(
         ["rust2rpm-helper", "normalize-version", "-"], input=contents, text=True, stdout=subprocess.PIPE
     )
@@ -93,7 +92,7 @@ def preprocess_cargo_toml_helper(contents: str) -> Optional[str]:
         return patched2
 
 
-def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> Optional[str]:
+def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> str | None:
     lines = contents.splitlines()
 
     kept_lines = []
@@ -169,7 +168,7 @@ def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> Optiona
 
 def make_patches(
     name: str, version: str, patch: bool, patch_foreign: bool, toml_path: str, features: set[str]
-) -> tuple[Optional[list[str]], Optional[list[str]]]:
+) -> tuple[list[str] | None, list[str] | None]:
     """Returns up to two patches (automatic and manual).
 
     For the manual patch, an editor is spawned to open the file at `toml_path`

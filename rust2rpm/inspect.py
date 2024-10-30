@@ -62,7 +62,7 @@ def files_from_crate(crate_path: str, crate_name: str, crate_version: str, tomlc
 
         toml_path = f"{tmpdir}/{crate_name}-{crate_version}/Cargo.toml"
         if not os.path.isfile(toml_path):
-            raise IOError("Crate does not contain a Cargo.toml file.")
+            raise OSError("Crate does not contain a Cargo.toml file.")
 
         root_path = f"{tmpdir}/{crate_name}-{crate_version}"
         doc_files = get_doc_files(root_path, tomlconf)

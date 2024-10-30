@@ -1,7 +1,6 @@
 import os
 import pathlib
 import sys
-from typing import Optional
 
 from cargo2rpm.semver import Version
 
@@ -18,7 +17,7 @@ from rust2rpm.utils import detect_packager, detect_rpmautospec, exit_on_common_e
 
 
 def validate_extra_sources_patches(
-    tomlconf: TomlConf, vendor_tarball: Optional[str], patch_files: tuple[Optional[str], Optional[str]]
+    tomlconf: TomlConf, vendor_tarball: str | None, patch_files: tuple[str | None, str | None]
 ):
     if extra_sources := tomlconf.package_extra_sources:
         min_source_number = 2 if vendor_tarball else 1

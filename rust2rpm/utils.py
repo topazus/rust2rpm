@@ -7,7 +7,6 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Optional
 
 import requests
 from cargo2rpm.semver import Version
@@ -55,7 +54,7 @@ def detect_editor() -> str:
     return editor
 
 
-def detect_packager() -> Optional[str]:
+def detect_packager() -> str | None:
     # If we're forcing the fallback...
     if os.getenv("RUST2RPM_NO_DETECT_PACKAGER"):
         return None
@@ -77,7 +76,7 @@ def detect_packager() -> Optional[str]:
     return None
 
 
-def guess_crate_name() -> Optional[str]:
+def guess_crate_name() -> str | None:
     """Guess crate name from directory name and/or spec file name
 
     If a spec file is present, we use the %crate variable. This is the best
@@ -127,7 +126,7 @@ def guess_crate_name() -> Optional[str]:
     return None
 
 
-def package_name_suffixed(name: str, suffix: Optional[str]):
+def package_name_suffixed(name: str, suffix: str | None):
     joiner = "_" if suffix and name[-1].isdigit() else ""
     return "rust-" + name + joiner + (suffix or "")
 

@@ -1,5 +1,3 @@
-from typing import Optional
-
 from cargo2rpm.metadata import Metadata, Package
 from cargo2rpm.semver import Comparator, VersionReq
 from cargo2rpm.semver import Op as Operator
@@ -21,7 +19,7 @@ def get_required_features_for_binaries(package: Package) -> set[str]:
     return required_features
 
 
-def guess_main_package(metadata: Metadata, hint: Optional[str] = None, interactive: bool = False) -> Package:
+def guess_main_package(metadata: Metadata, hint: str | None = None, interactive: bool = False) -> Package:
     if not metadata.is_workspace():
         return metadata.packages[0]
 

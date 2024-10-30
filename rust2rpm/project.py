@@ -4,7 +4,6 @@ import shutil
 from abc import ABCMeta, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 from cargo2rpm.metadata import Metadata
 from cargo2rpm.semver import Version, VersionReq
@@ -47,7 +46,7 @@ def guess_local_project_version_from_dir(dir_name: str) -> tuple[str, str]:
     return project, version
 
 
-def guess_local_project_version_from_path(project: str, version: Optional[str]) -> tuple[str, str]:
+def guess_local_project_version_from_path(project: str, version: str | None) -> tuple[str, str]:
     """
     Use a simple heuristic to determine the project name and version from the
     "project" argument supplied on the command line.
@@ -84,7 +83,7 @@ def toml_temp_copy(toml_path: str):
         toml_file.write(orig)
 
 
-def resolve_version(crate: str, version: str) -> Optional[str]:
+def resolve_version(crate: str, version: str) -> str | None:
     # try parsing version as actual version
     try:
         resolved_version = Version.parse(version)
@@ -118,11 +117,11 @@ def resolve_version(crate: str, version: str) -> Optional[str]:
 class Project(metaclass=ABCMeta):
     name: str
     version: str
-    diffs: tuple[Optional[list[str]], Optional[list[str]]]
+    diffs: tuple[list[str] | None, list[str] | None]
     metadata: Metadata
     doc_files: list[str]
     license_files: list[str]
-    vendor_tarball: Optional[str]
+    vendor_tarball: str | None
 
     @property
     @abstractmethod
@@ -191,7 +190,7 @@ class Project(metaclass=ABCMeta):
             log.warn(
                 f"Falling back to {name!r} as the name of the project (based on the name of the containing folder)."
             )
-            diffs: tuple[Optional[list[str]], Optional[list[str]]] = (None, None)
+            diffs: tuple[list[str] | None, list[str] | None] = (None, None)
 
             if vendor:
                 vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir)

@@ -3,7 +3,7 @@ import re
 import time
 from importlib import resources
 from pathlib import Path
-from typing import Optional, cast
+from typing import cast
 
 import pytest
 from cargo2rpm.metadata import FeatureFlags, Metadata
@@ -42,7 +42,7 @@ FIXED_DATE = time.gmtime(12345)
     ],
 )
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
-def test_spec_file_render_crate(filename: str, conf: Optional[str], target: str):
+def test_spec_file_render_crate(filename: str, conf: str | None, target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
     version = crate_name_version.rsplit("-", 1)[1]
@@ -101,7 +101,7 @@ def test_spec_file_render_crate(filename: str, conf: Optional[str], target: str)
         ("bindgen-cli-0.69.4.json", "bindgen-cli-0.69.4.rust2rpm.toml"),
     ],
 )
-def test_spec_file_render_epel8(filename: str, conf: Optional[str]):
+def test_spec_file_render_epel8(filename: str, conf: str | None):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
 
@@ -153,7 +153,7 @@ def test_spec_file_render_epel8(filename: str, conf: Optional[str]):
     ids=repr,
 )
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
-def test_spec_file_render_project(filename: str, vendor_tarball: Optional[str], target: str):
+def test_spec_file_render_project(filename: str, vendor_tarball: str | None, target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
     version = crate_name_version.rsplit("-", 1)[1]
@@ -205,7 +205,7 @@ def test_spec_file_render_project(filename: str, vendor_tarball: Optional[str], 
     ],
 )
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
-def test_spec_file_render_workspace(filename: str, vendor_tarball: Optional[str], target: str):
+def test_spec_file_render_workspace(filename: str, vendor_tarball: str | None, target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
     version = crate_name_version.rsplit("-", 1)[1]

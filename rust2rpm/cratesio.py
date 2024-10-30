@@ -1,6 +1,5 @@
 import os
 import re
-from typing import Optional
 from urllib.parse import urljoin
 
 import requests
@@ -68,7 +67,7 @@ def query_newest_version(crate: str) -> str:
     raise NoVersionsError()
 
 
-def download_crate(name: str, version: Optional[str] = None) -> tuple[str, str]:
+def download_crate(name: str, version: str | None = None) -> tuple[str, str]:
     if version is None:
         # query crates.io for the latest version
         version = query_newest_version(name)

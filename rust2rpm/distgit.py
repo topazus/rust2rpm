@@ -1,4 +1,3 @@
-from typing import Optional
 from urllib.parse import urljoin
 
 import requests
@@ -6,7 +5,7 @@ import requests
 DIST_GIT_API_URL = "https://src.fedoraproject.org/api/0/"
 
 
-def get_package_info(package: str) -> Optional[dict]:
+def get_package_info(package: str) -> dict | None:
     """Download information about package from dist-git.
 
     Returns JSON with package metadata, or None if the package is

@@ -19,14 +19,13 @@ def generate_vendor_tarball(toml_path: str, project_name: str, project_version: 
 
     ret = subprocess.run(
         ["cargo", "vendor", "--versioned-dirs", "--manifest-path", toml_path, "vendor/"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
     )
     ret.check_returncode()
 
     log.info("Compressing vendor tarball ...")
 
-    ret = subprocess.run(["tar", "-cJvf", tarball_name, "vendor/"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    ret = subprocess.run(["tar", "-cJvf", tarball_name, "vendor/"], capture_output=True)
     ret.check_returncode()
 
     shutil.rmtree("vendor/")

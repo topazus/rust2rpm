@@ -3,7 +3,7 @@ import os
 import sys
 import textwrap
 import tomllib
-from typing import Any, Optional
+from typing import Any
 
 import jsonschema
 from cargo2rpm.metadata import FeatureFlags
@@ -407,26 +407,26 @@ class IniConf:
     def __init__(
         self,
         *,
-        summary: Optional[str] = None,
-        supported_arches: Optional[list[str]] = None,
-        all_features: Optional[bool] = None,
-        unwanted_features: Optional[list[str]] = None,
-        enabled_features: Optional[list[str]] = None,
-        buildrequires: Optional[list[str]] = None,
-        testrequires: Optional[list[str]] = None,
-        bin_requires: Optional[list[str]] = None,
-        lib_requires: Optional[dict[Optional[str], list[str]]] = None,
+        summary: str | None = None,
+        supported_arches: list[str] | None = None,
+        all_features: bool | None = None,
+        unwanted_features: list[str] | None = None,
+        enabled_features: list[str] | None = None,
+        buildrequires: list[str] | None = None,
+        testrequires: list[str] | None = None,
+        bin_requires: list[str] | None = None,
+        lib_requires: dict[str | None, list[str]] | None = None,
         conf_file: bool = False,
     ):
-        self.summary: Optional[str] = summary
+        self.summary: str | None = summary
         self.supported_arches: list[str] = supported_arches or list()
-        self.all_features: Optional[bool] = all_features
+        self.all_features: bool | None = all_features
         self.unwanted_features: list[str] = unwanted_features or list()
         self.enabled_features: list[str] = enabled_features or list()
         self.buildrequires: list[str] = buildrequires or list()
         self.testrequires: list[str] = testrequires or list()
         self.bin_requires: list[str] = bin_requires or list()
-        self.lib_requires: dict[Optional[str], list[str]] = lib_requires or dict()
+        self.lib_requires: dict[str | None, list[str]] = lib_requires or dict()
         self.conf_file: bool = conf_file
 
     def __eq__(self, other):
@@ -448,7 +448,7 @@ class IniConf:
         )
 
     @staticmethod
-    def load(filenames: list[str], target: str, features: Optional[set[str]]) -> "IniConf":
+    def load(filenames: list[str], target: str, features: set[str] | None) -> "IniConf":
         conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
         confs = conf.read(filenames)
 
@@ -553,7 +553,7 @@ class IniConf:
 
         return IniConf(**settings)  # type: ignore
 
-    def upgrade(self, features: Optional[set[str]]) -> "TomlConf":
+    def upgrade(self, features: set[str] | None) -> "TomlConf":
         # check if the written config would be valid
         old = TomlConf.from_conf(self)
 
@@ -616,7 +616,7 @@ class IniConf:
         return new
 
 
-def conf_comments_to_spec_comments(comments: Optional[list[str]]) -> list[str]:
+def conf_comments_to_spec_comments(comments: list[str] | None) -> list[str]:
     if not comments:
         return []
 
@@ -637,7 +637,7 @@ def conf_comments_to_spec_comments(comments: Optional[list[str]]) -> list[str]:
 
         # multi-line comments: assume pre-formatted
         else:
-            first, *rest = [line.strip() for line in comment.splitlines()]
+            first, *rest = (line.strip() for line in comment.splitlines())
             lines.append(f"# * {first}")
             lines.extend([f"#   {line}" for line in rest])
 
@@ -695,7 +695,7 @@ class Patch:
 
 
 class TomlConf:
-    def __init__(self, data: Optional[dict] = None):
+    def __init__(self, data: dict | None = None):
         self._data = data or dict()
 
     def __repr__(self) -> str:
@@ -708,99 +708,99 @@ class TomlConf:
         return self._data == other._data
 
     @property
-    def _package(self) -> Optional[dict]:
+    def _package(self) -> dict | None:
         return self._data.get("package")
 
     @property
-    def package_summary(self) -> Optional[str]:
+    def package_summary(self) -> str | None:
         if package := self._package:
             return package.get("summary")
         else:
             return None
 
     @property
-    def package_description(self) -> Optional[str]:
+    def package_description(self) -> str | None:
         if package := self._package:
             return package.get("description")
         else:
             return None
 
     @property
-    def package_url(self) -> Optional[str]:
+    def package_url(self) -> str | None:
         if package := self._package:
             return package.get("url")
         else:
             return None
 
     @property
-    def package_source_url(self) -> Optional[str]:
+    def package_source_url(self) -> str | None:
         if package := self._package:
             return package.get("source-url")
         else:
             return None
 
     @property
-    def package_supported_arches(self) -> Optional[list[str]]:
+    def package_supported_arches(self) -> list[str] | None:
         if package := self._package:
             return package.get("supported-arches")
         else:
             return None
 
     @property
-    def package_bin_package_name(self) -> Optional[str]:
+    def package_bin_package_name(self) -> str | None:
         if package := self._package:
             return package.get("bin-package-name")
         else:
             return None
 
     @property
-    def package_cargo_install_bin(self) -> Optional[bool]:
+    def package_cargo_install_bin(self) -> bool | None:
         if package := self._package:
             return package.get("cargo-install-bin")
         else:
             return None
 
     @property
-    def package_cargo_install_lib(self) -> Optional[bool]:
+    def package_cargo_install_lib(self) -> bool | None:
         if package := self._package:
             return package.get("cargo-install-lib")
         else:
             return None
 
     @property
-    def package_debuginfo_level(self) -> Optional[int]:
+    def package_debuginfo_level(self) -> int | None:
         if package := self._package:
             return package.get("debuginfo-level")
         else:
             return None
 
     @property
-    def package_cargo_toml_patch_comments(self) -> Optional[list[str]]:
+    def package_cargo_toml_patch_comments(self) -> list[str] | None:
         if package := self._package:
             return package.get("cargo-toml-patch-comments")
         else:
             return None
 
     @property
-    def package_cargo_toml_patch_comment_lines(self) -> Optional[list[str]]:
+    def package_cargo_toml_patch_comment_lines(self) -> list[str] | None:
         return conf_comments_to_spec_comments(self.package_cargo_toml_patch_comments)
 
     @property
-    def package_license_files(self) -> Optional[list[str] | dict[str, list[str]]]:
+    def package_license_files(self) -> list[str] | dict[str, list[str]] | None:
         if package := self._package:
             return package.get("license-files")
         else:
             return None
 
     @property
-    def package_doc_files(self) -> Optional[list[str] | dict[str, list[str]]]:
+    def package_doc_files(self) -> list[str] | dict[str, list[str]] | None:
         if package := self._package:
             return package.get("doc-files")
         else:
             return None
 
     @property
-    def package_extra_sources(self) -> Optional[list[Source]]:
+    def package_extra_sources(self) -> list[Source] | None:
         if package := self._package:
             if sources := package.get("extra-sources"):
                 return [Source(source) for source in sources]
@@ -810,7 +810,7 @@ class TomlConf:
             return None
 
     @property
-    def package_extra_patches(self) -> Optional[list[Patch]]:
+    def package_extra_patches(self) -> list[Patch] | None:
         if package := self._package:
             if patches := package.get("extra-patches"):
                 return [Patch(patch) for patch in patches]
@@ -820,219 +820,219 @@ class TomlConf:
             return None
 
     @property
-    def package_extra_files(self) -> Optional[list[str]]:
+    def package_extra_files(self) -> list[str] | None:
         if package := self._package:
             return package.get("extra-files")
         else:
             return None
 
     @property
-    def package_bin_renames(self) -> Optional[dict[str, str]]:
+    def package_bin_renames(self) -> dict[str, str] | None:
         if package := self._package:
             return package.get("bin-renames")
         else:
             return None
 
     @property
-    def _scripts(self) -> Optional[dict[str, dict[str, list[str]]]]:
+    def _scripts(self) -> dict[str, dict[str, list[str]]] | None:
         return self._data.get("scripts")
 
     @property
-    def _scripts_prep(self) -> Optional[dict[str, list[str]]]:
+    def _scripts_prep(self) -> dict[str, list[str]] | None:
         if scripts := self._scripts:
             return scripts.get("prep")
         else:
             return None
 
     @property
-    def scripts_prep_pre(self) -> Optional[list[str]]:
+    def scripts_prep_pre(self) -> list[str] | None:
         if scripts_prep := self._scripts_prep:
             return scripts_prep.get("pre")
         else:
             return None
 
     @property
-    def scripts_prep_post(self) -> Optional[list[str]]:
+    def scripts_prep_post(self) -> list[str] | None:
         if scripts_prep := self._scripts_prep:
             return scripts_prep.get("post")
         else:
             return None
 
     @property
-    def _scripts_build(self) -> Optional[dict[str, list[str]]]:
+    def _scripts_build(self) -> dict[str, list[str]] | None:
         if scripts := self._scripts:
             return scripts.get("build")
         else:
             return None
 
     @property
-    def scripts_build_pre(self) -> Optional[list[str]]:
+    def scripts_build_pre(self) -> list[str] | None:
         if scripts_build := self._scripts_build:
             return scripts_build.get("pre")
         else:
             return None
 
     @property
-    def scripts_build_post(self) -> Optional[list[str]]:
+    def scripts_build_post(self) -> list[str] | None:
         if scripts_build := self._scripts_build:
             return scripts_build.get("post")
         else:
             return None
 
     @property
-    def _scripts_install(self) -> Optional[dict[str, list[str]]]:
+    def _scripts_install(self) -> dict[str, list[str]] | None:
         if scripts := self._scripts:
             return scripts.get("install")
         else:
             return None
 
     @property
-    def scripts_install_pre(self) -> Optional[list[str]]:
+    def scripts_install_pre(self) -> list[str] | None:
         if scripts_install := self._scripts_install:
             return scripts_install.get("pre")
         else:
             return None
 
     @property
-    def scripts_install_post(self) -> Optional[list[str]]:
+    def scripts_install_post(self) -> list[str] | None:
         if scripts_install := self._scripts_install:
             return scripts_install.get("post")
         else:
             return None
 
     @property
-    def _scripts_check(self) -> Optional[dict[str, list[str]]]:
+    def _scripts_check(self) -> dict[str, list[str]] | None:
         if scripts := self._scripts:
             return scripts.get("check")
         else:
             return None
 
     @property
-    def scripts_check_pre(self) -> Optional[list[str]]:
+    def scripts_check_pre(self) -> list[str] | None:
         if scripts_check := self._scripts_check:
             return scripts_check.get("pre")
         else:
             return None
 
     @property
-    def scripts_check_post(self) -> Optional[list[str]]:
+    def scripts_check_post(self) -> list[str] | None:
         if scripts_check := self._scripts_check:
             return scripts_check.get("post")
         else:
             return None
 
     @property
-    def _tests(self) -> Optional[dict[str, Any]]:
+    def _tests(self) -> dict[str, Any] | None:
         return self._data.get("tests")
 
     @property
-    def tests_run(self) -> Optional[list[str]]:
+    def tests_run(self) -> list[str] | None:
         if tests := self._tests:
             return tests.get("run")
         return None
 
     @property
-    def tests_skip(self) -> Optional[list[str]]:
+    def tests_skip(self) -> list[str] | None:
         if tests := self._tests:
             return tests.get("skip")
         return None
 
     @property
-    def tests_skip_exact(self) -> Optional[bool]:
+    def tests_skip_exact(self) -> bool | None:
         if tests := self._tests:
             return tests.get("skip-exact")
         return None
 
     @property
-    def tests_comments(self) -> Optional[list[str]]:
+    def tests_comments(self) -> list[str] | None:
         if tests := self._tests:
             return tests.get("comments")
         return None
 
     @property
-    def tests_comment_lines(self) -> Optional[list[str]]:
+    def tests_comment_lines(self) -> list[str] | None:
         return conf_comments_to_spec_comments(self.tests_comments)
 
     @property
-    def _features(self) -> Optional[dict]:
+    def _features(self) -> dict | None:
         return self._data.get("features")
 
     @property
-    def features_enable_all(self) -> Optional[bool]:
+    def features_enable_all(self) -> bool | None:
         if features := self._features:
             return features.get("enable-all")
         else:
             return None
 
     @property
-    def features_enable(self) -> Optional[list[str]]:
+    def features_enable(self) -> list[str] | None:
         if features := self._features:
             return features.get("enable")
         else:
             return None
 
     @property
-    def features_disable_default(self) -> Optional[bool]:
+    def features_disable_default(self) -> bool | None:
         if features := self._features:
             return features.get("disable-default")
         else:
             return None
 
     @property
-    def features_hide(self) -> Optional[list[str]]:
+    def features_hide(self) -> list[str] | None:
         if features := self._features:
             return features.get("hide")
         else:
             return None
 
     @property
-    def _requires(self) -> Optional[dict]:
+    def _requires(self) -> dict | None:
         return self._data.get("requires")
 
     @property
-    def requires_build(self) -> Optional[list[str]]:
+    def requires_build(self) -> list[str] | None:
         if requires := self._requires:
             return requires.get("build")
         else:
             return None
 
     @property
-    def requires_test(self) -> Optional[list[str]]:
+    def requires_test(self) -> list[str] | None:
         if requires := self._requires:
             return requires.get("test")
         else:
             return None
 
     @property
-    def requires_lib(self) -> Optional[list[str]]:
+    def requires_lib(self) -> list[str] | None:
         if requires := self._requires:
             return requires.get("lib")
         else:
             return None
 
     @property
-    def requires_bin(self) -> Optional[list[str]]:
+    def requires_bin(self) -> list[str] | None:
         if requires := self._requires:
             return requires.get("bin")
         else:
             return None
 
     @property
-    def requires_features(self) -> Optional[dict[str, list[str]]]:
+    def requires_features(self) -> dict[str, list[str]] | None:
         if requires := self._requires:
             return requires.get("features")
         else:
             return None
 
     @staticmethod
-    def load(path: str, features: Optional[set[str]]) -> "TomlConf":
-        with open(path, "r") as file:
+    def load(path: str, features: set[str] | None) -> "TomlConf":
+        with open(path) as file:
             contents = file.read()
 
         return TomlConf.from_str(contents, features)
 
     @staticmethod
-    def from_str(value: str, features: Optional[set[str]]) -> "TomlConf":
+    def from_str(value: str, features: set[str] | None) -> "TomlConf":
         toml = tomllib.loads(value)
         jsonschema.validate(toml, TOML_SCHEMA)
 
@@ -1175,7 +1175,7 @@ class TomlConf:
             return []
 
 
-def load_config(target: str, features: Optional[set[str]] = None, path: Optional[str] = None) -> TomlConf:
+def load_config(target: str, features: set[str] | None = None, path: str | None = None) -> TomlConf:
     # if specifed, load from path, else fall back to "rust2rpm.toml"
     try:
         tomlconf = TomlConf.load(path or "rust2rpm.toml", features)
