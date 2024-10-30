@@ -308,16 +308,13 @@ def spec_render_crate(
     generator_version = __version__.split(".")[0]
     feature_flags = tomlconf.to_feature_flags()
 
-    try:
-        buildrequires_with_dev = rpm.buildrequires(package, feature_flags, with_dev_deps=True)
-        buildrequires_without_dev = rpm.buildrequires(package, feature_flags, with_dev_deps=False)
+    # some ancient Rust crates have metadata that might be considered "invalid" by today's standards,
+    # causing generation of BuildRequires to fail (raises: ValueError)
+    buildrequires_with_dev = rpm.buildrequires(package, feature_flags, with_dev_deps=True)
+    buildrequires_without_dev = rpm.buildrequires(package, feature_flags, with_dev_deps=False)
 
-        buildrequires = buildrequires_without_dev
-        test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
-    except ValueError:
-        # some ancient Rust crates have metadata that might be considered "invalid" by today's standards,
-        # causing generation of BuildRequires to fail
-        raise
+    buildrequires = buildrequires_without_dev
+    test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
 
     rpm_buildrequires = sorted(buildrequires)
     rpm_test_requires = sorted(test_requires)

@@ -16,6 +16,10 @@ from rust2rpm import log
 DEFAULT_EDITOR = "nano"
 
 
+class NoEditorError(Exception):
+    pass
+
+
 @contextlib.contextmanager
 def remove_on_error(path: str):
     try:
@@ -50,7 +54,7 @@ def detect_editor() -> str:
     if not editor:
         if terminal_is_dumb:
             msg = "Terminal is dumb, but $EDITOR unset"
-            raise Exception(msg)
+            raise NoEditorError(msg)
         editor = DEFAULT_EDITOR
     return editor
 

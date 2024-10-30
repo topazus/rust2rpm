@@ -46,6 +46,10 @@ DOC_FILE_PATTERN = re.compile(
 DOC_FILE_EXCLUDES = re.compile(r"CMakeLists\.txt|versions\.txt|.*\.tpl|.*\.in")
 
 
+class UnsafeTarballError(Exception):
+    pass
+
+
 @contextlib.contextmanager
 def files_from_crate(crate_path: str, crate_name: str, crate_version: str, tomlconf: TomlConf):
     """Unpacks crate_path and returns path to toml file, list of doc files, list of license files"""
@@ -57,8 +61,8 @@ def files_from_crate(crate_path: str, crate_name: str, crate_version: str, tomlc
         with tarfile.open(crate_path, "r") as archive:
             for n in archive.getnames():
                 if not os.path.abspath(os.path.join(target_dir, n)).startswith(target_dir):
-                    msg = "Unsafe filenames!"
-                    raise Exception(msg)
+                    msg = "Crate tar archive contains unsafe filenames"
+                    raise UnsafeTarballError(msg)
 
             # S202: the loop above checks that all filenames are safe
             archive.extractall(target_dir)  # noqa: S202

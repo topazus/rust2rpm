@@ -70,7 +70,7 @@ select = [
     "PLE",    # pylint (error)
     # "PLR",    # pylint (refactor)
     # "PLW",    # pylint (warning)
-    # "TRY",    # tryceratops
+    "TRY",    # tryceratops
     "FLY",    # flynt
     "NPY",    # numpy
     # "FAST",   # FastAPI (preview)
