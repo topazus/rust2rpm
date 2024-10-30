@@ -12,7 +12,8 @@ from termcolor import colored
 
 
 def _eprint(message: str):
-    print(message, file=sys.stderr)
+    # T201: this print is used to implement custom logging
+    print(message, file=sys.stderr)  # noqa: T201
 
 
 def _wrap(message: str, prefix: str, width: int | None = None) -> list[str]:
