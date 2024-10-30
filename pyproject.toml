@@ -69,7 +69,7 @@ select = [
     "PLC",    # pylint (convention)
     "PLE",    # pylint (error)
     # "PLR",    # pylint (refactor)
-    # "PLW",    # pylint (warning)
+    "PLW",    # pylint (warning)
     "TRY",    # tryceratops
     "FLY",    # flynt
     "NPY",    # numpy

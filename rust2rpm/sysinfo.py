@@ -13,10 +13,10 @@ def read_os_release() -> dict[str, str]:
     data = {}
 
     for line in contents.splitlines():
-        line = line.rstrip()
-        if not line or line.startswith("#"):
+        stripped = line.rstrip()
+        if not stripped or stripped.startswith("#"):
             continue
-        if m := re.match(r"([A-Z][A-Z_0-9]+)=(.*)", line):
+        if m := re.match(r"([A-Z][A-Z_0-9]+)=(.*)", stripped):
             name, val = m.groups()
             if val and val[0] in "\"'":
                 val = ast.literal_eval(val)

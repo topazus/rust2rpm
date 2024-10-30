@@ -87,18 +87,18 @@ def preprocess_cargo_toml_helper(contents: str) -> str | None:
         ["rust2rpm-helper", "normalize-version", "-"],  # noqa: S607
         input=contents,
         text=True,
+        check=True,
         stdout=subprocess.PIPE,
     )
-    ret1.check_returncode()
     patched1 = ret1.stdout or contents
 
     ret2 = subprocess.run(  # noqa: S603
         ["rust2rpm-helper", "strip-foreign", "-"],  # noqa: S607
         input=patched1,
         text=True,
+        check=True,
         stdout=subprocess.PIPE,
     )
-    ret2.check_returncode()
     patched2 = ret2.stdout or patched1
 
     if patched2 == contents:
@@ -172,8 +172,8 @@ def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> str | N
         elif line.startswith("["):
             in_features = False
         elif in_features:
-            line = re.sub(feature_filter, "", line)
-            if not line:
+            match = re.sub(feature_filter, "", line)
+            if not match:
                 continue
 
         output_lines += [line]
