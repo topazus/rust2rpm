@@ -1,0 +1,15 @@
+[package]
+name = "a-bin-member"
+version = "0.1.0"
+edition = "2018"
+
+description = "A Dummy Cargo Workspace Member"
+homepage = "https://example.com/dummy/a-workspace"
+license = "MIT"
+
+[[bin]]
+name = "a-bin"
+path = "src/main.rs"
+
+[dependencies]
+a-lib-member = { path = "../a-lib-member" }

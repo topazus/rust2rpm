@@ -1,0 +1,8 @@
+[package]
+name = "a-lib"
+version = "0.1.0"
+edition = "2018"
+
+description = "A Dummy Library"
+homepage = "https://example.com/dummy/a-lib"
+license = "MIT"
