@@ -22,23 +22,28 @@ def get_parser() -> ArgumentParser:
     # positional arguments #
     # ==================== #
 
-    # crate: str | None = None
+    # pkgid: str | None = None
     parser.add_argument(
-        "crate",
+        "pkgid",
         nargs="?",
-        help="crates.io name\n" "path/to/local.crate\n" "path/to/project/",
-    )
-
-    # version: str | None = None
-    parser.add_argument(
-        "version",
-        nargs="?",
-        help="crates.io version",
+        help="""\
+crate           (crate on crates.io)
+crate@version   (pkgid on crates.io)
+@version        (auto-detect crate name)""",
     )
 
     # ==================== #
     # options with a value #
     # ==================== #
+
+    # path: str | None = None
+    parser.add_argument(
+        "--path",
+        action="store",
+        default=None,
+        dest="path",
+        help="Path to local project directory or Cargo.toml file to check instead of crates.io",
+    )
 
     # target: str | None = None
     parser.add_argument(
@@ -181,8 +186,8 @@ def get_parser() -> ArgumentParser:
 @dataclass(frozen=True)
 class CliArgs:
     # arguments
-    crate: str | None
-    version: str | None
+    pkgid: str | None
+    path: str | None
     target: Target | None
 
     # flags (keep sorted alphabetically)
@@ -207,8 +212,8 @@ class CliArgs:
 
         return CliArgs(
             # arguments
-            crate=parsed.crate,
-            version=parsed.version,
+            pkgid=parsed.pkgid,
+            path=parsed.path,
             target=Target(parsed.target) if parsed.target else None,
             # flags (keep sorted alphabetically)
             do_auto_changelog_entry=parsed.auto_changelog_entry,
@@ -225,3 +230,25 @@ class CliArgs:
             do_validate_only=parsed.validate_only,
             do_vendor=parsed.vendor,
         )
+
+    @property
+    def name(self) -> str | None:
+        if self.pkgid is None:
+            return None
+
+        if "@" in self.pkgid:
+            name, _version = self.pkgid.split("@")
+            return name if name != "" else None
+
+        return self.pkgid
+
+    @property
+    def version(self) -> str | None:
+        if self.pkgid is None:
+            return None
+
+        if "@" in self.pkgid:
+            _name, version = self.pkgid.split("@")
+            return version if version != "" else None
+
+        return None

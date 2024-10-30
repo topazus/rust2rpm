@@ -9,8 +9,8 @@ from rust2rpm.cli import CliArgs
         (
             [],
             CliArgs(
-                crate=None,
-                version=None,
+                pkgid=None,
+                path=None,
                 target=None,
                 do_auto_changelog_entry=True,
                 do_compat=False,
@@ -30,8 +30,8 @@ from rust2rpm.cli import CliArgs
         (
             ["-s", "syn", "--validate-only"],
             CliArgs(
-                crate="syn",
-                version=None,
+                pkgid="syn",
+                path=None,
                 target=None,
                 do_auto_changelog_entry=True,
                 do_compat=False,
@@ -49,10 +49,10 @@ from rust2rpm.cli import CliArgs
             ),
         ),
         (
-            ["-sp", "syn", "1", "--compat"],
+            ["-sp", "syn@1", "--compat"],
             CliArgs(
-                crate="syn",
-                version="1",
+                pkgid="syn@1",
+                path=None,
                 target=None,
                 do_auto_changelog_entry=True,
                 do_compat=True,
@@ -72,8 +72,8 @@ from rust2rpm.cli import CliArgs
         (
             ["--rpmautospec", "--no-patch-foreign", "--legacy"],
             CliArgs(
-                crate=None,
-                version=None,
+                pkgid=None,
+                path=None,
                 target=None,
                 do_auto_changelog_entry=True,
                 do_compat=False,
@@ -93,8 +93,8 @@ from rust2rpm.cli import CliArgs
         (
             ["--no-rpmautospec", "--relative-license-paths", "--no-existence-check"],
             CliArgs(
-                crate=None,
-                version=None,
+                pkgid=None,
+                path=None,
                 target=None,
                 do_auto_changelog_entry=True,
                 do_compat=False,

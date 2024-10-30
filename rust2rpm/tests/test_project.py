@@ -1,6 +1,6 @@
 import pytest
 
-from rust2rpm.crate import guess_local_project_version_from_dir
+from rust2rpm.project import guess_local_project_version_from_dir
 
 
 @pytest.mark.parametrize(
