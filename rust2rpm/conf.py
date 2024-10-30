@@ -396,10 +396,8 @@ TOML_SCHEMA = {
 
 
 def to_list(s: str, *, sort: bool = True) -> list[str]:
-    if sort:
-        return sorted(filter(None, (elem.strip() for elem in s.splitlines())))
-    else:
-        return list(filter(None, (elem.strip() for elem in s.splitlines())))
+    f = sorted if sort else list
+    return f(filter(None, (elem.strip() for elem in s.splitlines())))
 
 
 class ConfError(ValueError):
@@ -724,71 +722,61 @@ class TomlConf:
     def package_summary(self) -> str | None:
         if package := self._package:
             return package.get("summary")
-        else:
-            return None
+        return None
 
     @property
     def package_description(self) -> str | None:
         if package := self._package:
             return package.get("description")
-        else:
-            return None
+        return None
 
     @property
     def package_url(self) -> str | None:
         if package := self._package:
             return package.get("url")
-        else:
-            return None
+        return None
 
     @property
     def package_source_url(self) -> str | None:
         if package := self._package:
             return package.get("source-url")
-        else:
-            return None
+        return None
 
     @property
     def package_supported_arches(self) -> list[str] | None:
         if package := self._package:
             return package.get("supported-arches")
-        else:
-            return None
+        return None
 
     @property
     def package_bin_package_name(self) -> str | None:
         if package := self._package:
             return package.get("bin-package-name")
-        else:
-            return None
+        return None
 
     @property
     def package_cargo_install_bin(self) -> bool | None:
         if package := self._package:
             return package.get("cargo-install-bin")
-        else:
-            return None
+        return None
 
     @property
     def package_cargo_install_lib(self) -> bool | None:
         if package := self._package:
             return package.get("cargo-install-lib")
-        else:
-            return None
+        return None
 
     @property
     def package_debuginfo_level(self) -> int | None:
         if package := self._package:
             return package.get("debuginfo-level")
-        else:
-            return None
+        return None
 
     @property
     def package_cargo_toml_patch_comments(self) -> list[str] | None:
         if package := self._package:
             return package.get("cargo-toml-patch-comments")
-        else:
-            return None
+        return None
 
     @property
     def package_cargo_toml_patch_comment_lines(self) -> list[str] | None:
@@ -798,49 +786,41 @@ class TomlConf:
     def package_license_files(self) -> list[str] | dict[str, list[str]] | None:
         if package := self._package:
             return package.get("license-files")
-        else:
-            return None
+        return None
 
     @property
     def package_doc_files(self) -> list[str] | dict[str, list[str]] | None:
         if package := self._package:
             return package.get("doc-files")
-        else:
-            return None
+        return None
 
     @property
     def package_extra_sources(self) -> list[Source] | None:
         if package := self._package:
             if sources := package.get("extra-sources"):
                 return [Source(source) for source in sources]
-            else:
-                return None
-        else:
             return None
+        return None
 
     @property
     def package_extra_patches(self) -> list[Patch] | None:
         if package := self._package:
             if patches := package.get("extra-patches"):
                 return [Patch(patch) for patch in patches]
-            else:
-                return None
-        else:
             return None
+        return None
 
     @property
     def package_extra_files(self) -> list[str] | None:
         if package := self._package:
             return package.get("extra-files")
-        else:
-            return None
+        return None
 
     @property
     def package_bin_renames(self) -> dict[str, str] | None:
         if package := self._package:
             return package.get("bin-renames")
-        else:
-            return None
+        return None
 
     @property
     def _scripts(self) -> dict[str, dict[str, list[str]]] | None:
@@ -850,85 +830,73 @@ class TomlConf:
     def _scripts_prep(self) -> dict[str, list[str]] | None:
         if scripts := self._scripts:
             return scripts.get("prep")
-        else:
-            return None
+        return None
 
     @property
     def scripts_prep_pre(self) -> list[str] | None:
         if scripts_prep := self._scripts_prep:
             return scripts_prep.get("pre")
-        else:
-            return None
+        return None
 
     @property
     def scripts_prep_post(self) -> list[str] | None:
         if scripts_prep := self._scripts_prep:
             return scripts_prep.get("post")
-        else:
-            return None
+        return None
 
     @property
     def _scripts_build(self) -> dict[str, list[str]] | None:
         if scripts := self._scripts:
             return scripts.get("build")
-        else:
-            return None
+        return None
 
     @property
     def scripts_build_pre(self) -> list[str] | None:
         if scripts_build := self._scripts_build:
             return scripts_build.get("pre")
-        else:
-            return None
+        return None
 
     @property
     def scripts_build_post(self) -> list[str] | None:
         if scripts_build := self._scripts_build:
             return scripts_build.get("post")
-        else:
-            return None
+        return None
 
     @property
     def _scripts_install(self) -> dict[str, list[str]] | None:
         if scripts := self._scripts:
             return scripts.get("install")
-        else:
-            return None
+        return None
 
     @property
     def scripts_install_pre(self) -> list[str] | None:
         if scripts_install := self._scripts_install:
             return scripts_install.get("pre")
-        else:
-            return None
+        return None
 
     @property
     def scripts_install_post(self) -> list[str] | None:
         if scripts_install := self._scripts_install:
             return scripts_install.get("post")
-        else:
-            return None
+        return None
 
     @property
     def _scripts_check(self) -> dict[str, list[str]] | None:
         if scripts := self._scripts:
             return scripts.get("check")
-        else:
-            return None
+        return None
 
     @property
     def scripts_check_pre(self) -> list[str] | None:
         if scripts_check := self._scripts_check:
             return scripts_check.get("pre")
-        else:
-            return None
+        return None
 
     @property
     def scripts_check_post(self) -> list[str] | None:
         if scripts_check := self._scripts_check:
             return scripts_check.get("post")
-        else:
-            return None
+        return None
 
     @property
     def _tests(self) -> dict[str, Any] | None:
@@ -970,29 +938,25 @@ class TomlConf:
     def features_enable_all(self) -> bool | None:
         if features := self._features:
             return features.get("enable-all")
-        else:
-            return None
+        return None
 
     @property
     def features_enable(self) -> list[str] | None:
         if features := self._features:
             return features.get("enable")
-        else:
-            return None
+        return None
 
     @property
     def features_disable_default(self) -> bool | None:
         if features := self._features:
             return features.get("disable-default")
-        else:
-            return None
+        return None
 
     @property
     def features_hide(self) -> list[str] | None:
         if features := self._features:
             return features.get("hide")
-        else:
-            return None
+        return None
 
     @property
     def _requires(self) -> dict | None:
@@ -1002,36 +966,31 @@ class TomlConf:
     def requires_build(self) -> list[str] | None:
         if requires := self._requires:
             return requires.get("build")
-        else:
-            return None
+        return None
 
     @property
     def requires_test(self) -> list[str] | None:
         if requires := self._requires:
             return requires.get("test")
-        else:
-            return None
+        return None
 
     @property
     def requires_lib(self) -> list[str] | None:
         if requires := self._requires:
             return requires.get("lib")
-        else:
-            return None
+        return None
 
     @property
     def requires_bin(self) -> list[str] | None:
         if requires := self._requires:
             return requires.get("bin")
-        else:
-            return None
+        return None
 
     @property
     def requires_features(self) -> dict[str, list[str]] | None:
         if requires := self._requires:
             return requires.get("features")
-        else:
-            return None
+        return None
 
     @staticmethod
     def load(path: str, features: set[str] | None) -> "TomlConf":
@@ -1151,8 +1110,7 @@ class TomlConf:
     def to_bcond_check(self) -> bool:
         if tests_run := self.tests_run:
             return "none" not in tests_run
-        else:
-            return True
+        return True
 
     def to_feature_flags(self) -> FeatureFlags:
         return FeatureFlags(
@@ -1186,8 +1144,8 @@ class TomlConf:
 
         if skip_flags:
             return [" " + " ".join(["--", "--"] + skip_exact_flag + skip_flags)]
-        else:
-            return []
+
+        return []
 
 
 def load_config(target: str, features: set[str] | None = None, path: str | None = None) -> TomlConf:
@@ -1254,8 +1212,6 @@ def load_config(target: str, features: set[str] | None = None, path: str | None 
             "be removed in a future release of rust2rpm. Please migrate settings "
             "to the new TOML based format (rust2rpm.toml).",
         )
-        tomlconf = TomlConf.from_conf(distconf)
-        return tomlconf
+        return TomlConf.from_conf(distconf)
 
-    else:
-        return TomlConf()
+    return TomlConf()

@@ -71,12 +71,12 @@ def make_diff_from_lines(
 def preprocess_cargo_toml(contents: str, features: set[str]) -> str | None:
     if shutil.which("rust2rpm-helper"):
         return preprocess_cargo_toml_helper(contents)
-    else:
-        log.warn(
-            "Falling back to broken built-in implementation for stripping non-applicable "
-            "target-specific depdendencies: rust2rpm-helper is not installed",
-        )
-        return preprocess_cargo_toml_fallback(contents, features)
+
+    log.warn(
+        "Falling back to broken built-in implementation for stripping non-applicable "
+        "target-specific depdendencies: rust2rpm-helper is not installed",
+    )
+    return preprocess_cargo_toml_fallback(contents, features)
 
 
 def preprocess_cargo_toml_helper(contents: str) -> str | None:
@@ -103,8 +103,8 @@ def preprocess_cargo_toml_helper(contents: str) -> str | None:
 
     if patched2 == contents:
         return None
-    else:
-        return patched2
+
+    return patched2
 
 
 def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> str | None:

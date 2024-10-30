@@ -134,6 +134,8 @@ def filter_files(typ: str, path: str, files: set[str], overrides: list[str] | di
 
         return sorted(results)
 
+    raise ValueError
+
 
 def get_license_files(path: str, tomlconf: TomlConf) -> list[str]:
     """Heuristic match on file names to detect license files"""

@@ -57,8 +57,7 @@ def cfg_grammar() -> pp.Group:
 
     pred <<= not_ | any_ | all_ | option
 
-    grammar = _call("cfg", pred)
-    return grammar
+    return _call("cfg", pred)
 
 
 @functools.cache

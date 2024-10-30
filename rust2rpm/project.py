@@ -70,8 +70,8 @@ def guess_local_project_version_from_path(project: str, version: str | None) -> 
     if version:
         project = dir_name.removesuffix(f"-{version}")
         return project, version
-    else:
-        return guess_local_project_version_from_dir(dir_name)
+
+    return guess_local_project_version_from_dir(dir_name)
 
 
 @contextlib.contextmanager
@@ -219,7 +219,8 @@ class Project(metaclass=ABCMeta):
                 vendor_tarball,
             )
 
-        else:
+        # RET505: removing this else branch makes this less readable
+        else:  # noqa RET505
             package = metadata.packages[0]
             features = package.get_feature_names()
 
@@ -337,8 +338,8 @@ class CrateProject(Project):
     def rpm_name(self) -> str:
         if self.compat:
             return package_name_compat(self.name, self.version)
-        else:
-            return package_name_suffixed(self.name, None)
+
+        return package_name_suffixed(self.name, None)
 
 
 @dataclass(frozen=True)

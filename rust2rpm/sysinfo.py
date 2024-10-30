@@ -35,9 +35,8 @@ def get_default_target() -> str:
     # Order matters here!
     if "mageia" in (os_id, *os_like):
         return "mageia"
-    elif "fedora" in (os_id, *os_like):
+    if "fedora" in (os_id, *os_like):
         return "fedora"
-    elif "suse" in os_like:
+    if "suse" in os_like:
         return "opensuse"
-    else:
-        return "plain"
+    return "plain"

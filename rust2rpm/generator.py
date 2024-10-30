@@ -74,8 +74,7 @@ def normalize_spdx_expr(expr: str) -> str:
         log.info("Replacing deprecated '/' operator in SPDX license expression with 'OR'")
         parts = [part.strip() for part in expr.split("/")]
         return " OR ".join(parts)
-    else:
-        return expr
+    return expr
 
 
 def cargo_args_from_flags(

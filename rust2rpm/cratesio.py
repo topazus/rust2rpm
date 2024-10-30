@@ -27,8 +27,7 @@ def query_available_versions(crate: str, *, stable: bool = True) -> list[Version
 
     if stable:
         return list(filter(lambda x: x.pre is None, parsed_versions))
-    else:
-        return list(parsed_versions)
+    return list(parsed_versions)
 
 
 def query_newest_version(crate: str) -> str:
@@ -50,8 +49,7 @@ def query_newest_version(crate: str) -> str:
 
     not_yanked_and_stable = [*filter(is_not_yanked_and_stable, versions)]
     if len(not_yanked_and_stable) > 0:
-        version = not_yanked_and_stable[0]["num"]
-        return version
+        return not_yanked_and_stable[0]["num"]
 
     # there are no non-yanked stable versions:
     # fall back to the latest pre-release
