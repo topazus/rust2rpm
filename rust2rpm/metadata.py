@@ -43,8 +43,8 @@ def guess_main_package(metadata: Metadata, hint: str | None = None, *, interacti
         choices = [package.name for package in with_bin] + [package.name for package in with_cdylib]
         log.warn(
             'Heuristic for determining the "main" crate of the workspace failed. '
-            + 'Please specify the name of the "main" crate (usually the crate which '
-            + "provides the user-facing CLI) manually.",
+            'Please specify the name of the "main" crate (usually the crate which '
+            "provides the user-facing CLI) manually.",
         )
         log.info("Choices: " + ", ".join(choices))
         hint = input("Crate name: ")

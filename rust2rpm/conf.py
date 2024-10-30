@@ -1239,7 +1239,7 @@ def load_config(target: str, features: set[str] | None = None, path: str | None 
     except FileExistsError:
         log.error(
             "More than one *rust2rpm.conf file is present in this directory. "
-            + "Ensure that there is only one, and that it has the correct contents.",
+            "Ensure that there is only one, and that it has the correct contents.",
         )
         sys.exit(1)
 
@@ -1251,8 +1251,8 @@ def load_config(target: str, features: set[str] | None = None, path: str | None 
     if distconf.conf_file:
         log.warn(
             "The rust2rpm.conf file format is deprecated and support for it will "
-            + "be removed in a future release of rust2rpm. Please migrate settings "
-            + "to the new TOML based format (rust2rpm.toml).",
+            "be removed in a future release of rust2rpm. Please migrate settings "
+            "to the new TOML based format (rust2rpm.toml).",
         )
         tomlconf = TomlConf.from_conf(distconf)
         return tomlconf

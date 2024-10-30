@@ -74,7 +74,7 @@ def preprocess_cargo_toml(contents: str, features: set[str]) -> str | None:
     else:
         log.warn(
             "Falling back to broken built-in implementation for stripping non-applicable "
-            + "target-specific depdendencies: rust2rpm-helper is not installed",
+            "target-specific depdendencies: rust2rpm-helper is not installed",
         )
         return preprocess_cargo_toml_fallback(contents, features)
 
