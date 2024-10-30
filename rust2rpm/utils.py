@@ -49,7 +49,8 @@ def detect_editor() -> str:
         editor = os.getenv("EDITOR")
     if not editor:
         if terminal_is_dumb:
-            raise Exception("Terminal is dumb, but $EDITOR unset")
+            msg = "Terminal is dumb, but $EDITOR unset"
+            raise Exception(msg)
         editor = DEFAULT_EDITOR
     return editor
 

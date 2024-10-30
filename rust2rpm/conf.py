@@ -497,12 +497,14 @@ class IniConf:
         # check section names
         for section in conf.keys():
             if section != "DEFAULT" and section not in valid_targets:
-                raise ConfError(f"Invalid section: {section!r}")
+                msg = f"Invalid section: {section!r}"
+                raise ConfError(msg)
 
         # check setting keys
         for key in merged.keys():
             if key not in valid_keys:
-                raise ConfError(f"Invalid key: {key!r}")
+                msg = f"Invalid key: {key!r}"
+                raise ConfError(msg)
 
         # parse configuration and validate settings
         settings = {}
@@ -523,7 +525,8 @@ class IniConf:
             if features is not None:
                 for unwanted_feature in settings["unwanted_features"]:
                     if unwanted_feature not in features:
-                        raise ConfError(f'Unrecognized "unwanted" feature: {unwanted_feature!r}')
+                        msg = f'Unrecognized "unwanted" feature: {unwanted_feature!r}'
+                        raise ConfError(msg)
 
         if enabled_features := merged.get("enabled-features"):
             settings["enabled_features"] = to_list(enabled_features)
@@ -531,7 +534,8 @@ class IniConf:
             if features is not None:
                 for enabled_feature in settings["enabled_features"]:
                     if enabled_feature not in features:
-                        raise ConfError(f'Unrecognized "enabled" feature: {enabled_feature!r}')
+                        msg = f'Unrecognized "enabled" feature: {enabled_feature!r}'
+                        raise ConfError(msg)
 
         if buildrequires := merged.get("buildrequires"):
             settings["buildrequires"] = to_list(buildrequires)
@@ -615,7 +619,8 @@ class IniConf:
 
         # check if contents are equivalent
         if old != new:
-            raise ConfError("Failed to convert rust2rpm.conf to rust2rpm.toml automatically.")
+            msg = "Failed to convert rust2rpm.conf to rust2rpm.toml automatically."
+            raise ConfError(msg)
 
         return new
 
@@ -1051,15 +1056,18 @@ class TomlConf:
         if tests_run := conf.tests_run:
             if "all" in tests_run:
                 if len(tests_run) != 1:
-                    raise ConfError(f"Invalid set of tests to run: {tests_run!r}")
+                    msg = f"Invalid set of tests to run: {tests_run!r}"
+                    raise ConfError(msg)
             if "none" in tests_run:
                 if len(tests_run) != 1:
-                    raise ConfError(f"Invalid set of tests to run: {tests_run!r}")
+                    msg = f"Invalid set of tests to run: {tests_run!r}"
+                    raise ConfError(msg)
 
         # validate the "features.enable-all" and "features.disable-default" settings:
         # both cannot be enabled at the same time
         if conf.features_enable_all is True and conf.features_disable_default is True:
-            raise ConfError("Conflicting settings for features: 'enable-all' and 'disable-default'")
+            msg = "Conflicting settings for features: 'enable-all' and 'disable-default'"
+            raise ConfError(msg)
 
         if features is not None:
             # validate the "features.enable" setting:
@@ -1067,21 +1075,24 @@ class TomlConf:
             if enable_list := conf.features_enable:
                 for enabled in enable_list:
                     if enabled not in features:
-                        raise ConfError(f'Unrecognized "enabled" feature: {enabled!r}')
+                        msg = f'Unrecognized "enabled" feature: {enabled!r}'
+                        raise ConfError(msg)
 
             # validate the "features.hide" setting:
             # list elements must be valid feature names
             if hide_list := conf.features_hide:
                 for hidden in hide_list:
                     if hidden not in features:
-                        raise ConfError(f'Unrecognized "hidden" feature: {hidden!r}')
+                        msg = f'Unrecognized "hidden" feature: {hidden!r}'
+                        raise ConfError(msg)
 
             # validate the "requires.features" setting
             # dictionary keys must be valid feature names
             if feature_requires := conf.requires_features:
                 for feature in feature_requires.keys():
                     if feature not in features:
-                        raise ConfError(f'Unrecognized "Requires" for feature: {feature!r}')
+                        msg = f'Unrecognized "Requires" for feature: {feature!r}'
+                        raise ConfError(msg)
 
         # warn when conflicting settings are used
         if (conf.features_enable_all is True) and (conf.features_hide is not None and len(conf.features_hide) > 0):

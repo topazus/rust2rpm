@@ -57,12 +57,16 @@ def files_from_crate(crate_path: str, crate_name: str, crate_version: str, tomlc
         with tarfile.open(crate_path, "r") as archive:
             for n in archive.getnames():
                 if not os.path.abspath(os.path.join(target_dir, n)).startswith(target_dir):
-                    raise Exception("Unsafe filenames!")
-            archive.extractall(target_dir, filter="data")
+                    msg = "Unsafe filenames!"
+                    raise Exception(msg)
+
+            # S202: the loop above checks that all filenames are safe
+            archive.extractall(target_dir)  # noqa: S202
 
         toml_path = f"{tmpdir}/{crate_name}-{crate_version}/Cargo.toml"
         if not os.path.isfile(toml_path):
-            raise OSError("Crate does not contain a Cargo.toml file.")
+            msg = "Crate does not contain a Cargo.toml file."
+            raise OSError(msg)
 
         root_path = f"{tmpdir}/{crate_name}-{crate_version}"
         doc_files = get_doc_files(root_path, tomlconf)

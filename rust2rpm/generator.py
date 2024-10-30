@@ -468,7 +468,8 @@ def spec_render_crate(
         case "plain":
             template_args_target = template_args_plain(date, packager)
         case _:
-            raise ValueError(f"Unknown target {target!r} (this should never happen)")
+            msg = f"Unknown target {target!r} (this should never happen)"
+            raise ValueError(msg)
 
     spec_contents = template.render(
         **template_args_common,
@@ -811,7 +812,8 @@ def spec_render_project(
         case "plain":
             template_args_target = template_args_plain(date, packager)
         case _:
-            raise ValueError(f"Unknown target {target!r} (this should never happen)")
+            msg = f"Unknown target {target!r} (this should never happen)"
+            raise ValueError(msg)
 
     spec_contents = template.render(
         **template_args_common,
@@ -994,7 +996,8 @@ def spec_render_workspace(
         case "plain":
             template_args_target = template_args_plain(date, packager)
         case _:
-            raise ValueError(f"Unknown target {target!r} (this should never happen)")
+            msg = f"Unknown target {target!r} (this should never happen)"
+            raise ValueError(msg)
 
     spec_contents = template.render(
         **template_args_common,

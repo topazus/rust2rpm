@@ -146,7 +146,8 @@ class Project(metaclass=ABCMeta):
             if len(metadata.packages) > 1:
                 log.error("Attempting to process a .crate file which contains a cargo workspace.")
                 log.error("This mode of operation is unusual and not supported by rust2rpm.")
-                raise ValueError("Failed to process invalid .crate file (cargo workspace)")
+                msg = "Failed to process invalid .crate file (cargo workspace)"
+                raise ValueError(msg)
 
             package = metadata.packages[0]
             version = package.version
