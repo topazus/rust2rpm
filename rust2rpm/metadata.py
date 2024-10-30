@@ -9,12 +9,10 @@ def get_required_features_for_binaries(package: Package) -> set[str]:
     required_features = set()
 
     for target in package.targets:
-        if "bin" in target.kind and "bin" in target.crate_types:
-            if reqs := target.required_features:
-                required_features.update(reqs)
-        if "cdylib" in target.kind and "cdylib" in target.crate_types:
-            if reqs := target.required_features:
-                required_features.update(reqs)
+        if "bin" in target.kind and "bin" in target.crate_types and (reqs := target.required_features):
+            required_features.update(reqs)
+        if "cdylib" in target.kind and "cdylib" in target.crate_types and (reqs := target.required_features):
+            required_features.update(reqs)
 
     return required_features
 
@@ -99,10 +97,13 @@ def _is_strict_dep(comp: Comparator) -> bool:
     # dependencies like "~1.0" are stricter than SemVer
     if comp.op == Operator.TILDE and comp.major > 0 and comp.minor is not None:
         return True
+
     # dependencies like "1.0.*" are stricter than SemVer
     if comp.op == Operator.WILDCARD and comp.major > 0 and comp.minor is not None:
         return True
+
     # dependencies like "=1.2" are stricter than SemVer
-    if comp.op == Operator.EXACT and comp.major > 0 and comp.minor is not None and comp.patch is None:
+    if comp.op == Operator.EXACT and comp.major > 0 and comp.minor is not None and comp.patch is None:  # noqa: SIM103
         return True
+
     return False

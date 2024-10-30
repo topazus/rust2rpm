@@ -157,10 +157,7 @@ class Project(metaclass=ABCMeta):
             # ensure metadata is up-to-date with changes from patches
             metadata = Metadata.from_cargo(toml_path)
 
-            if vendor:
-                vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd())
-            else:
-                vendor_tarball = None
+            vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd()) if vendor else None
 
         return CrateProject(
             name,
@@ -204,10 +201,7 @@ class Project(metaclass=ABCMeta):
             )
             diffs: tuple[list[str] | None, list[str] | None] = (None, None)
 
-            if vendor:
-                vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir)
-            else:
-                vendor_tarball = None
+            vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if vendor else None
 
             return WorkspaceProject(
                 name,
@@ -233,10 +227,7 @@ class Project(metaclass=ABCMeta):
                 # ensure metadata is up-to-date with changes from patches
                 metadata = Metadata.from_cargo(path)
 
-                if vendor:
-                    vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir)
-                else:
-                    vendor_tarball = None
+                vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if vendor else None
 
             return LocalProject(
                 name,

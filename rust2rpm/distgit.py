@@ -24,7 +24,7 @@ def get_package_info(package: str) -> dict | None:
     req = requests.get(url, headers={"User-Agent": "rust2rpm"}, timeout=10)
     data = req.json()
 
-    if "name" not in data.keys():
+    if "name" not in data:
         return None
 
     # check if there is a spec file on the rawhide branch

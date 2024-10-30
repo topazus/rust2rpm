@@ -184,26 +184,25 @@ def main():
 
     spec_file = pathlib.Path(f"{project.rpm_name}.spec")
 
-    if target in {"fedora"} and args.do_existence_check and not os.path.exists(spec_file):
-        # No specfile, so this is probably a new package
-        if package_info := get_package_info(project.rpm_name):
-            if args.do_compat:
-                version_suffix = project.rpm_name.removeprefix(project.name)
-                log.warn(
-                    f"Version {version_suffix}.* of the crate {project.name!r} is already "
-                    f"packaged for Fedora: {package_info['full_url']}",
-                )
-            else:
-                log.warn(f"Crate {project.name!r} is already packaged for Fedora: {package_info['full_url']}")
+    if (
+        target in {"fedora"}
+        and args.do_existence_check
+        and not os.path.exists(spec_file)
+        and (package_info := get_package_info(project.rpm_name))
+    ):
+        if args.do_compat:
+            version_suffix = project.rpm_name.removeprefix(project.name)
+            log.warn(
+                f"Version {version_suffix}.* of the crate {project.name!r} is already "
+                f"packaged for Fedora: {package_info['full_url']}",
+            )
+        else:
+            log.warn(f"Crate {project.name!r} is already packaged for Fedora: {package_info['full_url']}")
 
-            log.info("Re-run with --no-existence-check to create a new spec file from scratch.")
-            sys.exit(1)
+        log.info("Re-run with --no-existence-check to create a new spec file from scratch.")
+        sys.exit(1)
 
-    if args.do_rpmautospec is None:
-        do_rpmautospec = detect_rpmautospec(target, spec_file)
-    else:
-        do_rpmautospec = args.do_rpmautospec
-
+    do_rpmautospec = detect_rpmautospec(target, spec_file) if args.do_rpmautospec is None else args.do_rpmautospec
     packager = detect_packager()
 
     # reload and re-validate config with known feature names

@@ -100,18 +100,20 @@ def guess_crate_name() -> str | None:
         crate = None
         spec = specs[0]
 
-        for line in open(spec):
-            if m := re.match(r"^%(?:global|define)\s+crate\s+(\S+)\s+", line):
-                if crate:
-                    log.error(
-                        f"Found multiple definitions of the '%crate' macro in {spec!r}; "
-                        "unable to determine crate name automatically.",
-                    )
-                    return None
-                crate = m.group(1)
-                if "%" in crate:
-                    log.error("The value of the %crate macro appears to contain other macros and cannot be parsed.")
-                    return None
+        with open(spec) as file:
+            for line in file:
+                if m := re.match(r"^%(?:global|define)\s+crate\s+(\S+)\s+", line):
+                    if crate:
+                        log.error(
+                            f"Found multiple definitions of the '%crate' macro in {spec!r}; "
+                            "unable to determine crate name automatically.",
+                        )
+                        return None
+                    crate = m.group(1)
+                    if "%" in crate:
+                        log.error("The value of the %crate macro appears to contain other macros and cannot be parsed.")
+                        return None
+
         if crate:
             log.success(f"Found valid spec file {spec!r} for the {crate!r} crate.")
         else:

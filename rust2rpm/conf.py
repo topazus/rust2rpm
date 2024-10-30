@@ -492,13 +492,13 @@ class IniConf:
             valid_keys.extend(f"lib+{feature}.requires" for feature in features)
 
         # check section names
-        for section in conf.keys():
+        for section in conf:
             if section != "DEFAULT" and section not in valid_targets:
                 msg = f"Invalid section: {section!r}"
                 raise ConfError(msg)
 
         # check setting keys
-        for key in merged.keys():
+        for key in merged:
             if key not in valid_keys:
                 msg = f"Invalid key: {key!r}"
                 raise ConfError(msg)
@@ -542,14 +542,14 @@ class IniConf:
             settings["bin_requires"] = to_list(bin_requires)
 
         if lib_requires := merged.get("lib.requires"):
-            if "lib_requires" not in settings.keys():
+            if "lib_requires" not in settings:
                 settings["lib_requires"] = {}
             settings["lib_requires"][None] = to_list(lib_requires)  # type: ignore
 
         if features is not None:
             for feature in features:
                 if lib_feature_requires := merged.get(f"lib+{feature}.requires"):
-                    if "lib_requires" not in settings.keys():
+                    if "lib_requires" not in settings:
                         settings["lib_requires"] = {}
                     settings["lib_requires"][feature] = to_list(lib_feature_requires)  # type: ignore
 
@@ -1012,14 +1012,12 @@ class TomlConf:
         # validate the "tests.run" setting:
         # both "all" and "none" cannot be combimed with other values
         if tests_run := conf.tests_run:
-            if "all" in tests_run:
-                if len(tests_run) != 1:
-                    msg = f"Invalid set of tests to run: {tests_run!r}"
-                    raise ConfError(msg)
-            if "none" in tests_run:
-                if len(tests_run) != 1:
-                    msg = f"Invalid set of tests to run: {tests_run!r}"
-                    raise ConfError(msg)
+            if "all" in tests_run and len(tests_run) != 1:
+                msg = f"Invalid set of tests to run: {tests_run!r}"
+                raise ConfError(msg)
+            if "none" in tests_run and len(tests_run) != 1:
+                msg = f"Invalid set of tests to run: {tests_run!r}"
+                raise ConfError(msg)
 
         # validate the "features.enable-all" and "features.disable-default" settings:
         # both cannot be enabled at the same time
@@ -1047,7 +1045,7 @@ class TomlConf:
             # validate the "requires.features" setting
             # dictionary keys must be valid feature names
             if feature_requires := conf.requires_features:
-                for feature in feature_requires.keys():
+                for feature in feature_requires:
                     if feature not in features:
                         msg = f'Unrecognized "Requires" for feature: {feature!r}'
                         raise ConfError(msg)
@@ -1096,7 +1094,7 @@ class TomlConf:
                 if key is None:
                     requires["lib"] = value
                 else:
-                    if "features" not in requires.keys():
+                    if "features" not in requires:
                         requires["features"] = {}
                     requires["features"][key] = value
         if requires:
@@ -1126,20 +1124,16 @@ class TomlConf:
         else:
             skip_flags = []
 
-        if self.tests_skip_exact is True:
-            skip_exact_flag = ["--exact"]
-        else:
-            skip_exact_flag = []
+        skip_exact_flag = ["--exact"] if self.tests_skip_exact is True else []
 
-        if run := self.tests_run:
-            if not ("all" in run or "none" in run):
-                multi = []
-                for kind in run:
-                    if skip_flags:
-                        multi.append(" " + " ".join(["--", f"--{kind}", "--"] + skip_exact_flag + skip_flags))
-                    else:
-                        multi.append(" " + " ".join(["--", f"--{kind}"]))
-                return multi
+        if (run := self.tests_run) and not ("all" in run or "none" in run):
+            multi = []
+            for kind in run:
+                if skip_flags:
+                    multi.append(" " + " ".join(["--", f"--{kind}", "--"] + skip_exact_flag + skip_flags))
+                else:
+                    multi.append(" " + " ".join(["--", f"--{kind}"]))
+            return multi
 
         if skip_flags:
             return [" " + " ".join(["--", "--"] + skip_exact_flag + skip_flags)]

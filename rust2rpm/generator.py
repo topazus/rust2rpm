@@ -97,25 +97,16 @@ def cargo_args_from_flags(
         else:
             enabled_features = sorted(required_features)
 
-        if feature_flags.no_default_features:
-            cargo_args_list = ["-n"]
-        else:
-            cargo_args_list = []
+        cargo_args_list = ["-n"] if feature_flags.no_default_features else []
 
         if len(enabled_features) > 0:
             cargo_args_list.append(f"-f {','.join(enabled_features)}")
 
-        if cargo_args_list:
-            cargo_args = " " + " ".join(cargo_args_list)
-        else:
-            cargo_args = ""
+        cargo_args = " " + " ".join(cargo_args_list) if cargo_args_list else ""
 
     elif feature_flags.features:
         # list of features is already sorted when parsing the configuration file
-        if feature_flags.no_default_features:
-            cargo_args_list = ["-n"]
-        else:
-            cargo_args_list = []
+        cargo_args_list = ["-n"] if feature_flags.no_default_features else []
 
         cargo_args_list.append(f"-f {','.join(feature_flags.features)}")
         cargo_args = " " + " ".join(cargo_args_list)
@@ -288,11 +279,7 @@ def spec_render_crate(
 
     cargo_install_lib = (tomlconf.package_cargo_install_lib is not False) and (vendor_tarball is None)
     cargo_install_bin = (tomlconf.package_cargo_install_bin is not False) and (not compat if is_bin else True)
-
-    if tomlconf.package_bin_package_name is None:
-        bin_name = "%{crate}"
-    else:
-        bin_name = tomlconf.package_bin_package_name
+    bin_name = tomlconf.package_bin_package_name or "%{crate}"
 
     package = metadata.packages[0]
 
@@ -510,10 +497,7 @@ def spec_render_epel8(
         binaries = [*metadata.get_binaries()]
     binaries.sort()
 
-    if tomlconf.package_bin_package_name is None:
-        bin_name = "%{crate}"
-    else:
-        bin_name = tomlconf.package_bin_package_name
+    bin_name = tomlconf.package_bin_package_name or "%{crate}"
 
     package = metadata.packages[0]
 
