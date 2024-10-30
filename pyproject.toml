@@ -65,7 +65,7 @@ select = [
     "FIX",    # flake8-fixme
     "ERA",    # eradicate
     "PD",     # pandas-vet
-    # "PGH",    # pygrep-hooks
+    "PGH",    # pygrep-hooks
     "PLC",    # pylint (convention)
     "PLE",    # pylint (error)
     # "PLR",    # pylint (refactor)

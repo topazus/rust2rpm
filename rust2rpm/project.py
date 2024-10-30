@@ -97,7 +97,7 @@ def resolve_version(crate: str, version: str) -> str | None:
         log.info("Resolving partial version ...")
 
         available_versions = query_available_versions(crate)
-        resolved_version = max(filter(lambda x: x in parsed_version, available_versions), default=None)  # type: ignore
+        resolved_version = max(filter(lambda x: x in parsed_version, available_versions), default=None)  # type: ignore[arg-type]
 
         if resolved_version is None:
             log.warn("Partial version does not match any available version.")

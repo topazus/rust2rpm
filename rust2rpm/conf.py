@@ -544,18 +544,18 @@ class IniConf:
         if lib_requires := merged.get("lib.requires"):
             if "lib_requires" not in settings:
                 settings["lib_requires"] = {}
-            settings["lib_requires"][None] = to_list(lib_requires)  # type: ignore
+            settings["lib_requires"][None] = to_list(lib_requires)  # type: ignore[index]
 
         if features is not None:
             for feature in features:
                 if lib_feature_requires := merged.get(f"lib+{feature}.requires"):
                     if "lib_requires" not in settings:
                         settings["lib_requires"] = {}
-                    settings["lib_requires"][feature] = to_list(lib_feature_requires)  # type: ignore
+                    settings["lib_requires"][feature] = to_list(lib_feature_requires)  # type: ignore[index]
 
         settings["conf_file"] = len(confs) == 1
 
-        return IniConf(**settings)  # type: ignore
+        return IniConf(**settings)  # type: ignore[arg-type]
 
     def upgrade(self, features: set[str] | None) -> "TomlConf":
         # check if the written config would be valid
