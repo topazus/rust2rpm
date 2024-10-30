@@ -1,8 +1,8 @@
 import pytest
+from cargo2rpm.semver import Comparator
+from cargo2rpm.semver import Op as Operator
 
-from cargo2rpm.semver import Comparator, Op as Operator
-
-from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, _is_strict_dep
+from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syntax
 
 
 # test input derived from test fixtures in cargo2rpm

@@ -1,6 +1,6 @@
 import pytest
 
-from rust2rpm.utils import package_name_suffixed, package_name_compat
+from rust2rpm.utils import package_name_compat, package_name_suffixed
 
 
 @pytest.mark.parametrize(

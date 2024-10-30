@@ -1,9 +1,9 @@
-from importlib import resources
 import os
+from importlib import resources
 
 import pytest
 
-from rust2rpm.conf import IniConf, TomlConf, load_config, to_list, conf_comments_to_spec_comments
+from rust2rpm.conf import IniConf, TomlConf, conf_comments_to_spec_comments, load_config, to_list
 
 
 @pytest.mark.parametrize(

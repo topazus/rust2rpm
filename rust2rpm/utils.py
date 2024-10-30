@@ -1,19 +1,18 @@
 import contextlib
 import glob
 import os
-from pathlib import Path
 import re
-import sys
 import shlex
 import shutil
 import subprocess
-import requests
+import sys
+from pathlib import Path
 from typing import Optional
 
+import requests
 from cargo2rpm.semver import Version
 
 from rust2rpm import log
-
 
 DEFAULT_EDITOR = "nano"
 

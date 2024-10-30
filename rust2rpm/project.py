@@ -1,20 +1,20 @@
-from abc import ABCMeta, abstractmethod
 import contextlib
-from dataclasses import dataclass
 import os
-from pathlib import Path
 import shutil
+from abc import ABCMeta, abstractmethod
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional
 
 from cargo2rpm.metadata import Metadata
 from cargo2rpm.semver import Version, VersionReq
 
+from rust2rpm import log
 from rust2rpm.conf import TomlConf
 from rust2rpm.cratesio import download_crate, query_available_versions
 from rust2rpm.inspect import files_from_crate, get_doc_files, get_license_files
-from rust2rpm import log
 from rust2rpm.patching import make_patches
-from rust2rpm.utils import package_name_suffixed, package_name_compat
+from rust2rpm.utils import package_name_compat, package_name_suffixed
 from rust2rpm.vendor import generate_vendor_tarball
 
 

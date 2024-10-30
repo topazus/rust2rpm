@@ -1,15 +1,14 @@
 import ast
-from datetime import datetime, timezone
-from difflib import unified_diff
-import re
 import os
+import re
 import shutil
 import subprocess
+from datetime import datetime, timezone
+from difflib import unified_diff
 from typing import Optional
 
 from rust2rpm import cfg, log
 from rust2rpm.utils import detect_editor
-
 
 # [target.'cfg(not(any(target_os="windows", target_os="macos")))'.dependencies]
 # [target."cfg(windows)".dependencies.winapi]

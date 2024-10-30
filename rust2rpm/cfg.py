@@ -4,7 +4,7 @@ import functools
 import pyparsing as pp
 from pyparsing import ParseException
 
-from rust2rpm import log, TARGET_ARCHES
+from rust2rpm import TARGET_ARCHES, log
 
 __all__ = ["ParseException", "parse_and_evaluate", "IDENT_CHARS"]
 

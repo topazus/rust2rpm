@@ -1,13 +1,12 @@
 import contextlib
-from glob import glob
 import os
 import re
 import tarfile
 import tempfile
+from glob import glob
 
 from rust2rpm import log
 from rust2rpm.conf import TomlConf
-
 
 LICENSE_FILE_PATTERN = re.compile(
     r"""

@@ -1,7 +1,8 @@
 from typing import Optional
 
 from cargo2rpm.metadata import Metadata, Package
-from cargo2rpm.semver import VersionReq, Comparator, Op as Operator
+from cargo2rpm.semver import Comparator, VersionReq
+from cargo2rpm.semver import Op as Operator
 
 from rust2rpm import log
 

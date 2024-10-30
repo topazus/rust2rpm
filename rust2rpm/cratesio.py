@@ -5,7 +5,6 @@ from urllib.parse import urljoin
 
 import requests
 import tqdm
-
 from cargo2rpm.semver import Version
 
 from rust2rpm import log

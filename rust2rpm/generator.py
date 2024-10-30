@@ -5,15 +5,14 @@ Functionality for rendering the spec file template.
 import time
 from typing import Optional
 
+import jinja2
+from cargo2rpm import rpm
 from cargo2rpm.metadata import FeatureFlags, Metadata, Package
 from cargo2rpm.semver import Version
-from cargo2rpm import rpm
-import jinja2
 
 from rust2rpm import __version__, log
 from rust2rpm.conf import TomlConf
-from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax, get_required_features_for_binaries
-
+from rust2rpm.metadata import get_required_features_for_binaries, package_uses_rust_1_60_feature_syntax
 
 RUST_PACKAGING_DEPS: dict[int, str] = {
     0: "rust-toolset",

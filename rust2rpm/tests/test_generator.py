@@ -1,25 +1,24 @@
-from importlib import resources
 import os
-from pathlib import Path
 import re
 import time
+from importlib import resources
+from pathlib import Path
 from typing import Optional, cast
 
-from cargo2rpm.metadata import Metadata, FeatureFlags
 import pytest
+from cargo2rpm.metadata import FeatureFlags, Metadata
 
 from rust2rpm.conf import TomlConf
 from rust2rpm.generator import (
+    cargo_args_from_flags,
     spec_render_crate,
     spec_render_epel8,
     spec_render_project,
     spec_render_workspace,
-    cargo_args_from_flags,
 )
 from rust2rpm.metadata import guess_main_package
 from rust2rpm.patching import preprocess_cargo_toml
 from rust2rpm.utils import package_name_suffixed
-
 
 # How to add new tests samples:
 # - find an interesting crate

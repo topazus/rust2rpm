@@ -5,11 +5,10 @@ import textwrap
 import tomllib
 from typing import Any, Optional
 
-from cargo2rpm.metadata import FeatureFlags
 import jsonschema
+from cargo2rpm.metadata import FeatureFlags
 
 from rust2rpm import log
-
 
 TOML_SCHEMA = {
     "type": "object",

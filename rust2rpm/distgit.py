@@ -3,7 +3,6 @@ from urllib.parse import urljoin
 
 import requests
 
-
 DIST_GIT_API_URL = "https://src.fedoraproject.org/api/0/"
 
 
