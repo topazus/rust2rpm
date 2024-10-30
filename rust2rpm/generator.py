@@ -31,15 +31,8 @@ RUST_PACKAGING_TARGET_MIN: dict[str, int] = {
 }
 
 
-def license_is_composite(license: str) -> bool:
-    return (
-        " " in license
-        and " WITH " not in license
-        and "(" not in license
-        and ")" not in license
-        or "(" in license
-        or ")" in license
-    )
+def license_is_composite(expr: str) -> bool:
+    return " " in expr and " WITH " not in expr and "(" not in expr and ")" not in expr or "(" in expr or ")" in expr
 
 
 def min_rust_packaging_dep(
@@ -75,13 +68,13 @@ def renames_from_bin_name_map(bin_name_map: dict[str, str] | None) -> list[str]:
     ]
 
 
-def normalize_spdx_expr(license: str) -> str:
-    if "/" in license:
+def normalize_spdx_expr(expr: str) -> str:
+    if "/" in expr:
         log.info("Replacing deprecated '/' operator in SPDX license expression with 'OR'")
-        parts = [part.strip() for part in license.split("/")]
+        parts = [part.strip() for part in expr.split("/")]
         return " OR ".join(parts)
     else:
-        return license
+        return expr
 
 
 def cargo_args_from_flags(
