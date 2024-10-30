@@ -139,6 +139,7 @@ def spec_file_template(filename: str) -> jinja2.Template:
         extensions=["jinja2.ext.do"],
         trim_blocks=True,
         lstrip_blocks=True,
+        autoescape=False,
     )
 
     return env.get_template(filename)

@@ -168,9 +168,6 @@ class Project(metaclass=ABCMeta):
     def from_cargo_toml_path(
         path: str, version: str | None, patch: bool, patch_foreign: bool, vendor: bool, conf: TomlConf
     ) -> "Project":
-        assert os.path.isfile(path)
-        assert os.path.basename(path) == "Cargo.toml"
-
         project_root = os.path.dirname(path)
         doc_files = get_doc_files(project_root, conf)
         license_files = get_license_files(project_root, conf)
@@ -239,8 +236,6 @@ class Project(metaclass=ABCMeta):
     def from_project_folder(
         path: str, version: str | None, patch: bool, patch_foreign: bool, vendor: bool, conf: TomlConf
     ) -> "Project":
-        assert os.path.isdir(path)
-
         toml_path = os.path.join(path, "Cargo.toml")
         return Project.from_cargo_toml_path(toml_path, version, patch, patch_foreign, vendor, conf)
 
@@ -248,8 +243,6 @@ class Project(metaclass=ABCMeta):
     def from_local_crate(
         path: str, compat: bool, patch: bool, patch_foreign: bool, vendor: bool, conf: TomlConf
     ) -> "Project":
-        assert path.endswith(".crate")
-
         # determine name and version from the filename
         name, version = parse_crate_file_name(os.path.basename(path))
 

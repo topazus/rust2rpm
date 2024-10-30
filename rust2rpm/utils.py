@@ -65,12 +65,12 @@ def detect_packager() -> str | None:
 
     # If we're detecting packager identity through rpmdev-packager...
     if rpmdev_packager := shutil.which("rpmdev-packager"):
-        return subprocess.check_output(rpmdev_packager, text=True).strip()
+        return subprocess.check_output(rpmdev_packager, text=True).strip()  # noqa: S603
 
     # If we're detecting packager identity through git configuration...
     if git := shutil.which("git"):
-        name = subprocess.check_output([git, "config", "user.name"], text=True).strip()
-        email = subprocess.check_output([git, "config", "user.email"], text=True).strip()
+        name = subprocess.check_output([git, "config", "user.name"], text=True).strip()  # noqa: S603
+        email = subprocess.check_output([git, "config", "user.email"], text=True).strip()  # noqa: S603
         return f"{name} <{email}>"
 
     return None

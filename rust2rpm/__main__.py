@@ -94,6 +94,10 @@ def main():
 
     try:
         if path := args.path:
+            if not os.path.exists(path):
+                log.error(f"No such file or directory: {path!r}")
+                sys.exit(1)
+
             if os.path.isdir(path):
                 project = Project.from_project_folder(
                     path, args.version, do_patch, do_patch_foreign, do_vendor, tomlconf
@@ -109,6 +113,7 @@ def main():
             else:
                 log.error("Invalid path argument.")
                 sys.exit(1)
+
             name = project.name
 
         else:

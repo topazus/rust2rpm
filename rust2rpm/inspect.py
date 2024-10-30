@@ -58,7 +58,7 @@ def files_from_crate(crate_path: str, crate_name: str, crate_version: str, tomlc
             for n in archive.getnames():
                 if not os.path.abspath(os.path.join(target_dir, n)).startswith(target_dir):
                     raise Exception("Unsafe filenames!")
-            archive.extractall(target_dir)
+            archive.extractall(target_dir, filter="data")
 
         toml_path = f"{tmpdir}/{crate_name}-{crate_version}/Cargo.toml"
         if not os.path.isfile(toml_path):

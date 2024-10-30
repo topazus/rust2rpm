@@ -76,13 +76,21 @@ def preprocess_cargo_toml(contents: str, features: set[str]) -> str | None:
 
 
 def preprocess_cargo_toml_helper(contents: str) -> str | None:
-    ret1 = subprocess.run(
-        ["rust2rpm-helper", "normalize-version", "-"], input=contents, text=True, stdout=subprocess.PIPE
+    # S603: rust2rpm-helper validates input itself
+    # S607: allowing use of "rust2rpm-helper" from $PATH is intentional
+
+    ret1 = subprocess.run(  # noqa: S603
+        ["rust2rpm-helper", "normalize-version", "-"], input=contents, text=True, stdout=subprocess.PIPE  # noqa: S607
     )
     ret1.check_returncode()
     patched1 = ret1.stdout or contents
 
-    ret2 = subprocess.run(["rust2rpm-helper", "strip-foreign", "-"], input=patched1, text=True, stdout=subprocess.PIPE)
+    ret2 = subprocess.run(  # noqa: S603
+        ["rust2rpm-helper", "strip-foreign", "-"],  # noqa: S607
+        input=patched1,
+        text=True,
+        stdout=subprocess.PIPE,
+    )
     ret2.check_returncode()
     patched2 = ret2.stdout or patched1
 
@@ -213,7 +221,7 @@ def make_patches(
     if patch:
         # open editor for Cargo.toml
         editor = detect_editor()
-        subprocess.check_call([editor, toml_path])
+        subprocess.check_call([editor, toml_path])  # noqa S607
 
         with open(toml_path) as file:
             toml_after2 = file.read()

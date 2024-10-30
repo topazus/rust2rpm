@@ -21,7 +21,7 @@ def get_package_info(package: str) -> dict | None:
     # check if the dist-git repository exists
 
     url = urljoin(DIST_GIT_API_URL, f"rpms/{package}")
-    req = requests.get(url, headers={"User-Agent": "rust2rpm"})
+    req = requests.get(url, headers={"User-Agent": "rust2rpm"}, timeout=10)
     data = req.json()
 
     if "name" not in data.keys():
@@ -36,7 +36,7 @@ def get_package_info(package: str) -> dict | None:
         full_url += "/"
 
     spec_url = urljoin(full_url, f"blob/rawhide/f/{package}.spec")
-    req = requests.head(spec_url, headers={"User-Agent": "rust2rpm"})
+    req = requests.head(spec_url, headers={"User-Agent": "rust2rpm"}, timeout=10)
 
     if not req.ok:
         return None

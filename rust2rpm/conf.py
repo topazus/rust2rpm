@@ -611,7 +611,8 @@ class IniConf:
         new = TomlConf.from_str("\n".join(lines), features)
 
         # check if contents are equivalent
-        assert old == new, ConfError("Failed to convert rust2rpm.conf to rust2rpm.toml automatically.")
+        if old != new:
+            raise ConfError("Failed to convert rust2rpm.conf to rust2rpm.toml automatically.")
 
         return new
 

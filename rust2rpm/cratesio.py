@@ -19,7 +19,7 @@ class NoVersionsError(Exception):
 
 def query_available_versions(crate: str, stable: bool = True) -> list[Version]:
     url = urljoin(CRATES_IO_API_URL, f"crates/{crate}/versions")
-    req = requests.get(url, headers={"User-Agent": "rust2rpm"})
+    req = requests.get(url, headers={"User-Agent": "rust2rpm"}, timeout=10)
     req.raise_for_status()
     versions = req.json()["versions"]
 
@@ -33,7 +33,7 @@ def query_available_versions(crate: str, stable: bool = True) -> list[Version]:
 
 def query_newest_version(crate: str) -> str:
     url = urljoin(CRATES_IO_API_URL, f"crates/{crate}/versions")
-    req = requests.get(url, headers={"User-Agent": "rust2rpm"})
+    req = requests.get(url, headers={"User-Agent": "rust2rpm"}, timeout=10)
     req.raise_for_status()
     versions = req.json()["versions"]
 
@@ -78,7 +78,7 @@ def download_crate(name: str, version: str | None = None) -> tuple[str, str]:
 
     if not os.path.isfile(crate_file_path):
         url = urljoin(CRATES_IO_API_URL, f"crates/{name}/{version}/download#")
-        req = requests.get(url, stream=True, headers={"User-Agent": "rust2rpm"})
+        req = requests.get(url, stream=True, headers={"User-Agent": "rust2rpm"}, timeout=10)
         req.raise_for_status()
         total = int(req.headers["Content-Length"])
 
