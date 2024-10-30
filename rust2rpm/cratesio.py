@@ -63,7 +63,7 @@ def query_newest_version(crate: str) -> str:
         return version
 
     # there are no non-yanked versions: fatal
-    raise NoVersionsError()
+    raise NoVersionsError
 
 
 def download_crate(name: str, version: str | None = None) -> tuple[str, str]:
