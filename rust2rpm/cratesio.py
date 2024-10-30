@@ -17,7 +17,7 @@ class NoVersionsError(Exception):
     pass
 
 
-def query_available_versions(crate: str, stable: bool = True) -> list[Version]:
+def query_available_versions(crate: str, *, stable: bool = True) -> list[Version]:
     url = urljoin(CRATES_IO_API_URL, f"crates/{crate}/versions")
     req = requests.get(url, headers={"User-Agent": "rust2rpm"}, timeout=10)
     req.raise_for_status()

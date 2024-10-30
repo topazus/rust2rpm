@@ -129,7 +129,15 @@ class Project(metaclass=ABCMeta):
 
     @staticmethod
     def from_crate_file(
-        path: str, name: str, version: str, compat: bool, patch: bool, patch_foreign: bool, vendor: bool, conf: TomlConf
+        path: str,
+        name: str,
+        version: str,
+        conf: TomlConf,
+        *,
+        compat: bool,
+        patch: bool,
+        patch_foreign: bool,
+        vendor: bool,
     ) -> "Project":
         # process files from  a .crate archive
         with files_from_crate(path, name, version, conf) as (toml_path, doc_files, license_files):
@@ -143,7 +151,7 @@ class Project(metaclass=ABCMeta):
             package = metadata.packages[0]
             version = package.version
             features = package.get_feature_names()
-            diffs = make_patches(name, version, patch, patch_foreign, toml_path, features)
+            diffs = make_patches(name, version, toml_path, features, patch=patch, patch_foreign=patch_foreign)
 
             # ensure metadata is up-to-date with changes from patches
             metadata = Metadata.from_cargo(toml_path)
@@ -166,7 +174,13 @@ class Project(metaclass=ABCMeta):
 
     @staticmethod
     def from_cargo_toml_path(
-        path: str, version: str | None, patch: bool, patch_foreign: bool, vendor: bool, conf: TomlConf
+        path: str,
+        version: str | None,
+        conf: TomlConf,
+        *,
+        patch: bool,
+        patch_foreign: bool,
+        vendor: bool,
     ) -> "Project":
         project_root = os.path.dirname(path)
         doc_files = get_doc_files(project_root, conf)
@@ -212,7 +226,7 @@ class Project(metaclass=ABCMeta):
             version = package.version
 
             with toml_temp_copy(path):
-                diffs = make_patches(name, package.version, patch, patch_foreign, path, features)
+                diffs = make_patches(name, package.version, path, features, patch=patch, patch_foreign=patch_foreign)
 
                 # ensure metadata is up-to-date with changes from patches
                 metadata = Metadata.from_cargo(path)
@@ -234,30 +248,47 @@ class Project(metaclass=ABCMeta):
 
     @staticmethod
     def from_project_folder(
-        path: str, version: str | None, patch: bool, patch_foreign: bool, vendor: bool, conf: TomlConf
+        path: str,
+        version: str | None,
+        conf: TomlConf,
+        *,
+        patch: bool,
+        patch_foreign: bool,
+        vendor: bool,
     ) -> "Project":
         toml_path = os.path.join(path, "Cargo.toml")
-        return Project.from_cargo_toml_path(toml_path, version, patch, patch_foreign, vendor, conf)
+        return Project.from_cargo_toml_path(
+            toml_path, version, conf, patch=patch, patch_foreign=patch_foreign, vendor=vendor
+        )
 
     @staticmethod
     def from_local_crate(
-        path: str, compat: bool, patch: bool, patch_foreign: bool, vendor: bool, conf: TomlConf
+        path: str,
+        conf: TomlConf,
+        *,
+        compat: bool,
+        patch: bool,
+        patch_foreign: bool,
+        vendor: bool,
     ) -> "Project":
         # determine name and version from the filename
         name, version = parse_crate_file_name(os.path.basename(path))
 
-        return CrateProject.from_crate_file(path, name, version, compat, patch, patch_foreign, vendor, conf)
+        return CrateProject.from_crate_file(
+            path, name, version, conf, compat=compat, patch=patch, patch_foreign=patch_foreign, vendor=vendor
+        )
 
     @staticmethod
     def from_crates_io(
         name: str,
         version: str | None,
+        conf: TomlConf,
+        *,
         compat: bool,
         store: bool,
         patch: bool,
         patch_foreign: bool,
         vendor: bool,
-        conf: TomlConf,
     ) -> "Project":
         if version:
             # version or partial version was specified
@@ -273,7 +304,16 @@ class Project(metaclass=ABCMeta):
             if not (os.path.exists(copy_target) and os.path.samefile(crate_file_path, copy_target)):
                 shutil.copy2(crate_file_path, copy_target)
 
-        return CrateProject.from_crate_file(crate_file_path, name, version, compat, patch, patch_foreign, vendor, conf)
+        return CrateProject.from_crate_file(
+            crate_file_path,
+            name,
+            version,
+            conf,
+            compat=compat,
+            patch=patch,
+            patch_foreign=patch_foreign,
+            vendor=vendor,
+        )
 
 
 @dataclass(frozen=True)

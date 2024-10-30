@@ -100,15 +100,30 @@ def main():
 
             if os.path.isdir(path):
                 project = Project.from_project_folder(
-                    path, args.version, do_patch, do_patch_foreign, do_vendor, tomlconf
+                    path,
+                    args.version,
+                    tomlconf,
+                    patch=do_patch,
+                    patch_foreign=do_patch_foreign,
+                    vendor=do_vendor,
                 )
             elif os.path.basename(path) == "Cargo.toml":
                 project = Project.from_cargo_toml_path(
-                    path, args.version, do_patch, do_patch_foreign, do_vendor, tomlconf
+                    path,
+                    args.version,
+                    tomlconf,
+                    patch=do_patch,
+                    patch_foreign=do_patch_foreign,
+                    vendor=do_vendor,
                 )
             elif os.path.basename(path).endswith(".crate"):
                 project = Project.from_local_crate(
-                    path, args.do_compat, do_patch, do_patch_foreign, do_vendor, tomlconf
+                    path,
+                    tomlconf,
+                    compat=args.do_compat,
+                    patch=do_patch,
+                    patch_foreign=do_patch_foreign,
+                    vendor=do_vendor,
                 )
             else:
                 log.error("Invalid path argument.")
@@ -124,7 +139,14 @@ def main():
                 sys.exit(1)
 
             project = Project.from_crates_io(
-                name, args.version, args.do_compat, args.do_store_crate, do_patch, do_patch_foreign, do_vendor, tomlconf
+                name,
+                args.version,
+                tomlconf,
+                compat=args.do_compat,
+                store=args.do_store_crate,
+                patch=do_patch,
+                patch_foreign=do_patch_foreign,
+                vendor=do_vendor,
             )
 
     except NoVersionsError:

@@ -438,7 +438,7 @@ from rust2rpm.metadata import _is_strict_dep, package_uses_rust_1_60_feature_syn
         ("zoxide-0.9.0", {"default": [], "nix-dev": []}, False),
     ],
 )
-def test_package_uses_rust_1_60_feature_syntax(name: str, features: dict[str, list[str]], expected: bool):
+def test_package_uses_rust_1_60_feature_syntax(name: str, features: dict[str, list[str]], *, expected: bool):
     assert package_uses_rust_1_60_feature_syntax(features) == expected
 
 
@@ -460,5 +460,5 @@ def test_package_uses_rust_1_60_feature_syntax(name: str, features: dict[str, li
     ],
     ids=repr,
 )
-def test_is_strict_dep(comp: Comparator, expected: bool):
+def test_is_strict_dep(comp: Comparator, *, expected: bool):
     assert _is_strict_dep(comp) == expected

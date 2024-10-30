@@ -175,7 +175,13 @@ def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> str | N
 
 
 def make_patches(
-    name: str, version: str, patch: bool, patch_foreign: bool, toml_path: str, features: set[str]
+    name: str,
+    version: str,
+    toml_path: str,
+    features: set[str],
+    *,
+    patch: bool,
+    patch_foreign: bool,
 ) -> tuple[list[str] | None, list[str] | None]:
     """Returns up to two patches (automatic and manual).
 

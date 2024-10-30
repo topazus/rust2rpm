@@ -395,8 +395,11 @@ TOML_SCHEMA = {
 }
 
 
-def to_list(s: str, sort: bool = True) -> list[str]:
-    return list(sorted(filter(None, (elem.strip() for elem in s.splitlines()))))
+def to_list(s: str, *, sort: bool = True) -> list[str]:
+    if sort:
+        return list(sorted(filter(None, (elem.strip() for elem in s.splitlines()))))
+    else:
+        return list(filter(None, (elem.strip() for elem in s.splitlines())))
 
 
 class ConfError(ValueError):
@@ -508,7 +511,7 @@ class IniConf:
             settings["summary"] = summary
 
         if supported_arches := merged.get("supported-arches"):
-            settings["supported_arches"] = to_list(supported_arches, False)
+            settings["supported_arches"] = to_list(supported_arches, sort=False)
 
         if merged.get("all-features"):
             all_features = merged.getboolean("all-features")

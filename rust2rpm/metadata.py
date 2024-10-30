@@ -19,7 +19,7 @@ def get_required_features_for_binaries(package: Package) -> set[str]:
     return required_features
 
 
-def guess_main_package(metadata: Metadata, hint: str | None = None, interactive: bool = False) -> Package:
+def guess_main_package(metadata: Metadata, hint: str | None = None, *, interactive: bool = False) -> Package:
     if not metadata.is_workspace():
         return metadata.packages[0]
 

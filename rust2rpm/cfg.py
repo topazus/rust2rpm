@@ -127,18 +127,18 @@ def evaluate_atom(name: str) -> bool:
             return False
 
 
-def evaluate(expr, target_arch: str, nested: bool = False) -> bool:  # noqa: ANN001
+def evaluate(expr, target_arch: str, *, nested: bool = False) -> bool:  # noqa: ANN001
     if hasattr(expr, "asList"):
         expr = expr.asList()  # compat with pyparsing 2.7.x
     match expr:
         case ["cfg", subexpr] if not nested:
-            return evaluate(subexpr, target_arch, True)
+            return evaluate(subexpr, target_arch, nested=True)
         case ["not", subexpr] if nested:
-            return not evaluate(subexpr, target_arch, True)
+            return not evaluate(subexpr, target_arch, nested=True)
         case ["all", *args] if nested:
-            return all(evaluate(arg, target_arch, True) for arg in args)
+            return all(evaluate(arg, target_arch, nested=True) for arg in args)
         case ["any", *args] if nested:
-            return any(evaluate(arg, target_arch, True) for arg in args)
+            return any(evaluate(arg, target_arch, nested=True) for arg in args)
         case [variable, value] if nested:
             v = ast.literal_eval(value)
             return evaluate_predicate(variable, v, target_arch)

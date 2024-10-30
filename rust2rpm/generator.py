@@ -45,9 +45,10 @@ def license_is_composite(license: str) -> bool:
 def min_rust_packaging_dep(
     package: Package,
     target: str,
+    vendor_tarball: str | None,
+    *,
     is_bin: bool,
     is_cdylib: bool,
-    vendor_tarball: str | None,
     cargo_install_lib: bool,
     cargo_install_bin: bool,
 ) -> int:
@@ -145,7 +146,7 @@ def spec_file_template(filename: str) -> jinja2.Template:
     return env.get_template(filename)
 
 
-def template_args_fedora(date: time.struct_time | None, packager: str | None, rpmautospec: bool) -> dict:
+def template_args_fedora(date: time.struct_time | None, packager: str | None, *, rpmautospec: bool) -> dict:
     kwargs: dict[str, str | bool] = dict()
 
     kwargs["include_build_requires"] = False
@@ -168,7 +169,7 @@ def template_args_fedora(date: time.struct_time | None, packager: str | None, rp
     return kwargs
 
 
-def template_args_epel8(date: time.struct_time | None, packager: str | None, rpmautospec: bool) -> dict:
+def template_args_epel8(date: time.struct_time | None, packager: str | None, *, rpmautospec: bool) -> dict:
     kwargs: dict[str, str | bool] = dict()
 
     kwargs["include_build_requires"] = False
@@ -326,8 +327,8 @@ def spec_render_crate(
     feature_flags = tomlconf.to_feature_flags()
 
     try:
-        buildrequires_with_dev = rpm.buildrequires(package, feature_flags, True)
-        buildrequires_without_dev = rpm.buildrequires(package, feature_flags, False)
+        buildrequires_with_dev = rpm.buildrequires(package, feature_flags, with_dev_deps=True)
+        buildrequires_without_dev = rpm.buildrequires(package, feature_flags, with_dev_deps=False)
 
         buildrequires = buildrequires_without_dev
         test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
@@ -358,7 +359,15 @@ def spec_render_crate(
             features.remove(feature)
 
     rust_packaging_dep = RUST_PACKAGING_DEPS[
-        min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball, cargo_install_lib, cargo_install_bin)
+        min_rust_packaging_dep(
+            package,
+            target,
+            vendor_tarball,
+            is_bin=is_bin,
+            is_cdylib=is_cdylib,
+            cargo_install_lib=cargo_install_lib,
+            cargo_install_bin=cargo_install_bin,
+        )
     ]
 
     required_features = get_required_features_for_binaries(package)
@@ -455,7 +464,7 @@ def spec_render_crate(
 
     match target:
         case "fedora":
-            template_args_target = template_args_fedora(date, packager, rpmautospec)
+            template_args_target = template_args_fedora(date, packager, rpmautospec=rpmautospec)
         case "mageia":
             template_args_target = template_args_mageia(date, packager)
         case "opensuse":
@@ -622,7 +631,7 @@ def spec_render_epel8(
         "make_changelog_entry": auto_changelog_entry,
     }
 
-    template_args_target = template_args_epel8(date, packager, rpmautospec)
+    template_args_target = template_args_epel8(date, packager, rpmautospec=rpmautospec)
 
     spec_contents = template.render(
         **template_args_common,
@@ -690,16 +699,25 @@ def spec_render_project(
     generator_version = __version__.split(".")[0]
     feature_flags = tomlconf.to_feature_flags()
 
-    buildrequires = rpm.buildrequires(package, feature_flags, False)
+    buildrequires = rpm.buildrequires(package, feature_flags, with_dev_deps=False)
     test_requires = set.difference(
-        rpm.buildrequires(package, feature_flags, True), rpm.buildrequires(package, feature_flags, False)
+        rpm.buildrequires(package, feature_flags, with_dev_deps=True),
+        rpm.buildrequires(package, feature_flags, with_dev_deps=False),
     )
 
     rpm_buildrequires = list(sorted(buildrequires))
     rpm_test_requires = list(sorted(test_requires))
 
     rust_packaging_dep = RUST_PACKAGING_DEPS[
-        min_rust_packaging_dep(package, target, is_bin, is_cdylib, vendor_tarball, False, True)
+        min_rust_packaging_dep(
+            package,
+            target,
+            vendor_tarball,
+            is_bin=is_bin,
+            is_cdylib=is_cdylib,
+            cargo_install_lib=False,
+            cargo_install_bin=True,
+        )
     ]
 
     required_features = get_required_features_for_binaries(package)
@@ -789,7 +807,7 @@ def spec_render_project(
 
     match target:
         case "fedora":
-            template_args_target = template_args_fedora(date, packager, rpmautospec)
+            template_args_target = template_args_fedora(date, packager, rpmautospec=rpmautospec)
         case "mageia":
             template_args_target = template_args_mageia(date, packager)
         case "opensuse":
@@ -867,10 +885,10 @@ def spec_render_workspace(
     generator_version = __version__.split(".")[0]
     feature_flags = tomlconf.to_feature_flags()
 
-    buildrequires = rpm.workspace_buildrequires(metadata, feature_flags, False)
+    buildrequires = rpm.workspace_buildrequires(metadata, feature_flags, with_dev_deps=False)
     test_requires = set.difference(
-        rpm.workspace_buildrequires(metadata, feature_flags, True),
-        rpm.workspace_buildrequires(metadata, feature_flags, False),
+        rpm.workspace_buildrequires(metadata, feature_flags, with_dev_deps=True),
+        rpm.workspace_buildrequires(metadata, feature_flags, with_dev_deps=False),
     )
 
     rpm_buildrequires = list(sorted(buildrequires))
@@ -882,7 +900,13 @@ def spec_render_workspace(
                 24,
                 max(
                     min_rust_packaging_dep(
-                        package, target, package.is_bin(), package.is_cdylib(), vendor_tarball, True, True
+                        package,
+                        target,
+                        vendor_tarball,
+                        is_bin=package.is_bin(),
+                        is_cdylib=package.is_cdylib(),
+                        cargo_install_lib=True,
+                        cargo_install_bin=True,
                     )
                     for package in metadata.packages
                 ),
@@ -966,7 +990,7 @@ def spec_render_workspace(
 
     match target:
         case "fedora":
-            template_args_target = template_args_fedora(date, packager, rpmautospec)
+            template_args_target = template_args_fedora(date, packager, rpmautospec=rpmautospec)
         case "mageia":
             template_args_target = template_args_mageia(date, packager)
         case "opensuse":
