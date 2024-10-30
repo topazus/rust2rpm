@@ -63,7 +63,7 @@ select = [
     # "PTH",    # flake8-use-pathlib
     "TD",     # flake8-todos
     "FIX",    # flake8-fixme
-    # "ERA",    # eradicate
+    "ERA",    # eradicate
     "PD",     # pandas-vet
     # "PGH",    # pygrep-hooks
     "PLC",    # pylint (convention)
@@ -93,3 +93,6 @@ suppress-none-returning = true
 "rust2rpm/tests/*" = ["S101"]
 # autoescape is not useful for non-HTML output
 "rust2rpm/generator.py" = ["S701"]
+# false positives for code detection in comments
+"rust2rpm/cfg.py" = ["ERA"]
+"rust2rpm/cli.py" = ["ERA"]
