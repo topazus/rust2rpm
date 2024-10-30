@@ -15,7 +15,7 @@ def _eprint(message: str):
     print(message, file=sys.stderr)
 
 
-def _wrap(message: str, prefix: str, width: int | None = None):
+def _wrap(message: str, prefix: str, width: int | None = None) -> list[str]:
     if not width:
         width = shutil.get_terminal_size().columns
 

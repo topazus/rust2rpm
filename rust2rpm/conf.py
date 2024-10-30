@@ -395,7 +395,7 @@ TOML_SCHEMA = {
 }
 
 
-def to_list(s, sort=True):
+def to_list(s: str, sort: bool = True) -> list[str]:
     return list(sorted(filter(None, (elem.strip() for elem in s.splitlines()))))
 
 
@@ -429,7 +429,7 @@ class IniConf:
         self.lib_requires: dict[str | None, list[str]] = lib_requires or dict()
         self.conf_file: bool = conf_file
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, IniConf):
             return False  # pragma nocover
 
@@ -701,7 +701,7 @@ class TomlConf:
     def __repr__(self) -> str:
         return repr(self._data)
 
-    def __eq__(self, other) -> bool:
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, TomlConf):
             return False  # pragma nocover
 

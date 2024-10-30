@@ -334,7 +334,7 @@ def test_conf_toml_from_ini(
     ],
     ids=repr,
 )
-def test_conf_to_test_comments(filename, features: set[str], expected: str):
+def test_conf_to_test_comments(filename: str, features: set[str], expected: str):
     path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
     conf = TomlConf.load(path, features)
     assert conf_comments_to_spec_comments(conf.tests_comments) == expected
@@ -359,7 +359,7 @@ def test_conf_to_test_comments(filename, features: set[str], expected: str):
     ],
     ids=repr,
 )
-def test_conf_to_patch_comments(filename, features: set[str], expected: str):
+def test_conf_to_patch_comments(filename: str, features: set[str], expected: str):
     path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
     conf = TomlConf.load(path, features)
     assert conf_comments_to_spec_comments(conf.package_cargo_toml_patch_comments) == expected
@@ -381,7 +381,7 @@ def test_conf_to_patch_comments(filename, features: set[str], expected: str):
     ],
     ids=repr,
 )
-def test_conf_to_cargo_test_args(filename, features: set[str], expected: str):
+def test_conf_to_cargo_test_args(filename: str, features: set[str], expected: str):
     path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
     conf = TomlConf.load(path, features)
     assert conf.to_cargo_test_args() == expected

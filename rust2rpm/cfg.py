@@ -34,12 +34,12 @@ pp.ParserElement.enablePackrat()
 IDENT_CHARS = pp.alphas + "_", pp.alphanums + "_"
 
 
-def _call(word, arg):
+def _call(word: str, arg: pp.ParserElement) -> pp.Group:
     return pp.Group(pp.Literal(word) + pp.Suppress("(") + arg + pp.Suppress(")"))
 
 
 @functools.cache
-def cfg_grammar():
+def cfg_grammar() -> pp.Group:
     pred = pp.Forward()
 
     ident = pp.Word(IDENT_CHARS[0], IDENT_CHARS[1])
@@ -127,7 +127,7 @@ def evaluate_atom(name: str) -> bool:
             return False
 
 
-def evaluate(expr, target_arch: str, nested: bool = False) -> bool:
+def evaluate(expr, target_arch: str, nested: bool = False) -> bool:  # noqa: ANN001
     if hasattr(expr, "asList"):
         expr = expr.asList()  # compat with pyparsing 2.7.x
     match expr:

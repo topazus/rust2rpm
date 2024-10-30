@@ -133,7 +133,7 @@ def cargo_args_from_flags(
     return cargo_args
 
 
-def spec_file_template(filename: str):
+def spec_file_template(filename: str) -> jinja2.Template:
     env = jinja2.Environment(
         loader=jinja2.ChoiceLoader([jinja2.FileSystemLoader(["/"]), jinja2.PackageLoader("rust2rpm", "templates")]),
         extensions=["jinja2.ext.do"],

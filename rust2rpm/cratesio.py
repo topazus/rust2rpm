@@ -1,5 +1,4 @@
 import os
-import re
 from urllib.parse import urljoin
 
 import requests
@@ -38,15 +37,15 @@ def query_newest_version(crate: str) -> str:
     req.raise_for_status()
     versions = req.json()["versions"]
 
-    def is_stable(s):
-        return not re.search("alpha|beta|rc|pre", s["num"])
+    def is_stable(s: dict) -> bool:
+        return Version.parse(s["num"]).pre is None
 
-    def is_not_yanked(s):
+    def is_not_yanked(s: dict) -> bool:
         return not s["yanked"]
 
     # return the most recent, non-yanked stable version
 
-    def is_not_yanked_and_stable(s):
+    def is_not_yanked_and_stable(s: dict) -> bool:
         return is_stable(s) and is_not_yanked(s)
 
     not_yanked_and_stable = [*filter(is_not_yanked_and_stable, versions)]

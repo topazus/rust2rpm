@@ -17,7 +17,7 @@ DEFAULT_EDITOR = "nano"
 
 
 @contextlib.contextmanager
-def remove_on_error(path):
+def remove_on_error(path: str):
     try:
         yield
     except:  # this is supposed to include ^C
@@ -126,12 +126,12 @@ def guess_crate_name() -> str | None:
     return None
 
 
-def package_name_suffixed(name: str, suffix: str | None):
+def package_name_suffixed(name: str, suffix: str | None) -> str:
     joiner = "_" if suffix and name[-1].isdigit() else ""
     return "rust-" + name + joiner + (suffix or "")
 
 
-def package_name_compat(name: str, version: str):
+def package_name_compat(name: str, version: str) -> str:
     sv = Version.parse(version)
     if sv.major > 0:
         suffix = str(sv.major)
@@ -142,7 +142,7 @@ def package_name_compat(name: str, version: str):
     return package_name_suffixed(name, suffix)
 
 
-def detect_rpmautospec(default_target: str, spec_file: Path):
+def detect_rpmautospec(default_target: str, spec_file: Path) -> bool:
     """Guess whether %autorelease+%autochangelog should be used
 
     Returns False if we're not on Fedora or if the spec file exists and
