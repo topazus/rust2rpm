@@ -4,7 +4,7 @@ from rust2rpm.cli import CliArgs
 
 
 @pytest.mark.parametrize(
-    ("args", "expected"),
+    ("args", "expected", "name", "version"),
     [
         (
             [],
@@ -26,6 +26,8 @@ from rust2rpm.cli import CliArgs
                 do_validate_only=False,
                 do_vendor=False,
             ),
+            None,
+            None,
         ),
         (
             ["-s", "syn", "--validate-only"],
@@ -47,6 +49,8 @@ from rust2rpm.cli import CliArgs
                 do_validate_only=True,
                 do_vendor=False,
             ),
+            "syn",
+            None,
         ),
         (
             ["-sp", "syn@1", "--compat"],
@@ -68,6 +72,8 @@ from rust2rpm.cli import CliArgs
                 do_validate_only=False,
                 do_vendor=False,
             ),
+            "syn",
+            "1",
         ),
         (
             ["--rpmautospec", "--no-patch-foreign", "--legacy"],
@@ -89,6 +95,8 @@ from rust2rpm.cli import CliArgs
                 do_validate_only=False,
                 do_vendor=False,
             ),
+            None,
+            None,
         ),
         (
             ["--no-rpmautospec", "--relative-license-paths", "--no-existence-check"],
@@ -110,11 +118,15 @@ from rust2rpm.cli import CliArgs
                 do_validate_only=False,
                 do_vendor=False,
             ),
+            None,
+            None,
         ),
     ],
     ids=repr,
 )
-def test_cli_args_parse(args: list[str], expected: CliArgs):
+def test_cli_args_parse(args: list[str], expected: CliArgs, name: str | None, version: str | None):
     parsed = CliArgs.parse(args)
 
     assert parsed == expected
+    assert parsed.name == name
+    assert parsed.version == version
