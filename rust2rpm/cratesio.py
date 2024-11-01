@@ -64,11 +64,7 @@ def query_newest_version(crate: str) -> str:
     raise NoVersionsError
 
 
-def download_crate(name: str, version: str | None = None) -> tuple[str, str]:
-    if version is None:
-        # query crates.io for the latest version
-        version = query_newest_version(name)
-
+def download_crate(name: str, version: str) -> tuple[str, str]:
     os.makedirs(CACHE_DIR, exist_ok=True)
 
     crate_file_name = f"{name}-{version}.crate"

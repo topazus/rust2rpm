@@ -4,6 +4,10 @@ from dataclasses import dataclass
 from cargo2rpm.metadata import Metadata
 
 
+class InvalidVersionError(ValueError):
+    pass
+
+
 @dataclass(frozen=True)
 class Project(metaclass=ABCMeta):
     name: str

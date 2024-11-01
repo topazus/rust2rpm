@@ -1,11 +1,36 @@
 from importlib import resources
 
 import pytest
+from cargo2rpm.semver import Version
 
 from rust2rpm.conf import TomlConf
-from rust2rpm.project import CrateProject, LocalProject
-from rust2rpm.project.crate import package_name_compat, package_name_suffixed
-from rust2rpm.project.local import InvalidVersionError, guess_local_project_version_from_dir
+from rust2rpm.project.crate import CrateProject, package_name_compat, package_name_suffixed, resolve_version
+from rust2rpm.project.local import InvalidVersionError, LocalProject, guess_local_project_version_from_dir
+
+
+@pytest.mark.parametrize(
+    ("version", "available", "expected"),
+    [
+        (
+            "1.2.3",
+            [Version(1, 2, 3)],
+            "1.2.3",
+        ),
+        (
+            "1",
+            [Version(1, 2, 3), Version(1, 3, 5)],
+            "1.3.5",
+        ),
+        (
+            "^0.1",
+            [Version(1, 2, 3), Version(1, 3, 5)],
+            None,
+        ),
+    ],
+    ids=repr,
+)
+def test_resolve_version(version: str, available: list[Version], expected: str | None):
+    assert resolve_version(version, lambda: available) == expected
 
 
 @pytest.mark.parametrize(

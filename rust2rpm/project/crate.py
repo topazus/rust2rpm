@@ -1,5 +1,6 @@
 import os
 import shutil
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -8,12 +9,12 @@ from cargo2rpm.semver import Version, VersionReq
 
 from rust2rpm import log
 from rust2rpm.conf import TomlConf
-from rust2rpm.cratesio import download_crate, query_available_versions
+from rust2rpm.cratesio import download_crate, query_available_versions, query_newest_version
 from rust2rpm.inspect import files_from_crate
 from rust2rpm.patching import make_patches
 from rust2rpm.vendor import generate_vendor_tarball
 
-from .meta import Project
+from .meta import InvalidVersionError, Project
 
 
 def parse_crate_file_name(path: str) -> tuple[str, str]:
@@ -37,34 +38,22 @@ def package_name_compat(name: str, version: str) -> str:
     return package_name_suffixed(name, suffix)
 
 
-def resolve_version(crate: str, version: str) -> str | None:
-    # try parsing version as actual version
+def resolve_version(version: str, query: Callable[[], list[Version]]) -> str | None:
     try:
-        resolved_version = Version.parse(version)
-        return str(resolved_version)
+        return str(Version.parse(version))
     except ValueError:
         pass
 
-    # try parsing version as partial version
     try:
         parsed_version = VersionReq.parse(version)
-        log.info("Resolving partial version ...")
+    except ValueError as exc:
+        raise InvalidVersionError(version) from exc
 
-        available_versions = query_available_versions(crate)
-        resolved_version = max(filter(lambda x: x in parsed_version, available_versions), default=None)  # type: ignore[arg-type]
+    log.info("Resolving version requirement ...")
 
-        if resolved_version is None:
-            log.warn("Partial version does not match any available version.")
-            log.info("Falling back to latest version.")
-            return None
-
-        log.info(f"Partial version matched with available version: {resolved_version}")
-        return str(resolved_version)
-
-    except ValueError:
-        log.error(f"Invalid version: {version}")
-        log.info("Falling back to latest version.")
-        return None
+    available_versions = query()
+    filtered_versions = [*filter(lambda x: x in parsed_version, available_versions)]
+    return str(max(filtered_versions)) if filtered_versions else None
 
 
 @dataclass(frozen=True)
@@ -159,11 +148,20 @@ class CrateProject(Project):
     ) -> "Project":
         if version:
             # version or partial version was specified
-            resolved_version = resolve_version(name, version)
+            resolved_version = resolve_version(version, lambda: query_available_versions(name))
+
+            if resolved_version:
+                log.info(f"Partial version matched with available version: {resolved_version}")
+            else:
+                msg = f"Partial version did not match any available version: {version}"
+                raise InvalidVersionError(msg)
+
             crate_file_path, version = download_crate(name, resolved_version)
         else:
             # no version was specified: download latest
-            crate_file_path, version = download_crate(name, version)
+            newest_version = query_newest_version(name)
+
+            crate_file_path, version = download_crate(name, newest_version)
 
         if store:
             copy_target = os.path.join(os.getcwd(), os.path.basename(crate_file_path))

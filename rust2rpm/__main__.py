@@ -11,8 +11,7 @@ from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_epel8, spec_render_project, spec_render_workspace
 from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
-from rust2rpm.project import CrateProject, LocalProject
-from rust2rpm.project.local import InvalidVersionError
+from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject
 from rust2rpm.sysinfo import get_default_target
 from rust2rpm.utils import detect_packager, detect_rpmautospec, exit_on_common_errors, guess_crate_name
 

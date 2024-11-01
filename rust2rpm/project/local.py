@@ -12,11 +12,7 @@ from rust2rpm.inspect import get_doc_files, get_license_files
 from rust2rpm.patching import make_patches
 from rust2rpm.vendor import generate_vendor_tarball
 
-from .meta import Project
-
-
-class InvalidVersionError(ValueError):
-    pass
+from .meta import InvalidVersionError, Project
 
 
 @contextlib.contextmanager
