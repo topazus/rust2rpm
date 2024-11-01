@@ -4,7 +4,7 @@ from importlib import resources
 
 import pytest
 
-from rust2rpm.conf import ConfError, IniConf, TomlConf, conf_comments_to_spec_comments, load_config, to_list
+from rust2rpm.conf import ConfError, FileInEx, IniConf, TomlConf, conf_comments_to_spec_comments, load_config, to_list
 
 
 @pytest.mark.parametrize(
@@ -82,7 +82,7 @@ def test_ini_conf_load(
         (
             "askalono-cli-0.4.6.rust2rpm.toml",
             {"diagnostics"},
-            TomlConf(
+            TomlConf.from_data(
                 {
                     "features": {
                         "enable": [
@@ -90,12 +90,13 @@ def test_ini_conf_load(
                         ],
                     },
                 },
+                None,
             ),
         ),
         (
             "chrono-0.4.23.rust2rpm.toml",
             {"__doctest"},
-            TomlConf(
+            TomlConf.from_data(
                 {
                     "features": {
                         "enable-all": True,
@@ -104,12 +105,13 @@ def test_ini_conf_load(
                         ],
                     },
                 },
+                None,
             ),
         ),
         (
             "dotenvy-0.15.7.rust2rpm.toml",
             set(),
-            TomlConf(
+            TomlConf.from_data(
                 {
                     "tests": {
                         "run": [
@@ -121,12 +123,13 @@ def test_ini_conf_load(
                         ],
                     },
                 },
+                None,
             ),
         ),
         (
             "glib-sys-0.17.2.rust2rpm.toml",
             {"v2_58", "v2_60", "v2_62", "v2_64", "v2_66", "v2_68", "v2_70", "v2_72", "v2_74", "v2_76"},
-            TomlConf(
+            TomlConf.from_data(
                 {
                     "tests": {
                         "run": ["none"],
@@ -157,12 +160,13 @@ def test_ini_conf_load(
                         },
                     },
                 },
+                None,
             ),
         ),
         (
             "libsqlite3-sys-0.25.2.rust2rpm.toml",
             {"sqlcipher"},
-            TomlConf(
+            TomlConf.from_data(
                 {
                     "requires": {
                         "build": [
@@ -179,24 +183,26 @@ def test_ini_conf_load(
                         },
                     },
                 },
+                None,
             ),
         ),
         (
             "nix-0.24.1.rust2rpm.toml",
             set(),
-            TomlConf(
+            TomlConf.from_data(
                 {
                     "tests": {
                         "run": ["none"],
                         "comments": ["tests are not reliable in containerized environments"],
                     },
                 },
+                None,
             ),
         ),
         (
             "reqwest-0.11.20.rust2rpm.toml",
             set(),
-            TomlConf(
+            TomlConf.from_data(
                 {
                     "tests": {
                         "skip": [
@@ -210,6 +216,7 @@ def test_ini_conf_load(
                         ],
                     },
                 },
+                None,
             ),
         ),
     ],
@@ -230,7 +237,7 @@ def test_toml_conf_load(
         (
             "askalono-cli-0.4.6.rust2rpm.conf",
             {"diagnostics"},
-            TomlConf(
+            TomlConf.from_data(
                 {
                     "features": {
                         "enable": [
@@ -238,12 +245,13 @@ def test_toml_conf_load(
                         ],
                     },
                 },
+                None,
             ),
         ),
         (
             "chrono-0.4.23.rust2rpm.conf",
             {"__doctest"},
-            TomlConf(
+            TomlConf.from_data(
                 {
                     "features": {
                         "enable-all": True,
@@ -252,12 +260,13 @@ def test_toml_conf_load(
                         ],
                     },
                 },
+                None,
             ),
         ),
         (
             "glib-sys-0.17.2.rust2rpm.conf",
             {"v2_58", "v2_60", "v2_62", "v2_64", "v2_66", "v2_68", "v2_70", "v2_72", "v2_74", "v2_76"},
-            TomlConf(
+            TomlConf.from_data(
                 {
                     "features": {
                         "hide": ["v2_76"],
@@ -282,12 +291,13 @@ def test_toml_conf_load(
                         },
                     },
                 },
+                None,
             ),
         ),
         (
             "libsqlite3-sys-0.25.2.rust2rpm.conf",
             {"sqlcipher"},
-            TomlConf(
+            TomlConf.from_data(
                 {
                     "requires": {
                         "build": [
@@ -304,6 +314,7 @@ def test_toml_conf_load(
                         },
                     },
                 },
+                None,
             ),
         ),
     ],
@@ -338,7 +349,7 @@ def test_conf_toml_from_ini(
 def test_conf_to_test_comments(filename: str, features: set[str], expected: str):
     path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
     conf = TomlConf.load(path, features)
-    assert conf_comments_to_spec_comments(conf.tests_comments) == expected
+    assert conf_comments_to_spec_comments(conf.tests.comments) == expected
 
 
 @pytest.mark.parametrize(
@@ -363,7 +374,7 @@ def test_conf_to_test_comments(filename: str, features: set[str], expected: str)
 def test_conf_to_patch_comments(filename: str, features: set[str], expected: str):
     path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
     conf = TomlConf.load(path, features)
-    assert conf_comments_to_spec_comments(conf.package_cargo_toml_patch_comments) == expected
+    assert conf_comments_to_spec_comments(conf.package.cargo_toml_patch_comments) == expected
 
 
 @pytest.mark.parametrize(
@@ -442,87 +453,87 @@ def test_load_full_example(features: set[str] | None):
     conf = TomlConf.load(path, features)
 
     # [package] table
-    assert conf.package_summary == "Summary"
-    assert conf.package_description == "Description Line 1\nDescription Line 2"
-    assert conf.package_url == "https://example.com/rust2rpm/example-full"
-    assert conf.package_source_url == "https://example.com/rust2rpm/example-full/archive/0.1.0.tar.gz"
-    assert conf.package_supported_arches == ["x86_64", "aarch64"]
-    assert conf.package_bin_package_name == "hello"
-    assert conf.package_cargo_install_bin is True
-    assert conf.package_cargo_install_lib is True
-    assert conf.package_debuginfo_level == 2
-    assert conf.package_cargo_toml_patch_comments == ["hello", "world"]
+    assert conf.package.summary == "Summary"
+    assert conf.package.description == "Description Line 1\nDescription Line 2"
+    assert conf.package.url == "https://example.com/rust2rpm/example-full"
+    assert conf.package.source_url == "https://example.com/rust2rpm/example-full/archive/0.1.0.tar.gz"
+    assert conf.package.supported_arches == ["x86_64", "aarch64"]
+    assert conf.package.bin_package_name == "hello"
+    assert conf.package.cargo_install_bin is True
+    assert conf.package.cargo_install_lib is True
+    assert conf.package.debuginfo_level == 2
+    assert conf.package.cargo_toml_patch_comments == ["hello", "world"]
 
-    assert isinstance(conf.package_license_files, dict)
-    assert conf.package_license_files["include"] == ["LICENXE-MIT", "LICENXE-Apache"]
-    assert conf.package_license_files["exclude"] == ["COPYRIGHTIE", "COPYWRONGIE"]
+    assert isinstance(conf.package.license_files, FileInEx)
+    assert conf.package.license_files.include == ["LICENXE-MIT", "LICENXE-Apache"]
+    assert conf.package.license_files.exclude == ["COPYRIGHTIE", "COPYWRONGIE"]
 
-    assert isinstance(conf.package_doc_files, list)
-    assert conf.package_doc_files == ["README.rstuvwxyz", "NEWSIES"]
+    assert isinstance(conf.package.doc_files, list)
+    assert conf.package.doc_files == ["README.rstuvwxyz", "NEWSIES"]
 
-    assert isinstance(conf.package_extra_sources, list)
-    assert conf.package_extra_sources[0].number == 3
-    assert conf.package_extra_sources[0].file == "man.1"
-    assert conf.package_extra_sources[0].comments == ["a man page"]
-    assert conf.package_extra_sources[0].comment_lines == ["# * a man page"]
+    assert isinstance(conf.package.extra_sources, list)
+    assert conf.package.extra_sources[0].number == 3
+    assert conf.package.extra_sources[0].file == "man.1"
+    assert conf.package.extra_sources[0].comments == ["a man page"]
+    assert conf.package.extra_sources[0].comment_lines == ["# * a man page"]
 
-    assert isinstance(conf.package_extra_patches, list)
-    assert conf.package_extra_patches[0].number == 3
-    assert conf.package_extra_patches[0].file == "a.patch"
-    assert conf.package_extra_patches[0].comments == ["a patch"]
-    assert conf.package_extra_patches[0].comment_lines == ["# * a patch"]
+    assert isinstance(conf.package.extra_patches, list)
+    assert conf.package.extra_patches[0].number == 3
+    assert conf.package.extra_patches[0].file == "a.patch"
+    assert conf.package.extra_patches[0].comments == ["a patch"]
+    assert conf.package.extra_patches[0].comment_lines == ["# * a patch"]
 
-    assert conf.package_extra_files == ["%{_mandir}/man1/man.1*"]
-    assert conf.package_bin_renames == {"hello": "world"}
+    assert conf.package.extra_files == ["%{_mandir}/man1/man.1*"]
+    assert conf.package.bin_renames == {"hello": "world"}
 
     # [scripts] table
-    assert conf.scripts_prep_pre == ['echo "HELLO!"']
-    assert conf.scripts_prep_post == ['echo "GOODBYE!"']
-    assert conf.scripts_build_pre == ['echo "HELLO!"']
-    assert conf.scripts_build_post == ['echo "GOODBYE!"']
-    assert conf.scripts_install_pre == ['echo "HELLO!"']
-    assert conf.scripts_install_post == ['echo "GOODBYE!"']
-    assert conf.scripts_check_pre == ['echo "HELLO!"']
-    assert conf.scripts_check_post == ['echo "GOODBYE!"']
+    assert conf.scripts.prep.pre == ['echo "HELLO!"']
+    assert conf.scripts.prep.post == ['echo "GOODBYE!"']
+    assert conf.scripts.build.pre == ['echo "HELLO!"']
+    assert conf.scripts.build.post == ['echo "GOODBYE!"']
+    assert conf.scripts.install.pre == ['echo "HELLO!"']
+    assert conf.scripts.install.post == ['echo "GOODBYE!"']
+    assert conf.scripts.check.pre == ['echo "HELLO!"']
+    assert conf.scripts.check.post == ['echo "GOODBYE!"']
 
     # [tests] table
-    assert conf.tests_run == ["bin", "lib", "doc", "tests"]
-    assert conf.tests_skip == ["foo", "bar"]
-    assert conf.tests_skip_exact is True
-    assert conf.tests_comments == ["run most but not all tests"]
-    assert conf.tests_comment_lines == ["# * run most but not all tests"]
+    assert conf.tests.run == ["bin", "lib", "doc", "tests"]
+    assert conf.tests.skip == ["foo", "bar"]
+    assert conf.tests.skip_exact is True
+    assert conf.tests.comments == ["run most but not all tests"]
+    assert conf.tests.comment_lines == ["# * run most but not all tests"]
 
     # [features] table
-    assert conf.features_enable_all is False
-    assert conf.features_enable == ["foobar", "barbaz"]
-    assert conf.features_disable_default is False
-    assert conf.features_hide == ["bazbar"]
+    assert conf.features.enable_all is False
+    assert conf.features.enable == ["foobar", "barbaz"]
+    assert conf.features.disable_default is False
+    assert conf.features.hide == ["bazbar"]
 
     # [requires] table
-    assert conf.requires_build == ["echo"]
-    assert conf.requires_test == ["echo"]
-    assert conf.requires_bin == ["echo"]
-    assert conf.requires_lib == ["echo"]
-    assert conf.requires_features == {"barbar": ["echo"]}
+    assert conf.requires.build == ["echo"]
+    assert conf.requires.test == ["echo"]
+    assert conf.requires.bin == ["echo"]
+    assert conf.requires.lib == ["echo"]
+    assert conf.requires.features == {"barbar": ["echo"]}
 
 
 def test_load_some_example():
     path = str(resources.files("rust2rpm.tests.samples").joinpath("example-some.rust2rpm.toml"))
     conf = TomlConf.load(path, set())
 
-    assert isinstance(conf.package_license_files, list)
-    assert conf.package_license_files == ["LICENXE-MIT", "LICENXE-Apache"]
+    assert isinstance(conf.package.license_files, list)
+    assert conf.package.license_files == ["LICENXE-MIT", "LICENXE-Apache"]
 
-    assert isinstance(conf.package_doc_files, dict)
-    assert conf.package_doc_files["include"] == ["README.rstuvwxyz", "NEWSIES"]
-    assert conf.package_doc_files["exclude"] == ["HELLO"]
+    assert isinstance(conf.package.doc_files, FileInEx)
+    assert conf.package.doc_files.include == ["README.rstuvwxyz", "NEWSIES"]
+    assert conf.package.doc_files.exclude == ["HELLO"]
 
-    assert conf.package_extra_sources == []
-    assert conf.package_extra_patches == []
+    assert conf.package.extra_sources == []
+    assert conf.package.extra_patches == []
 
-    assert conf.tests_run == ["none"]
-    assert conf.tests_comments == ["run no tests"]
-    assert conf.tests_comment_lines == ["# * run no tests"]
+    assert conf.tests.run == ["none"]
+    assert conf.tests.comments == ["run no tests"]
+    assert conf.tests.comment_lines == ["# * run no tests"]
 
 
 @pytest.mark.parametrize(

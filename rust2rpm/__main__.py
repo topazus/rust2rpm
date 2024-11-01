@@ -21,7 +21,7 @@ def validate_extra_sources_patches(
     vendor_tarball: str | None,
     patch_files: tuple[str | None, str | None],
 ):
-    if extra_sources := tomlconf.package_extra_sources:
+    if extra_sources := tomlconf.package.extra_sources:
         min_source_number = 2 if vendor_tarball else 1
 
         for extra_source in extra_sources:
@@ -45,7 +45,7 @@ def validate_extra_sources_patches(
                     "Using source numbers >= 2 is recommended.",
                 )
 
-    if extra_patches := tomlconf.package_extra_patches:
+    if extra_patches := tomlconf.package.extra_patches:
         min_patch_number = 0
         if patch_files[0]:
             min_patch_number += 1
@@ -90,7 +90,7 @@ def main():
     if args.do_validate_only:
         sys.exit(0)
 
-    do_patch = args.do_patch or tomlconf.package_cargo_toml_patch_comments is not None
+    do_patch = args.do_patch or tomlconf.package.cargo_toml_patch_comments is not None
     do_patch_foreign = args.do_patch_foreign
     do_vendor = args.do_vendor or target == "epel8"
 
@@ -233,21 +233,21 @@ def main():
             log.error("Building library-only crates with vendored dependencies is not supported.")
             sys.exit(1)
 
-        if tomlconf.package_cargo_toml_patch_comments and patch_files[1] is None:
+        if tomlconf.package.cargo_toml_patch_comments and patch_files[1] is None:
             log.error(
                 "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
                 "but Cargo.toml was not patched.",
             )
             sys.exit(1)
 
-        if tomlconf.package_url:
+        if tomlconf.package.url:
             log.error(
                 "The rust2rpm.toml configuration file specifies an override for the package URL, "
                 "but this is not valid for crates packaged from crates.io.",
             )
             sys.exit(1)
 
-        if tomlconf.package_source_url:
+        if tomlconf.package.source_url:
             log.error(
                 "The rust2rpm.toml configuration file specifies an override for the Source URL, "
                 "but this is not valid for crates packaged from crates.io.",
@@ -308,7 +308,7 @@ def main():
             log.error(f"This is not supported by rust2rpm; remove the '+{build_meta}' suffix.")
             sys.exit(1)
 
-        if tomlconf.package_cargo_toml_patch_comments and patch_files[1] is None:
+        if tomlconf.package.cargo_toml_patch_comments and patch_files[1] is None:
             log.error(
                 "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
                 "but Cargo.toml was not patched.",
@@ -347,21 +347,21 @@ def main():
             log.error("Building library-only crates with vendored dependencies is not supported.")
             sys.exit(1)
 
-        if tomlconf.package_cargo_toml_patch_comments and patch_files[1] is None:
+        if tomlconf.package.cargo_toml_patch_comments and patch_files[1] is None:
             log.error(
                 "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
                 "but Cargo.toml was not patched.",
             )
             sys.exit(1)
 
-        if tomlconf.package_url:
+        if tomlconf.package.url:
             log.error(
                 "The rust2rpm.toml configuration file specifies an override for the package URL, "
                 "but this is not valid for crates packaged from crates.io.",
             )
             sys.exit(1)
 
-        if tomlconf.package_source_url:
+        if tomlconf.package.source_url:
             log.error(
                 "The rust2rpm.toml configuration file specifies an override for the Source URL, "
                 "but this is not valid for crates packaged from crates.io.",

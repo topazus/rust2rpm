@@ -3,6 +3,8 @@ import os
 import sys
 import textwrap
 import tomllib
+from collections import defaultdict
+from dataclasses import dataclass, field
 from typing import Any
 
 import jsonschema
@@ -404,49 +406,18 @@ class ConfError(ValueError):
     pass
 
 
+@dataclass
 class IniConf:
-    def __init__(
-        self,
-        *,
-        summary: str | None = None,
-        supported_arches: list[str] | None = None,
-        all_features: bool | None = None,
-        unwanted_features: list[str] | None = None,
-        enabled_features: list[str] | None = None,
-        buildrequires: list[str] | None = None,
-        testrequires: list[str] | None = None,
-        bin_requires: list[str] | None = None,
-        lib_requires: dict[str | None, list[str]] | None = None,
-        conf_file: bool = False,
-    ):
-        self.summary: str | None = summary
-        self.supported_arches: list[str] = supported_arches or []
-        self.all_features: bool | None = all_features
-        self.unwanted_features: list[str] = unwanted_features or []
-        self.enabled_features: list[str] = enabled_features or []
-        self.buildrequires: list[str] = buildrequires or []
-        self.testrequires: list[str] = testrequires or []
-        self.bin_requires: list[str] = bin_requires or []
-        self.lib_requires: dict[str | None, list[str]] = lib_requires or {}
-        self.conf_file: bool = conf_file
-
-    def __eq__(self, other: object) -> bool:
-        if not isinstance(other, IniConf):
-            return False  # pragma nocover
-
-        # order of items in the list is consistent:
-        # lists are sorted when parsing rust2rpm.conf files
-        return (
-            self.summary == other.summary
-            and self.supported_arches == other.supported_arches
-            and self.all_features == other.all_features
-            and self.unwanted_features == other.unwanted_features
-            and self.enabled_features == other.enabled_features
-            and self.buildrequires == other.buildrequires
-            and self.testrequires == other.testrequires
-            and self.bin_requires == other.bin_requires
-            and self.lib_requires == other.lib_requires
-        )
+    summary: str | None = None
+    supported_arches: list[str] | None = None
+    all_features: bool | None = None
+    unwanted_features: list[str] | None = None
+    enabled_features: list[str] | None = None
+    buildrequires: list[str] | None = None
+    testrequires: list[str] | None = None
+    bin_requires: list[str] | None = None
+    lib_requires: dict[str | None, list[str]] | None = None
+    conf_file: bool = False
 
     @staticmethod
     def load(filenames: list[str], target: str, features: set[str] | None) -> "IniConf":
@@ -557,7 +528,7 @@ class IniConf:
 
         return IniConf(**settings)  # type: ignore[arg-type]
 
-    def upgrade(self, features: set[str] | None) -> "TomlConf":
+    def upgrade(self, features: set[str] | None) -> str:
         # check if the written config would be valid
         old = TomlConf.from_conf(self)
 
@@ -612,14 +583,16 @@ class IniConf:
                     lines.append("]")
             lines.append("")
 
-        new = TomlConf.from_str("\n".join(lines), features)
+        toml = "\n".join(lines)
+
+        new = TomlConf.from_str(toml, features)
 
         # check if contents are equivalent
         if old != new:  # pragma nocover: no known failure cases
             msg = "Failed to convert rust2rpm.conf to rust2rpm.toml automatically."
             raise ConfError(msg)
 
-        return new
+        return toml
 
 
 def conf_comments_to_spec_comments(comments: list[str] | None) -> list[str]:
@@ -650,21 +623,15 @@ def conf_comments_to_spec_comments(comments: list[str] | None) -> list[str]:
     return lines
 
 
+@dataclass(frozen=True)
 class Source:
-    def __init__(self, data: dict):
-        self._data = data
+    file: str
+    number: int
+    comments: list[str] = field(default_factory=list)
 
-    @property
-    def file(self) -> str:
-        return self._data["file"]
-
-    @property
-    def number(self) -> int:
-        return self._data["number"]
-
-    @property
-    def comments(self) -> list[str]:
-        return self._data.get("comments") or []
+    @staticmethod
+    def from_data(data: dict) -> "Source":
+        return Source(**data)
 
     @property
     def comment_lines(self) -> list[str]:
@@ -675,21 +642,15 @@ class Source:
         return " " * (16 - (len("Source") + len(str(self.number)) + 1))
 
 
+@dataclass(frozen=True)
 class Patch:
-    def __init__(self, data: dict):
-        self._data = data
+    file: str
+    number: int
+    comments: list[str] = field(default_factory=list)
 
-    @property
-    def file(self) -> str:
-        return self._data["file"]
-
-    @property
-    def number(self) -> int:
-        return self._data["number"]
-
-    @property
-    def comments(self) -> list[str]:
-        return self._data.get("comments") or []
+    @staticmethod
+    def from_data(data: dict) -> "Patch":
+        return Patch(**data)
 
     @property
     def comment_lines(self) -> list[str]:
@@ -700,318 +661,90 @@ class Patch:
         return " " * (16 - (len("Patch") + len(str(self.number)) + 1))
 
 
-class TomlConf:
-    def __init__(self, data: dict | None = None):
-        self._data = data or {}
+@dataclass(frozen=True)
+class FileInEx:
+    include: list[str] | None = None
+    exclude: list[str] | None = None
 
-    def __repr__(self) -> str:
-        return repr(self._data)
 
-    def __eq__(self, other: object) -> bool:
-        if not isinstance(other, TomlConf):
-            return False  # pragma nocover
+@dataclass(frozen=True)
+class Package:
+    summary: str | None = None
+    description: str | None = None
+    url: str | None = None
+    source_url: str | None = None
+    supported_arches: list[str] | None = None
+    bin_package_name: str | None = None
+    cargo_install_bin: bool | None = None
+    cargo_install_lib: bool | None = None
+    debuginfo_level: int | None = None
 
-        return self._data == other._data
-
-    @property
-    def _package(self) -> dict | None:
-        return self._data.get("package")
-
-    @property
-    def package_summary(self) -> str | None:
-        if package := self._package:
-            return package.get("summary")
-        return None
-
-    @property
-    def package_description(self) -> str | None:
-        if package := self._package:
-            return package.get("description")
-        return None
-
-    @property
-    def package_url(self) -> str | None:
-        if package := self._package:
-            return package.get("url")
-        return None
-
-    @property
-    def package_source_url(self) -> str | None:
-        if package := self._package:
-            return package.get("source-url")
-        return None
-
-    @property
-    def package_supported_arches(self) -> list[str] | None:
-        if package := self._package:
-            return package.get("supported-arches")
-        return None
-
-    @property
-    def package_bin_package_name(self) -> str | None:
-        if package := self._package:
-            return package.get("bin-package-name")
-        return None
-
-    @property
-    def package_cargo_install_bin(self) -> bool | None:
-        if package := self._package:
-            return package.get("cargo-install-bin")
-        return None
-
-    @property
-    def package_cargo_install_lib(self) -> bool | None:
-        if package := self._package:
-            return package.get("cargo-install-lib")
-        return None
-
-    @property
-    def package_debuginfo_level(self) -> int | None:
-        if package := self._package:
-            return package.get("debuginfo-level")
-        return None
-
-    @property
-    def package_cargo_toml_patch_comments(self) -> list[str] | None:
-        if package := self._package:
-            return package.get("cargo-toml-patch-comments")
-        return None
-
-    @property
-    def package_cargo_toml_patch_comment_lines(self) -> list[str] | None:
-        return conf_comments_to_spec_comments(self.package_cargo_toml_patch_comments)
-
-    @property
-    def package_license_files(self) -> list[str] | dict[str, list[str]] | None:
-        if package := self._package:
-            return package.get("license-files")
-        return None
-
-    @property
-    def package_doc_files(self) -> list[str] | dict[str, list[str]] | None:
-        if package := self._package:
-            return package.get("doc-files")
-        return None
-
-    @property
-    def package_extra_sources(self) -> list[Source] | None:
-        if package := self._package:
-            if sources := package.get("extra-sources"):
-                return [Source(source) for source in sources]
-            return []
-        return None
-
-    @property
-    def package_extra_patches(self) -> list[Patch] | None:
-        if package := self._package:
-            if patches := package.get("extra-patches"):
-                return [Patch(patch) for patch in patches]
-            return []
-        return None
-
-    @property
-    def package_extra_files(self) -> list[str] | None:
-        if package := self._package:
-            return package.get("extra-files")
-        return None
-
-    @property
-    def package_bin_renames(self) -> dict[str, str] | None:
-        if package := self._package:
-            return package.get("bin-renames")
-        return None
-
-    @property
-    def _scripts(self) -> dict[str, dict[str, list[str]]] | None:
-        return self._data.get("scripts")
-
-    @property
-    def _scripts_prep(self) -> dict[str, list[str]] | None:
-        if scripts := self._scripts:
-            return scripts.get("prep")
-        return None
-
-    @property
-    def scripts_prep_pre(self) -> list[str] | None:
-        if scripts_prep := self._scripts_prep:
-            return scripts_prep.get("pre")
-        return None
-
-    @property
-    def scripts_prep_post(self) -> list[str] | None:
-        if scripts_prep := self._scripts_prep:
-            return scripts_prep.get("post")
-        return None
-
-    @property
-    def _scripts_build(self) -> dict[str, list[str]] | None:
-        if scripts := self._scripts:
-            return scripts.get("build")
-        return None
-
-    @property
-    def scripts_build_pre(self) -> list[str] | None:
-        if scripts_build := self._scripts_build:
-            return scripts_build.get("pre")
-        return None
-
-    @property
-    def scripts_build_post(self) -> list[str] | None:
-        if scripts_build := self._scripts_build:
-            return scripts_build.get("post")
-        return None
-
-    @property
-    def _scripts_install(self) -> dict[str, list[str]] | None:
-        if scripts := self._scripts:
-            return scripts.get("install")
-        return None
-
-    @property
-    def scripts_install_pre(self) -> list[str] | None:
-        if scripts_install := self._scripts_install:
-            return scripts_install.get("pre")
-        return None
-
-    @property
-    def scripts_install_post(self) -> list[str] | None:
-        if scripts_install := self._scripts_install:
-            return scripts_install.get("post")
-        return None
-
-    @property
-    def _scripts_check(self) -> dict[str, list[str]] | None:
-        if scripts := self._scripts:
-            return scripts.get("check")
-        return None
-
-    @property
-    def scripts_check_pre(self) -> list[str] | None:
-        if scripts_check := self._scripts_check:
-            return scripts_check.get("pre")
-        return None
-
-    @property
-    def scripts_check_post(self) -> list[str] | None:
-        if scripts_check := self._scripts_check:
-            return scripts_check.get("post")
-        return None
-
-    @property
-    def _tests(self) -> dict[str, Any] | None:
-        return self._data.get("tests")
-
-    @property
-    def tests_run(self) -> list[str] | None:
-        if tests := self._tests:
-            return tests.get("run")
-        return None
-
-    @property
-    def tests_skip(self) -> list[str] | None:
-        if tests := self._tests:
-            return tests.get("skip")
-        return None
-
-    @property
-    def tests_skip_exact(self) -> bool | None:
-        if tests := self._tests:
-            return tests.get("skip-exact")
-        return None
-
-    @property
-    def tests_comments(self) -> list[str] | None:
-        if tests := self._tests:
-            return tests.get("comments")
-        return None
-
-    @property
-    def tests_comment_lines(self) -> list[str] | None:
-        return conf_comments_to_spec_comments(self.tests_comments)
-
-    @property
-    def _features(self) -> dict | None:
-        return self._data.get("features")
-
-    @property
-    def features_enable_all(self) -> bool | None:
-        if features := self._features:
-            return features.get("enable-all")
-        return None
-
-    @property
-    def features_enable(self) -> list[str] | None:
-        if features := self._features:
-            return features.get("enable")
-        return None
-
-    @property
-    def features_disable_default(self) -> bool | None:
-        if features := self._features:
-            return features.get("disable-default")
-        return None
-
-    @property
-    def features_hide(self) -> list[str] | None:
-        if features := self._features:
-            return features.get("hide")
-        return None
-
-    @property
-    def _requires(self) -> dict | None:
-        return self._data.get("requires")
-
-    @property
-    def requires_build(self) -> list[str] | None:
-        if requires := self._requires:
-            return requires.get("build")
-        return None
-
-    @property
-    def requires_test(self) -> list[str] | None:
-        if requires := self._requires:
-            return requires.get("test")
-        return None
-
-    @property
-    def requires_lib(self) -> list[str] | None:
-        if requires := self._requires:
-            return requires.get("lib")
-        return None
-
-    @property
-    def requires_bin(self) -> list[str] | None:
-        if requires := self._requires:
-            return requires.get("bin")
-        return None
-
-    @property
-    def requires_features(self) -> dict[str, list[str]] | None:
-        if requires := self._requires:
-            return requires.get("features")
-        return None
+    cargo_toml_patch_comments: list[str] = field(default_factory=list)
+    license_files: list[str] | FileInEx = field(default_factory=FileInEx)
+    doc_files: list[str] | FileInEx = field(default_factory=FileInEx)
+    extra_sources: list[Source] = field(default_factory=list)
+    extra_patches: list[Patch] = field(default_factory=list)
+    extra_files: list[str] = field(default_factory=list)
+    bin_renames: dict[str, str] = field(default_factory=dict)
 
     @staticmethod
-    def load(path: str, features: set[str] | None) -> "TomlConf":
-        with open(path) as file:
-            contents = file.read()
+    def from_data(data: dict) -> "Package":
+        args = {key.replace("-", "_"): value for key, value in data.items()}
 
-        return TomlConf.from_str(contents, features)
+        if extra_sources := data.get("extra-sources"):
+            args["extra_sources"] = [Source.from_data(source) for source in extra_sources]
+
+        if extra_patches := data.get("extra-patches"):
+            args["extra_patches"] = [Patch.from_data(patch) for patch in extra_patches]
+
+        if lf_obj := data.get("license-files"):
+            args["license_files"] = FileInEx(**lf_obj) if isinstance(lf_obj, dict) else lf_obj
+
+        if df_obj := data.get("doc-files"):
+            args["doc_files"] = FileInEx(**df_obj) if isinstance(df_obj, dict) else df_obj
+
+        return Package(**args)
+
+    @property
+    def cargo_toml_patch_comment_lines(self) -> list[str] | None:
+        return conf_comments_to_spec_comments(self.cargo_toml_patch_comments)
+
+
+@dataclass(frozen=True)
+class PrePostScripts:
+    pre: list[str] = field(default_factory=list)
+    post: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Scripts:
+    prep: PrePostScripts = field(default_factory=PrePostScripts)
+    build: PrePostScripts = field(default_factory=PrePostScripts)
+    install: PrePostScripts = field(default_factory=PrePostScripts)
+    check: PrePostScripts = field(default_factory=PrePostScripts)
 
     @staticmethod
-    def from_str(value: str, features: set[str] | None) -> "TomlConf":
-        toml = tomllib.loads(value)
-        jsonschema.validate(toml, TOML_SCHEMA)
+    def from_data(data: dict) -> "Scripts":
+        prep = PrePostScripts(**value) if (value := data.get("prep")) else PrePostScripts()
+        build = PrePostScripts(**value) if (value := data.get("build")) else PrePostScripts()
+        install = PrePostScripts(**value) if (value := data.get("install")) else PrePostScripts()
+        check = PrePostScripts(**value) if (value := data.get("check")) else PrePostScripts()
 
-        conf = TomlConf(toml)
+        return Scripts(prep, build, install, check)
 
-        # the "default" feature is always implicitly defined
-        if features and "default" not in features:
-            features.add("default")
 
+@dataclass(frozen=True)
+class Tests:
+    run: list[str] | None = None
+    skip: list[str] | None = field(default_factory=list)
+    skip_exact: bool | None = None
+    comments: list[str] | None = None
+
+    @staticmethod
+    def from_data(data: dict) -> "Tests":
         # validate the "tests.run" setting:
         # both "all" and "none" cannot be combimed with other values
-        if tests_run := conf.tests_run:
+        if tests_run := data.get("run"):
             if "all" in tests_run and len(tests_run) != 1:
                 msg = f"Invalid set of tests to run: {tests_run!r}"
                 raise ConfError(msg)
@@ -1019,46 +752,117 @@ class TomlConf:
                 msg = f"Invalid set of tests to run: {tests_run!r}"
                 raise ConfError(msg)
 
+        args = {key.replace("-", "_"): value for key, value in data.items()}
+        return Tests(**args)
+
+    @property
+    def comment_lines(self) -> list[str] | None:
+        return conf_comments_to_spec_comments(self.comments)
+
+
+@dataclass(frozen=True)
+class Features:
+    enable_all: bool = False
+    enable: list[str] = field(default_factory=list)
+    disable_default: bool = False
+    hide: list[str] = field(default_factory=list)
+
+    @staticmethod
+    def from_data(data: dict, validate_features: set[str] | None = None) -> "Features":
         # validate the "features.enable-all" and "features.disable-default" settings:
         # both cannot be enabled at the same time
-        if conf.features_enable_all is True and conf.features_disable_default is True:
+        if data.get("enable-all") is True and data.get("disable-default") is True:
             msg = "Conflicting settings for features: 'enable-all' and 'disable-default'"
             raise ConfError(msg)
 
-        if features is not None:
+        if validate_features is not None:
             # validate the "features.enable" setting:
             # list elements must be valid feature names
-            if enable_list := conf.features_enable:
+            if enable_list := data.get("enable"):
                 for enabled in enable_list:
-                    if enabled not in features:
+                    if enabled not in validate_features:
                         msg = f"Unrecognized enabled feature: {enabled}"
                         raise ConfError(msg)
 
             # validate the "features.hide" setting:
             # list elements must be valid feature names
-            if hide_list := conf.features_hide:
+            if hide_list := data.get("hide"):
                 for hidden in hide_list:
-                    if hidden not in features:
+                    if hidden not in validate_features:
                         msg = f"Unrecognized hidden feature: {hidden}"
                         raise ConfError(msg)
 
-            # validate the "requires.features" setting
-            # dictionary keys must be valid feature names
-            if feature_requires := conf.requires_features:
-                for feature in feature_requires:
-                    if feature not in features:
-                        msg = f"Unrecognized Requires for feature: {feature}"
-                        raise ConfError(msg)
-
         # warn when conflicting settings are used
-        if (conf.features_enable_all is True) and (conf.features_hide is not None and len(conf.features_hide) > 0):
+        if (data.get("enable-all") is True) and (data.get("hide") is not None and len(data["hide"]) > 0):
             log.warn(
                 "Conflicting settings for features: "
                 "All features are enabled for the build but some feature subpackages are hidden. "
                 "This is likely an error.",
             )
 
-        return conf
+        args = {key.replace("-", "_"): value for key, value in data.items()}
+        return Features(**args)
+
+
+@dataclass(frozen=True)
+class Requires:
+    build: list[str] = field(default_factory=list)
+    test: list[str] = field(default_factory=list)
+    lib: list[str] = field(default_factory=list)
+    bin: list[str] = field(default_factory=list)
+    features: defaultdict[str, list[str]] = field(default_factory=lambda: defaultdict(list))
+
+    @staticmethod
+    def from_data(data: dict, validate_features: set[str] | None = None) -> "Requires":
+        args = {key.replace("-", "_"): value for key, value in data.items()}
+
+        # validate the "requires.features" setting
+        # dictionary keys must be valid feature names
+        if validate_features is not None and (feature_requires := data.get("features")):
+            for feature in feature_requires:
+                if feature not in validate_features:
+                    msg = f"Unrecognized Requires for feature: {feature}"
+                    raise ConfError(msg)
+
+        return Requires(**args)
+
+
+@dataclass(frozen=True)
+class TomlConf:
+    package: Package = field(default_factory=Package)
+    scripts: Scripts = field(default_factory=Scripts)
+    tests: Tests = field(default_factory=Tests)
+    features: Features = field(default_factory=Features)
+    requires: Requires = field(default_factory=Requires)
+
+    @staticmethod
+    def from_data(data: dict, validate_features: set[str] | None) -> "TomlConf":
+        jsonschema.validate(data, TOML_SCHEMA)
+
+        # the "default" feature is always implicitly defined
+        if validate_features and "default" not in validate_features:
+            validate_features.add("default")
+
+        package = Package.from_data(data.get("package") or {})
+        scripts = Scripts.from_data(data.get("scripts") or {})
+        tests = Tests.from_data(data.get("tests") or {})
+
+        features = Features.from_data(data.get("features") or {}, validate_features)
+        requires = Requires.from_data(data.get("requires") or {}, validate_features)
+
+        return TomlConf(package, scripts, tests, features, requires)
+
+    @staticmethod
+    def from_str(value: str, validate_features: set[str] | None) -> "TomlConf":
+        toml = tomllib.loads(value)
+        return TomlConf.from_data(toml, validate_features)
+
+    @staticmethod
+    def load(path: str, features: set[str] | None) -> "TomlConf":
+        with open(path) as file:
+            contents = file.read()
+
+        return TomlConf.from_str(contents, features)
 
     @staticmethod
     def from_conf(conf: IniConf) -> "TomlConf":
@@ -1100,33 +904,32 @@ class TomlConf:
         if requires:
             settings["requires"] = requires
 
-        jsonschema.validate(settings, TOML_SCHEMA)
-
-        return TomlConf(settings)
+        # feature names were already validated
+        return TomlConf.from_data(settings, None)
 
     def to_bcond_check(self) -> bool:
-        if tests_run := self.tests_run:
+        if tests_run := self.tests.run:
             return "none" not in tests_run
         return True
 
     def to_feature_flags(self) -> FeatureFlags:
         return FeatureFlags(
-            all_features=self.features_enable_all is True,
-            no_default_features=self.features_disable_default is True,
-            features=sorted(set(self.features_enable) if self.features_enable else set()),
+            all_features=self.features.enable_all is True,
+            no_default_features=self.features.disable_default is True,
+            features=sorted(set(self.features.enable) if self.features.enable else set()),
         )
 
     def to_cargo_test_args(self) -> list[str]:
-        if skip := self.tests_skip:
+        if skip := self.tests.skip:
             skip_flags = []
             for name in skip:
                 skip_flags.extend(["--skip", name])
         else:
             skip_flags = []
 
-        skip_exact_flag = ["--exact"] if self.tests_skip_exact is True else []
+        skip_exact_flag = ["--exact"] if self.tests.skip_exact is True else []
 
-        if (run := self.tests_run) and not ("all" in run or "none" in run):
+        if (run := self.tests.run) and not ("all" in run or "none" in run):
             multi = []
             for kind in run:
                 if skip_flags:

@@ -262,7 +262,7 @@ def spec_render_crate(
     template = spec_file_template("crate.spec")
 
     # enforce consistent ordering of binaries
-    if bin_renames := tomlconf.package_bin_renames:
+    if bin_renames := tomlconf.package.bin_renames:
         binaries = []
         for old_name in metadata.get_binaries():
             if new_name := bin_renames.get(old_name):
@@ -277,13 +277,13 @@ def spec_render_crate(
     is_lib = metadata.is_lib()
     is_cdylib = metadata.is_cdylib()
 
-    cargo_install_lib = (tomlconf.package_cargo_install_lib is not False) and (vendor_tarball is None)
-    cargo_install_bin = (tomlconf.package_cargo_install_bin is not False) and (not compat if is_bin else True)
-    bin_name = tomlconf.package_bin_package_name or "%{crate}"
+    cargo_install_lib = (tomlconf.package.cargo_install_lib is not False) and (vendor_tarball is None)
+    cargo_install_bin = (tomlconf.package.cargo_install_bin is not False) and (not compat if is_bin else True)
+    bin_name = tomlconf.package.bin_package_name or "%{crate}"
 
     package = metadata.packages[0]
 
-    if rpm_summary := tomlconf.package_summary:
+    if rpm_summary := tomlconf.package.summary:
         if len(rpm_summary) > 80:
             log.warn("The package Summary specified in rust2rpm.toml is too long (>80 characters).")
     elif rpm_summary := package.get_summary():
@@ -296,7 +296,7 @@ def spec_render_crate(
     else:
         rpm_summary = "# FIXME"
 
-    rpm_description = tomlconf.package_description or package.get_description()
+    rpm_description = tomlconf.package.description or package.get_description()
 
     # enforce consistent ordering of feature subpackages
     features: list[str | None] = cast(list[str | None], sorted(package.get_feature_names()))
@@ -325,15 +325,15 @@ def spec_render_crate(
     for feature in features:
         if feature is None:
             conf_key = "lib"
-            conf_lib_requires[conf_key] = tomlconf.requires_lib or []
+            conf_lib_requires[conf_key] = tomlconf.requires.lib or []
         else:
             conf_key = f"lib+{feature}"
-            if requires_features := tomlconf.requires_features:
+            if requires_features := tomlconf.requires.features:
                 conf_lib_requires[conf_key] = requires_features.get(feature) or []
             else:
                 conf_lib_requires[conf_key] = []
 
-    if features_hide := tomlconf.features_hide:
+    if features_hide := tomlconf.features.hide:
         for feature in features_hide:
             features.remove(feature)
 
@@ -360,13 +360,13 @@ def spec_render_crate(
         rpm_license = None
         rpm_license_comments = "# FIXME: No license information in crate metadata."
 
-    if supported_arches := tomlconf.package_supported_arches:
+    if supported_arches := tomlconf.package.supported_arches:
         conf_supported_arches = " ".join(supported_arches)
     else:
         conf_supported_arches = None
 
     rpm_bcond_check = tomlconf.to_bcond_check()
-    rpm_test_comments = tomlconf.tests_comment_lines
+    rpm_test_comments = tomlconf.tests.comment_lines
     cargo_test_args = tomlconf.to_cargo_test_args()
 
     template_args_common = {
@@ -376,7 +376,7 @@ def spec_render_crate(
         "rust2rpm_legacy": legacy,
         "rust_packaging_dep": rust_packaging_dep,
         # Paramters that control compiler flags
-        "build_rustflags_debuginfo": tomlconf.package_debuginfo_level,
+        "build_rustflags_debuginfo": tomlconf.package.debuginfo_level,
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": Version.parse(package.version).to_rpm(),
@@ -386,7 +386,7 @@ def spec_render_crate(
         "rpm_license_comments": rpm_license_comments,
         "rpm_patch_file_automatic": patch_file_automatic,
         "rpm_patch_file_manual": patch_file_manual,
-        "rpm_patch_file_comments": tomlconf.package_cargo_toml_patch_comment_lines,
+        "rpm_patch_file_comments": tomlconf.package.cargo_toml_patch_comment_lines,
         "rpm_buildrequires": rpm_buildrequires,
         "rpm_test_requires": rpm_test_requires,
         "rpm_requires": rpm_requires,
@@ -396,9 +396,9 @@ def spec_render_crate(
         "rpm_bcond_check": rpm_bcond_check,
         "rpm_test_comments": rpm_test_comments,
         "rpm_vendor_source": vendor_tarball,
-        "rpm_extra_sources": tomlconf.package_extra_sources or [],
-        "rpm_extra_patches": tomlconf.package_extra_patches or [],
-        "rpm_extra_files": tomlconf.package_extra_files or [],
+        "rpm_extra_sources": tomlconf.package.extra_sources or [],
+        "rpm_extra_patches": tomlconf.package.extra_patches or [],
+        "rpm_extra_files": tomlconf.package.extra_files or [],
         # Parameters that control generation of subpackages
         "rpm_binary_package": is_bin,
         "rpm_binary_package_name": bin_name,
@@ -409,14 +409,14 @@ def spec_render_crate(
         "cargo_install_lib": cargo_install_lib,
         "cargo_install_bin": cargo_install_bin,
         # Parameters that allow injecting additional commands into scriptlets
-        "rpm_prep_pre": tomlconf.scripts_prep_pre or [],
-        "rpm_prep_post": tomlconf.scripts_prep_post or [],
-        "rpm_build_pre": tomlconf.scripts_build_pre or [],
-        "rpm_build_post": tomlconf.scripts_build_post or [],
-        "rpm_install_pre": tomlconf.scripts_install_pre or [],
-        "rpm_install_post": tomlconf.scripts_install_post or [],
-        "rpm_check_pre": tomlconf.scripts_check_pre or [],
-        "rpm_check_post": tomlconf.scripts_check_post or [],
+        "rpm_prep_pre": tomlconf.scripts.prep.pre or [],
+        "rpm_prep_post": tomlconf.scripts.prep.post or [],
+        "rpm_build_pre": tomlconf.scripts.build.pre or [],
+        "rpm_build_post": tomlconf.scripts.build.post or [],
+        "rpm_install_pre": tomlconf.scripts.install.pre or [],
+        "rpm_install_post": tomlconf.scripts.install.post or [],
+        "rpm_check_pre": tomlconf.scripts.check.pre or [],
+        "rpm_check_post": tomlconf.scripts.check.post or [],
         # Parameters for crate metadata
         "crate_name": package.name,
         "crate_version": package.version,
@@ -428,12 +428,12 @@ def spec_render_crate(
         "cargo_prep_args": " -v vendor" if vendor_tarball else "",
         "cargo_test_args": cargo_test_args,
         # Parameters derived from rust2rpm.toml
-        "conf_buildrequires": tomlconf.requires_build or [],
-        "conf_test_requires": tomlconf.requires_test or [],
-        "conf_bin_requires": tomlconf.requires_bin or [],
+        "conf_buildrequires": tomlconf.requires.build or [],
+        "conf_test_requires": tomlconf.requires.test or [],
+        "conf_bin_requires": tomlconf.requires.bin or [],
         "conf_lib_requires": conf_lib_requires,
         "conf_supported_arches": conf_supported_arches,
-        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package_bin_renames),
+        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package.bin_renames),
         # Parameters derived from command-line flags
         "use_vendor_tarball": vendor_tarball is not None,
         "use_relative_license_paths": relative_license_paths,
@@ -483,7 +483,7 @@ def spec_render_epel8(
     template = spec_file_template("epel8.spec")
 
     # enforce consistent ordering of binaries
-    if bin_renames := tomlconf.package_bin_renames:
+    if bin_renames := tomlconf.package.bin_renames:
         binaries = []
         for old_name in metadata.get_binaries():
             if new_name := bin_renames.get(old_name):
@@ -494,11 +494,11 @@ def spec_render_epel8(
         binaries = [*metadata.get_binaries()]
     binaries.sort()
 
-    bin_name = tomlconf.package_bin_package_name or "%{crate}"
+    bin_name = tomlconf.package.bin_package_name or "%{crate}"
 
     package = metadata.packages[0]
 
-    if rpm_summary := tomlconf.package_summary:
+    if rpm_summary := tomlconf.package.summary:
         if len(rpm_summary) > 80:
             log.warn("The package Summary specified in rust2rpm.toml is too long (>80 characters).")
     elif rpm_summary := package.get_summary():
@@ -511,7 +511,7 @@ def spec_render_epel8(
     else:
         rpm_summary = "# FIXME"
 
-    rpm_description = tomlconf.package_description or package.get_description()
+    rpm_description = tomlconf.package.description or package.get_description()
 
     # enforce consistent ordering of feature subpackages
     features: list[str | None] = cast(list[str | None], sorted(package.get_feature_names()))
@@ -527,15 +527,15 @@ def spec_render_epel8(
     for feature in features:
         if feature is None:
             conf_key = "lib"
-            conf_lib_requires[conf_key] = tomlconf.requires_lib or []
+            conf_lib_requires[conf_key] = tomlconf.requires.lib or []
         else:
             conf_key = f"lib+{feature}"
-            if requires_features := tomlconf.requires_features:
+            if requires_features := tomlconf.requires.features:
                 conf_lib_requires[conf_key] = requires_features.get(feature) or []
             else:
                 conf_lib_requires[conf_key] = []
 
-    if features_hide := tomlconf.features_hide:
+    if features_hide := tomlconf.features.hide:
         for feature in features_hide:
             features.remove(feature)
 
@@ -553,7 +553,7 @@ def spec_render_epel8(
         rpm_license_comments = "# FIXME: No license information in crate metadata."
 
     rpm_bcond_check = tomlconf.to_bcond_check()
-    rpm_test_comments = tomlconf.tests_comment_lines
+    rpm_test_comments = tomlconf.tests.comment_lines
     cargo_test_args = tomlconf.to_cargo_test_args()
 
     template_args_common = {
@@ -561,7 +561,7 @@ def spec_render_epel8(
         "rust2rpm_version": generator_version,
         "rust_packaging_dep": rust_packaging_dep,
         # Paramters that control compiler flags
-        "build_rustflags_debuginfo": tomlconf.package_debuginfo_level,
+        "build_rustflags_debuginfo": tomlconf.package.debuginfo_level,
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": Version.parse(package.version).to_rpm(),
@@ -571,27 +571,27 @@ def spec_render_epel8(
         "rpm_license_comments": rpm_license_comments,
         "rpm_patch_file_automatic": patch_file_automatic,
         "rpm_patch_file_manual": patch_file_manual,
-        "rpm_patch_file_comments": tomlconf.package_cargo_toml_patch_comment_lines,
+        "rpm_patch_file_comments": tomlconf.package.cargo_toml_patch_comment_lines,
         "rpm_license_files": license_files,
         "rpm_doc_files": doc_files,
         "rpm_bcond_check": rpm_bcond_check,
         "rpm_test_comments": rpm_test_comments,
         "rpm_vendor_source": vendor_tarball,
-        "rpm_extra_sources": tomlconf.package_extra_sources or [],
-        "rpm_extra_patches": tomlconf.package_extra_patches or [],
-        "rpm_extra_files": tomlconf.package_extra_files or [],
+        "rpm_extra_sources": tomlconf.package.extra_sources or [],
+        "rpm_extra_patches": tomlconf.package.extra_patches or [],
+        "rpm_extra_files": tomlconf.package.extra_files or [],
         # Parameters that control generation of subpackages
         "rpm_binary_package_name": bin_name,
         "rpm_binary_names": binaries,
         # Parameters that allow injecting additional commands into scriptlets
-        "rpm_prep_pre": tomlconf.scripts_prep_pre or [],
-        "rpm_prep_post": tomlconf.scripts_prep_post or [],
-        "rpm_build_pre": tomlconf.scripts_build_pre or [],
-        "rpm_build_post": tomlconf.scripts_build_post or [],
-        "rpm_install_pre": tomlconf.scripts_install_pre or [],
-        "rpm_install_post": tomlconf.scripts_install_post or [],
-        "rpm_check_pre": tomlconf.scripts_check_pre or [],
-        "rpm_check_post": tomlconf.scripts_check_post or [],
+        "rpm_prep_pre": tomlconf.scripts.prep.pre or [],
+        "rpm_prep_post": tomlconf.scripts.prep.post or [],
+        "rpm_build_pre": tomlconf.scripts.build.pre or [],
+        "rpm_build_post": tomlconf.scripts.build.post or [],
+        "rpm_install_pre": tomlconf.scripts.install.pre or [],
+        "rpm_install_post": tomlconf.scripts.install.post or [],
+        "rpm_check_pre": tomlconf.scripts.check.pre or [],
+        "rpm_check_post": tomlconf.scripts.check.post or [],
         # Parameters for crate metadata
         "crate_name": package.name,
         "crate_license": package.license,
@@ -599,10 +599,10 @@ def spec_render_epel8(
         "cargo_args": cargo_args,
         "cargo_test_args": cargo_test_args,
         # Parameters derived from rust2rpm.toml
-        "conf_buildrequires": tomlconf.requires_build or [],
-        "conf_test_requires": tomlconf.requires_test or [],
-        "conf_bin_requires": tomlconf.requires_bin or [],
-        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package_bin_renames),
+        "conf_buildrequires": tomlconf.requires.build or [],
+        "conf_test_requires": tomlconf.requires.test or [],
+        "conf_bin_requires": tomlconf.requires.bin or [],
+        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package.bin_renames),
         # Parameters derived from command-line flags
         "use_rpmautospec": rpmautospec,
         "make_changelog_entry": auto_changelog_entry,
@@ -642,7 +642,7 @@ def spec_render_project(
     template = spec_file_template("project.spec")
 
     # enforce consistent ordering of binaries
-    if bin_renames := tomlconf.package_bin_renames:
+    if bin_renames := tomlconf.package.bin_renames:
         binaries = []
         for old_name in metadata.get_binaries():
             if new_name := bin_renames.get(old_name):
@@ -658,7 +658,7 @@ def spec_render_project(
 
     package = metadata.packages[0]
 
-    if rpm_summary := tomlconf.package_summary:
+    if rpm_summary := tomlconf.package.summary:
         if len(rpm_summary) > 80:
             log.warn("The package Summary specified in rust2rpm.toml is too long (>80 characters).")
     elif rpm_summary := package.get_summary():
@@ -671,7 +671,7 @@ def spec_render_project(
     else:
         rpm_summary = "# FIXME"
 
-    rpm_description = tomlconf.package_description or package.get_description()
+    rpm_description = tomlconf.package.description or package.get_description()
 
     generator_version = __version__.split(".")[0]
     feature_flags = tomlconf.to_feature_flags()
@@ -708,13 +708,13 @@ def spec_render_project(
         rpm_license = None
         rpm_license_comments = "# FIXME: No license information in crate metadata."
 
-    if supported_arches := tomlconf.package_supported_arches:
+    if supported_arches := tomlconf.package.supported_arches:
         conf_supported_arches = " ".join(supported_arches)
     else:
         conf_supported_arches = None
 
     rpm_bcond_check = tomlconf.to_bcond_check()
-    rpm_test_comments = tomlconf.tests_comment_lines
+    rpm_test_comments = tomlconf.tests.comment_lines
     cargo_test_args = tomlconf.to_cargo_test_args()
 
     template_args_common = {
@@ -724,19 +724,19 @@ def spec_render_project(
         "rust2rpm_legacy": legacy,
         "rust_packaging_dep": rust_packaging_dep,
         # Paramters that control compiler flags
-        "build_rustflags_debuginfo": tomlconf.package_debuginfo_level,
+        "build_rustflags_debuginfo": tomlconf.package.debuginfo_level,
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": Version.parse(package.version).to_rpm(),
         "rpm_summary": rpm_summary,
         "rpm_description": rpm_description,
-        "rpm_url": tomlconf.package_url or package.repository or package.homepage or "# FIXME",
-        "rpm_source_url": tomlconf.package_source_url or "# FIXME",
+        "rpm_url": tomlconf.package.url or package.repository or package.homepage or "# FIXME",
+        "rpm_source_url": tomlconf.package.source_url or "# FIXME",
         "rpm_license": rpm_license,
         "rpm_license_comments": rpm_license_comments,
         "rpm_patch_file_automatic": patch_file_automatic,
         "rpm_patch_file_manual": patch_file_manual,
-        "rpm_patch_file_comments": tomlconf.package_cargo_toml_patch_comment_lines,
+        "rpm_patch_file_comments": tomlconf.package.cargo_toml_patch_comment_lines,
         "rpm_buildrequires": rpm_buildrequires,
         "rpm_test_requires": rpm_test_requires,
         "rpm_license_files": license_files,
@@ -744,22 +744,22 @@ def spec_render_project(
         "rpm_bcond_check": rpm_bcond_check,
         "rpm_test_comments": rpm_test_comments,
         "rpm_vendor_source": vendor_tarball,
-        "rpm_extra_sources": tomlconf.package_extra_sources or [],
-        "rpm_extra_patches": tomlconf.package_extra_patches or [],
-        "rpm_extra_files": tomlconf.package_extra_files or [],
+        "rpm_extra_sources": tomlconf.package.extra_sources or [],
+        "rpm_extra_patches": tomlconf.package.extra_patches or [],
+        "rpm_extra_files": tomlconf.package.extra_files or [],
         # Parameters that control generation of subpackages
         "rpm_binary_package": is_bin,
         "rpm_cdylib_package": is_cdylib,
         "rpm_binary_names": binaries,
         # Parameters that allow injecting additional commands into scriptlets
-        "rpm_prep_pre": tomlconf.scripts_prep_pre or [],
-        "rpm_prep_post": tomlconf.scripts_prep_post or [],
-        "rpm_build_pre": tomlconf.scripts_build_pre or [],
-        "rpm_build_post": tomlconf.scripts_build_post or [],
-        "rpm_install_pre": tomlconf.scripts_install_pre or [],
-        "rpm_install_post": tomlconf.scripts_install_post or [],
-        "rpm_check_pre": tomlconf.scripts_check_pre or [],
-        "rpm_check_post": tomlconf.scripts_check_post or [],
+        "rpm_prep_pre": tomlconf.scripts.prep.pre or [],
+        "rpm_prep_post": tomlconf.scripts.prep.post or [],
+        "rpm_build_pre": tomlconf.scripts.build.pre or [],
+        "rpm_build_post": tomlconf.scripts.build.post or [],
+        "rpm_install_pre": tomlconf.scripts.install.pre or [],
+        "rpm_install_post": tomlconf.scripts.install.post or [],
+        "rpm_check_pre": tomlconf.scripts.check.pre or [],
+        "rpm_check_post": tomlconf.scripts.check.post or [],
         # Parameters for crate metadata
         "crate_name": package.name,
         "crate_version": package.version,
@@ -771,11 +771,11 @@ def spec_render_project(
         "cargo_prep_args": " -v vendor" if vendor_tarball else "",
         "cargo_test_args": cargo_test_args,
         # Parameters derived from rust2rpm.toml
-        "conf_buildrequires": tomlconf.requires_build or [],
-        "conf_test_requires": tomlconf.requires_test or [],
-        "conf_bin_requires": tomlconf.requires_bin or [],
+        "conf_buildrequires": tomlconf.requires.build or [],
+        "conf_test_requires": tomlconf.requires.test or [],
+        "conf_bin_requires": tomlconf.requires.bin or [],
         "conf_supported_arches": conf_supported_arches,
-        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package_bin_renames),
+        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package.bin_renames),
         # Parameters derived from command-line flags
         "use_vendor_tarball": vendor_tarball is not None,
         "use_rpmautospec": rpmautospec,
@@ -826,7 +826,7 @@ def spec_render_workspace(
     template = spec_file_template("workspace.spec")
 
     # enforce consistent ordering of binaries
-    if bin_renames := tomlconf.package_bin_renames:
+    if bin_renames := tomlconf.package.bin_renames:
         binaries = []
         for old_name in metadata.get_binaries():
             if new_name := bin_renames.get(old_name):
@@ -845,7 +845,7 @@ def spec_render_workspace(
         log.warn(f"Version {upstream_version!r} is not valid according to SemVer.")
         rpm_version = upstream_version
 
-    if rpm_summary := tomlconf.package_summary:
+    if rpm_summary := tomlconf.package.summary:
         if len(rpm_summary) > 80:
             log.warn("The package Summary specified in rust2rpm.toml is too long (>80 characters).")
     elif rpm_summary := main_package.get_summary():
@@ -858,7 +858,7 @@ def spec_render_workspace(
     else:
         rpm_summary = "# FIXME"
 
-    rpm_description = tomlconf.package_description or main_package.get_description()
+    rpm_description = tomlconf.package.description or main_package.get_description()
 
     generator_version = __version__.split(".")[0]
     feature_flags = tomlconf.to_feature_flags()
@@ -908,7 +908,7 @@ def spec_render_workspace(
         rpm_license_tag, rpm_license_comments = normalize_spdx_expr(license_str), None
 
     rpm_bcond_check = tomlconf.to_bcond_check()
-    rpm_test_comments = tomlconf.tests_comment_lines
+    rpm_test_comments = tomlconf.tests.comment_lines
     cargo_test_args = tomlconf.to_cargo_test_args()
 
     template_args_common = {
@@ -918,14 +918,14 @@ def spec_render_workspace(
         "rust2rpm_legacy": legacy,
         "rust_packaging_dep": rust_packaging_dep,
         # Paramters that control compiler flags
-        "build_rustflags_debuginfo": tomlconf.package_debuginfo_level,
+        "build_rustflags_debuginfo": tomlconf.package.debuginfo_level,
         # Parameters for RPM package metadata
         "rpm_name": rpm_name,
         "rpm_version": rpm_version,
         "rpm_summary": rpm_summary,
         "rpm_description": rpm_description,
-        "rpm_url": tomlconf.package_url or "# FIXME",
-        "rpm_source_url": tomlconf.package_source_url or "# FIXME",
+        "rpm_url": tomlconf.package.url or "# FIXME",
+        "rpm_source_url": tomlconf.package.source_url or "# FIXME",
         "rpm_license": rpm_license_tag,
         "rpm_license_comments": rpm_license_comments,
         "rpm_buildrequires": rpm_buildrequires,
@@ -938,28 +938,28 @@ def spec_render_workspace(
         "rpm_bcond_check": rpm_bcond_check,
         "rpm_test_comments": rpm_test_comments,
         "rpm_vendor_source": vendor_tarball,
-        "rpm_extra_sources": tomlconf.package_extra_sources or [],
-        "rpm_extra_patches": tomlconf.package_extra_patches or [],
-        "rpm_extra_files": tomlconf.package_extra_files or [],
+        "rpm_extra_sources": tomlconf.package.extra_sources or [],
+        "rpm_extra_patches": tomlconf.package.extra_patches or [],
+        "rpm_extra_files": tomlconf.package.extra_files or [],
         # Parameters that allow injecting additional commands into scriptlets
-        "rpm_prep_pre": tomlconf.scripts_prep_pre or [],
-        "rpm_prep_post": tomlconf.scripts_prep_post or [],
-        "rpm_build_pre": tomlconf.scripts_build_pre or [],
-        "rpm_build_post": tomlconf.scripts_build_post or [],
-        "rpm_install_pre": tomlconf.scripts_install_pre or [],
-        "rpm_install_post": tomlconf.scripts_install_post or [],
-        "rpm_check_pre": tomlconf.scripts_check_pre or [],
-        "rpm_check_post": tomlconf.scripts_check_post or [],
+        "rpm_prep_pre": tomlconf.scripts.prep.pre or [],
+        "rpm_prep_post": tomlconf.scripts.prep.post or [],
+        "rpm_build_pre": tomlconf.scripts.build.pre or [],
+        "rpm_build_post": tomlconf.scripts.build.post or [],
+        "rpm_install_pre": tomlconf.scripts.install.pre or [],
+        "rpm_install_post": tomlconf.scripts.install.post or [],
+        "rpm_check_pre": tomlconf.scripts.check.pre or [],
+        "rpm_check_post": tomlconf.scripts.check.post or [],
         # Parameters for RPM macros
         "rpm_autosetup_args": " -a1" if vendor_tarball else "",
         "cargo_args": cargo_args,
         "cargo_prep_args": " -v vendor" if vendor_tarball else "",
         "cargo_test_args": cargo_test_args,
         # Parameters derived from rust2rpm.toml
-        "conf_buildrequires": tomlconf.requires_build or [],
-        "conf_test_requires": tomlconf.requires_test or [],
-        "conf_bin_requires": tomlconf.requires_bin or [],
-        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package_bin_renames),
+        "conf_buildrequires": tomlconf.requires.build or [],
+        "conf_test_requires": tomlconf.requires.test or [],
+        "conf_bin_requires": tomlconf.requires.bin or [],
+        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package.bin_renames),
         # Parameters derived from command-line flags
         "use_vendor_tarball": vendor_tarball is not None,
         "use_rpmautospec": rpmautospec,

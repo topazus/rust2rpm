@@ -6,7 +6,7 @@ import tempfile
 from glob import glob
 
 from rust2rpm import log
-from rust2rpm.conf import TomlConf
+from rust2rpm.conf import FileInEx, TomlConf
 
 LICENSE_FILE_PATTERN = re.compile(
     r"""
@@ -79,7 +79,7 @@ def files_from_crate(crate_path: str, crate_name: str, crate_version: str, tomlc
         yield toml_path, doc_files, license_files
 
 
-def filter_files(typ: str, path: str, files: set[str], overrides: list[str] | dict[str, list[str]]) -> list[str]:
+def filter_files(typ: str, path: str, files: set[str], overrides: list[str] | FileInEx) -> list[str]:
     if isinstance(overrides, list):
         results: set[str] = set()
 
@@ -94,16 +94,13 @@ def filter_files(typ: str, path: str, files: set[str], overrides: list[str] | di
 
         return sorted(results)
 
-    if isinstance(overrides, dict):
+    if isinstance(overrides, FileInEx):
         results = files.copy()
-
-        includes = overrides.get("include", [])
-        excludes = overrides.get("exclude", [])
 
         include_list: list[str] = []
         exclude_list: list[str] = []
 
-        for include in includes:
+        for include in overrides.include or []:
             if "*" in include or "?" in include:
                 matches = glob(f"{path}/{include}")
                 if not matches:
@@ -115,7 +112,7 @@ def filter_files(typ: str, path: str, files: set[str], overrides: list[str] | di
                     continue
                 include_list.append(include)
 
-        for exclude in excludes:
+        for exclude in overrides.exclude or []:
             if "*" in exclude or "?" in exclude:
                 matches = glob(f"{path}/{exclude}")
                 if not matches:
@@ -152,7 +149,7 @@ def get_license_files(path: str, tomlconf: TomlConf) -> list[str]:
             if LICENSE_FILE_PATTERN.match(f):
                 results.add(os.path.relpath(os.path.join(root, f), path))
 
-    if overrides := tomlconf.package_license_files:
+    if overrides := tomlconf.package.license_files:
         return filter_files("license", path, results, overrides)
 
     return sorted(results)
@@ -175,7 +172,7 @@ def get_doc_files(path: str, tomlconf: TomlConf) -> list[str]:
                 if not relpath.startswith("target/"):
                     results.add(relpath)
 
-    if overrides := tomlconf.package_doc_files:
+    if overrides := tomlconf.package.doc_files:
         return filter_files("doc", path, results, overrides)
 
     return sorted(results)
