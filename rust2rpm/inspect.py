@@ -149,10 +149,7 @@ def get_license_files(path: str, tomlconf: TomlConf) -> list[str]:
             if LICENSE_FILE_PATTERN.match(f):
                 results.add(os.path.relpath(os.path.join(root, f), path))
 
-    if overrides := tomlconf.package.license_files:
-        return filter_files("license", path, results, overrides)
-
-    return sorted(results)
+    return filter_files("license", path, results, tomlconf.package.license_files)
 
 
 def get_doc_files(path: str, tomlconf: TomlConf) -> list[str]:
@@ -172,7 +169,4 @@ def get_doc_files(path: str, tomlconf: TomlConf) -> list[str]:
                 if not relpath.startswith("target/"):
                     results.add(relpath)
 
-    if overrides := tomlconf.package.doc_files:
-        return filter_files("doc", path, results, overrides)
-
-    return sorted(results)
+    return filter_files("doc", path, results, tomlconf.package.doc_files)
