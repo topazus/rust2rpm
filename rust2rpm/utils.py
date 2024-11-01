@@ -9,7 +9,6 @@ import sys
 from pathlib import Path
 
 import requests
-from cargo2rpm.semver import Version
 
 from rust2rpm import log
 
@@ -131,22 +130,6 @@ def guess_crate_name() -> str | None:
         return crate
 
     return None
-
-
-def package_name_suffixed(name: str, suffix: str | None) -> str:
-    joiner = "_" if suffix and name[-1].isdigit() else ""
-    return "rust-" + name + joiner + (suffix or "")
-
-
-def package_name_compat(name: str, version: str) -> str:
-    sv = Version.parse(version)
-    if sv.major > 0:
-        suffix = str(sv.major)
-    elif sv.minor > 0:
-        suffix = f"0.{sv.minor}"
-    else:
-        suffix = f"0.0.{sv.patch}"
-    return package_name_suffixed(name, suffix)
 
 
 def detect_rpmautospec(default_target: str, spec_file: Path) -> bool:

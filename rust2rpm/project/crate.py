@@ -1,0 +1,183 @@
+import os
+import shutil
+from dataclasses import dataclass
+from pathlib import Path
+
+from cargo2rpm.metadata import Metadata
+from cargo2rpm.semver import Version, VersionReq
+
+from rust2rpm import log
+from rust2rpm.conf import TomlConf
+from rust2rpm.cratesio import download_crate, query_available_versions
+from rust2rpm.inspect import files_from_crate
+from rust2rpm.patching import make_patches
+from rust2rpm.vendor import generate_vendor_tarball
+
+from .meta import Project
+
+
+def parse_crate_file_name(path: str) -> tuple[str, str]:
+    name, version = os.path.basename(path).removesuffix(".crate").rsplit("-", 1)
+    return name, version
+
+
+def package_name_suffixed(name: str, suffix: str | None) -> str:
+    joiner = "_" if suffix and name[-1].isdigit() else ""
+    return "rust-" + name + joiner + (suffix or "")
+
+
+def package_name_compat(name: str, version: str) -> str:
+    sv = Version.parse(version)
+    if sv.major > 0:
+        suffix = str(sv.major)
+    elif sv.minor > 0:
+        suffix = f"0.{sv.minor}"
+    else:
+        suffix = f"0.0.{sv.patch}"
+    return package_name_suffixed(name, suffix)
+
+
+def resolve_version(crate: str, version: str) -> str | None:
+    # try parsing version as actual version
+    try:
+        resolved_version = Version.parse(version)
+        return str(resolved_version)
+    except ValueError:
+        pass
+
+    # try parsing version as partial version
+    try:
+        parsed_version = VersionReq.parse(version)
+        log.info("Resolving partial version ...")
+
+        available_versions = query_available_versions(crate)
+        resolved_version = max(filter(lambda x: x in parsed_version, available_versions), default=None)  # type: ignore[arg-type]
+
+        if resolved_version is None:
+            log.warn("Partial version does not match any available version.")
+            log.info("Falling back to latest version.")
+            return None
+
+        log.info(f"Partial version matched with available version: {resolved_version}")
+        return str(resolved_version)
+
+    except ValueError:
+        log.error(f"Invalid version: {version}")
+        log.info("Falling back to latest version.")
+        return None
+
+
+@dataclass(frozen=True)
+class CrateProject(Project):
+    compat: bool
+
+    @property
+    def rpm_name(self) -> str:
+        if self.compat:
+            return package_name_compat(self.name, self.version)
+
+        return package_name_suffixed(self.name, None)
+
+    @staticmethod
+    def from_crate_file(
+        path: str,
+        name: str,
+        version: str,
+        conf: TomlConf,
+        *,
+        compat: bool,
+        patch: bool,
+        patch_foreign: bool,
+        vendor: bool,
+    ) -> "Project":
+        # process files from  a .crate archive
+        with files_from_crate(path, name, version, conf) as (toml_path, doc_files, license_files):
+            metadata = Metadata.from_cargo(toml_path)
+
+            if len(metadata.packages) > 1:
+                log.error("Attempting to process a .crate file which contains a cargo workspace.")
+                log.error("This mode of operation is unusual and not supported by rust2rpm.")
+                msg = "Failed to process invalid .crate file (cargo workspace)"
+                raise ValueError(msg)
+
+            package = metadata.packages[0]
+            version = package.version
+            features = package.get_feature_names()
+            diffs = make_patches(name, version, toml_path, features, patch=patch, patch_foreign=patch_foreign)
+
+            # ensure metadata is up-to-date with changes from patches
+            metadata = Metadata.from_cargo(toml_path)
+
+            vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd()) if vendor else None
+
+        return CrateProject(
+            name,
+            version,
+            diffs,
+            metadata,
+            doc_files,
+            license_files,
+            vendor_tarball,
+            compat,
+        )
+
+    @staticmethod
+    def from_local_crate(
+        path: str,
+        conf: TomlConf,
+        *,
+        compat: bool,
+        patch: bool,
+        patch_foreign: bool,
+        vendor: bool,
+    ) -> "Project":
+        # determine name and version from the filename
+        name, version = parse_crate_file_name(os.path.basename(path))
+
+        return CrateProject.from_crate_file(
+            path,
+            name,
+            version,
+            conf,
+            compat=compat,
+            patch=patch,
+            patch_foreign=patch_foreign,
+            vendor=vendor,
+        )
+
+    @staticmethod
+    def from_crates_io(
+        name: str,
+        version: str | None,
+        conf: TomlConf,
+        *,
+        compat: bool,
+        store: bool,
+        patch: bool,
+        patch_foreign: bool,
+        vendor: bool,
+    ) -> "Project":
+        if version:
+            # version or partial version was specified
+            resolved_version = resolve_version(name, version)
+            crate_file_path, version = download_crate(name, resolved_version)
+        else:
+            # no version was specified: download latest
+            crate_file_path, version = download_crate(name, version)
+
+        if store:
+            copy_target = os.path.join(os.getcwd(), os.path.basename(crate_file_path))
+
+            if not (os.path.exists(copy_target) and os.path.samefile(crate_file_path, copy_target)):
+                shutil.copy2(crate_file_path, copy_target)
+
+        return CrateProject.from_crate_file(
+            crate_file_path,
+            name,
+            version,
+            conf,
+            compat=compat,
+            patch=patch,
+            patch_foreign=patch_foreign,
+            vendor=vendor,
+        )

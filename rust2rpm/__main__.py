@@ -11,7 +11,8 @@ from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_epel8, spec_render_project, spec_render_workspace
 from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
-from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject, Project, WorkspaceProject
+from rust2rpm.project import CrateProject, LocalProject
+from rust2rpm.project.local import InvalidVersionError
 from rust2rpm.sysinfo import get_default_target
 from rust2rpm.utils import detect_packager, detect_rpmautospec, exit_on_common_errors, guess_crate_name
 
@@ -101,7 +102,7 @@ def main():
                 sys.exit(1)
 
             if os.path.isdir(path):
-                project = Project.from_project_folder(
+                project = LocalProject.from_project_folder(
                     path,
                     args.version,
                     tomlconf,
@@ -110,7 +111,7 @@ def main():
                     vendor=do_vendor,
                 )
             elif os.path.basename(path) == "Cargo.toml":
-                project = Project.from_cargo_toml_path(
+                project = LocalProject.from_cargo_toml_path(
                     path,
                     args.version,
                     tomlconf,
@@ -119,7 +120,7 @@ def main():
                     vendor=do_vendor,
                 )
             elif os.path.basename(path).endswith(".crate"):
-                project = Project.from_local_crate(
+                project = CrateProject.from_local_crate(
                     path,
                     tomlconf,
                     compat=args.do_compat,
@@ -140,7 +141,7 @@ def main():
                 log.error("crate/path argument missing and autodetection failed")
                 sys.exit(1)
 
-            project = Project.from_crates_io(
+            project = CrateProject.from_crates_io(
                 name,
                 args.version,
                 tomlconf,
@@ -206,7 +207,7 @@ def main():
     packager = detect_packager()
 
     # reload and re-validate config with known feature names
-    if not isinstance(project, WorkspaceProject):
+    if isinstance(project, LocalProject) and project.workspace:
         tomlconf = load_config(target, project.metadata.packages[0].get_feature_names())
     else:
         tomlconf = load_config(target, set())

@@ -3,7 +3,37 @@ from importlib import resources
 import pytest
 
 from rust2rpm.conf import TomlConf
-from rust2rpm.project import InvalidVersionError, Project, guess_local_project_version_from_dir
+from rust2rpm.project import CrateProject, LocalProject
+from rust2rpm.project.crate import package_name_compat, package_name_suffixed
+from rust2rpm.project.local import InvalidVersionError, guess_local_project_version_from_dir
+
+
+@pytest.mark.parametrize(
+    ("crate", "suffix", "expected"),
+    [
+        ("syn", "0.4", "rust-syn0.4"),
+        ("syn", "1", "rust-syn1"),
+        ("socket2", "0.3", "rust-socket2_0.3"),
+        ("version-compare", "0.0.11", "rust-version-compare0.0.11"),
+    ],
+    ids=repr,
+)
+def test_package_name_suffixed(crate: str, suffix: str, expected: str):
+    assert package_name_suffixed(crate, suffix) == expected
+
+
+@pytest.mark.parametrize(
+    ("crate", "version", "expected"),
+    [
+        ("syn", "0.4.0", "rust-syn0.4"),
+        ("syn", "1.0.109", "rust-syn1"),
+        ("socket2", "0.3.4", "rust-socket2_0.3"),
+        ("version-compare", "0.0.11", "rust-version-compare0.0.11"),
+    ],
+    ids=repr,
+)
+def test_package_name_compat(crate: str, version: str, expected: str):
+    assert package_name_compat(crate, version) == expected
 
 
 @pytest.mark.parametrize(
@@ -43,7 +73,7 @@ def test_guess_local_project_version_from_dir_fail(path: str, error: str):
 )
 def test_project_from_local_crate(filename: str, compat: bool, rpm_name: str):  # noqa: FBT001
     path = str(resources.files("rust2rpm.tests.fixtures").joinpath(filename))
-    project = Project.from_local_crate(
+    project = CrateProject.from_local_crate(
         path,
         TomlConf(),
         compat=compat,
@@ -64,7 +94,7 @@ def test_project_from_local_crate(filename: str, compat: bool, rpm_name: str):  
 )
 def test_project_from_cargo_toml_path(folder: str, version_hint: str | None, rpm_name: str):
     path = str(resources.files("rust2rpm.tests.fixtures").joinpath(folder).joinpath("Cargo.toml"))
-    project = Project.from_cargo_toml_path(
+    project = LocalProject.from_cargo_toml_path(
         path,
         version_hint,
         TomlConf(),
@@ -85,7 +115,7 @@ def test_project_from_cargo_toml_path(folder: str, version_hint: str | None, rpm
 )
 def test_project_from_project_folder(folder: str, version_hint: str | None, rpm_name: str):
     path = str(resources.files("rust2rpm.tests.fixtures").joinpath(folder))
-    project = Project.from_project_folder(
+    project = LocalProject.from_project_folder(
         path,
         version_hint,
         TomlConf(),

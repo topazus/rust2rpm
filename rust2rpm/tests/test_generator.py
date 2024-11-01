@@ -18,7 +18,7 @@ from rust2rpm.generator import (
 )
 from rust2rpm.metadata import guess_main_package
 from rust2rpm.patching import preprocess_cargo_toml
-from rust2rpm.utils import package_name_suffixed
+from rust2rpm.project.crate import package_name_suffixed
 
 # How to add new tests samples:
 # - find an interesting crate
