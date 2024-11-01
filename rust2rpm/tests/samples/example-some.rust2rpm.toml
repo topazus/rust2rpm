@@ -1,0 +1,18 @@
+[package]
+license-files = [
+    "LICENXE-MIT",
+    "LICENXE-Apache",
+]
+doc-files.include = [
+    "README.rstuvwxyz",
+    "NEWSIES",
+]
+doc-files.exclude = [
+    "HELLO",
+]
+extra-sources = []
+extra-patches = []
+
+[tests]
+run = ["none"]
+comments = ["run no tests"]

@@ -1,0 +1,71 @@
+[package]
+summary = "Summary"
+description = """\
+Description Line 1
+Description Line 2"""
+url = "https://example.com/rust2rpm/example-full"
+source-url = "https://example.com/rust2rpm/example-full/archive/0.1.0.tar.gz"
+supported-arches = [
+    "x86_64",
+    "aarch64",
+]
+bin-package-name = "hello"
+cargo-install-bin = true
+cargo-install-lib = true
+debuginfo-level = 2
+cargo-toml-patch-comments = [
+    "hello",
+    "world",
+]
+license-files.include = [
+    "LICENXE-MIT",
+    "LICENXE-Apache",
+]
+license-files.exclude = [
+    "COPYRIGHTIE",
+    "COPYWRONGIE",
+]
+doc-files = [
+    "README.rstuvwxyz",
+    "NEWSIES",
+]
+extra-sources = [
+    { number = 3, file = "man.1", comments = ["a man page"]}
+]
+extra-patches = [
+    { number = 3, file = "a.patch", comments = ["a patch"] }
+]
+extra-files = [
+    "%{_mandir}/man1/man.1*",
+]
+bin-renames = { hello = "world" }
+
+[scripts]
+prep.pre = ["echo \"HELLO!\""]
+prep.post = ["echo \"GOODBYE!\""]
+build.pre = ["echo \"HELLO!\""]
+build.post = ["echo \"GOODBYE!\""]
+install.pre = ["echo \"HELLO!\""]
+install.post = ["echo \"GOODBYE!\""]
+check.pre = ["echo \"HELLO!\""]
+check.post = ["echo \"GOODBYE!\""]
+
+[tests]
+run = ["bin", "lib", "doc", "tests"]
+skip = ["foo", "bar"]
+skip-exact = true
+comments = ["run most but not all tests"]
+
+[features]
+enable-all = false
+enable = ["foobar", "barbaz"]
+disable-default = false
+hide = ["bazbar"]
+
+[requires]
+build = ["echo"]
+test = ["echo"]
+bin = ["echo"]
+lib = ["echo"]
+features.barbar = ["echo"]
+

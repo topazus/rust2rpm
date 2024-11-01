@@ -615,7 +615,7 @@ class IniConf:
         new = TomlConf.from_str("\n".join(lines), features)
 
         # check if contents are equivalent
-        if old != new:
+        if old != new:  # pragma nocover: no known failure cases
             msg = "Failed to convert rust2rpm.conf to rust2rpm.toml automatically."
             raise ConfError(msg)
 
@@ -798,7 +798,7 @@ class TomlConf:
         if package := self._package:
             if sources := package.get("extra-sources"):
                 return [Source(source) for source in sources]
-            return None
+            return []
         return None
 
     @property
@@ -806,7 +806,7 @@ class TomlConf:
         if package := self._package:
             if patches := package.get("extra-patches"):
                 return [Patch(patch) for patch in patches]
-            return None
+            return []
         return None
 
     @property
@@ -1031,7 +1031,7 @@ class TomlConf:
             if enable_list := conf.features_enable:
                 for enabled in enable_list:
                     if enabled not in features:
-                        msg = f'Unrecognized "enabled" feature: {enabled!r}'
+                        msg = f"Unrecognized enabled feature: {enabled}"
                         raise ConfError(msg)
 
             # validate the "features.hide" setting:
@@ -1039,7 +1039,7 @@ class TomlConf:
             if hide_list := conf.features_hide:
                 for hidden in hide_list:
                     if hidden not in features:
-                        msg = f'Unrecognized "hidden" feature: {hidden!r}'
+                        msg = f"Unrecognized hidden feature: {hidden}"
                         raise ConfError(msg)
 
             # validate the "requires.features" setting
@@ -1047,7 +1047,7 @@ class TomlConf:
             if feature_requires := conf.requires_features:
                 for feature in feature_requires:
                     if feature not in features:
-                        msg = f'Unrecognized "Requires" for feature: {feature!r}'
+                        msg = f"Unrecognized Requires for feature: {feature}"
                         raise ConfError(msg)
 
         # warn when conflicting settings are used
