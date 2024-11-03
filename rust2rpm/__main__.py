@@ -10,6 +10,7 @@ from rust2rpm.conf import TomlConf, load_config
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_epel8, spec_render_project, spec_render_workspace
+from rust2rpm.generator_ng import CrateTemplate
 from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
 from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject
 from rust2rpm.sysinfo import get_default_target
@@ -371,7 +372,7 @@ def main():
         warn_if_package_uses_restrictive_dependencies(package)
 
         try:
-            spec_contents = spec_render_crate(
+            spec_contents_old = spec_render_crate(
                 metadata=project.metadata,
                 target=target,
                 legacy=args.do_legacy,
@@ -388,6 +389,22 @@ def main():
                 auto_changelog_entry=args.do_auto_changelog_entry,
                 packager=packager,
             )
+
+            generator = CrateTemplate(
+                project=project,
+                conf=tomlconf,
+                target=target,
+                legacy=args.do_legacy,
+                date=None,
+                packager=packager,
+                use_relative_license_paths=args.do_relative_license_paths,
+                use_rpmautospec=do_rpmautospec,
+                make_changelog_entry=args.do_auto_changelog_entry,
+            )
+            spec_contents = generator.render()
+
+            assert spec_contents_old == spec_contents
+
         except ValueError as exc:
             # this can happen for weird version requirements in ancient crates
             # that cannot be translated correctly into RPM dependencies
