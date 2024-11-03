@@ -60,15 +60,6 @@ def min_rust_packaging_dep(
     return max((min_dep, RUST_PACKAGING_TARGET_MIN[target]))
 
 
-def renames_from_bin_name_map(bin_name_map: dict[str, str] | None) -> list[str]:
-    if bin_name_map is None:
-        return []
-
-    return [
-        f"mv %{{buildroot}}/%{{_bindir}}/{old} %{{buildroot}}/%{{_bindir}}/{new}" for old, new in bin_name_map.items()
-    ]
-
-
 def normalize_spdx_expr(expr: str) -> str:
     if "/" in expr:
         log.info("Replacing deprecated '/' operator in SPDX license expression with 'OR'")
@@ -435,7 +426,7 @@ def spec_render_crate(
         "conf_bin_requires": tomlconf.requires.bin or [],
         "conf_lib_requires": conf_lib_requires,
         "conf_supported_arches": conf_supported_arches,
-        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package.bin_renames),
+        "rpm_bin_renames": tomlconf.to_bin_rename_commands(),
         # Parameters derived from command-line flags
         "use_vendor_tarball": vendor_tarball is not None,
         "use_relative_license_paths": relative_license_paths,
@@ -610,7 +601,7 @@ def spec_render_epel8(
         "conf_test_requires": tomlconf.requires.test or [],
         "conf_bin_requires": tomlconf.requires.bin or [],
         "conf_supported_arches": conf_supported_arches,
-        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package.bin_renames),
+        "rpm_bin_renames": tomlconf.to_bin_rename_commands(),
         # Parameters derived from command-line flags
         "use_rpmautospec": rpmautospec,
         "make_changelog_entry": auto_changelog_entry,
@@ -783,7 +774,7 @@ def spec_render_project(
         "conf_test_requires": tomlconf.requires.test or [],
         "conf_bin_requires": tomlconf.requires.bin or [],
         "conf_supported_arches": conf_supported_arches,
-        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package.bin_renames),
+        "rpm_bin_renames": tomlconf.to_bin_rename_commands(),
         # Parameters derived from command-line flags
         "use_vendor_tarball": vendor_tarball is not None,
         "use_rpmautospec": rpmautospec,
@@ -973,7 +964,7 @@ def spec_render_workspace(
         "conf_test_requires": tomlconf.requires.test or [],
         "conf_bin_requires": tomlconf.requires.bin or [],
         "conf_supported_arches": conf_supported_arches,
-        "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package.bin_renames),
+        "rpm_bin_renames": tomlconf.to_bin_rename_commands(),
         # Parameters derived from command-line flags
         "use_vendor_tarball": vendor_tarball is not None,
         "use_rpmautospec": rpmautospec,

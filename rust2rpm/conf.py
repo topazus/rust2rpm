@@ -564,6 +564,12 @@ class TomlConf:
 
         return []
 
+    def to_bin_rename_commands(self) -> list[str]:
+        return [
+            f"mv %{{buildroot}}/%{{_bindir}}/{old} %{{buildroot}}/%{{_bindir}}/{new}"
+            for old, new in self.package.bin_renames.items()
+        ]
+
 
 def load_config(target: str, features: set[str] | None = None, path: str | None = None) -> TomlConf:
     # if specifed, load from path, else fall back to "rust2rpm.toml"
