@@ -3,11 +3,9 @@
 {% if rpm_bcond_check %}
 %bcond_without check
 {% else %}
-{% if rpm_test_comments %}
 {% for comment in rpm_test_comments %}
 {{ comment }}
 {% endfor %}
-{% endif %}
 %bcond_with check
 {% endif %}
 {% if not (rpm_binary_package or rpm_cdylib_package) or not cargo_install_bin %}
@@ -45,7 +43,7 @@ Name:           {{ rpm_name }}
 Version:        {{ rpm_version }}
 Release:        {{ rpm_release }}
 Summary:        {{ rpm_summary }}
-{% if rpm_group is defined %}
+{% if rpm_group %}
 Group:          {{ rpm_group }}
 {% endif %}
 
@@ -64,7 +62,7 @@ Source:         %{crates_source %{crate} %{upstream_version}}
 {% else %}
 Source:         %{crates_source}
 {% endif %}
-{% if use_vendor_tarball %}
+{% if rpm_vendor_source %}
 Source:         {{ rpm_vendor_source }}
 {% endif %}
 {% for source in rpm_extra_sources %}
@@ -136,7 +134,7 @@ BuildRequires:  {{ req }}
 {% if (rpm_binary_package or rpm_cdylib_package) and cargo_install_bin %}
 %package     -n {{ rpm_binary_package_name }}
 Summary:        %{summary}
-  {% if rpm_group is defined %}
+  {% if rpm_group %}
 Group:          # FIXME
   {% endif %}
 # FIXME: paste output of %%cargo_license_summary here
@@ -183,7 +181,7 @@ Requires:       {{ req }}
     {% endif %}
 %package     {{ pkg }}
 Summary:        %{summary}
-    {% if rpm_group is defined %}
+    {% if rpm_group %}
 Group:          {{ rpm_group }}
     {% endif %}
 BuildArch:      noarch

@@ -86,9 +86,6 @@ BuildRequires:  {{ req }}
 
 %package     -n {{ rpm_binary_package_name }}
 Summary:        %{summary}
-  {% if rpm_group is defined %}
-Group:          # FIXME
-  {% endif %}
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown
 {% if conf_bin_requires %}

@@ -24,7 +24,7 @@ Name:           {{ rpm_name }}
 Version:        {{ rpm_version }}
 Release:        {{ rpm_release }}
 Summary:        {{ rpm_summary }}
-{% if rpm_group is defined %}
+{% if rpm_group %}
 Group:          {{ rpm_group }}
 {% endif %}
 
