@@ -45,7 +45,6 @@ FIXED_DATE = time.gmtime(12345)
 def test_spec_file_render_crate(filename: str, conf: str | None, target: str):
     crate_name_version = filename.removesuffix(".json")
     crate = crate_name_version.rsplit("-", 1)[0]
-    version = crate_name_version.rsplit("-", 1)[1]
 
     rpm_name = package_name_suffixed(crate, None)
     real_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
@@ -60,7 +59,6 @@ def test_spec_file_render_crate(filename: str, conf: str | None, target: str):
     rendered = spec_render_crate(
         target=target,
         legacy=False,
-        upstream_version=version,
         metadata=metadata,
         rpm_name=rpm_name,
         compat=False,
