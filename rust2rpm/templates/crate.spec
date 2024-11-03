@@ -98,7 +98,7 @@ ExclusiveArch:  %{rust_arches}
 
 {% endif %}
 BuildRequires:  {{ rust_packaging_dep }}
-{% if include_build_requires and not use_vendor_tarball %}
+{% if include_build_requires and rpm_vendor_source is none %}
   {% for req in rpm_buildrequires %}
 BuildRequires:  {{ req }}
   {% endfor %}
@@ -155,7 +155,7 @@ Requires:       {{ req }}
 # FIXME: no license files detected
   {% endif %}
 %license LICENSE.dependencies
-{% if use_vendor_tarball %}
+{% if rpm_vendor_source is not none %}
 %license cargo-vendor.txt
 {% endif %}
   {% for file in rpm_doc_files %}
@@ -242,7 +242,7 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 {{ command }}
 {% endfor %}
 
-{% if not include_build_requires and not use_vendor_tarball %}
+{% if not include_build_requires and not rpm_vendor_source is not none %}
 %generate_buildrequires
 %cargo_generate_buildrequires{{ cargo_args }}
 
@@ -262,7 +262,7 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 %{cargo_license_summary{{ cargo_args }}}
 %{cargo_license{{ cargo_args }}} > LICENSE.dependencies
 {% endif %}
-{% if use_vendor_tarball %}
+{% if rpm_vendor_source is not none %}
 %{cargo_vendor_manifest}
 {% endif %}
 {% for command in rpm_build_post %}

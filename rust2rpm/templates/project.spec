@@ -37,7 +37,7 @@ Group:          {{ rpm_group }}
 {% if crate_license != rpm_license %}
 # Upstream license specification: {{ crate_license|default("(missing)") }}
 {% endif %}
-{% if not use_vendor_tarball %}
+{% if rpm_vendor_source is none %}
 {% if rust2rpm_legacy %}
 # Source License: {{ rpm_license|default("# FIXME") }}
 {% else %}
@@ -53,7 +53,7 @@ License:        # FIXME
 
 URL:            {{ rpm_url }}
 Source:         {{ rpm_source_url }}
-{% if use_vendor_tarball %}
+{% if rpm_vendor_source is not none %}
 Source:         {{ rpm_vendor_source }}
 {% endif %}
 {% for source in rpm_extra_sources %}
@@ -91,7 +91,7 @@ ExclusiveArch:  %{rust_arches}
 
 {% endif %}
 BuildRequires:  {{ rust_packaging_dep }}
-{% if include_build_requires and not use_vendor_tarball %}
+{% if include_build_requires and rpm_vendor_source is none %}
   {% for req in rpm_buildrequires %}
 BuildRequires:  {{ req }}
   {% endfor %}
@@ -143,7 +143,7 @@ Requires:       {{ req }}
 {{ command }}
 {% endfor %}
 
-{% if not include_build_requires and not use_vendor_tarball %}
+{% if not include_build_requires and rpm_vendor_source is none %}
 %generate_buildrequires
 %cargo_generate_buildrequires{{ cargo_args }}
 
@@ -155,7 +155,7 @@ Requires:       {{ req }}
 %cargo_build{{ cargo_args }}
 %{cargo_license_summary{{ cargo_args }}}
 %{cargo_license{{ cargo_args }}} > LICENSE.dependencies
-{% if use_vendor_tarball %}
+{% if rpm_vendor_source is not none %}
 %{cargo_vendor_manifest}
 {% endif %}
 {% for command in rpm_build_post %}
@@ -212,7 +212,7 @@ Requires:       {{ req }}
 # FIXME: no license files detected
   {% endif %}
 %license LICENSE.dependencies
-{% if use_vendor_tarball %}
+{% if rpm_vendor_source is not none %}
 %license cargo-vendor.txt
 {% endif %}
   {% for file in rpm_doc_files %}

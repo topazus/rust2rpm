@@ -428,7 +428,6 @@ def spec_render_crate(
         "conf_supported_arches": conf_supported_arches,
         "rpm_bin_renames": tomlconf.to_bin_rename_commands(),
         # Parameters derived from command-line flags
-        "use_vendor_tarball": vendor_tarball is not None,
         "use_relative_license_paths": relative_license_paths,
         "use_rpmautospec": rpmautospec,
         "make_changelog_entry": auto_changelog_entry,
@@ -776,7 +775,6 @@ def spec_render_project(
         "conf_supported_arches": conf_supported_arches,
         "rpm_bin_renames": tomlconf.to_bin_rename_commands(),
         # Parameters derived from command-line flags
-        "use_vendor_tarball": vendor_tarball is not None,
         "use_rpmautospec": rpmautospec,
         "make_changelog_entry": auto_changelog_entry,
     }
@@ -966,7 +964,6 @@ def spec_render_workspace(
         "conf_supported_arches": conf_supported_arches,
         "rpm_bin_renames": tomlconf.to_bin_rename_commands(),
         # Parameters derived from command-line flags
-        "use_vendor_tarball": vendor_tarball is not None,
         "use_rpmautospec": rpmautospec,
         "make_changelog_entry": auto_changelog_entry,
     }
