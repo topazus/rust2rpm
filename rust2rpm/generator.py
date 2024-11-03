@@ -3,7 +3,7 @@ Functionality for rendering the spec file template.
 """
 
 import time
-from typing import cast
+from typing import Any, cast
 
 import jinja2
 from cargo2rpm import rpm
@@ -127,13 +127,14 @@ def spec_file_template(filename: str) -> jinja2.Template:
         trim_blocks=True,
         lstrip_blocks=True,
         autoescape=False,
+        undefined=jinja2.StrictUndefined,
     )
 
     return env.get_template(filename)
 
 
 def template_args_fedora(date: time.struct_time | None, packager: str | None, *, rpmautospec: bool) -> dict:
-    kwargs: dict[str, str | bool] = {}
+    kwargs: dict[str, Any] = {}
 
     kwargs["include_build_requires"] = False
     kwargs["include_provides"] = False
@@ -143,6 +144,7 @@ def template_args_fedora(date: time.struct_time | None, packager: str | None, *,
         kwargs["rpm_release"] = "%autorelease"
     else:
         kwargs["rpm_release"] = "1%{?dist}"
+    kwargs["rpm_group"] = None
 
     rpm_changelog_date_format = "%a %b %d %Y"
     if date:
@@ -156,7 +158,7 @@ def template_args_fedora(date: time.struct_time | None, packager: str | None, *,
 
 
 def template_args_epel8(date: time.struct_time | None, packager: str | None, *, rpmautospec: bool) -> dict:
-    kwargs: dict[str, str | bool] = {}
+    kwargs: dict[str, Any] = {}
 
     kwargs["include_build_requires"] = False
 
@@ -177,7 +179,7 @@ def template_args_epel8(date: time.struct_time | None, packager: str | None, *, 
 
 
 def template_args_mageia(date: time.struct_time | None, packager: str | None) -> dict:
-    kwargs: dict[str, str | bool] = {}
+    kwargs: dict[str, Any] = {}
 
     kwargs["include_build_requires"] = True
     kwargs["include_provides"] = False
@@ -198,7 +200,7 @@ def template_args_mageia(date: time.struct_time | None, packager: str | None) ->
 
 
 def template_args_opensuse(date: time.struct_time | None, packager: str | None) -> dict:
-    kwargs: dict[str, str | bool] = {}
+    kwargs: dict[str, Any] = {}
 
     kwargs["include_build_requires"] = True
     kwargs["include_provides"] = False
@@ -220,13 +222,14 @@ def template_args_opensuse(date: time.struct_time | None, packager: str | None) 
 
 
 def template_args_plain(date: time.struct_time | None, packager: str | None) -> dict:
-    kwargs: dict[str, str | bool] = {}
+    kwargs: dict[str, Any] = {}
 
     kwargs["include_build_requires"] = True
     kwargs["include_provides"] = True
     kwargs["include_requires"] = True
 
     kwargs["rpm_release"] = "1%{?dist}"
+    kwargs["rpm_group"] = None
 
     rpm_changelog_date_format = "%a %b %d %Y"
     if date:
@@ -242,7 +245,6 @@ def template_args_plain(date: time.struct_time | None, packager: str | None) -> 
 def spec_render_crate(
     *,
     metadata: Metadata,
-    upstream_version: str,
     target: str,
     legacy: bool,
     rpm_name: str,
@@ -421,7 +423,7 @@ def spec_render_crate(
         "crate_name": package.name,
         "crate_version": package.version,
         "crate_license": package.license,
-        "upstream_version": upstream_version,
+        "upstream_version": package.version,
         # Parameters for RPM macros
         "rpm_autosetup_args": " -a1" if vendor_tarball else "",
         "cargo_args": cargo_args,
@@ -552,6 +554,11 @@ def spec_render_epel8(
         rpm_license = None
         rpm_license_comments = "# FIXME: No license information in crate metadata."
 
+    if supported_arches := tomlconf.package.supported_arches:
+        conf_supported_arches = " ".join(supported_arches)
+    else:
+        conf_supported_arches = None
+
     rpm_bcond_check = tomlconf.to_bcond_check()
     rpm_test_comments = tomlconf.tests.comment_lines
     cargo_test_args = tomlconf.to_cargo_test_args()
@@ -602,6 +609,7 @@ def spec_render_epel8(
         "conf_buildrequires": tomlconf.requires.build or [],
         "conf_test_requires": tomlconf.requires.test or [],
         "conf_bin_requires": tomlconf.requires.bin or [],
+        "conf_supported_arches": conf_supported_arches,
         "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package.bin_renames),
         # Parameters derived from command-line flags
         "use_rpmautospec": rpmautospec,
@@ -907,6 +915,11 @@ def spec_render_workspace(
         license_str = " AND ".join(license_strs)
         rpm_license_tag, rpm_license_comments = normalize_spdx_expr(license_str), None
 
+    if supported_arches := tomlconf.package.supported_arches:
+        conf_supported_arches = " ".join(supported_arches)
+    else:
+        conf_supported_arches = None
+
     rpm_bcond_check = tomlconf.to_bcond_check()
     rpm_test_comments = tomlconf.tests.comment_lines
     cargo_test_args = tomlconf.to_cargo_test_args()
@@ -959,6 +972,7 @@ def spec_render_workspace(
         "conf_buildrequires": tomlconf.requires.build or [],
         "conf_test_requires": tomlconf.requires.test or [],
         "conf_bin_requires": tomlconf.requires.bin or [],
+        "conf_supported_arches": conf_supported_arches,
         "rpm_bin_renames": renames_from_bin_name_map(tomlconf.package.bin_renames),
         # Parameters derived from command-line flags
         "use_vendor_tarball": vendor_tarball is not None,

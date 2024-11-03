@@ -327,7 +327,7 @@ class Package:
         return Package(**args)
 
     @property
-    def cargo_toml_patch_comment_lines(self) -> list[str] | None:
+    def cargo_toml_patch_comment_lines(self) -> list[str]:
         return conf_comments_to_spec_comments(self.cargo_toml_patch_comments)
 
 

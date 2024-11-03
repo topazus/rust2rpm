@@ -90,7 +90,7 @@ def main():
     if args.do_validate_only:
         sys.exit(0)
 
-    do_patch = args.do_patch or tomlconf.package.cargo_toml_patch_comments is not None
+    do_patch = args.do_patch or len(tomlconf.package.cargo_toml_patch_comments) > 0
     do_patch_foreign = args.do_patch_foreign
     do_vendor = args.do_vendor or target == "epel8"
 
@@ -373,7 +373,6 @@ def main():
         try:
             spec_contents = spec_render_crate(
                 metadata=project.metadata,
-                upstream_version=project.version,
                 target=target,
                 legacy=args.do_legacy,
                 rpm_name=project.rpm_name,
