@@ -2,7 +2,7 @@ import time
 from abc import ABCMeta, abstractmethod
 from dataclasses import KW_ONLY, dataclass
 from functools import cached_property
-from typing import Any, cast
+from typing import cast
 
 from cargo2rpm import rpm
 from cargo2rpm.metadata import Metadata, Package
@@ -21,11 +21,19 @@ from rust2rpm.generator import (
 from rust2rpm.metadata import get_required_features_for_binaries
 from rust2rpm.project import CrateProject
 
-from .meta import Parameters
+from .meta import (
+    Parameters,
+    ParametersEPEL8,
+    ParametersFedora,
+    ParametersMageia,
+    ParametersOpenSUSE,
+    ParametersPlain,
+    parameters_as_dict,
+)
 
 
 @dataclass(frozen=True)
-class ParametersCommon(Parameters):
+class CrateParameters(Parameters):
     _: KW_ONLY
 
     _project: CrateProject
@@ -34,10 +42,7 @@ class ParametersCommon(Parameters):
     _target: Target
     _legacy: bool
 
-    _date: time.struct_time | None
-    _packager: str | None
     _use_relative_license_paths: bool
-    _use_rpmautospec: bool
     _make_changelog_entry: bool
 
     # Convenience properties
@@ -60,6 +65,18 @@ class ParametersCommon(Parameters):
             rpm_license_comments = "# FIXME: No license information in crate metadata."
 
         return rpm_license, rpm_license_comments
+
+    @cached_property
+    def _buildrequires(self) -> tuple[list[str], list[str]]:
+        feature_flags = self._conf.to_feature_flags()
+
+        buildrequires_with_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=True)
+        buildrequires_without_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=False)
+
+        buildrequires = buildrequires_without_dev
+        test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
+
+        return sorted(buildrequires), sorted(test_requires)
 
     # Parameters specific to rust2rpm
 
@@ -426,189 +443,18 @@ class ParametersCommon(Parameters):
         return self._use_relative_license_paths
 
     @property
-    def use_rpmautospec(self) -> bool:
-        """toggle usage of RPMAutospec in generated spec files"""
-        return self._use_rpmautospec
-
-    @property
     def make_changelog_entry(self) -> bool:
         """toggle inclusion of a changelog entry in generated spec files"""
         return self._make_changelog_entry
 
 
-class TargetParameters(metaclass=ABCMeta):
-    @property
-    @abstractmethod
-    def rpm_release(self) -> str:
-        """RPM package Release (exact value depends on the target OS)"""
-        ...
-
-    @property
-    @abstractmethod
-    def rpm_group(self) -> str | None:
-        """RPM package Group (not defined on for all target OS)"""
-        ...
-
-    @property
-    @abstractmethod
-    def include_build_requires(self) -> bool:
-        """toggle between dynamically generated and static BuildRequires"""
-        ...
-
-    @property
-    @abstractmethod
-    def include_requires(self) -> bool:
-        """toggle between dynamically generated and static Requires"""
-        ...
-
-    @property
-    @abstractmethod
-    def include_provides(self) -> bool:
-        """toggle between dynamically generated and static Provides"""
-        ...
-
-    @property
-    @abstractmethod
-    def rpm_changelog_date(self) -> str:
-        """date for automatically generated %changelog entry"""
-        ...
-
-    @property
-    @abstractmethod
-    def rpm_changelog_packager(self) -> str:
-        """packager for automatically generated %changelog entry"""
-        ...
-
-    @property
-    @abstractmethod
-    def spec_copyright_year(self) -> str | None:
-        """copyright year for templates that include it (OpenSUSE)"""
-        ...
-
-    @property
-    @abstractmethod
-    def rpm_buildrequires(self) -> list[str]:
-        """list of generated RPM BuildRequires"""
-        ...
-
-    @property
-    @abstractmethod
-    def rpm_test_requires(self) -> list[str]:
-        """list of generated RPM BuildRequires that are gated by an "%if %{with check}"" conditional"""
-        ...
-
-    @property
-    @abstractmethod
-    def rpm_requires(self) -> dict[str | None, list[str]]:
-        """map of feature names to lists of generated RPM Requires for library sub-packages"""
-        ...
-
-    @property
-    @abstractmethod
-    def rpm_provides(self) -> dict[str | None, str]:
-        """map of feature names to lists of generated RPM Provides for library sub-packages"""
-        ...
+@dataclass(frozen=True)
+class CrateParametersFedora(CrateParameters, ParametersFedora):
+    pass
 
 
 @dataclass(frozen=True)
-class ParametersFedora(ParametersCommon, TargetParameters):
-    @property
-    def rpm_release(self) -> str:
-        return "%autorelease" if self._use_rpmautospec else "1%{?dist}"
-
-    @property
-    def rpm_group(self) -> str | None:
-        return None
-
-    @property
-    def include_build_requires(self) -> bool:
-        return False
-
-    @property
-    def include_requires(self) -> bool:
-        return False
-
-    @property
-    def include_provides(self) -> bool:
-        return False
-
-    @property
-    def rpm_changelog_date(self) -> str:
-        date_format = "%a %b %d %Y"
-        return time.strftime(date_format, self._date) if self._date else time.strftime(date_format)
-
-    @property
-    def rpm_changelog_packager(self) -> str:
-        return self._packager or "rust2rpm <nobody@fedoraproject.org>"
-
-    @property
-    def spec_copyright_year(self) -> str | None:
-        return None
-
-    @property
-    def rpm_buildrequires(self) -> list[str]:
-        return []
-
-    @property
-    def rpm_test_requires(self) -> list[str]:
-        return []
-
-    @property
-    def rpm_requires(self) -> dict[str | None, list[str]]:
-        return {}
-
-    @property
-    def rpm_provides(self) -> dict[str | None, str]:
-        return {}
-
-
-@dataclass(frozen=True)
-class ParametersMageia(ParametersCommon, TargetParameters):
-    @cached_property
-    def _buildrequires(self) -> tuple[list[str], list[str]]:
-        feature_flags = self._conf.to_feature_flags()
-
-        buildrequires_with_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=True)
-        buildrequires_without_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=False)
-
-        buildrequires = buildrequires_without_dev
-        test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
-
-        return sorted(buildrequires), sorted(test_requires)
-
-    @property
-    def rpm_release(self) -> str:
-        return "%mkrel 1"
-
-    @property
-    def rpm_group(self) -> str | None:
-        return "Development/Rust"
-
-    @property
-    def include_build_requires(self) -> bool:
-        return True
-
-    @property
-    def include_requires(self) -> bool:
-        return False
-
-    @property
-    def include_provides(self) -> bool:
-        return False
-
-    @property
-    def rpm_changelog_date(self) -> str:
-        date_format = "%a %b %d %Y"
-        return time.strftime(date_format, self._date) if self._date else time.strftime(date_format)
-
-    @property
-    def rpm_changelog_packager(self) -> str:
-        return self._packager or "rust2rpm <nobody@mageia.org>"
-
-    @property
-    def spec_copyright_year(self) -> str | None:
-        return None
-
+class CrateParametersMageia(CrateParameters, ParametersMageia):
     @property
     def rpm_buildrequires(self) -> list[str]:
         return self._buildrequires[0]
@@ -617,62 +463,9 @@ class ParametersMageia(ParametersCommon, TargetParameters):
     def rpm_test_requires(self) -> list[str]:
         return self._buildrequires[1]
 
-    @property
-    def rpm_requires(self) -> dict[str | None, list[str]]:
-        return {}
-
-    @property
-    def rpm_provides(self) -> dict[str | None, str]:
-        return {}
-
 
 @dataclass(frozen=True)
-class ParametersOpenSUSE(ParametersCommon, TargetParameters):
-    @cached_property
-    def _buildrequires(self) -> tuple[list[str], list[str]]:
-        feature_flags = self._conf.to_feature_flags()
-
-        buildrequires_with_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=True)
-        buildrequires_without_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=False)
-
-        buildrequires = buildrequires_without_dev
-        test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
-
-        return sorted(buildrequires), sorted(test_requires)
-
-    @property
-    def rpm_release(self) -> str:
-        return "0"
-
-    @property
-    def rpm_group(self) -> str | None:
-        return "Development/Rust"
-
-    @property
-    def include_build_requires(self) -> bool:
-        return True
-
-    @property
-    def include_requires(self) -> bool:
-        return False
-
-    @property
-    def include_provides(self) -> bool:
-        return False
-
-    @property
-    def rpm_changelog_date(self) -> str:
-        date_format = "%a %b %d %T %Z %Y"
-        return time.strftime(date_format, self._date) if self._date else time.strftime(date_format)
-
-    @property
-    def rpm_changelog_packager(self) -> str:
-        return self._packager or "rust2rpm <opensuse-packaging@opensuse.org>"
-
-    @property
-    def spec_copyright_year(self) -> str | None:
-        return time.strftime("%Y")
-
+class CrateParametersOpenSUSE(CrateParameters, ParametersOpenSUSE):
     @property
     def rpm_buildrequires(self) -> list[str]:
         return self._buildrequires[0]
@@ -681,114 +474,14 @@ class ParametersOpenSUSE(ParametersCommon, TargetParameters):
     def rpm_test_requires(self) -> list[str]:
         return self._buildrequires[1]
 
-    @property
-    def rpm_requires(self) -> dict[str | None, list[str]]:
-        return {}
 
-    @property
-    def rpm_provides(self) -> dict[str | None, str]:
-        return {}
+@dataclass(frozen=True)
+class CrateParametersEPEL8(CrateParameters, ParametersEPEL8):
+    pass
 
 
 @dataclass(frozen=True)
-class ParametersEPEL8(ParametersCommon, TargetParameters):
-    @property
-    def rpm_release(self) -> str:
-        return "%autorelease" if self._use_rpmautospec else "1%{?dist}"
-
-    @property
-    def rpm_group(self) -> str | None:
-        return None
-
-    @property
-    def include_build_requires(self) -> bool:
-        return False
-
-    @property
-    def include_requires(self) -> bool:
-        return False
-
-    @property
-    def include_provides(self) -> bool:
-        return False
-
-    @property
-    def rpm_changelog_date(self) -> str:
-        date_format = "%a %b %d %Y"
-        return time.strftime(date_format, self._date) if self._date else time.strftime(date_format)
-
-    @property
-    def rpm_changelog_packager(self) -> str:
-        return self._packager or "rust2rpm <nobody@fedoraproject.org>"
-
-    @property
-    def spec_copyright_year(self) -> str | None:
-        return None
-
-    @property
-    def rpm_buildrequires(self) -> list[str]:
-        return []
-
-    @property
-    def rpm_test_requires(self) -> list[str]:
-        return []
-
-    @property
-    def rpm_requires(self) -> dict[str | None, list[str]]:
-        return {}
-
-    @property
-    def rpm_provides(self) -> dict[str | None, str]:
-        return {}
-
-
-@dataclass(frozen=True)
-class ParametersPlain(ParametersCommon, TargetParameters):
-    @cached_property
-    def _buildrequires(self) -> tuple[list[str], list[str]]:
-        feature_flags = self._conf.to_feature_flags()
-
-        buildrequires_with_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=True)
-        buildrequires_without_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=False)
-
-        buildrequires = buildrequires_without_dev
-        test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
-
-        return sorted(buildrequires), sorted(test_requires)
-
-    @property
-    def rpm_release(self) -> str:
-        return "1%{?dist}"
-
-    @property
-    def rpm_group(self) -> str | None:
-        return None
-
-    @property
-    def include_build_requires(self) -> bool:
-        return True
-
-    @property
-    def include_requires(self) -> bool:
-        return True
-
-    @property
-    def include_provides(self) -> bool:
-        return True
-
-    @property
-    def rpm_changelog_date(self) -> str:
-        date_format = "%a %b %d %Y"
-        return time.strftime(date_format, self._date) if self._date else time.strftime(date_format)
-
-    @property
-    def rpm_changelog_packager(self) -> str:
-        return self._packager or "rust2rpm <packager@example.com>"
-
-    @property
-    def spec_copyright_year(self) -> str | None:
-        return time.strftime("%Y")
-
+class CrateParametersPlain(CrateParameters, ParametersPlain):
     @property
     def rpm_buildrequires(self) -> list[str]:
         return self._buildrequires[0]
@@ -804,10 +497,6 @@ class ParametersPlain(ParametersCommon, TargetParameters):
     @property
     def rpm_provides(self) -> dict[str | None, str]:
         return {feature: rpm.provides(self._package, feature) for feature in self.crate_features}
-
-
-def parameters_as_dict(p: Parameters) -> dict[str, Any]:
-    return {attr: getattr(p, attr) for attr in dir(p) if not attr.startswith("_")}
 
 
 @dataclass(frozen=True)
@@ -835,26 +524,28 @@ class CrateTemplate(Template):
 
         match self.target:
             case Target.FEDORA:
-                parameter_cls = ParametersFedora  # type: ignore[assignment]
+                parameter_cls = CrateParametersFedora  # type: ignore[assignment]
             case Target.MAGEIA:
-                parameter_cls = ParametersMageia  # type: ignore[assignment]
+                parameter_cls = CrateParametersMageia  # type: ignore[assignment]
             case Target.OPENSUSE:
-                parameter_cls = ParametersOpenSUSE  # type: ignore[assignment]
+                parameter_cls = CrateParametersOpenSUSE  # type: ignore[assignment]
             case Target.EPEL8:
-                parameter_cls = ParametersEPEL8  # type: ignore[assignment]
+                parameter_cls = CrateParametersEPEL8  # type: ignore[assignment]
             case Target.PLAIN:
-                parameter_cls = ParametersPlain  # type: ignore[assignment]
+                parameter_cls = CrateParametersPlain  # type: ignore[assignment]
+            case _:
+                raise RuntimeError
 
         parameters = parameter_cls(
             _project=self.project,
             _conf=self.conf,
             _target=self.target,
             _legacy=self.legacy,
+            _use_relative_license_paths=self.use_relative_license_paths,
+            _make_changelog_entry=self.make_changelog_entry,
             _date=self.date,
             _packager=self.packager,
-            _use_relative_license_paths=self.use_relative_license_paths,
             _use_rpmautospec=self.use_rpmautospec,
-            _make_changelog_entry=self.make_changelog_entry,
         )
 
         contents = template.render(**parameters_as_dict(parameters))
