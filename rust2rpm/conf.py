@@ -1,4 +1,5 @@
 import configparser
+import json
 import os
 import sys
 import textwrap
@@ -13,8 +14,8 @@ from cargo2rpm.metadata import FeatureFlags
 
 from rust2rpm import log
 
-TOML_SCHEMA = tomllib.loads(
-    resources.files("rust2rpm").joinpath("rust2rpm.schema.toml").read_text(),
+TOML_SCHEMA = json.loads(
+    resources.files("rust2rpm").joinpath("rust2rpm.schema.json").read_text(),
 )
 
 

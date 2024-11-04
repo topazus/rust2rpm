@@ -1,0 +1,413 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "package": {
+            "title": "package properties",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "summary": {
+                    "title": "override RPM Summary",
+                    "type": "string"
+                },
+                "description": {
+                    "title": "override RPM %description",
+                    "type": "string"
+                },
+                "url": {
+                    "title": "override RPM URL",
+                    "type": "string"
+                },
+                "source-url": {
+                    "title": "override RPM Source with URL",
+                    "type": "string"
+                },
+                "supported-arches": {
+                    "title": "supported target architectures",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "uniqueItems": true
+                    }
+                },
+                "bin-package-name": {
+                    "title": "override binary package name (default: %{crate})",
+                    "type": "string"
+                },
+                "cargo-install-bin": {
+                    "title": "override installation of binary targets",
+                    "type": "boolean"
+                },
+                "cargo-install-lib": {
+                    "title": "override installation of library sources",
+                    "type": "boolean"
+                },
+                "debuginfo-level": {
+                    "title": "override default debuginfo level (2)",
+                    "type": "integer",
+                    "enum": [
+                        0,
+                        1,
+                        2
+                    ]
+                },
+                "cargo-toml-patch-comments": {
+                    "title": "comments for manual Cargo.toml patches (rust2rpm -p)",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "license-files": {
+                    "anyOf": [
+                        {
+                            "title": "override heuristics for %license files with an explicit list of files",
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "uniqueItems": true
+                            }
+                        },
+                        {
+                            "title": "override heuristics for %license files with includes and excludes",
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                                "include": {
+                                    "title": "list of files and globs of files to include (relative paths)",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "exclude": {
+                                    "title": "list of files and globs of files to exclude (relative paths)",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "uniqueItems": true
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                },
+                "doc-files": {
+                    "anyOf": [
+                        {
+                            "title": "override heuristics for %doc files with an explicit list of files",
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "uniqueItems": true
+                            }
+                        },
+                        {
+                            "title": "override heuristics for %doc files with includes and excludes",
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                                "include": {
+                                    "title": "list of files and globs of files to include (relative paths)",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "exclude": {
+                                    "title": "list of files and globs of files to exclude (relative paths)",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "uniqueItems": true
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                },
+                "extra-sources": {
+                    "title": "specify additional source files to be included in the package",
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "file",
+                            "number"
+                        ],
+                        "properties": {
+                            "file": {
+                                "type": "string",
+                                "title": "file name or URL"
+                            },
+                            "number": {
+                                "type": "integer",
+                                "title": "number of the file"
+                            },
+                            "comments": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "extra-patches": {
+                    "title": "specify additional patch files to be included in the package",
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "file",
+                            "number"
+                        ],
+                        "properties": {
+                            "file": {
+                                "type": "string",
+                                "title": "file name or URL"
+                            },
+                            "number": {
+                                "type": "integer",
+                                "title": "number of the file"
+                            },
+                            "comments": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "extra-files": {
+                    "title": "specify additional files for the binary package",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "bin-renames": {
+                    "title": "mapping for renaming installed binaries to avoid conflicts with other packages",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "patternProperties": {
+                        "^.*$": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "scripts": {
+            "title": "additional commands for scriptlets",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "prep": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "pre": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "post": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "build": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "pre": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "post": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "install": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "pre": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "post": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "check": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "pre": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "post": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "tests": {
+            "title": "configure which tests are run",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "comments"
+            ],
+            "properties": {
+                "run": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "all",
+                            "lib",
+                            "bin",
+                            "doc",
+                            "bins",
+                            "tests"
+                        ],
+                        "uniqueItems": true
+                    }
+                },
+                "skip": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "uniqueItems": true
+                    }
+                },
+                "skip-exact": {
+                    "type": "boolean"
+                },
+                "comments": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "features": {
+            "title": "control handling of feature flags",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "enable-all": {
+                    "title": "cause -a / --all-features to be passed to cargo",
+                    "type": "boolean"
+                },
+                "enable": {
+                    "title": "cause -F / --features foo,bar to be passed to cargo",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "uniqueItems": true
+                    }
+                },
+                "disable-default": {
+                    "title": "cause -n / --no-default-features to be passed to cargo",
+                    "type": "boolean"
+                },
+                "hide": {
+                    "title": "prevent generation of subpackages for certain crate features",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "uniqueItems": true
+                    }
+                }
+            }
+        },
+        "requires": {
+            "title": "specify additional RPM Build/Requires",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "build": {
+                    "title": "additional BuildRequires",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "uniqueItems": true
+                    }
+                },
+                "test": {
+                    "title": "additional BuildRequires gated by the 'check' bcond",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "uniqueItems": true
+                    }
+                },
+                "lib": {
+                    "title": "additional Requires for the -devel subpackage",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "uniqueItems": true
+                    }
+                },
+                "bin": {
+                    "title": "additional Requires for the binary subpackage",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "uniqueItems": true
+                    }
+                },
+                "features": {
+                    "title": "additional Requires for feature subpackages",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "patternProperties": {
+                        "^.*$": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "uniqueItems": true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
