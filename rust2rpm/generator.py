@@ -119,6 +119,7 @@ def spec_file_template(filename: str) -> jinja2.Template:
         lstrip_blocks=True,
         autoescape=False,
         undefined=jinja2.StrictUndefined,
+        keep_trailing_newline=True,
     )
 
     return env.get_template(filename)

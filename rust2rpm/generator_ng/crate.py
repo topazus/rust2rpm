@@ -533,7 +533,7 @@ class CrateTemplate(Template):
                 parameter_cls = CrateParametersEPEL8  # type: ignore[assignment]
             case Target.PLAIN:
                 parameter_cls = CrateParametersPlain  # type: ignore[assignment]
-            case _:
+            case _:  # pragma nocover
                 raise RuntimeError
 
         parameters = parameter_cls(
