@@ -17,9 +17,9 @@ License:        # FIXME
 URL:            https://pagure.io/fedora-rust/rust2rpm-helper
 Source:         # FIXME
 # Automatically generated patch to strip dependencies and normalize metadata
-Patch:          rust2rpm-helper-patch1.diff
+Patch:          rust2rpm-helper-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          rust2rpm-helper-patch2.diff
+Patch:          rust2rpm-helper-fix-metadata.diff
 
 ExclusiveArch:  %{rust_arches}
 

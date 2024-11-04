@@ -209,7 +209,7 @@ class ParametersOpenSUSE(TargetParameters, metaclass=ABCMeta):
 
     @property
     def rpm_group(self) -> str | None:
-        return "Development/Rust"
+        return "Development/Libraries/Rust"
 
     @property
     def include_build_requires(self) -> bool:

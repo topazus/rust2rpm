@@ -18,9 +18,9 @@ URL:            https://github.com/stacked-git/stgit
 Source:         # FIXME
 Source:         stgit-vendor-2.3.3.tar.xz
 # Automatically generated patch to strip dependencies and normalize metadata
-Patch:          stgit-patch1.diff
+Patch:          stgit-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          stgit-patch2.diff
+Patch:          stgit-fix-metadata.diff
 
 ExclusiveArch:  %{rust_arches}
 

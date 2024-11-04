@@ -13,9 +13,9 @@ License:        MIT OR Apache-2.0
 URL:            https://crates.io/crates/cxx-build
 Source:         %{crates_source}
 # Automatically generated patch to strip dependencies and normalize metadata
-Patch:          cxx-build-patch1.diff
+Patch:          cxx-build-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          cxx-build-patch2.diff
+Patch:          cxx-build-fix-metadata.diff
 
 ExclusiveArch:  %{rust_arches}
 

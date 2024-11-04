@@ -15,9 +15,9 @@ License:        MIT
 URL:            https://crates.io/crates/glib-sys
 Source:         %{crates_source}
 # Automatically generated patch to strip dependencies and normalize metadata
-Patch:          glib-sys-patch1.diff
+Patch:          glib-sys-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          glib-sys-patch2.diff
+Patch:          glib-sys-fix-metadata.diff
 
 ExclusiveArch:  %{rust_arches}
 

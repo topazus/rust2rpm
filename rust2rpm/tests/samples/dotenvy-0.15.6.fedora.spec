@@ -12,9 +12,9 @@ License:        MIT
 URL:            https://crates.io/crates/dotenvy
 Source:         %{crates_source}
 # Automatically generated patch to strip dependencies and normalize metadata
-Patch:          dotenvy-patch1.diff
+Patch:          dotenvy-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          dotenvy-patch2.diff
+Patch:          dotenvy-fix-metadata.diff
 
 BuildRequires:  cargo-rpm-macros >= 24
 

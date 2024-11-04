@@ -14,9 +14,9 @@ License:        MIT
 URL:            https://crates.io/crates/nix
 Source:         %{crates_source}
 # Automatically generated patch to strip dependencies and normalize metadata
-Patch:          nix-patch1.diff
+Patch:          nix-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          nix-patch2.diff
+Patch:          nix-fix-metadata.diff
 
 ExclusiveArch:  %{rust_arches}
 

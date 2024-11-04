@@ -13,9 +13,9 @@ License:        MIT
 URL:            https://crates.io/crates/tokio
 Source:         %{crates_source}
 # Automatically generated patch to strip dependencies and normalize metadata
-Patch:          tokio-patch1.diff
+Patch:          tokio-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
-Patch:          tokio-patch2.diff
+Patch:          tokio-fix-metadata.diff
 
 BuildRequires:  cargo-rpm-macros >= 24
 

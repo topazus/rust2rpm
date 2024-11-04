@@ -31,9 +31,9 @@ License:        MIT
 URL:            https://crates.io/crates/tokio
 Source:         %{crates_source}
 # Automatically generated patch to strip dependencies and normalize metadata
-Patch:          tokio-patch1.diff
-# PATCH-FIX-OPENSUSE tokio-patch2.diff — Manually created patch for downstream crate metadata changes
-Patch:          tokio-patch2.diff
+Patch:          tokio-fix-metadata-auto.diff
+# PATCH-FIX-OPENSUSE tokio-fix-metadata.diff — Manually created patch for downstream crate metadata changes
+Patch:          tokio-fix-metadata.diff
 
 ExclusiveArch:  %{rust_arches}
 

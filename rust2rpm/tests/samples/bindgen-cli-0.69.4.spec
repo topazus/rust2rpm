@@ -15,9 +15,9 @@ Source0:        %{crates_source}
 Source1:        %{crate}-%{version}-vendor.tar.xz
 Source2:        LICENSE.dependencies
 # Automatically generated patch to strip dependencies and normalize metadata
-Patch0:         bindgen-cli-patch1.diff
+Patch0:         bindgen-cli-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
-Patch1:         bindgen-cli-patch2.diff
+Patch1:         bindgen-cli-fix-metadata.diff
 
 BuildRequires:  rust-toolset
 BuildRequires:  clang-devel
