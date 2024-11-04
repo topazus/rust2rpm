@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from cargo2rpm.metadata import Metadata
+from cargo2rpm.metadata import Metadata, Package
 from cargo2rpm.semver import Version, VersionReq
 
 from rust2rpm import log
@@ -59,6 +59,10 @@ def resolve_version(version: str, query: Callable[[], list[Version]]) -> str | N
 @dataclass(frozen=True)
 class CrateProject(Project):
     compat: bool
+
+    @property
+    def package(self) -> Package:
+        return self.metadata.packages[0]
 
     @property
     def rpm_name(self) -> str:

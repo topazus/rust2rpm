@@ -462,7 +462,7 @@ class TomlConf:
         jsonschema.validate(data, TOML_SCHEMA)
 
         # the "default" feature is always implicitly defined
-        if validate_features and "default" not in validate_features:
+        if validate_features is not None and "default" not in validate_features:
             validate_features.add("default")
 
         package = Package.from_data(data.get("package") or {})

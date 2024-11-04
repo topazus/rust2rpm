@@ -206,10 +206,10 @@ def main():
     packager = detect_packager()
 
     # reload and re-validate config with known feature names
-    if isinstance(project, LocalProject) and project.workspace:
-        tomlconf = load_config(target, project.metadata.packages[0].get_feature_names())
+    if isinstance(project, CrateProject):
+        tomlconf = load_config(target, project.package.get_feature_names())
     else:
-        tomlconf = load_config(target, set())
+        tomlconf = load_config(target, None)
 
     # basic validation for extra sources and patches
     validate_extra_sources_patches(tomlconf, project.vendor_tarball, patch_files)
