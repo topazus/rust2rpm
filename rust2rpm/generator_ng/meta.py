@@ -22,79 +22,66 @@ class TargetParameters(metaclass=ABCMeta):
     @abstractmethod
     def rpm_release(self) -> str:
         """RPM package Release (exact value depends on the target OS)"""
-        ...
 
     @property
     @abstractmethod
     def rpm_group(self) -> str | None:
         """RPM package Group (not defined on for all target OS)"""
-        ...
 
     @property
     @abstractmethod
     def include_build_requires(self) -> bool:
         """toggle between dynamically generated and static BuildRequires"""
-        ...
 
     @property
     @abstractmethod
     def include_requires(self) -> bool:
         """toggle between dynamically generated and static Requires"""
-        ...
 
     @property
     @abstractmethod
     def include_provides(self) -> bool:
         """toggle between dynamically generated and static Provides"""
-        ...
 
     @property
     @abstractmethod
     def rpm_changelog_date(self) -> str:
         """date for automatically generated %changelog entry"""
-        ...
 
     @property
     @abstractmethod
     def rpm_changelog_packager(self) -> str:
         """packager for automatically generated %changelog entry"""
-        ...
 
     @property
     @abstractmethod
     def spec_copyright_year(self) -> str | None:
         """copyright year for templates that include it (OpenSUSE)"""
-        ...
 
     @property
     @abstractmethod
     def rpm_buildrequires(self) -> list[str]:
         """list of generated RPM BuildRequires"""
-        ...
 
     @property
     @abstractmethod
     def rpm_test_requires(self) -> list[str]:
         """list of generated RPM BuildRequires that are gated by an "%if %{with check}"" conditional"""
-        ...
 
     @property
     @abstractmethod
     def rpm_requires(self) -> dict[str | None, list[str]]:
         """map of feature names to lists of generated RPM Requires for library sub-packages"""
-        ...
 
     @property
     @abstractmethod
     def rpm_provides(self) -> dict[str | None, str]:
         """map of feature names to lists of generated RPM Provides for library sub-packages"""
-        ...
 
     @property
     @abstractmethod
     def use_rpmautospec(self) -> bool:
         """toggle usage of RPMAutospec in generated spec files"""
-        ...
 
 
 @dataclass(frozen=True)
