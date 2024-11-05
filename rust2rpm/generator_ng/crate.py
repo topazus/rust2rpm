@@ -1,5 +1,4 @@
 import time
-from abc import ABCMeta, abstractmethod
 from dataclasses import KW_ONLY, dataclass
 from functools import cached_property
 from typing import cast
@@ -28,6 +27,7 @@ from .meta import (
     ParametersMageia,
     ParametersOpenSUSE,
     ParametersPlain,
+    Template,
     parameters_as_dict,
 )
 
@@ -195,7 +195,7 @@ class CrateParameters(Parameters):
     @property
     def rpm_test_comments(self) -> list[str]:
         """comments that document why (specific) tests are disabled"""
-        return self._conf.tests.comment_lines or []
+        return self._conf.tests.comment_lines
 
     @property
     def rpm_vendor_source(self) -> str | None:
@@ -497,12 +497,6 @@ class CrateParametersPlain(CrateParameters, ParametersPlain):
     @property
     def rpm_provides(self) -> dict[str | None, str]:
         return {feature: rpm.provides(self._package, feature) for feature in self.crate_features}
-
-
-@dataclass(frozen=True)
-class Template(metaclass=ABCMeta):
-    @abstractmethod
-    def render(self) -> str: ...
 
 
 @dataclass(frozen=True)

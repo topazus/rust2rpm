@@ -4,6 +4,15 @@ from dataclasses import dataclass
 from typing import Any
 
 
+class InvalidTargetError(ValueError):
+    pass
+
+
+class Template(metaclass=ABCMeta):
+    @abstractmethod
+    def render(self) -> str: ...
+
+
 class Parameters:
     pass
 

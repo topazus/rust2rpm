@@ -1,3 +1,4 @@
 from .crate import CrateTemplate
+from .project import ProjectTemplate
 
-__all__ = ["CrateTemplate"]
+__all__ = ["CrateTemplate", "ProjectTemplate"]

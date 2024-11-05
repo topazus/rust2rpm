@@ -760,7 +760,6 @@ def spec_render_project(
         "rpm_check_pre": tomlconf.scripts.check.pre or [],
         "rpm_check_post": tomlconf.scripts.check.post or [],
         # Parameters for crate metadata
-        "crate_name": package.name,
         "crate_version": package.version,
         "crate_license": package.license,
         "upstream_version": upstream_version,

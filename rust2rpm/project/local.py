@@ -74,7 +74,9 @@ def guess_local_project_version_from_path(project: str, version: str | None) -> 
 
 @dataclass(frozen=True)
 class LocalProject(Project):
-    workspace: bool
+    @property
+    def is_workspace(self) -> bool:
+        return len(self.metadata.packages) > 1
 
     @property
     def rpm_name(self) -> str:
@@ -121,7 +123,6 @@ class LocalProject(Project):
                 doc_files,
                 license_files,
                 vendor_tarball,
-                workspace=True,
             )
 
         # RET505: removing this else branch makes this less readable
@@ -148,7 +149,6 @@ class LocalProject(Project):
                 doc_files,
                 license_files,
                 vendor_tarball,
-                workspace=False,
             )
 
     @staticmethod
@@ -162,6 +162,7 @@ class LocalProject(Project):
         vendor: bool,
     ) -> "LocalProject":
         toml_path = os.path.join(path, "Cargo.toml")
+
         return LocalProject.from_cargo_toml_path(
             toml_path,
             version,

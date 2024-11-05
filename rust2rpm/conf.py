@@ -378,7 +378,7 @@ class Tests:
         return Tests(**args)
 
     @property
-    def comment_lines(self) -> list[str] | None:
+    def comment_lines(self) -> list[str]:
         return conf_comments_to_spec_comments(self.comments)
 
 
