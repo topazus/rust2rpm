@@ -453,13 +453,11 @@ class ProjectTemplate(Template):
                 parameter_cls = ProjectParametersMageia  # type: ignore[assignment]
             case Target.OPENSUSE:
                 parameter_cls = ProjectParametersOpenSUSE  # type: ignore[assignment]
-            case Target.EPEL8:
-                msg = "EPEL 8 is not a supported target for project-type packages"
-                raise InvalidTargetError(msg)
             case Target.PLAIN:
                 parameter_cls = ProjectParametersPlain  # type: ignore[assignment]
-            case _:  # pragma nocover
-                raise RuntimeError
+            case x:  # pragma nocover
+                msg = f"{x} is not a supported target for project-type packages"
+                raise InvalidTargetError(msg)
 
         parameters = parameter_cls(
             _project=self.project,

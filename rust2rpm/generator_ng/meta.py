@@ -246,7 +246,7 @@ class ParametersOpenSUSE(TargetParameters, metaclass=ABCMeta):
 
 
 @dataclass(frozen=True)
-class ParametersEPEL8(TargetParameters, metaclass=ABCMeta):
+class ParametersEpelEight(TargetParameters, metaclass=ABCMeta):
     @property
     def rpm_release(self) -> str:
         return "%autorelease" if self._use_rpmautospec else "1%{?dist}"

@@ -21,8 +21,8 @@ from rust2rpm.metadata import get_required_features_for_binaries
 from rust2rpm.project import CrateProject
 
 from .meta import (
+    InvalidTargetError,
     Parameters,
-    ParametersEPEL8,
     ParametersFedora,
     ParametersMageia,
     ParametersOpenSUSE,
@@ -475,11 +475,6 @@ class CrateParametersOpenSUSE(CrateParameters, ParametersOpenSUSE):
 
 
 @dataclass(frozen=True)
-class CrateParametersEPEL8(CrateParameters, ParametersEPEL8):
-    pass
-
-
-@dataclass(frozen=True)
 class CrateParametersPlain(CrateParameters, ParametersPlain):
     @property
     def rpm_buildrequires(self) -> list[str]:
@@ -522,12 +517,11 @@ class CrateTemplate(Template):
                 parameter_cls = CrateParametersMageia  # type: ignore[assignment]
             case Target.OPENSUSE:
                 parameter_cls = CrateParametersOpenSUSE  # type: ignore[assignment]
-            case Target.EPEL8:
-                parameter_cls = CrateParametersEPEL8  # type: ignore[assignment]
             case Target.PLAIN:
                 parameter_cls = CrateParametersPlain  # type: ignore[assignment]
-            case _:  # pragma nocover
-                raise RuntimeError
+            case x:  # pragma nocover
+                msg = f"{x} is not a supported target for project-type packages"
+                raise InvalidTargetError(msg)
 
         parameters = parameter_cls(
             _project=self.project,

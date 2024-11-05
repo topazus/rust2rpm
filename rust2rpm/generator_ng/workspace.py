@@ -458,13 +458,11 @@ class WorkspaceTemplate(Template):
                 parameter_cls = WorkspaceParametersMageia  # type: ignore[assignment]
             case Target.OPENSUSE:
                 parameter_cls = WorkspaceParametersOpenSUSE  # type: ignore[assignment]
-            case Target.EPEL8:
-                msg = "EPEL 8 is not a supported target for workspace-type packages"
-                raise InvalidTargetError(msg)
             case Target.PLAIN:
                 parameter_cls = WorkspaceParametersPlain  # type: ignore[assignment]
-            case _:  # pragma nocover
-                raise RuntimeError
+            case x:  # pragma nocover
+                msg = f"{x} is not a supported target for workspace-type packages"
+                raise InvalidTargetError(msg)
 
         parameters = parameter_cls(
             _project=self.project,
