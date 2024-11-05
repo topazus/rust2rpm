@@ -85,6 +85,7 @@ class LocalProject(Project):
     @staticmethod
     def from_cargo_toml_path(
         path: str,
+        name: str | None,
         version: str | None,
         conf: TomlConf,
         *,
@@ -106,7 +107,11 @@ class LocalProject(Project):
 
             # fall back to the directory name for determining the name / version
             # of the project heuristically
-            name, version = guess_local_project_version_from_path(path, version)
+            guessed_name, guessed_version = guess_local_project_version_from_path(path, version)
+
+            # prefer explicit arguments (if present) over guesses
+            name = name or guessed_name
+            version = version or guessed_version
 
             log.warn(
                 f"Falling back to {name!r} as the name of the project (based on the name of the containing folder).",
@@ -154,6 +159,7 @@ class LocalProject(Project):
     @staticmethod
     def from_project_folder(
         path: str,
+        name: str | None,
         version: str | None,
         conf: TomlConf,
         *,
@@ -165,6 +171,7 @@ class LocalProject(Project):
 
         return LocalProject.from_cargo_toml_path(
             toml_path,
+            name,
             version,
             conf,
             patch=patch,

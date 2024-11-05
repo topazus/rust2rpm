@@ -10,7 +10,7 @@ from rust2rpm.conf import TomlConf, load_config
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_epel8, spec_render_project, spec_render_workspace
-from rust2rpm.generator_ng import CrateTemplate, ProjectTemplate
+from rust2rpm.generator_ng import CrateTemplate, ProjectTemplate, WorkspaceTemplate
 from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
 from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject
 from rust2rpm.sysinfo import get_default_target
@@ -104,6 +104,7 @@ def main():
             if os.path.isdir(path):
                 project = LocalProject.from_project_folder(
                     path,
+                    args.name,
                     args.version,
                     tomlconf,
                     patch=do_patch,
@@ -113,6 +114,7 @@ def main():
             elif os.path.basename(path) == "Cargo.toml":
                 project = LocalProject.from_cargo_toml_path(
                     path,
+                    args.name,
                     args.version,
                     tomlconf,
                     patch=do_patch,
@@ -278,13 +280,13 @@ def main():
             sys.exit(1)
 
     # package for a workspace project
-    elif project.metadata.is_workspace():
+    elif isinstance(project, LocalProject) and project.metadata.is_workspace():
         try:
             main_package = guess_main_package(project.metadata, hint=project.name, interactive=args.do_interactive)
         except ValueError:
             sys.exit(1)
 
-        spec_contents = spec_render_workspace(
+        spec_contents_old = spec_render_workspace(
             metadata=project.metadata,
             main_package=main_package,
             upstream_version=project.version,
@@ -299,6 +301,21 @@ def main():
             auto_changelog_entry=args.do_auto_changelog_entry,
             packager=packager,
         )
+
+        generator = WorkspaceTemplate(
+            project=project,
+            conf=tomlconf,
+            target=target,
+            legacy=args.do_legacy,
+            date=None,
+            packager=packager,
+            use_rpmautospec=do_rpmautospec,
+            make_changelog_entry=args.do_auto_changelog_entry,
+        )
+
+        spec_contents = generator.render()
+
+        assert spec_contents_old == spec_contents
 
     # package for non-crate, non-workspace project
     elif isinstance(project, LocalProject):

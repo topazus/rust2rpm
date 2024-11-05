@@ -110,17 +110,18 @@ def test_project_from_local_crate(filename: str, compat: bool, rpm_name: str):  
 
 
 @pytest.mark.parametrize(
-    ("folder", "version_hint", "rpm_name"),
+    ("folder", "name_hint", "version_hint", "rpm_name"),
     [
-        ("a-bin", None, "a-bin"),
-        ("a-workspace", "0.1.0", "a-workspace"),
+        ("a-bin", None, None, "a-bin"),
+        ("a-workspace", None, "0.1.0", "a-workspace"),
     ],
     ids=repr,
 )
-def test_project_from_cargo_toml_path(folder: str, version_hint: str | None, rpm_name: str):
+def test_project_from_cargo_toml_path(folder: str, name_hint: str | None, version_hint: str | None, rpm_name: str):
     path = str(resources.files("rust2rpm.tests.fixtures").joinpath(folder).joinpath("Cargo.toml"))
     project = LocalProject.from_cargo_toml_path(
         path,
+        name_hint,
         version_hint,
         TomlConf(),
         patch=False,
@@ -131,17 +132,18 @@ def test_project_from_cargo_toml_path(folder: str, version_hint: str | None, rpm
 
 
 @pytest.mark.parametrize(
-    ("folder", "version_hint", "rpm_name"),
+    ("folder", "name_hint", "version_hint", "rpm_name"),
     [
-        ("a-bin", None, "a-bin"),
-        ("a-workspace", "0.1.0", "a-workspace"),
+        ("a-bin", None, None, "a-bin"),
+        ("a-workspace", None, "0.1.0", "a-workspace"),
     ],
     ids=repr,
 )
-def test_project_from_project_folder(folder: str, version_hint: str | None, rpm_name: str):
+def test_project_from_project_folder(folder: str, name_hint: str | None, version_hint: str | None, rpm_name: str):
     path = str(resources.files("rust2rpm.tests.fixtures").joinpath(folder))
     project = LocalProject.from_project_folder(
         path,
+        name_hint,
         version_hint,
         TomlConf(),
         patch=False,

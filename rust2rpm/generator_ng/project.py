@@ -305,7 +305,6 @@ class ProjectParameters(Parameters):
     @property
     def upstream_version(self) -> str | None:
         """crate version (from Cargo.toml metadata, SemVer format, not normalized)"""
-        # only valid for crate targets
         return self._package.version
 
     @property
