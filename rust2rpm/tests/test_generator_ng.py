@@ -19,19 +19,20 @@ FIXED_DATE = time.gmtime(12345)
 
 
 @pytest.mark.parametrize(
-    ("filename", "conf"),
+    ("crate", "version", "conf"),
     [
-        ("cxx-build-1.0.71.json", None),
-        ("dotenvy-0.15.6.json", "dotenvy-0.15.7.rust2rpm.toml"),
-        ("glib-sys-0.17.2.json", "glib-sys-0.17.2.rust2rpm.toml"),
-        ("nix-0.24.1.json", "nix-0.24.1.rust2rpm.toml"),
-        ("tokio-1.19.2.json", "tokio-1.19.2.rust2rpm.toml"),
+        ("cxx-build", "1.0.71", None),
+        ("dotenvy", "0.15.6", "dotenvy-0.15.7.rust2rpm.toml"),
+        ("glib-sys", "0.17.2", "glib-sys-0.17.2.rust2rpm.toml"),
+        ("nix", "0.24.1", "nix-0.24.1.rust2rpm.toml"),
+        ("rand_core", "0.9.0-alpha.2", None),
+        ("tokio", "1.19.2", "tokio-1.19.2.rust2rpm.toml"),
     ],
 )
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
-def test_spec_file_render_crate_ng(filename: str, conf: str | None, target: str):
-    crate_name_version = filename.removesuffix(".json")
-    crate, version = crate_name_version.rsplit("-", 1)
+def test_spec_file_render_crate_ng(crate: str, version: str, conf: str | None, target: str):
+    crate_name_version = f"{crate}-{version}"
+    filename = f"{crate_name_version}.json"
 
     real_path = resources.files("rust2rpm.tests.samples").joinpath(filename)
     metadata = Metadata.from_json(real_path.read_text())

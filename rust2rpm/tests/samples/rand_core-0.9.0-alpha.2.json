@@ -1,0 +1,130 @@
+{
+  "packages": [
+    {
+      "name": "rand_core",
+      "version": "0.9.0-alpha.2",
+      "id": "path+file:///home/deca/Workspace/rust2rpm-2024-11-07/rust-rand_core/rand_core-0.9.0-alpha.2#rand_core@0.9.0-alpha.2",
+      "license": "MIT OR Apache-2.0",
+      "license_file": null,
+      "description": "Core random number generator traits and tools for implementation.\n",
+      "source": null,
+      "dependencies": [
+        {
+          "name": "getrandom",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^0.2",
+          "kind": null,
+          "rename": null,
+          "optional": true,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "serde",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^1",
+          "kind": null,
+          "rename": null,
+          "optional": true,
+          "uses_default_features": true,
+          "features": [
+            "derive"
+          ],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "zerocopy",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^0.7.33",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": false,
+          "features": [],
+          "target": null,
+          "registry": null
+        }
+      ],
+      "targets": [
+        {
+          "kind": [
+            "lib"
+          ],
+          "crate_types": [
+            "lib"
+          ],
+          "name": "rand_core",
+          "src_path": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-rand_core/rand_core-0.9.0-alpha.2/src/lib.rs",
+          "edition": "2021",
+          "doc": true,
+          "doctest": true,
+          "test": true
+        }
+      ],
+      "features": {
+        "alloc": [],
+        "getrandom": [
+          "dep:getrandom"
+        ],
+        "serde": [
+          "dep:serde"
+        ],
+        "std": [
+          "alloc",
+          "getrandom?/std"
+        ]
+      },
+      "manifest_path": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-rand_core/rand_core-0.9.0-alpha.2/Cargo.toml",
+      "metadata": {
+        "docs": {
+          "rs": {
+            "all-features": true,
+            "rustdoc-args": [
+              "--cfg",
+              "docsrs",
+              "--generate-link-to-definition"
+            ]
+          }
+        },
+        "playground": {
+          "all-features": true
+        }
+      },
+      "publish": null,
+      "authors": [
+        "The Rand Project Developers",
+        "The Rust Project Developers"
+      ],
+      "categories": [
+        "algorithms",
+        "no-std"
+      ],
+      "keywords": [
+        "random",
+        "rng"
+      ],
+      "readme": "README.md",
+      "repository": "https://github.com/rust-random/rand",
+      "homepage": "https://rust-random.github.io/book",
+      "documentation": "https://docs.rs/rand_core",
+      "edition": "2021",
+      "links": null,
+      "default_run": null,
+      "rust_version": "1.61"
+    }
+  ],
+  "workspace_members": [
+    "path+file:///home/deca/Workspace/rust2rpm-2024-11-07/rust-rand_core/rand_core-0.9.0-alpha.2#rand_core@0.9.0-alpha.2"
+  ],
+  "workspace_default_members": [
+    "path+file:///home/deca/Workspace/rust2rpm-2024-11-07/rust-rand_core/rand_core-0.9.0-alpha.2#rand_core@0.9.0-alpha.2"
+  ],
+  "resolve": null,
+  "target_directory": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-rand_core/rand_core-0.9.0-alpha.2/target",
+  "version": 1,
+  "workspace_root": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-rand_core/rand_core-0.9.0-alpha.2",
+  "metadata": null
+}
