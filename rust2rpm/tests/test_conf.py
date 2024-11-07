@@ -71,7 +71,7 @@ def test_ini_conf_load(
     features: set[str],
     expected: IniConf,
 ):
-    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     conf = IniConf.load([path], "fedora", features)
     assert conf == expected
 
@@ -226,7 +226,7 @@ def test_toml_conf_load(
     features: set[str],
     expected: TomlConf,
 ):
-    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     conf = TomlConf.load(path, features)
     assert conf == expected
 
@@ -324,7 +324,7 @@ def test_conf_toml_from_ini(
     features: set[str],
     expected: TomlConf,
 ):
-    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     conf = IniConf.load([path], "fedora", features)
     toml = TomlConf.from_conf(conf)
     assert toml == expected
@@ -347,7 +347,7 @@ def test_conf_toml_from_ini(
     ids=repr,
 )
 def test_conf_to_test_comments(filename: str, features: set[str], expected: str):
-    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     conf = TomlConf.load(path, features)
     assert conf_comments_to_spec_comments(conf.tests.comments) == expected
 
@@ -372,7 +372,7 @@ def test_conf_to_test_comments(filename: str, features: set[str], expected: str)
     ids=repr,
 )
 def test_conf_to_patch_comments(filename: str, features: set[str], expected: str):
-    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     conf = TomlConf.load(path, features)
     assert conf_comments_to_spec_comments(conf.package.cargo_toml_patch_comments) == expected
 
@@ -394,7 +394,7 @@ def test_conf_to_patch_comments(filename: str, features: set[str], expected: str
     ids=repr,
 )
 def test_conf_to_cargo_test_args(filename: str, features: set[str], expected: str):
-    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     conf = TomlConf.load(path, features)
     assert conf.to_cargo_test_args() == expected
 
@@ -418,7 +418,7 @@ def test_conf_to_cargo_test_args(filename: str, features: set[str], expected: st
     ],
 )
 def test_load_config(filename: str, features: set[str]):
-    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     load_config("fedora", features, path)
 
 
@@ -438,7 +438,7 @@ def test_load_config(filename: str, features: set[str]):
     ],
 )
 def test_conf_upgrade(filename: str, features: set[str]):
-    path = str(resources.files("rust2rpm.tests.samples").joinpath(filename))
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     assert os.path.exists(path)
     IniConf.load([path], "fedora", features).upgrade(features)
 
@@ -449,7 +449,7 @@ def test_conf_upgrade(filename: str, features: set[str]):
     ids=repr,
 )
 def test_load_full_example(features: set[str] | None):
-    path = str(resources.files("rust2rpm.tests.samples").joinpath("example-full.rust2rpm.toml"))
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath("example-full.rust2rpm.toml"))
     conf = TomlConf.load(path, features)
 
     # [package] table
@@ -518,7 +518,7 @@ def test_load_full_example(features: set[str] | None):
 
 
 def test_load_some_example():
-    path = str(resources.files("rust2rpm.tests.samples").joinpath("example-some.rust2rpm.toml"))
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath("example-some.rust2rpm.toml"))
     conf = TomlConf.load(path, set())
 
     assert isinstance(conf.package.license_files, list)
