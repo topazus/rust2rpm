@@ -107,6 +107,13 @@ need to be explicitly specified.
   versions before 0.1 the suffix is <0.0.patch>, according to the SemVer API
   stability guarantees as implemented in cargo.
 
+*-o, --offline**::
+  Avoid accessing network resources (crates.io, src.fedoraproject.org). This
+  mode requires specifying crate versions fully on the command line, since
+  matching versions cannot be queried from crates.io, and the corresponding
+  .crate file needs to already have been downloaded into the cache. This
+  flag has no effect in combination with the "--path" argument.
+
 *--no-existence-check*::
   Do not check whether the package already exists in Fedora dist-git. The
   default setting is *enabled* on *Fedora* but *disabled* for other targets.

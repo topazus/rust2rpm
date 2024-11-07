@@ -152,6 +152,7 @@ def main():
                 patch=do_patch,
                 patch_foreign=do_patch_foreign,
                 vendor=do_vendor,
+                offline=args.do_offline,
             )
 
     except NoVersionsError:
@@ -190,6 +191,7 @@ def main():
     if (
         target in {"fedora"}
         and args.do_existence_check
+        and not args.do_offline
         and not os.path.exists(spec_file)
         and (package_info := get_package_info(project.rpm_name))
     ):

@@ -64,13 +64,13 @@ def query_newest_version(crate: str) -> str:
     raise NoVersionsError
 
 
-def download_crate(name: str, version: str) -> tuple[str, str]:
+def download_crate(name: str, version: str, *, offline: bool) -> tuple[str, str]:
     os.makedirs(CACHE_DIR, exist_ok=True)
 
     crate_file_name = f"{name}-{version}.crate"
     crate_file_path = os.path.join(CACHE_DIR, crate_file_name)
 
-    if not os.path.isfile(crate_file_path):
+    if not os.path.isfile(crate_file_path) and not offline:
         url = urljoin(CRATES_IO_API_URL, f"crates/{name}/{version}/download#")
         req = requests.get(url, stream=True, headers={"User-Agent": "rust2rpm"}, timeout=10)
         req.raise_for_status()

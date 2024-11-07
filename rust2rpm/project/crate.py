@@ -17,6 +17,10 @@ from rust2rpm.vendor import generate_vendor_tarball
 from .meta import InvalidVersionError, Project
 
 
+class OfflineError(Exception):
+    pass
+
+
 def parse_crate_file_name(path: str) -> tuple[str, str]:
     name, version = os.path.basename(path).removesuffix(".crate").rsplit("-", 1)
     return name, version
@@ -149,23 +153,39 @@ class CrateProject(Project):
         patch: bool,
         patch_foreign: bool,
         vendor: bool,
+        offline: bool,
     ) -> "Project":
         if version:
-            # version or partial version was specified
-            resolved_version = resolve_version(version, lambda: query_available_versions(name))
+            if offline:
+                try:
+                    valid_version = str(Version.parse(version))
+                except ValueError as exc:
+                    msg = "Crate version needs to be explicitly and fully specified in offline mode."
+                    raise OfflineError(msg) from exc
 
-            if resolved_version:
-                log.info(f"Partial version matched with available version: {resolved_version}")
+                crate_file_path, version = download_crate(name, valid_version, offline=True)
+
             else:
-                msg = f"Partial version did not match any available version: {version}"
-                raise InvalidVersionError(msg)
+                # version or partial version was specified
+                resolved_version = resolve_version(version, lambda: query_available_versions(name))
 
-            crate_file_path, version = download_crate(name, resolved_version)
+                if resolved_version:
+                    log.info(f"Partial version matched with available version: {resolved_version}")
+                else:
+                    msg = f"Partial version did not match any available version: {version}"
+                    raise InvalidVersionError(msg)
+
+                crate_file_path, version = download_crate(name, resolved_version, offline=False)
+
         else:
+            if offline:
+                msg = "Crate version needs to be explicitly and fully specified in offline mode."
+                raise OfflineError(msg)
+
             # no version was specified: download latest
             newest_version = query_newest_version(name)
 
-            crate_file_path, version = download_crate(name, newest_version)
+            crate_file_path, version = download_crate(name, newest_version, offline=False)
 
         if store:
             copy_target = os.path.join(os.getcwd(), os.path.basename(crate_file_path))

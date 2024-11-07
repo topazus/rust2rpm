@@ -119,6 +119,15 @@ crate@version   (pkgid on crates.io)
         help="Generate a spec file that is compatible with older versions of RPM",
     )
 
+    # offline: bool = False
+    parser.add_argument(
+        "-o",
+        "--offline",
+        action="store_true",
+        dest="offline",
+        help="Skip network queries to crates.io and / or src.fedoraproject.org",
+    )
+
     # patch: bool = False
     parser.add_argument(
         "-p",
@@ -187,6 +196,7 @@ class CliArgs:
     do_existence_check: bool
     do_ignore_missing_license_files: bool
     do_legacy: bool
+    do_offline: bool
     do_patch_foreign: bool
     do_patch: bool
     do_relative_license_paths: bool
@@ -211,6 +221,7 @@ class CliArgs:
             do_existence_check=parsed.existence_check,
             do_ignore_missing_license_files=parsed.ignore_missing_license_files,
             do_legacy=parsed.legacy,
+            do_offline=parsed.offline,
             do_patch_foreign=parsed.patch_foreign,
             do_patch=parsed.patch,
             do_relative_license_paths=parsed.relative_license_paths,
