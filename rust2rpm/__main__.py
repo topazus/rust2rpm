@@ -17,10 +17,9 @@ from rust2rpm.sysinfo import get_default_target
 from rust2rpm.utils import detect_packager, detect_rpmautospec, exit_on_common_errors, guess_crate_name
 
 
-def validate_extra_sources_patches(
+def validate_extra_sources(
     tomlconf: TomlConf,
     vendor_tarball: str | None,
-    patch_files: tuple[str | None, str | None],
 ):
     if extra_sources := tomlconf.package.extra_sources:
         min_source_number = 2 if vendor_tarball else 1
@@ -46,6 +45,11 @@ def validate_extra_sources_patches(
                     "Using source numbers >= 2 is recommended.",
                 )
 
+
+def validate_extra_patches(
+    tomlconf: TomlConf,
+    patch_files: tuple[str | None, str | None],
+):
     if extra_patches := tomlconf.package.extra_patches:
         min_patch_number = 0
         if patch_files[0]:
@@ -217,7 +221,8 @@ def main():
         tomlconf = load_config(target, None)
 
     # basic validation for extra sources and patches
-    validate_extra_sources_patches(tomlconf, project.vendor_tarball, patch_files)
+    validate_extra_sources(tomlconf, project.vendor_tarball)
+    validate_extra_patches(tomlconf, patch_files)
 
     # special handling for epel8 target
     if target == "epel8" and isinstance(project, CrateProject):
