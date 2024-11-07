@@ -124,11 +124,6 @@ need to be explicitly specified.
   Write spec file tailored to the specified distribution target. The default
   value is determined by the contents of _os-release(5)_.
 
-*-i, --interactive*::
-  Enable interactive mode (only applicable when rust2rpm is called for a
-  cargo "workspace" project). This is only required when the "main" crate
-  within a cargo workspace cannot be determined with heuristics.
-
 *-v, --validate-only*::
   Only load configuration files, validate them, and exit. Crate metadata is not
   loaded in this mode, so not all configuration options can be fully validated.

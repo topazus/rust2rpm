@@ -52,7 +52,7 @@ class WorkspaceParameters(Parameters):
 
     @property
     def _main_package(self) -> Package:
-        return guess_main_package(self._metadata, self._project.name, interactive=False)
+        return guess_main_package(self._metadata, self._project.name)
 
     @cached_property
     def _rpm_license_and_comments(self) -> tuple[str | None, str | None]:

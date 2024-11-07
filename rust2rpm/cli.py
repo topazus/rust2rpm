@@ -110,15 +110,6 @@ crate@version   (pkgid on crates.io)
         help="Do not check whether the package already exists in dist-git",
     )
 
-    # interactive: bool = False
-    parser.add_argument(
-        "-i",
-        "--interactive",
-        action="store_true",
-        dest="interactive",
-        help="Enable interactive mode",
-    )
-
     # legacy: bool = False
     parser.add_argument(
         "-l",
@@ -195,7 +186,6 @@ class CliArgs:
     do_compat: bool
     do_existence_check: bool
     do_ignore_missing_license_files: bool
-    do_interactive: bool
     do_legacy: bool
     do_patch_foreign: bool
     do_patch: bool
@@ -220,7 +210,6 @@ class CliArgs:
             do_compat=parsed.compat,
             do_existence_check=parsed.existence_check,
             do_ignore_missing_license_files=parsed.ignore_missing_license_files,
-            do_interactive=parsed.interactive,
             do_legacy=parsed.legacy,
             do_patch_foreign=parsed.patch_foreign,
             do_patch=parsed.patch,

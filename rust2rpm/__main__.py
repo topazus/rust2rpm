@@ -219,13 +219,7 @@ def main():
 
     # special handling for epel8 target
     if target == "epel8" and isinstance(project, CrateProject):
-        if project.metadata.is_workspace():
-            try:
-                package = guess_main_package(project.metadata, hint=project.name, interactive=args.do_interactive)
-            except ValueError:
-                sys.exit(1)
-        else:
-            package = project.metadata.packages[0]
+        package = project.metadata.packages[0]
 
         if build_meta := Version.parse(package.version).build:
             log.error(f"Crate version {package.version!r} contains build metadata: '+{build_meta}'")
@@ -305,7 +299,7 @@ def main():
     # package for a workspace project
     elif isinstance(project, LocalProject) and project.metadata.is_workspace():
         try:
-            main_package = guess_main_package(project.metadata, hint=project.name, interactive=args.do_interactive)
+            main_package = guess_main_package(project.metadata, hint=args.name or project.name)
         except ValueError:
             sys.exit(1)
 

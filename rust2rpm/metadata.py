@@ -17,7 +17,7 @@ def get_required_features_for_binaries(package: Package) -> set[str]:
     return required_features
 
 
-def guess_main_package(metadata: Metadata, hint: str | None = None, *, interactive: bool = False) -> Package:
+def guess_main_package(metadata: Metadata, hint: str | None = None) -> Package:
     if not metadata.is_workspace():
         return metadata.packages[0]
 
@@ -37,34 +37,15 @@ def guess_main_package(metadata: Metadata, hint: str | None = None, *, interacti
     if len(with_bin) == 1:
         return with_bin[0]
 
-    if interactive:  # pragma nocover
-        choices = [package.name for package in with_bin] + [package.name for package in with_cdylib]
-        log.warn(
-            'Heuristic for determining the "main" crate of the workspace failed. '
-            'Please specify the name of the "main" crate (usually the crate which '
-            "provides the user-facing CLI) manually.",
-        )
-        log.info("Choices: " + ", ".join(choices))
-        hint = input("Crate name: ")
-
-        if hint not in choices:
-            log.error("Invalid crate name.")
-            raise ValueError
-
-        for package in metadata.packages:
-            if package.name == hint:
-                return package
-
     if hint:
         for package in metadata.packages:
             if package.name == hint:
-                log.warn(
-                    f'Using {hint!r} as the name of the "main" crate. If this is not correct, use interactive mode.',
-                )
                 return package
 
-    log.error("Heuristic for determining the main crate of the workspace failed.")
-    log.error("Please use '--interactive' mode.")
+    log.error(
+        "Heuristic for determining the 'main' crate of the workspace failed. "
+        "Please supply the 'pkgid' argument to select the 'main' workspace member.",
+    )
 
     raise ValueError
 
