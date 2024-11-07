@@ -42,9 +42,9 @@ def package_name_compat(name: str, version: str) -> str:
     return package_name_suffixed(name, suffix)
 
 
-def resolve_version(version: str, query: Callable[[], list[Version]]) -> str | None:
+def resolve_version(version: str, query: Callable[[], list[Version]]) -> Version | None:
     try:
-        return str(Version.parse(version))
+        return Version.parse(version)
     except ValueError:
         pass
 
@@ -57,7 +57,7 @@ def resolve_version(version: str, query: Callable[[], list[Version]]) -> str | N
 
     available_versions = query()
     filtered_versions = [*filter(lambda x: x in parsed_version, available_versions)]
-    return str(max(filtered_versions)) if filtered_versions else None
+    return max(filtered_versions) if filtered_versions else None
 
 
 @dataclass(frozen=True)
@@ -158,12 +158,13 @@ class CrateProject(Project):
         if version:
             if offline:
                 try:
-                    valid_version = str(Version.parse(version))
+                    valid_version = Version.parse(version)
                 except ValueError as exc:
                     msg = "Crate version needs to be explicitly and fully specified in offline mode."
                     raise OfflineError(msg) from exc
 
-                crate_file_path, version = download_crate(name, valid_version, offline=True)
+                crate_file_path = download_crate(name, valid_version, offline=True)
+                version = str(valid_version)
 
             else:
                 # version or partial version was specified
@@ -175,7 +176,8 @@ class CrateProject(Project):
                     msg = f"Partial version did not match any available version: {version}"
                     raise InvalidVersionError(msg)
 
-                crate_file_path, version = download_crate(name, resolved_version, offline=False)
+                crate_file_path = download_crate(name, resolved_version, offline=False)
+                version = str(resolved_version)
 
         else:
             if offline:
@@ -185,7 +187,8 @@ class CrateProject(Project):
             # no version was specified: download latest
             newest_version = query_newest_version(name)
 
-            crate_file_path, version = download_crate(name, newest_version, offline=False)
+            crate_file_path = download_crate(name, newest_version, offline=False)
+            version = str(newest_version)
 
         if store:
             copy_target = os.path.join(os.getcwd(), os.path.basename(crate_file_path))

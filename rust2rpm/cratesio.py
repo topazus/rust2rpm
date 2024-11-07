@@ -30,7 +30,7 @@ def query_available_versions(crate: str, *, stable: bool = True) -> list[Version
     return list(parsed_versions)
 
 
-def query_newest_version(crate: str) -> str:
+def query_newest_version(crate: str) -> Version:
     url = urljoin(CRATES_IO_API_URL, f"crates/{crate}/versions")
     req = requests.get(url, headers={"User-Agent": "rust2rpm"}, timeout=10)
     req.raise_for_status()
@@ -49,7 +49,7 @@ def query_newest_version(crate: str) -> str:
 
     not_yanked_and_stable = [*filter(is_not_yanked_and_stable, versions)]
     if len(not_yanked_and_stable) > 0:
-        return not_yanked_and_stable[0]["num"]
+        return Version.parse(not_yanked_and_stable[0]["num"])
 
     # there are no non-yanked stable versions:
     # fall back to the latest pre-release
@@ -58,13 +58,13 @@ def query_newest_version(crate: str) -> str:
     if len(not_yanked) > 0:
         version = not_yanked[0]["num"]
         log.warn(f"No stable versions available. Falling back to the latest pre-release version {version!r}.")
-        return version
+        return Version.parse(version)
 
     # there are no non-yanked versions: fatal
     raise NoVersionsError
 
 
-def download_crate(name: str, version: str, *, offline: bool) -> tuple[str, str]:
+def download_crate(name: str, version: Version, *, offline: bool) -> str:
     os.makedirs(CACHE_DIR, exist_ok=True)
 
     crate_file_name = f"{name}-{version}.crate"
@@ -86,4 +86,4 @@ def download_crate(name: str, version: str, *, offline: bool) -> tuple[str, str]
             ):
                 f.write(chunk)
 
-    return crate_file_path, version
+    return crate_file_path

@@ -14,17 +14,26 @@ from rust2rpm.project.local import InvalidVersionError, LocalProject, guess_loca
         (
             "1.2.3",
             [Version(1, 2, 3)],
-            "1.2.3",
+            Version.parse("1.2.3"),
         ),
         (
             "1",
             [Version(1, 2, 3), Version(1, 3, 5)],
-            "1.3.5",
+            Version.parse("1.3.5"),
         ),
         (
             "^0.1",
             [Version(1, 2, 3), Version(1, 3, 5)],
             None,
+        ),
+        (
+            "^0.9.32",
+            [
+                Version(0, 10, 0, None, "cargo-0.80.0"),
+                Version(0, 9, 32, None, "cargo-0.79.0"),
+                Version(0, 9, 31, None, "cargo-0.78.0"),
+            ],
+            Version.parse("0.9.32+cargo-0.79.0"),
         ),
     ],
     ids=repr,
