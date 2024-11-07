@@ -1,0 +1,331 @@
+{
+  "packages": [
+    {
+      "name": "cargo-c",
+      "version": "0.9.32+cargo-0.79.0",
+      "id": "path+file:///home/deca/Workspace/rust2rpm-2024-11-07/rust-cargo-c/cargo-c-0.9.32+cargo-0.79.0#cargo-c@0.9.32+cargo-0.79.0",
+      "license": "MIT",
+      "license_file": null,
+      "description": "Helper program to build and install c-like libraries",
+      "source": null,
+      "dependencies": [
+        {
+          "name": "anyhow",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^1.0",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "cargo",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^0.79.0",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "cargo-util",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^0.2",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "cbindgen",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^0.26.0",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": false,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "cc",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^1.0",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "clap",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^4.0.29",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [
+            "color",
+            "derive",
+            "cargo"
+          ],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "glob",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^0.3",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "itertools",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^0.12",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "log",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^0.4",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "regex",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^1.5.6",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "semver",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^1.0.3",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "serde",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^1.0.123",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "serde_derive",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^1.0",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "serde_json",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^1.0.62",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "toml",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^0.8",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "windows-sys",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^0.52",
+          "kind": null,
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [
+            "Win32_Foundation",
+            "Win32_Storage_FileSystem",
+            "Win32_System_IO",
+            "Win32_System_Console",
+            "Win32_System_Threading",
+            "Win32_System_JobObjects",
+            "Win32_Security",
+            "Win32_System_SystemServices"
+          ],
+          "target": "cfg(windows)",
+          "registry": null
+        }
+      ],
+      "targets": [
+        {
+          "kind": [
+            "lib"
+          ],
+          "crate_types": [
+            "lib"
+          ],
+          "name": "cargo_c",
+          "src_path": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-cargo-c/cargo-c-0.9.32+cargo-0.79.0/src/lib.rs",
+          "edition": "2021",
+          "doc": true,
+          "doctest": true,
+          "test": true
+        },
+        {
+          "kind": [
+            "bin"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "cargo-capi",
+          "src_path": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-cargo-c/cargo-c-0.9.32+cargo-0.79.0/src/bin/capi.rs",
+          "edition": "2021",
+          "doc": true,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "bin"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "cargo-cbuild",
+          "src_path": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-cargo-c/cargo-c-0.9.32+cargo-0.79.0/src/bin/cbuild.rs",
+          "edition": "2021",
+          "doc": true,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "bin"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "cargo-cinstall",
+          "src_path": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-cargo-c/cargo-c-0.9.32+cargo-0.79.0/src/bin/cinstall.rs",
+          "edition": "2021",
+          "doc": true,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "bin"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "cargo-ctest",
+          "src_path": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-cargo-c/cargo-c-0.9.32+cargo-0.79.0/src/bin/ctest.rs",
+          "edition": "2021",
+          "doc": true,
+          "doctest": false,
+          "test": true
+        }
+      ],
+      "features": {
+        "default": [],
+        "vendored-openssl": [
+          "cargo/vendored-openssl"
+        ]
+      },
+      "manifest_path": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-cargo-c/cargo-c-0.9.32+cargo-0.79.0/Cargo.toml",
+      "metadata": null,
+      "publish": null,
+      "authors": [
+        "Luca Barbato <lu_zero@gentoo.org>"
+      ],
+      "categories": [
+        "command-line-utilities",
+        "development-tools::cargo-plugins"
+      ],
+      "keywords": [
+        "cargo",
+        "cdylib"
+      ],
+      "readme": "README.md",
+      "repository": "https://github.com/lu-zero/cargo-c",
+      "homepage": null,
+      "documentation": null,
+      "edition": "2021",
+      "links": null,
+      "default_run": null,
+      "rust_version": "1.76"
+    }
+  ],
+  "workspace_members": [
+    "path+file:///home/deca/Workspace/rust2rpm-2024-11-07/rust-cargo-c/cargo-c-0.9.32+cargo-0.79.0#cargo-c@0.9.32+cargo-0.79.0"
+  ],
+  "workspace_default_members": [
+    "path+file:///home/deca/Workspace/rust2rpm-2024-11-07/rust-cargo-c/cargo-c-0.9.32+cargo-0.79.0#cargo-c@0.9.32+cargo-0.79.0"
+  ],
+  "resolve": null,
+  "target_directory": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-cargo-c/cargo-c-0.9.32+cargo-0.79.0/target",
+  "version": 1,
+  "workspace_root": "/home/deca/Workspace/rust2rpm-2024-11-07/rust-cargo-c/cargo-c-0.9.32+cargo-0.79.0",
+  "metadata": null
+}

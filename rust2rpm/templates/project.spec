@@ -21,9 +21,6 @@
 {% if crate_version != rpm_version %}
 
 %global crate_version {{ crate_version }}
-{% elif crate_version != upstream_version %}
-
-%global upstream_version {{ upstream_version }}
 {% endif %}
 
 Name:           {{ rpm_name }}
@@ -130,8 +127,6 @@ Requires:       {{ req }}
 %prep
 {% if crate_version != rpm_version %}
 %autosetup -n {{ rpm_name }}-%{crate_version} -p1{{ rpm_autosetup_args}}
-{% elif crate_version != upstream_version %}
-%autosetup -n {{ rpm_name }}-%{upstream_version} -p1{{ rpm_autosetup_args}}
 {% else %}
 %autosetup -n {{ rpm_name }}-%{version} -p1{{ rpm_autosetup_args}}
 {% endif %}

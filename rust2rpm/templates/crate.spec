@@ -30,8 +30,6 @@
 %global crate {{ crate_name }}
 {% if crate_version != rpm_version %}
 %global crate_version {{ crate_version }}
-{% elif crate_version != upstream_version %}
-%global upstream_version {{ upstream_version }}
 {% endif %}
 {% if conf_supported_arches %}
 
@@ -57,8 +55,6 @@ License:        {{ rpm_license|default("# FIXME") }}
 URL:            https://crates.io/crates/{{ crate_name }}
 {% if crate_version != rpm_version %}
 Source:         %{crates_source %{crate} %{crate_version}}
-{% elif crate_version != upstream_version %}
-Source:         %{crates_source %{crate} %{upstream_version}}
 {% else %}
 Source:         %{crates_source}
 {% endif %}
@@ -229,8 +225,6 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 %prep
 {% if crate_version != rpm_version %}
 %autosetup -n %{crate}-%{crate_version} -p1{{ rpm_autosetup_args}}
-{% elif crate_version != upstream_version %}
-%autosetup -n %{crate}-%{upstream_version} -p1{{ rpm_autosetup_args}}
 {% else %}
 %autosetup -n %{crate}-%{version} -p1{{ rpm_autosetup_args}}
 {% endif %}

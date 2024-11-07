@@ -303,11 +303,6 @@ class ProjectParameters(Parameters):
         return self._project.version
 
     @property
-    def upstream_version(self) -> str | None:
-        """crate version (from Cargo.toml metadata, SemVer format, not normalized)"""
-        return self._package.version
-
-    @property
     def crate_license(self) -> str | None:
         """crate license (from Cargo.toml metadata, not normalized)"""
         return self._package.license

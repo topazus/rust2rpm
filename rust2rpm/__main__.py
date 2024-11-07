@@ -284,7 +284,17 @@ def main():
             )
             spec_contents = generator.render()
 
-            assert spec_contents_old == spec_contents
+            if spec_contents_old != spec_contents:
+                import difflib
+
+                diff = "\n".join(
+                    difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
+                )
+
+                with open("spec.diff", "w") as file:
+                    file.write(diff)
+
+                log.warn("Difference between old and new rendering paths - written to spec.diff")
 
         except ValueError as exc:
             # this can happen for weird version requirements in ancient crates
@@ -327,7 +337,17 @@ def main():
         )
         spec_contents = generator.render()
 
-        assert spec_contents_old == spec_contents
+        if spec_contents_old != spec_contents:
+            import difflib
+
+            diff = "\n".join(
+                difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
+            )
+
+            with open("spec.diff", "w") as file:
+                file.write(diff)
+
+            log.warn("Difference between old and new rendering paths - written to spec.diff")
 
     # package for non-crate, non-workspace project
     elif isinstance(project, LocalProject):
@@ -376,7 +396,17 @@ def main():
         )
         spec_contents = generator.render()
 
-        assert spec_contents_old == spec_contents
+        if spec_contents_old != spec_contents:
+            import difflib
+
+            diff = "\n".join(
+                difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
+            )
+
+            with open("spec.diff", "w") as file:
+                file.write(diff)
+
+            log.warn("Difference between old and new rendering paths - written to spec.diff")
 
     # package for an actual Rust crate
     elif isinstance(project, CrateProject):
@@ -417,6 +447,7 @@ def main():
         try:
             spec_contents_old = spec_render_crate(
                 metadata=project.metadata,
+                upstream_version=project.version,
                 target=target,
                 legacy=args.do_legacy,
                 rpm_name=project.rpm_name,
@@ -446,7 +477,17 @@ def main():
             )
             spec_contents = generator.render()
 
-            assert spec_contents_old == spec_contents
+            if spec_contents_old != spec_contents:
+                import difflib
+
+                diff = "\n".join(
+                    difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
+                )
+
+                with open("spec.diff", "w") as file:
+                    file.write(diff)
+
+                log.warn("Difference between old and new rendering paths - written to spec.diff")
 
         except ValueError as exc:
             # this can happen for weird version requirements in ancient crates

@@ -237,6 +237,7 @@ def template_args_plain(date: time.struct_time | None, packager: str | None) -> 
 def spec_render_crate(
     *,
     metadata: Metadata,
+    upstream_version: str,
     target: str,
     legacy: bool,
     rpm_name: str,
@@ -413,9 +414,8 @@ def spec_render_crate(
         "rpm_check_post": tomlconf.scripts.check.post or [],
         # Parameters for crate metadata
         "crate_name": package.name,
-        "crate_version": package.version,
+        "crate_version": upstream_version,
         "crate_license": package.license,
-        "upstream_version": package.version,
         # Parameters for RPM macros
         "rpm_autosetup_args": " -a1" if vendor_tarball else "",
         "cargo_args": cargo_args,
@@ -760,9 +760,8 @@ def spec_render_project(
         "rpm_check_pre": tomlconf.scripts.check.pre or [],
         "rpm_check_post": tomlconf.scripts.check.post or [],
         # Parameters for crate metadata
-        "crate_version": package.version,
+        "crate_version": upstream_version,
         "crate_license": package.license,
-        "upstream_version": upstream_version,
         # Parameters for RPM macros
         "rpm_autosetup_args": " -a1" if vendor_tarball else "",
         "cargo_args": cargo_args,

@@ -21,6 +21,7 @@ FIXED_DATE = time.gmtime(12345)
 @pytest.mark.parametrize(
     ("crate", "version", "conf"),
     [
+        ("cargo-c", "0.9.32+cargo-0.79.0", None),
         ("cxx-build", "1.0.71", None),
         ("dotenvy", "0.15.6", "dotenvy-0.15.7.rust2rpm.toml"),
         ("glib-sys", "0.17.2", "glib-sys-0.17.2.rust2rpm.toml"),
