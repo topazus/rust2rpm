@@ -13,10 +13,23 @@ import jsonschema
 from cargo2rpm.metadata import FeatureFlags
 
 from rust2rpm import log
+from rust2rpm.cli import TARGET_NAMES
 
 TOML_SCHEMA = json.loads(
     resources.files("rust2rpm").joinpath("rust2rpm.schema.json").read_text(),
 )
+
+VALID_INI_KEYS = [
+    "summary",
+    "supported-arches",
+    "all-features",
+    "unwanted-features",
+    "enabled-features",
+    "buildrequires",
+    "testrequires",
+    "lib.requires",
+    "bin.requires",
+]
 
 
 def to_list(s: str, *, sort: bool = True) -> list[str]:
@@ -39,12 +52,14 @@ class IniConf:
     testrequires: list[str] | None = None
     bin_requires: list[str] | None = None
     lib_requires: dict[str | None, list[str]] | None = None
-    conf_file: bool = False
 
     @staticmethod
     def load(filenames: list[str], target: str, features: set[str] | None) -> "IniConf":
         conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
         confs = conf.read(filenames)
+
+        if len(confs) == 0:
+            raise FileNotFoundError
 
         if len(confs) > 1:  # pragma nocover
             raise FileExistsError
@@ -64,18 +79,7 @@ class IniConf:
         merged = conf[target]
 
         # validate configuration file
-        valid_targets = ["fedora", "epel8", "mageia", "opensuse", "plain"]
-        valid_keys = [
-            "summary",
-            "supported-arches",
-            "all-features",
-            "unwanted-features",
-            "enabled-features",
-            "buildrequires",
-            "testrequires",
-            "lib.requires",
-            "bin.requires",
-        ]
+        valid_keys = VALID_INI_KEYS.copy()
 
         if features is not None:
             # the "default" feature is always implicitly defined
@@ -86,7 +90,7 @@ class IniConf:
 
         # check section names
         for section in conf:
-            if section != "DEFAULT" and section not in valid_targets:
+            if section != "DEFAULT" and section not in TARGET_NAMES:
                 msg = f"Invalid section: {section!r}"
                 raise ConfError(msg)
 
@@ -145,8 +149,6 @@ class IniConf:
                     if "lib_requires" not in settings:
                         settings["lib_requires"] = {}
                     settings["lib_requires"][feature] = to_list(lib_feature_requires)  # type: ignore[index]
-
-        settings["conf_file"] = len(confs) == 1
 
         return IniConf(**settings)  # type: ignore[arg-type]
 
@@ -572,17 +574,44 @@ class TomlConf:
         ]
 
 
-def load_config(target: str, features: set[str] | None = None, path: Path | None = None) -> TomlConf:
-    # if specifed, load from path, else fall back to "rust2rpm.toml"
+def _load_config_ini(target: str, features: set[str] | None = None, *, path: str | None = None) -> IniConf | None:
+    # fall back to rust2rpm.conf and translate
+    try:
+        # known file names (only in the current working directory)
+        filenames = [path] if path else [".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"]
+        distconf = IniConf.load(filenames, target, features)
+
+        log.warn(
+            "The rust2rpm.conf file format is deprecated and support for it will "
+            "be removed in a future release of rust2rpm. Please migrate settings "
+            "to the new TOML based format (rust2rpm.toml).",
+        )
+
+    except FileNotFoundError:
+        return None
+
+    except FileExistsError:
+        log.error(
+            "More than one *rust2rpm.conf file is present in this directory. "
+            "Ensure that there is only one, and that it has the correct contents.",
+        )
+        sys.exit(1)
+
+    except ConfError as exc:
+        log.error("Invalid rust2rpm configuration file:")
+        log.error(str(exc))
+        sys.exit(1)
+
+    else:
+        return distconf
+
+
+def _load_config_toml(features: set[str] | None = None, *, path: Path | None = None) -> TomlConf | None:
     try:
         tomlconf = TomlConf.load(path or Path("rust2rpm.toml"), features)
 
     except FileNotFoundError:
-        if path is not None:
-            log.error(f"File not found: {path}")
-            sys.exit(1)
-
-        tomlconf = None
+        return None
 
     except tomllib.TOMLDecodeError as exc:
         log.error("Cannot read rust2rpm.toml file (TOML syntax error):")
@@ -609,33 +638,19 @@ def load_config(target: str, features: set[str] | None = None, path: Path | None
         log.error(str(exc))
         sys.exit(1)
 
-    if tomlconf:
+    else:
         return tomlconf
 
-    # fall back to rust2rpm.conf and translate
-    try:
-        # known file names (only in the current working directory)
-        filenames = [".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"]
-        distconf = IniConf.load(filenames, target, features)
 
-    except FileExistsError:
-        log.error(
-            "More than one *rust2rpm.conf file is present in this directory. "
-            "Ensure that there is only one, and that it has the correct contents.",
-        )
-        sys.exit(1)
+def load_config(target: str, features: set[str] | None = None) -> TomlConf:
+    tomlconf = _load_config_toml(features)
 
-    except ConfError as exc:
-        log.error("Invalid rust2rpm configuration file:")
-        log.error(str(exc))
-        sys.exit(1)
+    if tomlconf is not None:
+        return tomlconf
 
-    if distconf.conf_file:
-        log.warn(
-            "The rust2rpm.conf file format is deprecated and support for it will "
-            "be removed in a future release of rust2rpm. Please migrate settings "
-            "to the new TOML based format (rust2rpm.toml).",
-        )
+    distconf = _load_config_ini(target, features)
+
+    if distconf is not None:
         return TomlConf.from_conf(distconf)
 
     return TomlConf()

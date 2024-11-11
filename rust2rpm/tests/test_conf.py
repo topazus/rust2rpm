@@ -4,7 +4,16 @@ from pathlib import Path
 
 import pytest
 
-from rust2rpm.conf import ConfError, FileInEx, IniConf, TomlConf, conf_comments_to_spec_comments, load_config, to_list
+from rust2rpm.conf import (
+    ConfError,
+    FileInEx,
+    IniConf,
+    TomlConf,
+    _load_config_ini,
+    _load_config_toml,
+    conf_comments_to_spec_comments,
+    to_list,
+)
 
 
 @pytest.mark.parametrize(
@@ -27,12 +36,12 @@ def test_to_list(string: str, expected: list[str]):
         (
             "askalono-cli-0.4.6.rust2rpm.conf",
             {"diagnostics"},
-            IniConf(enabled_features=["diagnostics"], conf_file=True),
+            IniConf(enabled_features=["diagnostics"]),
         ),
         (
             "chrono-0.4.23.rust2rpm.conf",
             {"__doctest"},
-            IniConf(all_features=True, unwanted_features=["__doctest"], conf_file=True),
+            IniConf(all_features=True, unwanted_features=["__doctest"]),
         ),
         (
             "glib-sys-0.17.2.rust2rpm.conf",
@@ -52,7 +61,6 @@ def test_to_list(string: str, expected: list[str]):
                     "v2_72": ["pkgconfig(glib-2.0) >= 2.72"],
                     "v2_74": ["pkgconfig(glib-2.0) >= 2.74"],
                 },
-                conf_file=True,
             ),
         ),
         (
@@ -61,7 +69,6 @@ def test_to_list(string: str, expected: list[str]):
             IniConf(
                 buildrequires=["pkgconfig(sqlcipher)", "pkgconfig(sqlite3) >= 3.7.16"],
                 lib_requires={None: ["pkgconfig(sqlite3) >= 3.7.16"], "sqlcipher": ["pkgconfig(sqlcipher)"]},
-                conf_file=True,
             ),
         ),
     ],
@@ -402,6 +409,26 @@ def test_conf_to_cargo_test_args(filename: str, features: set[str], expected: st
 @pytest.mark.parametrize(
     ("filename", "features"),
     [
+        ("askalono-cli-0.4.6.rust2rpm.conf", {"diagnostics"}),
+        ("chrono-0.4.23.rust2rpm.conf", {"__doctest"}),
+        ("example-full.rust2rpm.conf", {"foo", "bar", "baz"}),
+        ("example-most.rust2rpm.conf", {"foo", "bar", "baz"}),
+        ("example-some.rust2rpm.conf", set()),
+        (
+            "glib-sys-0.17.2.rust2rpm.conf",
+            {"v2_58", "v2_60", "v2_62", "v2_64", "v2_66", "v2_68", "v2_70", "v2_72", "v2_74", "v2_76"},
+        ),
+        ("libsqlite3-sys-0.25.2.rust2rpm.conf", {"sqlcipher"}),
+    ],
+)
+def test_load_config_ini(filename: str, features: set[str]):
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
+    _load_config_ini("fedora", features, path=path)
+
+
+@pytest.mark.parametrize(
+    ("filename", "features"),
+    [
         ("askalono-cli-0.4.6.rust2rpm.toml", {"diagnostics"}),
         ("bindgen-cli-0.69.4.rust2rpm.toml", set()),
         ("chrono-0.4.23.rust2rpm.toml", {"__doctest"}),
@@ -417,9 +444,9 @@ def test_conf_to_cargo_test_args(filename: str, features: set[str], expected: st
         ("tokio-1.19.2.rust2rpm.toml", set()),
     ],
 )
-def test_load_config(filename: str, features: set[str]):
+def test_load_config_toml(filename: str, features: set[str]):
     path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(filename)))
-    load_config("fedora", features, path)
+    _load_config_toml(features, path=path)
 
 
 @pytest.mark.parametrize(
