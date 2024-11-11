@@ -1,13 +1,14 @@
 import ast
 import re
+from pathlib import Path
 
 
 def read_os_release() -> dict[str, str]:
     try:
-        with open("/etc/os-release") as file:
+        with Path("/etc/os-release").open() as file:
             contents = file.read()
     except FileNotFoundError:
-        with open("/usr/lib/os-release") as file:
+        with Path("/usr/lib/os-release").open() as file:
             contents = file.read()
 
     data = {}

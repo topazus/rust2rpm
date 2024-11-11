@@ -1,4 +1,5 @@
 from importlib import resources
+from pathlib import Path
 
 import pytest
 from cargo2rpm.semver import Version
@@ -106,7 +107,7 @@ def test_guess_local_project_version_from_dir_fail(path: str, error: str):
     ids=repr,
 )
 def test_project_from_local_crate(filename: str, compat: bool, rpm_name: str):  # noqa: FBT001
-    path = str(resources.files("rust2rpm.tests.data.fixtures").joinpath(filename))
+    path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(filename)))
     project = CrateProject.from_local_crate(
         path,
         TomlConf(),
@@ -127,7 +128,7 @@ def test_project_from_local_crate(filename: str, compat: bool, rpm_name: str):  
     ids=repr,
 )
 def test_project_from_cargo_toml_path(folder: str, name_hint: str | None, version_hint: str | None, rpm_name: str):
-    path = str(resources.files("rust2rpm.tests.data.fixtures").joinpath(folder).joinpath("Cargo.toml"))
+    path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(folder).joinpath("Cargo.toml")))
     project = LocalProject.from_cargo_toml_path(
         path,
         name_hint,
@@ -149,7 +150,7 @@ def test_project_from_cargo_toml_path(folder: str, name_hint: str | None, versio
     ids=repr,
 )
 def test_project_from_project_folder(folder: str, name_hint: str | None, version_hint: str | None, rpm_name: str):
-    path = str(resources.files("rust2rpm.tests.data.fixtures").joinpath(folder))
+    path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(folder)))
     project = LocalProject.from_project_folder(
         path,
         name_hint,

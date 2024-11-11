@@ -53,8 +53,8 @@ def test_spec_file_render_crate(crate: str, version: str, conf: str | None, targ
     metadata = Metadata.from_json(real_path.read_text())
 
     if conf:
-        toml_path = resources.files("rust2rpm.tests.data.config").joinpath(conf)
-        tomlconf = TomlConf.load(str(toml_path), metadata.packages[0].get_feature_names())
+        toml_path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(conf)))
+        tomlconf = TomlConf.load(toml_path, metadata.packages[0].get_feature_names())
     else:
         tomlconf = TomlConf()
 
@@ -111,8 +111,8 @@ def test_spec_file_render_epel8(filename: str, conf: str | None):
     metadata = Metadata.from_json(real_path.read_text())
 
     if conf:
-        toml_path = resources.files("rust2rpm.tests.data.config").joinpath(conf)
-        tomlconf = TomlConf.load(str(toml_path), metadata.packages[0].get_feature_names())
+        toml_path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(conf)))
+        tomlconf = TomlConf.load(toml_path, metadata.packages[0].get_feature_names())
     else:
         tomlconf = TomlConf()
 

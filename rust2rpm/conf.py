@@ -1,12 +1,12 @@
 import configparser
 import json
-import os
 import sys
 import textwrap
 import tomllib
 from collections import defaultdict
 from dataclasses import dataclass, field
 from importlib import resources
+from pathlib import Path
 from typing import Any
 
 import jsonschema
@@ -51,11 +51,11 @@ class IniConf:
 
         # clean up configuration files with deprecated names
         if ".rust2rpm.conf" in confs:  # pragma nocover
-            os.rename(".rust2rpm.conf", "rust2rpm.conf")
+            Path(".rust2rpm.conf").rename("rust2rpm.conf")
             log.info("Renamed deprecated, hidden .rust2rpm.conf file to rust2rpm.conf.")
 
         if "_rust2rpm.conf" in confs:  # pragma nocover
-            os.rename("_rust2rpm.conf", "rust2rpm.conf")
+            Path("_rust2rpm.conf").rename("rust2rpm.conf")
             log.info("Renamed deprecated _rust2rpm.conf file to rust2rpm.conf.")
 
         # merge target-specific configuration with default configuration
@@ -480,8 +480,8 @@ class TomlConf:
         return TomlConf.from_data(toml, validate_features)
 
     @staticmethod
-    def load(path: str, features: set[str] | None) -> "TomlConf":
-        with open(path) as file:
+    def load(path: Path, features: set[str] | None) -> "TomlConf":
+        with path.open() as file:
             contents = file.read()
 
         return TomlConf.from_str(contents, features)
@@ -572,10 +572,10 @@ class TomlConf:
         ]
 
 
-def load_config(target: str, features: set[str] | None = None, path: str | None = None) -> TomlConf:
+def load_config(target: str, features: set[str] | None = None, path: Path | None = None) -> TomlConf:
     # if specifed, load from path, else fall back to "rust2rpm.toml"
     try:
-        tomlconf = TomlConf.load(path or "rust2rpm.toml", features)
+        tomlconf = TomlConf.load(path or Path("rust2rpm.toml"), features)
 
     except FileNotFoundError:
         if path is not None:

@@ -3,7 +3,7 @@ import os
 import re
 import tarfile
 import tempfile
-from glob import glob
+from pathlib import Path
 
 from rust2rpm import log
 from rust2rpm.conf import FileInEx, TomlConf
@@ -51,7 +51,7 @@ class UnsafeTarballError(Exception):
 
 
 @contextlib.contextmanager
-def files_from_crate(crate_path: str, crate_name: str, crate_version: str, tomlconf: TomlConf):
+def files_from_crate(crate_path: Path, crate_name: str, crate_version: str, tomlconf: TomlConf):
     """Unpacks crate_path and returns path to toml file, list of doc files, list of license files"""
     # -> tuple[str, list[str], list[str]]
 
@@ -60,35 +60,36 @@ def files_from_crate(crate_path: str, crate_name: str, crate_version: str, tomlc
 
         with tarfile.open(crate_path, "r") as archive:
             for n in archive.getnames():
-                if not os.path.abspath(os.path.join(target_dir, n)).startswith(target_dir):
+
+                if not str((Path(target_dir) / n).resolve()).startswith(target_dir):
                     msg = "Crate tar archive contains unsafe filenames"
                     raise UnsafeTarballError(msg)
 
             # S202: the loop above checks that all filenames are safe
             archive.extractall(target_dir)  # noqa: S202
 
-        toml_path = f"{tmpdir}/{crate_name}-{crate_version}/Cargo.toml"
-        if not os.path.isfile(toml_path):
+        toml_path = Path(f"{tmpdir}/{crate_name}-{crate_version}/Cargo.toml")
+        if not toml_path.is_file():
             msg = "Crate does not contain a Cargo.toml file."
-            raise OSError(msg)
+            raise FileNotFoundError(msg)
 
-        root_path = f"{tmpdir}/{crate_name}-{crate_version}"
+        root_path = Path(f"{tmpdir}/{crate_name}-{crate_version}")
         doc_files = get_doc_files(root_path, tomlconf)
         license_files = get_license_files(root_path, tomlconf)
 
         yield toml_path, doc_files, license_files
 
 
-def filter_files(typ: str, path: str, files: set[str], overrides: list[str] | FileInEx) -> list[str]:
+def filter_files(typ: str, path: Path, files: set[str], overrides: list[str] | FileInEx) -> list[str]:
     if isinstance(overrides, list):
         results: set[str] = set()
 
         for entry in overrides:
             if "*" in entry or "?" in entry:
-                matches = sorted(glob(f"{path}/{entry}"))
+                matches = sorted(path.glob(entry))
                 if not matches:
                     log.warn(f"No matches for specified %{typ} file glob: {entry!r}")
-                results.update(os.path.relpath(match, path) for match in matches)
+                results.update(str(match.relative_to(path)) for match in matches)
             else:
                 results.add(entry)
 
@@ -102,10 +103,10 @@ def filter_files(typ: str, path: str, files: set[str], overrides: list[str] | Fi
 
         for include in overrides.include or []:
             if "*" in include or "?" in include:
-                matches = glob(f"{path}/{include}")
+                matches = sorted(path.glob(include))
                 if not matches:
                     log.warn(f"No matches for specified %{typ} file glob: {include!r}")
-                include_list.extend(os.path.relpath(match, path) for match in matches)
+                include_list.extend(str(match.relative_to(path)) for match in matches)
             else:
                 if include in results:
                     log.warn(f"Manually included %{typ} file already detected: {include!r}")
@@ -114,10 +115,10 @@ def filter_files(typ: str, path: str, files: set[str], overrides: list[str] | Fi
 
         for exclude in overrides.exclude or []:
             if "*" in exclude or "?" in exclude:
-                matches = glob(f"{path}/{exclude}")
+                matches = sorted(path.glob(exclude))
                 if not matches:
                     log.warn(f"No matches for specified %{typ} file glob: {exclude!r}")
-                exclude_list.extend(os.path.relpath(match, path) for match in matches)
+                exclude_list.extend(str(match.relative_to(path)) for match in matches)
             else:
                 if exclude not in results:
                     log.warn(f"Manually excluded %{typ} file not detected: {exclude!r}")
@@ -138,7 +139,7 @@ def filter_files(typ: str, path: str, files: set[str], overrides: list[str] | Fi
     raise ValueError
 
 
-def get_license_files(path: str, tomlconf: TomlConf) -> list[str]:
+def get_license_files(path: Path, tomlconf: TomlConf) -> list[str]:
     """Heuristic match on file names to detect license files"""
 
     results: set[str] = set()
@@ -147,12 +148,12 @@ def get_license_files(path: str, tomlconf: TomlConf) -> list[str]:
         dirs[:] = [d for d in dirs if d not in LICENSE_EXCLUDE_DIRS]
         for f in files:
             if LICENSE_FILE_PATTERN.match(f):
-                results.add(os.path.relpath(os.path.join(root, f), path))
+                results.add(str((Path(root) / f).relative_to(path)))
 
     return filter_files("license", path, results, tomlconf.package.license_files)
 
 
-def get_doc_files(path: str, tomlconf: TomlConf) -> list[str]:
+def get_doc_files(path: Path, tomlconf: TomlConf) -> list[str]:
     """Heuristic match on file names to detect documentation files"""
 
     results: set[str] = set()
@@ -165,7 +166,7 @@ def get_doc_files(path: str, tomlconf: TomlConf) -> list[str]:
                 and not LICENSE_FILE_PATTERN.fullmatch(f)
                 and not DOC_FILE_EXCLUDES.fullmatch(f)
             ):
-                relpath = os.path.relpath(os.path.join(root, f), path)
+                relpath = str((Path(root) / f).relative_to(path))
                 if not relpath.startswith("target/"):
                     results.add(relpath)
 

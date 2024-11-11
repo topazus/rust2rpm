@@ -50,8 +50,8 @@ def test_spec_file_render_crate_ng(crate: str, version: str, conf: str | None, t
     )
 
     if conf:
-        toml_path = resources.files("rust2rpm.tests.data.config").joinpath(conf)
-        tomlconf = TomlConf.load(str(toml_path), metadata.packages[0].get_feature_names())
+        toml_path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(conf)))
+        tomlconf = TomlConf.load(toml_path, metadata.packages[0].get_feature_names())
     else:
         tomlconf = TomlConf()
 
@@ -112,8 +112,8 @@ def test_spec_file_render_epel8_ng(filename: str, conf: str | None):
     )
 
     if conf:
-        toml_path = resources.files("rust2rpm.tests.data.config").joinpath(conf)
-        tomlconf = TomlConf.load(str(toml_path), metadata.packages[0].get_feature_names())
+        toml_path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(conf)))
+        tomlconf = TomlConf.load(toml_path, metadata.packages[0].get_feature_names())
     else:
         tomlconf = TomlConf()
 
@@ -169,8 +169,8 @@ def test_spec_file_render_project_ng(filename: str, conf: str | None, vendor_tar
     )
 
     if conf:
-        toml_path = resources.files("rust2rpm.tests.data.config").joinpath(conf)
-        tomlconf = TomlConf.load(str(toml_path), set())
+        toml_path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(conf)))
+        tomlconf = TomlConf.load(toml_path, set())
     else:
         tomlconf = TomlConf()
 
@@ -231,8 +231,8 @@ def test_spec_file_render_workspace(filename: str, conf: str | None, vendor_tarb
     )
 
     if conf:
-        toml_path = resources.files("rust2rpm.tests.data.config").joinpath(conf)
-        tomlconf = TomlConf.load(str(toml_path), metadata.packages[0].get_feature_names())
+        toml_path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(conf)))
+        tomlconf = TomlConf.load(toml_path, metadata.packages[0].get_feature_names())
     else:
         tomlconf = TomlConf()
 
@@ -284,7 +284,7 @@ def test_spec_file_render_workspace(filename: str, conf: str | None, vendor_tarb
     ids=repr,
 )
 def test_conf_to_cargo_test_args_epel8(filename: str, features: set[str], expected: str):
-    path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
+    path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(filename)))
     conf = TomlConf.load(path, features)
     assert cta_epel8(conf) == expected
 

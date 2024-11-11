@@ -1,5 +1,4 @@
 import contextlib
-import glob
 import os
 import re
 import shlex
@@ -20,11 +19,11 @@ class NoEditorError(Exception):
 
 
 @contextlib.contextmanager
-def remove_on_error(path: str):
+def remove_on_error(path: Path):
     try:
         yield
     except:  # this is supposed to include ^C
-        os.unlink(path)
+        path.unlink()
         raise
 
 
@@ -90,7 +89,7 @@ def guess_crate_name() -> str | None:
     but a compat package would almost always be created from an existing
     dist-git directory, hence there'd be a spec file, so we can ignore this.
     """
-    specs = glob.glob("*.spec")
+    specs = [*Path().rglob("*.spec")]
 
     if len(specs) > 1:
         log.error(
@@ -103,12 +102,12 @@ def guess_crate_name() -> str | None:
         crate = None
         spec = specs[0]
 
-        with open(spec) as file:
+        with spec.open() as file:
             for line in file:
                 if m := re.match(r"^%(?:global|define)\s+crate\s+(\S+)\s+", line):
                     if crate:
                         log.error(
-                            f"Found multiple definitions of the '%crate' macro in {spec!r}; "
+                            f"Found multiple definitions of the '%crate' macro in {spec!s}; "
                             "unable to determine crate name automatically.",
                         )
                         return None
@@ -118,12 +117,12 @@ def guess_crate_name() -> str | None:
                         return None
 
         if crate:
-            log.success(f"Found valid spec file {spec!r} for the {crate!r} crate.")
+            log.success(f"Found valid spec file {spec!s} for the {crate!r} crate.")
         else:
-            log.error(f"Invalid spec file {spec!r}; unable to determine crate name automatically.")
+            log.error(f"Invalid spec file {spec!s}; unable to determine crate name automatically.")
         return crate
 
-    dirname = os.path.basename(os.getcwd())
+    dirname = Path.cwd().name
     if m := re.match("^rust-([a-z+0-9_-]+)$", dirname):
         crate = m.group(1)
         log.info(f"Continuing with crate name {crate!r} based on the current working directory.")

@@ -1,4 +1,3 @@
-import os
 import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -22,7 +21,7 @@ class OfflineError(Exception):
 
 
 def parse_crate_file_name(path: str) -> tuple[str, str]:
-    name, version = os.path.basename(path).removesuffix(".crate").rsplit("-", 1)
+    name, version = path.removesuffix(".crate").rsplit("-", 1)
     return name, version
 
 
@@ -77,7 +76,7 @@ class CrateProject(Project):
 
     @staticmethod
     def from_crate_file(
-        path: str,
+        path: Path,
         name: str,
         version: str,
         conf: TomlConf,
@@ -89,7 +88,7 @@ class CrateProject(Project):
     ) -> "Project":
         # process files from  a .crate archive
         with files_from_crate(path, name, version, conf) as (toml_path, doc_files, license_files):
-            metadata = Metadata.from_cargo(toml_path)
+            metadata = Metadata.from_cargo(str(toml_path))
 
             if len(metadata.packages) > 1:
                 log.error("Attempting to process a .crate file which contains a cargo workspace.")
@@ -103,7 +102,7 @@ class CrateProject(Project):
             diffs = make_patches(name, version, toml_path, features, patch=patch, patch_foreign=patch_foreign)
 
             # ensure metadata is up-to-date with changes from patches
-            metadata = Metadata.from_cargo(toml_path)
+            metadata = Metadata.from_cargo(str(toml_path))
 
             vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd()) if vendor else None
 
@@ -120,7 +119,7 @@ class CrateProject(Project):
 
     @staticmethod
     def from_local_crate(
-        path: str,
+        path: Path,
         conf: TomlConf,
         *,
         compat: bool,
@@ -129,7 +128,7 @@ class CrateProject(Project):
         vendor: bool,
     ) -> "Project":
         # determine name and version from the filename
-        name, version = parse_crate_file_name(os.path.basename(path))
+        name, version = parse_crate_file_name(path.name)
 
         return CrateProject.from_crate_file(
             path,
@@ -191,9 +190,9 @@ class CrateProject(Project):
             version = str(newest_version)
 
         if store:
-            copy_target = os.path.join(os.getcwd(), os.path.basename(crate_file_path))
+            copy_target = Path.cwd() / crate_file_path.name
 
-            if not (os.path.exists(copy_target) and os.path.samefile(crate_file_path, copy_target)):
+            if not (copy_target.exists() and crate_file_path.samefile(copy_target)):
                 shutil.copy2(crate_file_path, copy_target)
 
         return CrateProject.from_crate_file(

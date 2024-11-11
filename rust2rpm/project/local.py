@@ -1,5 +1,4 @@
 import contextlib
-import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,11 +15,11 @@ from .meta import InvalidVersionError, Project
 
 
 @contextlib.contextmanager
-def toml_temp_copy(toml_path: str):
-    with open(toml_path, "rb") as toml_file:
+def toml_temp_copy(toml_path: Path):
+    with toml_path.open("rb") as toml_file:
         orig = toml_file.read()
     yield
-    with open(toml_path, "wb") as toml_file:
+    with toml_path.open("wb") as toml_file:
         toml_file.write(orig)
 
 
@@ -44,7 +43,7 @@ def guess_local_project_version_from_dir(dir_name: str) -> tuple[str, str]:
     return project, version
 
 
-def guess_local_project_version_from_path(project: str, version: str | None) -> tuple[str, str]:
+def guess_local_project_version_from_path(path: Path, version: str | None) -> tuple[str, str]:
     """
     Use a simple heuristic to determine the project name and version from the
     "project" argument supplied on the command line.
@@ -60,10 +59,7 @@ def guess_local_project_version_from_path(project: str, version: str | None) -> 
     the version string.
     """
 
-    if os.path.isdir(project):
-        dir_name = os.path.split(os.path.abspath(project))[1]
-    else:
-        dir_name = os.path.split(os.path.dirname(os.path.abspath(project)))[1]
+    dir_name = path.resolve().name if path.is_dir() else path.resolve().parent.name
 
     if version:
         project = dir_name.removesuffix(f"-{version}")
@@ -84,7 +80,7 @@ class LocalProject(Project):
 
     @staticmethod
     def from_cargo_toml_path(
-        path: str,
+        path: Path,
         name: str | None,
         version: str | None,
         conf: TomlConf,
@@ -93,11 +89,11 @@ class LocalProject(Project):
         patch_foreign: bool,
         vendor: bool,
     ) -> "LocalProject":
-        project_root = os.path.dirname(path)
+        project_root = path.parent
         doc_files = get_doc_files(project_root, conf)
         license_files = get_license_files(project_root, conf)
 
-        metadata = Metadata.from_cargo(path)
+        metadata = Metadata.from_cargo(str(path))
         parent_dir = Path(project_root).parent
 
         is_workspace = len(metadata.packages) > 1
@@ -142,7 +138,7 @@ class LocalProject(Project):
                 diffs = make_patches(name, package.version, path, features, patch=patch, patch_foreign=patch_foreign)
 
                 # ensure metadata is up-to-date with changes from patches
-                metadata = Metadata.from_cargo(path)
+                metadata = Metadata.from_cargo(str(path))
 
                 vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if vendor else None
 
@@ -158,7 +154,7 @@ class LocalProject(Project):
 
     @staticmethod
     def from_project_folder(
-        path: str,
+        path: Path,
         name: str | None,
         version: str | None,
         conf: TomlConf,
@@ -167,7 +163,7 @@ class LocalProject(Project):
         patch_foreign: bool,
         vendor: bool,
     ) -> "LocalProject":
-        toml_path = os.path.join(path, "Cargo.toml")
+        toml_path = path / "Cargo.toml"
 
         return LocalProject.from_cargo_toml_path(
             toml_path,

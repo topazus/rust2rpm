@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from urllib.parse import urljoin
 
 import requests
@@ -9,8 +10,13 @@ from rust2rpm import log
 from rust2rpm.utils import remove_on_error
 
 CRATES_IO_API_URL = "https://crates.io/api/v1/"
-XDG_CACHE_HOME = os.getenv("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
-CACHE_DIR = os.path.join(XDG_CACHE_HOME, "rust2rpm")
+
+if XDG_CACHE_HOME_STR := os.getenv("XDG_CACHE_HOME"):
+    XDG_CACHE_HOME = Path(XDG_CACHE_HOME_STR)
+else:
+    XDG_CACHE_HOME = Path("~/.cache").expanduser()
+
+CACHE_DIR = XDG_CACHE_HOME / "rust2rpm"
 
 
 class NoVersionsError(Exception):
@@ -64,19 +70,19 @@ def query_newest_version(crate: str) -> Version:
     raise NoVersionsError
 
 
-def download_crate(name: str, version: Version, *, offline: bool) -> str:
-    os.makedirs(CACHE_DIR, exist_ok=True)
+def download_crate(name: str, version: Version, *, offline: bool) -> Path:
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
     crate_file_name = f"{name}-{version}.crate"
-    crate_file_path = os.path.join(CACHE_DIR, crate_file_name)
+    crate_file_path = CACHE_DIR / crate_file_name
 
-    if not os.path.isfile(crate_file_path) and not offline:
+    if not crate_file_path.is_file() and not offline:
         url = urljoin(CRATES_IO_API_URL, f"crates/{name}/{version}/download#")
         req = requests.get(url, stream=True, headers={"User-Agent": "rust2rpm"}, timeout=10)
         req.raise_for_status()
         total = int(req.headers["Content-Length"])
 
-        with remove_on_error(crate_file_path), open(crate_file_path, "wb") as f:
+        with remove_on_error(crate_file_path), crate_file_path.open("wb") as f:
             for chunk in tqdm.tqdm(
                 req.iter_content(),
                 f"Downloading {crate_file_name}",

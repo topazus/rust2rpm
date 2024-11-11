@@ -1,10 +1,10 @@
 import ast
-import os
 import re
 import shutil
 import subprocess
 from datetime import UTC, datetime
 from difflib import unified_diff
+from pathlib import Path
 
 from rust2rpm import cfg, log
 from rust2rpm.utils import detect_editor
@@ -43,8 +43,8 @@ def filter_out_features_re(dropped_features: set[str]) -> re.Pattern:
     )
 
 
-def file_mtime_in_iso_format(path: str) -> str:
-    mtime = os.stat(path).st_mtime
+def file_mtime_in_iso_format(path: Path) -> str:
+    mtime = path.stat().st_mtime
     return datetime.fromtimestamp(mtime, UTC).isoformat()
 
 
@@ -184,7 +184,7 @@ def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> str | N
 def make_patches(
     name: str,
     version: str,
-    toml_path: str,
+    toml_path: Path,
     features: set[str],
     *,
     patch: bool,
@@ -198,7 +198,7 @@ def make_patches(
 
     mtime_before = file_mtime_in_iso_format(toml_path)
 
-    with open(toml_path) as file:
+    with toml_path.open() as file:
         toml_before = file.read()
 
     diff1 = diff2 = None
@@ -218,10 +218,10 @@ def make_patches(
 
     if toml_after := patch_foreign and preprocess_cargo_toml(toml_before, features):
         # remove original Cargo.toml file
-        os.remove(toml_path)
+        toml_path.unlink()
 
         # write auto-patched Cargo.toml to disk
-        with open(toml_path, "w") as file:
+        with toml_path.open("w") as file:
             file.write(toml_after)
 
         mtime_after1 = file_mtime_in_iso_format(toml_path)
@@ -240,7 +240,7 @@ def make_patches(
         editor = detect_editor()
         subprocess.check_call([editor, toml_path])  # noqa: S603
 
-        with open(toml_path) as file:
+        with toml_path.open() as file:
             toml_after2 = file.read()
 
         mtime_after2 = file_mtime_in_iso_format(toml_path)

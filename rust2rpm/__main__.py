@@ -1,6 +1,5 @@
-import os
-import pathlib
 import sys
+from pathlib import Path
 
 from cargo2rpm.semver import Version
 
@@ -100,12 +99,14 @@ def main():
     do_vendor = args.do_vendor or target == "epel8"
 
     try:
-        if path := args.path:
-            if not os.path.exists(path):
-                log.error(f"No such file or directory: {path!r}")
+        if args_path := args.path:
+            path = Path(args_path)
+
+            if not path.exists():
+                log.error(f"No such file or directory: {path!s}")
                 sys.exit(1)
 
-            if os.path.isdir(path):
+            if path.is_dir():
                 project = LocalProject.from_project_folder(
                     path,
                     args.name,
@@ -115,7 +116,7 @@ def main():
                     patch_foreign=do_patch_foreign,
                     vendor=do_vendor,
                 )
-            elif os.path.basename(path) == "Cargo.toml":
+            elif path.name == "Cargo.toml":
                 project = LocalProject.from_cargo_toml_path(
                     path,
                     args.name,
@@ -125,7 +126,7 @@ def main():
                     patch_foreign=do_patch_foreign,
                     vendor=do_vendor,
                 )
-            elif os.path.basename(path).endswith(".crate"):
+            elif path.name.endswith(".crate"):
                 project = CrateProject.from_local_crate(
                     path,
                     tomlconf,
@@ -144,7 +145,7 @@ def main():
             name = args.name or guess_crate_name()
 
             if name is None:
-                log.error("crate/path argument missing and autodetection failed")
+                log.error("Neither pkgid nor --path was specified and auto-detection failed.")
                 sys.exit(1)
 
             project = CrateProject.from_crates_io(
@@ -190,13 +191,13 @@ def main():
         f"{project.name}-fix-metadata.diff" if project.diffs[1] else None,
     )
 
-    spec_file = pathlib.Path(f"{project.rpm_name}.spec")
+    spec_file = Path(f"{project.rpm_name}.spec")
 
     if (
         target in {"fedora"}
         and args.do_existence_check
         and not args.do_offline
-        and not os.path.exists(spec_file)
+        and not spec_file.exists()
         and (package_info := get_package_info(project.rpm_name))
     ):
         if args.do_compat:
@@ -292,7 +293,7 @@ def main():
                     difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
                 )
 
-                with open("spec.diff", "w") as file:
+                with Path("spec.diff").open("w") as file:
                     file.write(diff)
 
                 log.warn("Difference between old and new rendering paths - written to spec.diff")
@@ -345,7 +346,7 @@ def main():
                 difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
             )
 
-            with open("spec.diff", "w") as file:
+            with Path("spec.diff").open("w") as file:
                 file.write(diff)
 
             log.warn("Difference between old and new rendering paths - written to spec.diff")
@@ -404,7 +405,7 @@ def main():
                 difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
             )
 
-            with open("spec.diff", "w") as file:
+            with Path("spec.diff").open("w") as file:
                 file.write(diff)
 
             log.warn("Difference between old and new rendering paths - written to spec.diff")
@@ -485,7 +486,7 @@ def main():
                     difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
                 )
 
-                with open("spec.diff", "w") as file:
+                with Path("spec.diff").open("w") as file:
                     file.write(diff)
 
                 log.warn("Difference between old and new rendering paths - written to spec.diff")
@@ -500,13 +501,13 @@ def main():
         log.error("Invalid project - this should not happen.")
         sys.exit(1)
 
-    with open(spec_file, "w") as fobj:
+    with spec_file.open("w") as fobj:
         fobj.write(spec_contents)
     log.success(f"Generated: {fobj.name}")
 
     for fname, diff in zip(patch_files, project.diffs, strict=True):
         if fname and diff:
-            with open(fname, "w") as fobj:
+            with Path(fname).open("w") as fobj:
                 fobj.write("\n".join(diff) + "\n")
             log.success(f"Generated: {fobj.name}")
 
