@@ -158,53 +158,37 @@ class IniConf:
 
         lines = []
 
+        def write_array(name: str, values: list[str] | None):
+            if values is None:
+                return
+            lines.append(f"{name} = [")
+            lines.extend([f'    "{value}",' for value in values])
+            lines.append("]")
+
         if self.summary or self.supported_arches:
             lines.append("[package]")
             if summary := self.summary:
                 lines.append(f'summary = "{summary}"')
-            if supported_arches := self.supported_arches:
-                lines.append("supported-arches = [")
-                lines.extend([f'    "{arch}",' for arch in supported_arches])
-                lines.append("]")
+            write_array("supported-arches", self.supported_arches)
             lines.append("")
 
         if self.all_features or self.unwanted_features or self.enabled_features:
             lines.append("[features]")
             if self.all_features is True:
                 lines.append("enable-all = true")
-            if enabled_features := self.enabled_features:
-                lines.append("enable = [")
-                lines.extend([f'    "{feature}",' for feature in enabled_features])
-                lines.append("]")
-            if unwanted_features := self.unwanted_features:
-                lines.append("hide = [")
-                lines.extend([f'    "{feature}",' for feature in unwanted_features])
-                lines.append("]")
+            write_array("enable", self.enabled_features)
+            write_array("hide", self.unwanted_features)
             lines.append("")
 
         if self.buildrequires or self.testrequires or self.bin_requires or self.lib_requires:
             lines.append("[requires]")
-            if buildrequires := self.buildrequires:
-                lines.append("build = [")
-                lines.extend([f'    "{dep}",' for dep in buildrequires])
-                lines.append("]")
-            if testrequires := self.testrequires:
-                lines.append("test = [")
-                lines.extend([f'    "{dep}",' for dep in testrequires])
-                lines.append("]")
-            if bin_requires := self.bin_requires:
-                lines.append("bin = [")
-                lines.extend([f'    "{dep}",' for dep in bin_requires])
-                lines.append("]")
+            write_array("build", self.buildrequires)
+            write_array("test", self.testrequires)
+            write_array("bin", self.bin_requires)
             if lib_requires := self.lib_requires:
-                if no_feature_deps := lib_requires.pop(None, []):
-                    lines.append("lib = [")
-                    lines.extend([f'    "{dep}",' for dep in no_feature_deps])
-                    lines.append("]")
+                write_array("lib", lib_requires.pop(None, None))
                 for feature, feature_deps in lib_requires.items():
-                    lines.append(f"features.{feature} = [")
-                    lines.extend([f'    "{dep}",' for dep in feature_deps])
-                    lines.append("]")
+                    write_array(f"features.{feature}", feature_deps)
             lines.append("")
 
         toml = "\n".join(lines)
