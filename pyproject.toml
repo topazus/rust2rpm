@@ -89,8 +89,12 @@ ignore = [
 suppress-none-returning = true
 
 [tool.ruff.lint.per-file-ignores]
-# allow assert statements in tests
-"rust2rpm/tests/*" = ["S101"]
+"rust2rpm/tests/*" = [
+    # allow assert statements in tests
+    "S101",
+    # allow magic numbers in tests
+    "PLR2004",
+]
 # autoescape is not useful for non-HTML output
 "rust2rpm/generator.py" = ["S701"]
 # false positives for code detection in comments

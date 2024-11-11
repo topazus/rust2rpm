@@ -16,12 +16,10 @@ from rust2rpm.sysinfo import get_default_target
 from rust2rpm.utils import detect_packager, detect_rpmautospec, exit_on_common_errors, guess_crate_name
 
 
-def validate_extra_sources(
-    tomlconf: TomlConf,
-    vendor_tarball: str | None,
-):
+def validate_extra_sources(tomlconf: TomlConf, vendor_tarball: str | None):
     if extra_sources := tomlconf.package.extra_sources:
         min_source_number = 2 if vendor_tarball else 1
+        safe_source_number = 2
 
         for extra_source in extra_sources:
             if extra_source.number == 0:
@@ -38,23 +36,21 @@ def validate_extra_sources(
                 sys.exit(1)
 
             # no conflict now, but maybe later
-            if extra_source.number < 2:
+            if extra_source.number < safe_source_number:
                 log.warn(
                     f"Extra source {extra_source.file!r} might conflict with other files in the future. "
                     "Using source numbers >= 2 is recommended.",
                 )
 
 
-def validate_extra_patches(
-    tomlconf: TomlConf,
-    patch_files: tuple[str | None, str | None],
-):
+def validate_extra_patches(tomlconf: TomlConf, patch_files: tuple[str | None, str | None]):
     if extra_patches := tomlconf.package.extra_patches:
         min_patch_number = 0
         if patch_files[0]:
             min_patch_number += 1
         if patch_files[1]:
             min_patch_number += 1
+        safe_patch_number = 2
 
         for extra_patch in extra_patches:
             if extra_patch.number == 0 and patch_files[0]:
@@ -77,7 +73,7 @@ def validate_extra_patches(
                 sys.exit(1)
 
             # no conflict now, but maybe later
-            if extra_patch.number < 2:
+            if extra_patch.number < safe_patch_number:
                 log.warn(
                     f"Extra patch {extra_patch.file!r} might conflict with other patches in the future. "
                     "Using patch numbers >= 2 is recommended.",

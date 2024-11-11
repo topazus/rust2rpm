@@ -117,7 +117,7 @@ def make_rpm_summary(tomlconf: TomlConf, package: Package) -> str:
     if rpm_summary := tomlconf.package.summary:
         if len(rpm_summary) > MAX_SUMMARY_WIDTH:
             log.warn(
-                f"The package Summary specified in rust2rpm.toml is too long " f"(>{MAX_SUMMARY_WIDTH} characters).",
+                f"The package Summary specified in rust2rpm.toml is too long (>{MAX_SUMMARY_WIDTH} characters).",
             )
     elif rpm_summary := package.get_summary():
         if len(rpm_summary) > MAX_SUMMARY_WIDTH:
