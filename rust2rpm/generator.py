@@ -14,6 +14,8 @@ from rust2rpm import __version__, log
 from rust2rpm.conf import TomlConf
 from rust2rpm.metadata import get_required_features_for_binaries, package_uses_rust_1_60_feature_syntax
 
+MAX_SUMMARY_WIDTH = 80
+
 RUST_PACKAGING_DEPS: dict[int, str] = {
     0: "rust-toolset",
     21: "rust-packaging >= 21",
@@ -109,6 +111,26 @@ def cargo_args_from_flags(
         cargo_args = ""
 
     return cargo_args
+
+
+def make_rpm_summary(tomlconf: TomlConf, package: Package) -> str:
+    if rpm_summary := tomlconf.package.summary:
+        if len(rpm_summary) > MAX_SUMMARY_WIDTH:
+            log.warn(
+                f"The package Summary specified in rust2rpm.toml is too long " f"(>{MAX_SUMMARY_WIDTH} characters).",
+            )
+    elif rpm_summary := package.get_summary():
+        if len(rpm_summary) > MAX_SUMMARY_WIDTH:
+            log.warn(
+                f"Heuristics for generating a short Summary failed. The generated Summary string "
+                f"is too long (>{MAX_SUMMARY_WIDTH} characters) and needs to be shortened "
+                f"manually. This setting can be persisted with a 'package.summary' setting in "
+                f"'rust2rpm.toml'.",
+            )
+    else:
+        rpm_summary = "# FIXME"
+
+    return rpm_summary
 
 
 def spec_file_template(filename: str) -> jinja2.Template:
@@ -278,19 +300,7 @@ def spec_render_crate(
 
     package = metadata.packages[0]
 
-    if rpm_summary := tomlconf.package.summary:
-        if len(rpm_summary) > 80:
-            log.warn("The package Summary specified in rust2rpm.toml is too long (>80 characters).")
-    elif rpm_summary := package.get_summary():
-        if len(rpm_summary) > 80:
-            log.warn(
-                "Heuristics for generating a short Summary failed. "
-                "The generated Summary string is too long (>80 characters) and needs to be shortened manually. "
-                "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'.",
-            )
-    else:
-        rpm_summary = "# FIXME"
-
+    rpm_summary = make_rpm_summary(tomlconf, package)
     rpm_description = tomlconf.package.description or package.get_description()
 
     # enforce consistent ordering of feature subpackages
@@ -491,19 +501,7 @@ def spec_render_epel8(
 
     package = metadata.packages[0]
 
-    if rpm_summary := tomlconf.package.summary:
-        if len(rpm_summary) > 80:
-            log.warn("The package Summary specified in rust2rpm.toml is too long (>80 characters).")
-    elif rpm_summary := package.get_summary():
-        if len(rpm_summary) > 80:
-            log.warn(
-                "Heuristics for generating a short Summary failed. "
-                "The generated Summary string is too long (>80 characters) and needs to be shortened manually. "
-                "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'.",
-            )
-    else:
-        rpm_summary = "# FIXME"
-
+    rpm_summary = make_rpm_summary(tomlconf, package)
     rpm_description = tomlconf.package.description or package.get_description()
 
     # enforce consistent ordering of feature subpackages
@@ -657,19 +655,7 @@ def spec_render_project(
 
     package = metadata.packages[0]
 
-    if rpm_summary := tomlconf.package.summary:
-        if len(rpm_summary) > 80:
-            log.warn("The package Summary specified in rust2rpm.toml is too long (>80 characters).")
-    elif rpm_summary := package.get_summary():
-        if len(rpm_summary) > 80:
-            log.warn(
-                "Heuristics for generating a short Summary failed. "
-                "The generated Summary string is too long (>80 characters) and needs to be shortened manually. "
-                "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'.",
-            )
-    else:
-        rpm_summary = "# FIXME"
-
+    rpm_summary = make_rpm_summary(tomlconf, package)
     rpm_description = tomlconf.package.description or package.get_description()
 
     generator_version = __version__.split(".")[0]
@@ -841,19 +827,7 @@ def spec_render_workspace(
         log.warn(f"Version {upstream_version!r} is not valid according to SemVer.")
         rpm_version = upstream_version
 
-    if rpm_summary := tomlconf.package.summary:
-        if len(rpm_summary) > 80:
-            log.warn("The package Summary specified in rust2rpm.toml is too long (>80 characters).")
-    elif rpm_summary := main_package.get_summary():
-        if len(rpm_summary) > 80:
-            log.warn(
-                "Heuristics for generating a short Summary failed. "
-                "The generated Summary string is too long (>80 characters) and needs to be shortened manually. "
-                "This setting can be persisted with a 'package.summary' setting in rust2rpm.toml.",
-            )
-    else:
-        rpm_summary = "# FIXME"
-
+    rpm_summary = make_rpm_summary(tomlconf, main_package)
     rpm_description = tomlconf.package.description or main_package.get_description()
 
     generator_version = __version__.split(".")[0]

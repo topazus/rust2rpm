@@ -13,6 +13,7 @@ from rust2rpm.generator import (
     RUST_PACKAGING_DEPS,
     cargo_args_from_flags,
     license_is_composite,
+    make_rpm_summary,
     min_rust_packaging_dep,
     normalize_spdx_expr,
     spec_file_template,
@@ -149,20 +150,7 @@ class WorkspaceParameters(Parameters):
     @property
     def rpm_summary(self) -> str | None:
         """RPM package summary (derived from package.description value from Cargo.toml)"""
-        if rpm_summary := self._conf.package.summary:
-            if len(rpm_summary) > 80:
-                log.warn("The package Summary specified in rust2rpm.toml is too long (>80 characters).")
-        elif rpm_summary := self._main_package.get_summary():
-            if len(rpm_summary) > 80:
-                log.warn(
-                    "Heuristics for generating a short Summary failed. "
-                    "The generated Summary string is too long (>80 characters) and needs to be shortened manually. "
-                    "This setting can be persisted with a 'package.summary' setting in 'rust2rpm.toml'.",
-                )
-        else:
-            rpm_summary = "# FIXME"
-
-        return rpm_summary
+        return make_rpm_summary(self._conf, self._main_package)
 
     @property
     def rpm_description(self) -> str | None:
