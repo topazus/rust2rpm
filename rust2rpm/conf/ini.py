@@ -248,7 +248,7 @@ class IniConf:
             write_array("bin", self.bin_requires)
             if lib_requires := self.lib_requires:
                 write_array("lib", lib_requires.pop(None, None))
-                for feature, feature_deps in lib_requires.items():
+                for feature, feature_deps in sorted(lib_requires.items()):
                     write_array(f"features.{feature}", feature_deps)
             lines.append("")
 
