@@ -6,8 +6,8 @@ from cargo2rpm.metadata import Metadata
 from cargo2rpm.semver import Version
 
 from rust2rpm import log
-from rust2rpm.conf import TomlConf
 from rust2rpm.inspect import get_doc_files, get_license_files
+from rust2rpm.options import Options
 from rust2rpm.patching import make_patches
 from rust2rpm.vendor import generate_vendor_tarball
 
@@ -83,15 +83,11 @@ class LocalProject(Project):
         path: Path,
         name: str | None,
         version: str | None,
-        conf: TomlConf,
-        *,
-        patch: bool,
-        patch_foreign: bool,
-        vendor: bool,
+        options: Options,
     ) -> "LocalProject":
         project_root = path.parent
-        doc_files = get_doc_files(project_root, conf)
-        license_files = get_license_files(project_root, conf)
+        doc_files = get_doc_files(project_root, options.conf)
+        license_files = get_license_files(project_root, options.conf)
 
         metadata = Metadata.from_cargo(str(path))
         parent_dir = Path(project_root).parent
@@ -114,7 +110,7 @@ class LocalProject(Project):
             )
             diffs: tuple[list[str] | None, list[str] | None] = (None, None)
 
-            vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if vendor else None
+            vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if options.do_vendor else None
 
             return LocalProject(
                 name,
@@ -135,12 +131,19 @@ class LocalProject(Project):
             version = package.version
 
             with toml_temp_copy(path):
-                diffs = make_patches(name, package.version, path, features, patch=patch, patch_foreign=patch_foreign)
+                diffs = make_patches(
+                    name,
+                    package.version,
+                    path,
+                    features,
+                    patch=options.do_patch,
+                    patch_foreign=options.do_patch_foreign,
+                )
 
                 # ensure metadata is up-to-date with changes from patches
                 metadata = Metadata.from_cargo(str(path))
 
-                vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if vendor else None
+                vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if options.do_vendor else None
 
             return LocalProject(
                 name,
@@ -157,11 +160,7 @@ class LocalProject(Project):
         path: Path,
         name: str | None,
         version: str | None,
-        conf: TomlConf,
-        *,
-        patch: bool,
-        patch_foreign: bool,
-        vendor: bool,
+        options: Options,
     ) -> "LocalProject":
         toml_path = path / "Cargo.toml"
 
@@ -169,8 +168,5 @@ class LocalProject(Project):
             toml_path,
             name,
             version,
-            conf,
-            patch=patch,
-            patch_foreign=patch_foreign,
-            vendor=vendor,
+            options,
         )

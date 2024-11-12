@@ -11,6 +11,7 @@ from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_epel8, spec_render_project, spec_render_workspace
 from rust2rpm.generator_ng import CrateTemplate, EpelEightTemplate, ProjectTemplate, WorkspaceTemplate
 from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
+from rust2rpm.options import Options
 from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject
 from rust2rpm.sysinfo import get_default_target
 from rust2rpm.utils import detect_packager, detect_rpmautospec, exit_on_common_errors, guess_crate_name
@@ -90,9 +91,7 @@ def main():
     if args.do_validate_only:
         sys.exit(0)
 
-    do_patch = args.do_patch or len(tomlconf.package.cargo_toml_patch_comments) > 0
-    do_patch_foreign = args.do_patch_foreign
-    do_vendor = args.do_vendor or target == "epel8"
+    options = Options(args, tomlconf)
 
     try:
         if args_path := args.path:
@@ -107,29 +106,19 @@ def main():
                     path,
                     args.name,
                     args.version,
-                    tomlconf,
-                    patch=do_patch,
-                    patch_foreign=do_patch_foreign,
-                    vendor=do_vendor,
+                    options,
                 )
             elif path.name == "Cargo.toml":
                 project = LocalProject.from_cargo_toml_path(
                     path,
                     args.name,
                     args.version,
-                    tomlconf,
-                    patch=do_patch,
-                    patch_foreign=do_patch_foreign,
-                    vendor=do_vendor,
+                    options,
                 )
             elif path.name.endswith(".crate"):
                 project = CrateProject.from_local_crate(
                     path,
-                    tomlconf,
-                    compat=args.do_compat,
-                    patch=do_patch,
-                    patch_foreign=do_patch_foreign,
-                    vendor=do_vendor,
+                    options,
                 )
             else:
                 log.error("Invalid path argument.")
@@ -147,12 +136,8 @@ def main():
             project = CrateProject.from_crates_io(
                 name,
                 args.version,
-                tomlconf,
-                compat=args.do_compat,
+                options,
                 store=args.do_store_crate,
-                patch=do_patch,
-                patch_foreign=do_patch_foreign,
-                vendor=do_vendor,
                 offline=args.do_offline,
             )
 
@@ -211,11 +196,9 @@ def main():
     do_rpmautospec = detect_rpmautospec(target, spec_file) if args.do_rpmautospec is None else args.do_rpmautospec
     packager = detect_packager()
 
-    # reload and re-validate config with known feature names
+    # validate config with known feature names
     if isinstance(project, CrateProject):
-        tomlconf = load_config(target, project.package.get_feature_names())
-    else:
-        tomlconf = load_config(target, None)
+        load_config(target, project.package.get_feature_names())
 
     # basic validation for extra sources and patches
     validate_extra_sources(tomlconf, project.vendor_tarball)

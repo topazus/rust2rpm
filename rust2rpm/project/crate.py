@@ -7,9 +7,9 @@ from cargo2rpm.metadata import Metadata, Package
 from cargo2rpm.semver import Version, VersionReq
 
 from rust2rpm import log
-from rust2rpm.conf import TomlConf
 from rust2rpm.cratesio import download_crate, query_available_versions, query_newest_version
 from rust2rpm.inspect import files_from_crate
+from rust2rpm.options import Options
 from rust2rpm.patching import make_patches
 from rust2rpm.vendor import generate_vendor_tarball
 
@@ -79,15 +79,10 @@ class CrateProject(Project):
         path: Path,
         name: str,
         version: str,
-        conf: TomlConf,
-        *,
-        compat: bool,
-        patch: bool,
-        patch_foreign: bool,
-        vendor: bool,
+        options: Options,
     ) -> "Project":
         # process files from  a .crate archive
-        with files_from_crate(path, name, version, conf) as (toml_path, doc_files, license_files):
+        with files_from_crate(path, name, version, options.conf) as (toml_path, doc_files, license_files):
             metadata = Metadata.from_cargo(str(toml_path))
 
             if len(metadata.packages) > 1:
@@ -99,12 +94,21 @@ class CrateProject(Project):
             package = metadata.packages[0]
             version = package.version
             features = package.get_feature_names()
-            diffs = make_patches(name, version, toml_path, features, patch=patch, patch_foreign=patch_foreign)
+            diffs = make_patches(
+                name,
+                version,
+                toml_path,
+                features,
+                patch=options.do_patch,
+                patch_foreign=options.do_patch_foreign,
+            )
 
             # ensure metadata is up-to-date with changes from patches
             metadata = Metadata.from_cargo(str(toml_path))
 
-            vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd()) if vendor else None
+            vendor_tarball = (
+                generate_vendor_tarball(toml_path, name, version, Path.cwd()) if options.do_vendor else None
+            )
 
         return CrateProject(
             name,
@@ -114,18 +118,13 @@ class CrateProject(Project):
             doc_files,
             license_files,
             vendor_tarball,
-            compat,
+            options.do_compat,
         )
 
     @staticmethod
     def from_local_crate(
         path: Path,
-        conf: TomlConf,
-        *,
-        compat: bool,
-        patch: bool,
-        patch_foreign: bool,
-        vendor: bool,
+        options: Options,
     ) -> "Project":
         # determine name and version from the filename
         name, version = parse_crate_file_name(path.name)
@@ -134,24 +133,16 @@ class CrateProject(Project):
             path,
             name,
             version,
-            conf,
-            compat=compat,
-            patch=patch,
-            patch_foreign=patch_foreign,
-            vendor=vendor,
+            options,
         )
 
     @staticmethod
     def from_crates_io(
         name: str,
         version: str | None,
-        conf: TomlConf,
+        options: Options,
         *,
-        compat: bool,
         store: bool,
-        patch: bool,
-        patch_foreign: bool,
-        vendor: bool,
         offline: bool,
     ) -> "Project":
         if version:
@@ -199,9 +190,5 @@ class CrateProject(Project):
             crate_file_path,
             name,
             version,
-            conf,
-            compat=compat,
-            patch=patch,
-            patch_foreign=patch_foreign,
-            vendor=vendor,
+            options,
         )

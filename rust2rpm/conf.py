@@ -41,7 +41,7 @@ class ConfError(ValueError):
     pass
 
 
-@dataclass
+@dataclass(frozen=True)
 class IniConf:
     summary: str | None = None
     supported_arches: list[str] | None = None
