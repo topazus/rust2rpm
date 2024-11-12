@@ -171,7 +171,7 @@ class IniConf:
 
         return IniConf._from_configparser(merged, validate_features)
 
-    def upgrade(self) -> TomlConf:
+    def upgrade(self) -> TomlConf:  # noqa: PLR0912
         settings: dict[str, Any] = {}
 
         package: dict[str, Any] = {}

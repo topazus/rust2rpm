@@ -180,9 +180,18 @@ class CrateProject(Project):
             crate_file_path = download_crate(name, newest_version, offline=False)
             version = str(newest_version)
 
-        if store:
-            copy_target = Path.cwd() / crate_file_path.name
+        copy_target = Path.cwd() / crate_file_path.name
 
+        if offline and not crate_file_path.exists() and not copy_target.exists():
+            msg = "The specified crate version has not been downloaded yet."
+            raise OfflineError(msg)
+
+        if store:
+            # crate file was manually downloaded but is not in the cache yet
+            if offline and copy_target.exists() and not crate_file_path.exists():
+                shutil.copy2(copy_target, crate_file_path)
+
+            # crate file was downloaded to the cache but not yet copied to CWD
             if not (copy_target.exists() and crate_file_path.samefile(copy_target)):
                 shutil.copy2(crate_file_path, copy_target)
 

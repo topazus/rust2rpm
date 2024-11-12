@@ -68,7 +68,7 @@ select = [
     "PGH",    # pygrep-hooks
     "PLC",    # pylint (convention)
     "PLE",    # pylint (error)
-    # "PLR",    # pylint (refactor)
+    "PLR",    # pylint (refactor)
     "PLW",    # pylint (warning)
     "TRY",    # tryceratops
     "FLY",    # flynt
@@ -95,8 +95,17 @@ suppress-none-returning = true
     # allow magic numbers in tests
     "PLR2004",
 ]
-# autoescape is not useful for non-HTML output
-"rust2rpm/generator.py" = ["S701"]
-# false positives for code detection in comments
-"rust2rpm/cfg.py" = ["ERA"]
-"rust2rpm/cli.py" = ["ERA"]
+"rust2rpm/generator.py" = [
+    # old generator will not be refactored
+    "PLR09",
+    # autoescape is not useful for non-HTML output
+    "S701",
+]
+"rust2rpm/cfg.py" = [
+    # false positives for code detection in comments
+    "ERA",
+]
+"rust2rpm/cli.py" = [
+    # false positives for code detection in comments
+    "ERA",
+]

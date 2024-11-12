@@ -61,7 +61,7 @@ def cfg_grammar() -> pp.Group:
 
 
 @functools.cache
-def evaluate_predicate(name: str, value: str, target_arch: str) -> bool:
+def evaluate_predicate(name: str, value: str, target_arch: str) -> bool:  # noqa: PLR0911
     # based on: https://doc.rust-lang.org/reference/conditional-compilation.html
 
     match name:
