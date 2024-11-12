@@ -9,9 +9,9 @@ from rust2rpm.conf import (
     FileInEx,
     IniConf,
     TomlConf,
-    _load_config_ini,
-    _load_config_toml,
     conf_comments_to_spec_comments,
+    load_config_ini,
+    load_config_toml,
     to_list,
 )
 
@@ -423,7 +423,7 @@ def test_conf_to_cargo_test_args(filename: str, features: set[str], expected: st
 )
 def test_load_config_ini(filename: str, features: set[str]):
     path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
-    _load_config_ini("fedora", features, path=path)
+    load_config_ini([path], "fedora", features)
 
 
 @pytest.mark.parametrize(
@@ -446,7 +446,7 @@ def test_load_config_ini(filename: str, features: set[str]):
 )
 def test_load_config_toml(filename: str, features: set[str]):
     path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(filename)))
-    _load_config_toml(features, path=path)
+    load_config_toml(path, features)
 
 
 @pytest.mark.parametrize(

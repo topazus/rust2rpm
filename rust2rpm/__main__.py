@@ -5,7 +5,7 @@ from cargo2rpm.semver import Version
 
 from rust2rpm import log
 from rust2rpm.cli import CliArgs, Target
-from rust2rpm.conf import TomlConf, load_config
+from rust2rpm.conf import TomlConf, load_config_ini, load_config_toml
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_epel8, spec_render_project, spec_render_workspace
@@ -79,6 +79,36 @@ def validate_extra_patches(tomlconf: TomlConf, patch_files: tuple[str | None, st
                     f"Extra patch {extra_patch.file!r} might conflict with other patches in the future. "
                     "Using patch numbers >= 2 is recommended.",
                 )
+
+
+def load_config(target: str, features: set[str] | None = None) -> TomlConf:
+    ini_paths = [".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"]
+    toml_path = Path("rust2rpm.toml")
+
+    # check if both new and old config format are present
+    for ini_path in ini_paths:
+        if Path(ini_path).exists() and toml_path.exists():
+            log.error(f"Both rust2rpm.toml and {ini_path!s} exist.")
+            sys.exit(1)
+
+    tomlconf = load_config_toml(toml_path, features)
+    if tomlconf is not None:
+        return tomlconf
+
+    distconf = load_config_ini(ini_paths, target, features)
+    if distconf is not None:
+
+        # automatically migrate to TOML format
+        with toml_path.open("w") as file:
+            file.write(distconf.upgrade(features))
+
+        for ini_path in ini_paths:
+            if Path(ini_path).exists():
+                Path(ini_path).unlink()
+
+        return TomlConf.from_conf(distconf)
+
+    return TomlConf()
 
 
 @exit_on_common_errors()

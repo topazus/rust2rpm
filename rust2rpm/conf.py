@@ -558,12 +558,9 @@ class TomlConf:
         ]
 
 
-def _load_config_ini(target: str, features: set[str] | None = None, *, path: str | None = None) -> IniConf | None:
-    # fall back to rust2rpm.conf and translate
+def load_config_ini(paths: list[str], target: str, features: set[str] | None = None) -> IniConf | None:
     try:
-        # known file names (only in the current working directory)
-        filenames = [path] if path else [".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"]
-        distconf = IniConf.load(filenames, target, features)
+        distconf = IniConf.load(paths, target, features)
 
         log.warn(
             "The rust2rpm.conf file format is deprecated and support for it will "
@@ -590,9 +587,9 @@ def _load_config_ini(target: str, features: set[str] | None = None, *, path: str
         return distconf
 
 
-def _load_config_toml(features: set[str] | None = None, *, path: Path | None = None) -> TomlConf | None:
+def load_config_toml(path: Path, features: set[str] | None = None) -> TomlConf | None:
     try:
-        tomlconf = TomlConf.load(path or Path("rust2rpm.toml"), features)
+        tomlconf = TomlConf.load(path, features)
 
     except FileNotFoundError:
         return None
@@ -624,17 +621,3 @@ def _load_config_toml(features: set[str] | None = None, *, path: Path | None = N
 
     else:
         return tomlconf
-
-
-def load_config(target: str, features: set[str] | None = None) -> TomlConf:
-    tomlconf = _load_config_toml(features)
-
-    if tomlconf is not None:
-        return tomlconf
-
-    distconf = _load_config_ini(target, features)
-
-    if distconf is not None:
-        return TomlConf.from_conf(distconf)
-
-    return TomlConf()
