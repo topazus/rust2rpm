@@ -1,4 +1,3 @@
-import configparser
 import json
 import sys
 import textwrap
@@ -7,208 +6,17 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path
-from typing import Any
 
 import jsonschema
 from cargo2rpm.metadata import FeatureFlags
 
 from rust2rpm import log
-from rust2rpm.cli import TARGET_NAMES
+
+from .common import ConfError
 
 TOML_SCHEMA = json.loads(
     resources.files("rust2rpm").joinpath("rust2rpm.schema.json").read_text(),
 )
-
-VALID_INI_KEYS = [
-    "summary",
-    "supported-arches",
-    "all-features",
-    "unwanted-features",
-    "enabled-features",
-    "buildrequires",
-    "testrequires",
-    "lib.requires",
-    "bin.requires",
-]
-
-
-def to_list(s: str, *, sort: bool = True) -> list[str]:
-    f = sorted if sort else list
-    return f(filter(None, (elem.strip() for elem in s.splitlines())))
-
-
-class ConfError(ValueError):
-    pass
-
-
-@dataclass(frozen=True)
-class IniConf:
-    summary: str | None = None
-    supported_arches: list[str] | None = None
-    all_features: bool | None = None
-    unwanted_features: list[str] | None = None
-    enabled_features: list[str] | None = None
-    buildrequires: list[str] | None = None
-    testrequires: list[str] | None = None
-    bin_requires: list[str] | None = None
-    lib_requires: dict[str | None, list[str]] | None = None
-
-    @staticmethod
-    def load(filenames: list[str], target: str, validate_features: set[str] | None) -> "IniConf":
-        conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
-        confs = conf.read(filenames)
-
-        if len(confs) == 0:
-            raise FileNotFoundError
-
-        if len(confs) > 1:  # pragma nocover
-            raise FileExistsError
-
-        # clean up configuration files with deprecated names
-        if ".rust2rpm.conf" in confs:  # pragma nocover
-            Path(".rust2rpm.conf").rename("rust2rpm.conf")
-            log.info("Renamed deprecated, hidden .rust2rpm.conf file to rust2rpm.conf.")
-
-        if "_rust2rpm.conf" in confs:  # pragma nocover
-            Path("_rust2rpm.conf").rename("rust2rpm.conf")
-            log.info("Renamed deprecated _rust2rpm.conf file to rust2rpm.conf.")
-
-        # merge target-specific configuration with default configuration
-        if target not in conf:
-            conf.add_section(target)
-        merged = conf[target]
-
-        # validate configuration file
-        valid_keys = VALID_INI_KEYS.copy()
-
-        # determine features that are mentioned in the configuration file
-        known_features = set()
-        for key in merged:
-            if key.startswith("lib+") and key.endswith(".requires"):
-                known_features.add(key.removeprefix("lib+").removesuffix(".requires"))
-
-        if validate_features is not None:
-            # the "default" feature is always implicitly defined
-            if "default" not in validate_features:
-                validate_features.add("default")
-            valid_keys.extend(f"lib+{feature}.requires" for feature in validate_features)
-
-        # check section names
-        for section in conf:
-            if section != "DEFAULT" and section not in TARGET_NAMES:
-                msg = f"Invalid section: {section!r}"
-                raise ConfError(msg)
-
-        # check setting keys
-        for key in merged:
-            if key not in valid_keys:
-                if validate_features is None and key in [f"lib+{feature}.requires" for feature in known_features]:
-                    # if cannot validate against actual crate features:
-                    # just validate *mentioned* features and for valid syntax
-                    continue
-                msg = f"Invalid key: {key!r}"
-                raise ConfError(msg)
-
-        # parse configuration and validate settings
-        settings = {}
-
-        if summary := merged.get("summary"):
-            settings["summary"] = summary
-
-        if supported_arches := merged.get("supported-arches"):
-            settings["supported_arches"] = to_list(supported_arches, sort=False)
-
-        if merged.get("all-features"):
-            all_features = merged.getboolean("all-features")
-            settings["all_features"] = all_features
-
-        if unwanted_features := merged.get("unwanted-features"):
-            settings["unwanted_features"] = to_list(unwanted_features)
-
-            if validate_features is not None:
-                for unwanted_feature in settings["unwanted_features"]:
-                    if unwanted_feature not in validate_features:
-                        msg = f'Unrecognized "unwanted" feature: {unwanted_feature!r}'
-                        raise ConfError(msg)
-
-        if enabled_features := merged.get("enabled-features"):
-            settings["enabled_features"] = to_list(enabled_features)
-
-            if validate_features is not None:
-                for enabled_feature in settings["enabled_features"]:
-                    if enabled_feature not in validate_features:
-                        msg = f'Unrecognized "enabled" feature: {enabled_feature!r}'
-                        raise ConfError(msg)
-
-        if buildrequires := merged.get("buildrequires"):
-            settings["buildrequires"] = to_list(buildrequires)
-        if testrequires := merged.get("testrequires"):
-            settings["testrequires"] = to_list(testrequires)
-        if bin_requires := merged.get("bin.requires"):
-            settings["bin_requires"] = to_list(bin_requires)
-
-        if lib_requires := merged.get("lib.requires"):
-            if "lib_requires" not in settings:
-                settings["lib_requires"] = {}
-            settings["lib_requires"][None] = to_list(lib_requires)  # type: ignore[index]
-
-        for feature in known_features:
-            lib_feature_requires = merged.get(f"lib+{feature}.requires")
-            if "lib_requires" not in settings:
-                settings["lib_requires"] = {}
-            settings["lib_requires"][feature] = to_list(lib_feature_requires)  # type: ignore[index]
-
-        return IniConf(**settings)  # type: ignore[arg-type]
-
-    def upgrade(self, features: set[str] | None) -> str:
-        # check if the written config would be valid
-        old = TomlConf.from_conf(self)
-
-        lines = []
-
-        def write_array(name: str, values: list[str] | None):
-            if values is None:
-                return
-            lines.append(f"{name} = [")
-            lines.extend([f'    "{value}",' for value in values])
-            lines.append("]")
-
-        if self.summary or self.supported_arches:
-            lines.append("[package]")
-            if summary := self.summary:
-                lines.append(f'summary = "{summary}"')
-            write_array("supported-arches", self.supported_arches)
-            lines.append("")
-
-        if self.all_features or self.unwanted_features or self.enabled_features:
-            lines.append("[features]")
-            if self.all_features is True:
-                lines.append("enable-all = true")
-            write_array("enable", self.enabled_features)
-            write_array("hide", self.unwanted_features)
-            lines.append("")
-
-        if self.buildrequires or self.testrequires or self.bin_requires or self.lib_requires:
-            lines.append("[requires]")
-            write_array("build", self.buildrequires)
-            write_array("test", self.testrequires)
-            write_array("bin", self.bin_requires)
-            if lib_requires := self.lib_requires:
-                write_array("lib", lib_requires.pop(None, None))
-                for feature, feature_deps in lib_requires.items():
-                    write_array(f"features.{feature}", feature_deps)
-            lines.append("")
-
-        toml = "\n".join(lines)
-
-        new = TomlConf.from_str(toml, features)
-
-        # check if contents are equivalent
-        if old != new:  # pragma nocover: no known failure cases
-            msg = "Failed to convert rust2rpm.conf to rust2rpm.toml automatically."
-            raise ConfError(msg)
-
-        return toml
 
 
 def conf_comments_to_spec_comments(comments: list[str] | None) -> list[str]:
@@ -480,49 +288,6 @@ class TomlConf:
 
         return TomlConf.from_str(contents, features)
 
-    @staticmethod
-    def from_conf(conf: IniConf) -> "TomlConf":
-        settings: dict[str, Any] = {}
-
-        package: dict[str, Any] = {}
-        if conf.summary:
-            package["summary"] = conf.summary
-        if conf.supported_arches:
-            package["supported-arches"] = conf.supported_arches
-        if package:
-            settings["package"] = package
-
-        features: dict[str, Any] = {}
-        if conf.all_features is not None:
-            features["enable-all"] = conf.all_features
-        if conf.enabled_features:
-            features["enable"] = conf.enabled_features
-        if conf.unwanted_features:
-            features["hide"] = conf.unwanted_features
-        if features:
-            settings["features"] = features
-
-        requires: dict[str, Any] = {}
-        if conf.buildrequires:
-            requires["build"] = conf.buildrequires
-        if conf.testrequires:
-            requires["test"] = conf.testrequires
-        if conf.bin_requires:
-            requires["bin"] = conf.bin_requires
-        if conf.lib_requires:
-            for key, value in conf.lib_requires.items():
-                if key is None:
-                    requires["lib"] = value
-                else:
-                    if "features" not in requires:
-                        requires["features"] = {}
-                    requires["features"][key] = value
-        if requires:
-            settings["requires"] = requires
-
-        # feature names were already validated
-        return TomlConf.from_data(settings, None)
-
     def to_bcond_check(self) -> bool:
         if tests_run := self.tests.run:
             return "none" not in tests_run
@@ -564,29 +329,6 @@ class TomlConf:
             f"mv %{{buildroot}}/%{{_bindir}}/{old} %{{buildroot}}/%{{_bindir}}/{new}"
             for old, new in self.package.bin_renames.items()
         ]
-
-
-def load_config_ini(paths: list[str], target: str, features: set[str] | None = None) -> IniConf | None:
-    try:
-        distconf = IniConf.load(paths, target, features)
-
-    except FileNotFoundError:
-        return None
-
-    except FileExistsError:
-        log.error(
-            "More than one *rust2rpm.conf file is present in this directory. "
-            "Ensure that there is only one, and that it has the correct contents.",
-        )
-        sys.exit(1)
-
-    except ConfError as exc:
-        log.error("Invalid rust2rpm configuration file:")
-        log.error(str(exc))
-        sys.exit(1)
-
-    else:
-        return distconf
 
 
 def load_config_toml(path: Path, features: set[str] | None = None) -> TomlConf | None:

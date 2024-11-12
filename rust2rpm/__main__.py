@@ -106,13 +106,13 @@ def load_config(target: str, features: set[str] | None = None) -> TomlConf:
 
         # automatically migrate to TOML format
         with toml_path.open("w") as file:
-            file.write(distconf.upgrade(features))
+            file.write(distconf.migrate(features))
 
         for ini_path in ini_paths:
             if Path(ini_path).exists():
                 Path(ini_path).unlink()
 
-        return TomlConf.from_conf(distconf)
+        return distconf.upgrade()
 
     return TomlConf()
 

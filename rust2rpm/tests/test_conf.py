@@ -9,11 +9,11 @@ from rust2rpm.conf import (
     FileInEx,
     IniConf,
     TomlConf,
-    conf_comments_to_spec_comments,
     load_config_ini,
     load_config_toml,
-    to_list,
 )
+from rust2rpm.conf.ini import to_list
+from rust2rpm.conf.toml import conf_comments_to_spec_comments
 
 
 @pytest.mark.parametrize(
@@ -80,6 +80,10 @@ def test_ini_conf_load(
 ):
     path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     conf = IniConf.load([path], "fedora", features)
+    assert conf == expected
+
+    path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
+    conf = IniConf.load([path], "fedora", None)
     assert conf == expected
 
 
@@ -333,7 +337,7 @@ def test_conf_toml_from_ini(
 ):
     path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     conf = IniConf.load([path], "fedora", features)
-    toml = TomlConf.from_conf(conf)
+    toml = conf.upgrade()
     assert toml == expected
 
 
@@ -467,7 +471,7 @@ def test_load_config_toml(filename: str, features: set[str]):
 def test_conf_upgrade(filename: str, features: set[str]):
     path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     assert Path(path).exists()
-    IniConf.load([path], "fedora", features).upgrade(features)
+    IniConf.load([path], "fedora", features).migrate(features)
 
 
 @pytest.mark.parametrize(
