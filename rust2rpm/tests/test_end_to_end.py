@@ -38,7 +38,7 @@ def test_cli_crate(tmp_path: Path, filename: str, compat: bool, spec_name: str):
 
     if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create test data
-        expected = spec_path.write_text(rendered)
+        spec_path.write_text(rendered)
 
     else:
         expected = spec_path.read_text()
@@ -72,7 +72,7 @@ def test_cli_local(tmp_path: Path, directory: str, spec_name: str):
 
     if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create test data
-        expected = spec_path.write_text(rendered)
+        spec_path.write_text(rendered)
 
     else:
         expected = spec_path.read_text()
@@ -107,7 +107,7 @@ def test_cli_workspace(tmp_path: Path, directory: str, version: str, spec_name: 
 
     if os.getenv("UPDATE_FIXTURES") == "1":  # pragma nocover
         # helper mode to create test data
-        expected = spec_path.write_text(rendered)
+        spec_path.write_text(rendered)
 
     else:
         expected = spec_path.read_text()

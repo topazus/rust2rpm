@@ -614,7 +614,7 @@ def main(args: list[str] | None = None):
     # package for a workspace project
     elif isinstance(project, LocalProject) and project.metadata.is_workspace():
         spec_file, spec_contents = handle_workspace(project, options)
-        patch_files = (None, None)
+        patch_files = [None, None]
 
     # package for non-crate, non-workspace project
     elif isinstance(project, LocalProject):
