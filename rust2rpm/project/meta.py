@@ -12,10 +12,13 @@ class InvalidVersionError(ValueError):
 class Project(metaclass=ABCMeta):
     name: str
     version: str
-    diffs: tuple[list[str] | None, list[str] | None]
     metadata: Metadata
+
     doc_files: list[str]
     license_files: list[str]
+
+    automatic_diff: list[str] | None
+    manual_diff: list[str] | None
     vendor_tarball: str | None
 
     @property

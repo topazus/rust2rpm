@@ -113,10 +113,11 @@ class CrateProject(Project):
         return CrateProject(
             name,
             version,
-            diffs,
             metadata,
             doc_files,
             license_files,
+            diffs[0],
+            diffs[1],
             vendor_tarball,
             options.do_compat,
         )

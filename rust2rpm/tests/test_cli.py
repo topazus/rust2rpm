@@ -11,6 +11,7 @@ from rust2rpm.cli import CliArgs
             CliArgs(
                 pkgid=None,
                 path=None,
+                output_directory=None,
                 target=None,
                 do_auto_changelog_entry=True,
                 do_compat=False,
@@ -33,6 +34,7 @@ from rust2rpm.cli import CliArgs
             ["cargo-c@0.9.32"],
             CliArgs(
                 pkgid="cargo-c@0.9.32",
+                output_directory=None,
                 path=None,
                 target=None,
                 do_auto_changelog_entry=True,
@@ -56,6 +58,7 @@ from rust2rpm.cli import CliArgs
             ["rand_core@=0.9.0-alpha.2", "--offline"],
             CliArgs(
                 pkgid="rand_core@=0.9.0-alpha.2",
+                output_directory=None,
                 path=None,
                 target=None,
                 do_auto_changelog_entry=True,
@@ -79,6 +82,7 @@ from rust2rpm.cli import CliArgs
             ["-s", "syn", "--validate-only"],
             CliArgs(
                 pkgid="syn",
+                output_directory=None,
                 path=None,
                 target=None,
                 do_auto_changelog_entry=True,
@@ -102,6 +106,7 @@ from rust2rpm.cli import CliArgs
             ["-sp", "syn@1", "--compat"],
             CliArgs(
                 pkgid="syn@1",
+                output_directory=None,
                 path=None,
                 target=None,
                 do_auto_changelog_entry=True,
@@ -125,6 +130,7 @@ from rust2rpm.cli import CliArgs
             ["--rpmautospec", "--no-patch-foreign", "--legacy"],
             CliArgs(
                 pkgid=None,
+                output_directory=None,
                 path=None,
                 target=None,
                 do_auto_changelog_entry=True,
@@ -148,6 +154,7 @@ from rust2rpm.cli import CliArgs
             ["--no-rpmautospec", "--relative-license-paths", "--no-existence-check"],
             CliArgs(
                 pkgid=None,
+                output_directory=None,
                 path=None,
                 target=None,
                 do_auto_changelog_entry=True,

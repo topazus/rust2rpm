@@ -50,7 +50,7 @@ def validate_extra_sources(conf: TomlConf, vendor_tarball: str | None):
                 )
 
 
-def validate_extra_patches(conf: TomlConf, patch_files: tuple[str | None, str | None]):
+def validate_extra_patches(conf: TomlConf, patch_files: tuple[Path | None, Path | None]):
     if extra_patches := conf.package.extra_patches:
         min_patch_number = 0
         if patch_files[0]:
@@ -207,10 +207,11 @@ def use_rpmautospec(options: Options, spec_file: Path) -> bool:
     )
 
 
-def patch_file_names(project: Project) -> tuple[str | None, str | None]:
+def patch_file_names(project: Project, options: Options) -> tuple[Path | None, Path | None]:
+    target_directory = options.cli_args.output_directory or Path()
     return (
-        f"{project.name}-fix-metadata-auto.diff" if project.diffs[0] else None,
-        f"{project.name}-fix-metadata.diff" if project.diffs[1] else None,
+        target_directory / f"{project.name}-fix-metadata-auto.diff" if project.automatic_diff else None,
+        target_directory / f"{project.name}-fix-metadata.diff" if project.manual_diff else None,
     )
 
 
@@ -248,10 +249,10 @@ def license_file_check(project: Project, options: Options):
         sys.exit(1)
 
 
-def handle_crate(project: CrateProject, options: Options) -> tuple[Path, str, str | None, str | None]:
+def handle_crate(project: CrateProject, options: Options) -> tuple[Path, str, Path | None, Path | None]:
     package = project.metadata.packages[0]
-    spec_file = Path(f"{project.rpm_name}.spec")
-    patch_files = patch_file_names(project)
+    spec_file = (options.cli_args.output_directory or Path()) / f"{project.rpm_name}.spec"
+    patch_files = patch_file_names(project, options)
     packager = detect_packager()
 
     license_file_check(project, options)
@@ -301,8 +302,8 @@ def handle_crate(project: CrateProject, options: Options) -> tuple[Path, str, st
             legacy=options.cli_args.do_legacy,
             rpm_name=project.rpm_name,
             compat=options.do_compat,
-            patch_file_automatic=patch_files[0],
-            patch_file_manual=patch_files[1],
+            patch_file_automatic=patch_files[0].name if patch_files[0] else None,
+            patch_file_manual=patch_files[1].name if patch_files[1] else None,
             license_files=project.license_files,
             doc_files=project.doc_files,
             vendor_tarball=project.vendor_tarball,
@@ -352,10 +353,10 @@ def handle_crate(project: CrateProject, options: Options) -> tuple[Path, str, st
     return spec_file, spec_contents, patch_files[0], patch_files[1]
 
 
-def handle_epel8(project: CrateProject, options: Options) -> tuple[Path, str, str | None, str | None]:
+def handle_epel8(project: CrateProject, options: Options) -> tuple[Path, str, Path | None, Path | None]:
     package = project.metadata.packages[0]
-    spec_file = Path(f"{project.rpm_name}.spec")
-    patch_files = patch_file_names(project)
+    spec_file = (options.cli_args.output_directory or Path()) / f"{project.rpm_name}.spec"
+    patch_files = patch_file_names(project, options)
     packager = detect_packager()
 
     license_file_check(project, options)
@@ -401,8 +402,8 @@ def handle_epel8(project: CrateProject, options: Options) -> tuple[Path, str, st
         spec_contents_old = spec_render_epel8(
             metadata=project.metadata,
             rpm_name=project.rpm_name,
-            patch_file_automatic=patch_files[0],
-            patch_file_manual=patch_files[1],
+            patch_file_automatic=patch_files[0].name if patch_files[0] else None,
+            patch_file_manual=patch_files[1].name if patch_files[1] else None,
             license_files=project.license_files,
             doc_files=project.doc_files,
             vendor_tarball=project.vendor_tarball,
@@ -448,10 +449,10 @@ def handle_epel8(project: CrateProject, options: Options) -> tuple[Path, str, st
     return spec_file, spec_contents, patch_files[0], patch_files[1]
 
 
-def handle_local(project: LocalProject, options: Options) -> tuple[Path, str, str | None, str | None]:
+def handle_local(project: LocalProject, options: Options) -> tuple[Path, str, Path | None, Path | None]:
     package = project.metadata.packages[0]
-    spec_file = Path(f"{project.rpm_name}.spec")
-    patch_files = patch_file_names(project)
+    spec_file = (options.cli_args.output_directory or Path()) / f"{project.rpm_name}.spec"
+    patch_files = patch_file_names(project, options)
     packager = detect_packager()
 
     license_file_check(project, options)
@@ -482,8 +483,8 @@ def handle_local(project: LocalProject, options: Options) -> tuple[Path, str, st
             target=options.target,
             legacy=options.cli_args.do_legacy,
             rpm_name=project.rpm_name,
-            patch_file_automatic=patch_files[0],
-            patch_file_manual=patch_files[1],
+            patch_file_automatic=patch_files[0].name if patch_files[0] else None,
+            patch_file_manual=patch_files[1].name if patch_files[1] else None,
             license_files=project.license_files,
             doc_files=project.doc_files,
             vendor_tarball=project.vendor_tarball,
@@ -531,7 +532,7 @@ def handle_workspace(project: LocalProject, options: Options) -> tuple[Path, str
     except ValueError:
         sys.exit(1)
 
-    spec_file = Path(f"{project.rpm_name}.spec")
+    spec_file = (options.cli_args.output_directory or Path()) / f"{project.rpm_name}.spec"
     packager = detect_packager()
 
     license_file_check(project, options)
@@ -590,16 +591,16 @@ def handle_workspace(project: LocalProject, options: Options) -> tuple[Path, str
 
 
 @exit_on_common_errors()
-def main():
-    args = CliArgs.parse()
-    target = args.target or Target(get_default_target())
+def main(args: list[str] | None = None):
+    cli_args = CliArgs.parse(args)
+    target = cli_args.target or Target(get_default_target())
 
     # validate config and exit early if config is invalid
     conf = load_config(target)
-    if args.do_validate_only:
+    if cli_args.do_validate_only:
         sys.exit(0)
 
-    options = Options(args, conf)
+    options = Options(cli_args, conf)
     project = load_project(options)
 
     # validate config with known feature names
@@ -627,13 +628,17 @@ def main():
         log.error("Invalid project - this should not happen.")
         sys.exit(1)
 
+    # ensure output directory exists
+    if out_dir := options.cli_args.output_directory:
+        out_dir.mkdir(parents=True, exist_ok=True)
+
     # write spec file
     with spec_file.open("w") as fobj:
         fobj.write(spec_contents)
     log.success(f"Generated: {fobj.name}")
 
     # write patch files
-    for fname, diff in zip(patch_files, project.diffs, strict=True):
+    for fname, diff in zip(patch_files, [project.automatic_diff, project.manual_diff], strict=True):
         if fname and diff:
             with Path(fname).open("w") as fobj:
                 fobj.write("\n".join(diff) + "\n")

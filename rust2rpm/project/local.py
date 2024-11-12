@@ -108,17 +108,17 @@ class LocalProject(Project):
             log.warn(
                 f"Falling back to {name!r} as the name of the project (based on the name of the containing folder).",
             )
-            diffs: tuple[list[str] | None, list[str] | None] = (None, None)
 
             vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if options.do_vendor else None
 
             return LocalProject(
                 name,
                 version,
-                diffs,
                 metadata,
                 doc_files,
                 license_files,
+                None,
+                None,
                 vendor_tarball,
             )
 
@@ -148,10 +148,11 @@ class LocalProject(Project):
             return LocalProject(
                 name,
                 version,
-                diffs,
                 metadata,
                 doc_files,
                 license_files,
+                diffs[0],
+                diffs[1],
                 vendor_tarball,
             )
 

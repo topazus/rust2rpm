@@ -160,12 +160,12 @@ class ProjectParameters(Parameters):
     @property
     def rpm_patch_file_automatic(self) -> str | None:
         """file name of the automatically generated patch"""
-        return f"{self._project.name}-fix-metadata-auto.diff" if self._project.diffs[0] else None
+        return f"{self._project.name}-fix-metadata-auto.diff" if self._project.automatic_diff else None
 
     @property
     def rpm_patch_file_manual(self) -> str | None:
         """file name of the manually generated patch"""
-        return f"{self._project.name}-fix-metadata.diff" if self._project.diffs[1] else None
+        return f"{self._project.name}-fix-metadata.diff" if self._project.manual_diff else None
 
     @property
     def rpm_patch_file_comments(self) -> list[str]:

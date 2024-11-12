@@ -6,3 +6,7 @@ edition = "2018"
 description = "A Dummy Application"
 homepage = "https://example.com/dummy/a-bin"
 license = "MIT"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = "0.59"
+

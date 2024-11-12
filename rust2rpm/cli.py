@@ -2,6 +2,7 @@ import argparse
 from argparse import ArgumentParser, RawTextHelpFormatter
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 
 
 class Target(StrEnum):
@@ -35,6 +36,16 @@ crate@version   (pkgid on crates.io)
     # ==================== #
     # options with a value #
     # ==================== #
+
+    # output_directory: str | None
+    parser.add_argument(
+        "-o",
+        "--output-directory",
+        action="store",
+        default=None,
+        dest="output_directory",
+        help="Target directory for any created files",
+    )
 
     # path: str | None = None
     parser.add_argument(
@@ -121,7 +132,7 @@ crate@version   (pkgid on crates.io)
 
     # offline: bool = False
     parser.add_argument(
-        "-o",
+        "-O",
         "--offline",
         action="store_true",
         dest="offline",
@@ -187,6 +198,7 @@ crate@version   (pkgid on crates.io)
 class CliArgs:
     # arguments
     pkgid: str | None
+    output_directory: Path | None
     path: str | None
     target: Target | None
 
@@ -213,6 +225,7 @@ class CliArgs:
         return CliArgs(
             # arguments
             pkgid=parsed.pkgid,
+            output_directory=Path(parsed.output_directory) if parsed.output_directory else None,
             path=parsed.path,
             target=Target(parsed.target) if parsed.target else None,
             # flags (keep sorted alphabetically)

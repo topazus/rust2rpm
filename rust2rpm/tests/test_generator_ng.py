@@ -41,10 +41,11 @@ def test_spec_file_render_crate_ng(crate: str, version: str, conf: str | None, t
     project = CrateProject(
         name=crate,
         version=version,
-        diffs=(["some"], ["content"]),
         metadata=metadata,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
+        automatic_diff=["some"],
+        manual_diff=["content"],
         vendor_tarball=None,
         compat=False,
     )
@@ -103,10 +104,11 @@ def test_spec_file_render_epel8_ng(filename: str, conf: str | None):
     project = CrateProject(
         name=crate,
         version=version,
-        diffs=(["some"], ["content"]),
         metadata=metadata,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
+        automatic_diff=["some"],
+        manual_diff=["content"],
         vendor_tarball="%{crate}-%{version}-vendor.tar.xz",
         compat=False,
     )
@@ -161,10 +163,11 @@ def test_spec_file_render_project_ng(filename: str, conf: str | None, vendor_tar
     project = LocalProject(
         name=crate,
         version=version,
-        diffs=(["some"], ["content"]),
         metadata=metadata,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
+        automatic_diff=["some"],
+        manual_diff=["content"],
         vendor_tarball=vendor_tarball,
     )
 
@@ -223,10 +226,11 @@ def test_spec_file_render_workspace(filename: str, conf: str | None, vendor_tarb
     project = LocalProject(
         name=crate,
         version=version,
-        diffs=(["some"], ["content"]),
         metadata=metadata,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
+        automatic_diff=["some"],
+        manual_diff=["content"],
         vendor_tarball=vendor_tarball,
     )
 
