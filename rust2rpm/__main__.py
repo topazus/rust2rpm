@@ -161,7 +161,7 @@ def load_project(options: Options) -> Project:
             log.error("Invalid path argument.")
             sys.exit(1)
 
-        else:
+        else:  # pragma nocover: requires internet access
             if guessed_name := options.cli_args.name or guess_crate_name():
                 name = guessed_name
             else:
@@ -215,7 +215,7 @@ def patch_file_names(project: Project, options: Options) -> tuple[Path | None, P
     )
 
 
-def existence_check(project: Project, options: Options, spec_file: Path):
+def existence_check(project: Project, options: Options, spec_file: Path):  # pragma nocover: requires internet access
     if (
         options.target in {"fedora"}
         and options.cli_args.do_existence_check

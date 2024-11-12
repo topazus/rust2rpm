@@ -23,7 +23,11 @@ class NoVersionsError(Exception):
     pass
 
 
-def query_available_versions(crate: str, *, stable: bool = True) -> list[Version]:  # pragma nocover
+def query_available_versions(
+    crate: str,
+    *,
+    stable: bool = True,
+) -> list[Version]:  # pragma nocover: requires internet access
     url = urljoin(CRATES_IO_API_URL, f"crates/{crate}/versions")
     req = requests.get(url, headers={"User-Agent": "rust2rpm"}, timeout=10)
     req.raise_for_status()
@@ -36,7 +40,7 @@ def query_available_versions(crate: str, *, stable: bool = True) -> list[Version
     return list(parsed_versions)
 
 
-def query_newest_version(crate: str) -> Version:  # pragma nocover
+def query_newest_version(crate: str) -> Version:  # pragma nocover: requires internet access
     url = urljoin(CRATES_IO_API_URL, f"crates/{crate}/versions")
     req = requests.get(url, headers={"User-Agent": "rust2rpm"}, timeout=10)
     req.raise_for_status()
@@ -70,7 +74,7 @@ def query_newest_version(crate: str) -> Version:  # pragma nocover
     raise NoVersionsError
 
 
-def download_crate(name: str, version: Version, *, offline: bool) -> Path:  # pragma nocover
+def download_crate(name: str, version: Version, *, offline: bool) -> Path:  # pragma nocover: requires internet access
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
     crate_file_name = f"{name}-{version}.crate"

@@ -5,7 +5,7 @@ import requests
 DIST_GIT_API_URL = "https://src.fedoraproject.org/api/0/"
 
 
-def get_package_info(package: str) -> dict | None:  # pragma nocover
+def get_package_info(package: str) -> dict | None:  # pragma nocover: requires internet access
     """Download information about package from dist-git.
 
     Returns JSON with package metadata, or None if the package is

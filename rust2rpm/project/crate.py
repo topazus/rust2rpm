@@ -145,7 +145,7 @@ class CrateProject(Project):
         *,
         store: bool,
         offline: bool,
-    ) -> "Project":
+    ) -> "Project":  # pragma nocover: requires internet access
         if version:
             if offline:
                 try:

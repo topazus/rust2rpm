@@ -5,7 +5,12 @@ from pathlib import Path
 from rust2rpm import log
 
 
-def generate_vendor_tarball(toml_path: Path, project_name: str, project_version: str, dest_dir: Path) -> str:
+def generate_vendor_tarball(
+    toml_path: Path,
+    project_name: str,
+    project_version: str,
+    dest_dir: Path,
+) -> str:  # pragma nocover: requires internet access
     tarball_name = f"{project_name}-{project_version}-vendor.tar.xz"
     tarball_dest = dest_dir / tarball_name
 
