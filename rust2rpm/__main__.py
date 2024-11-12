@@ -9,7 +9,13 @@ from rust2rpm.conf import TomlConf, load_config_ini, load_config_toml
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
 from rust2rpm.generator import spec_render_crate, spec_render_epel8, spec_render_project, spec_render_workspace
-from rust2rpm.generator_ng import CrateTemplate, EpelEightTemplate, ProjectTemplate, WorkspaceTemplate
+from rust2rpm.generator_ng import (
+    CrateTemplate,
+    EpelEightTemplate,
+    InvalidMetadataError,
+    ProjectTemplate,
+    WorkspaceTemplate,
+)
 from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
 from rust2rpm.options import Options
 from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject
@@ -301,23 +307,28 @@ def main():
             )
             spec_contents = generator.render()
 
-            if spec_contents_old != spec_contents:
-                import difflib
-
-                diff = "\n".join(
-                    difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
-                )
-
-                with Path("spec.diff").open("w") as file:
-                    file.write(diff)
-
-                log.warn("Difference between old and new rendering paths - written to spec.diff")
+        except InvalidMetadataError as exc:
+            # this can happen for crates that do not specify a license
+            log.error(str(exc.args))
+            sys.exit(1)
 
         except ValueError as exc:
             # this can happen for weird version requirements in ancient crates
             # that cannot be translated correctly into RPM dependencies
             log.error(f"Could not generate spec file due to invalid version requirement: {exc!s}")
             sys.exit(1)
+
+        if spec_contents_old != spec_contents:
+            import difflib
+
+            diff = "\n".join(
+                difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
+            )
+
+            with Path("spec.diff").open("w") as file:
+                file.write(diff)
+
+            log.warn("Difference between old and new rendering paths - written to spec.diff")
 
     # package for a workspace project
     elif isinstance(project, LocalProject) and project.metadata.is_workspace():
@@ -326,33 +337,39 @@ def main():
         except ValueError:
             sys.exit(1)
 
-        spec_contents_old = spec_render_workspace(
-            metadata=project.metadata,
-            main_package=main_package,
-            upstream_version=project.version,
-            target=target,
-            legacy=args.do_legacy,
-            rpm_name=project.rpm_name,
-            license_files=project.license_files,
-            doc_files=project.doc_files,
-            vendor_tarball=project.vendor_tarball,
-            tomlconf=tomlconf,
-            rpmautospec=do_rpmautospec,
-            auto_changelog_entry=args.do_auto_changelog_entry,
-            packager=packager,
-        )
+        try:
+            spec_contents_old = spec_render_workspace(
+                metadata=project.metadata,
+                main_package=main_package,
+                upstream_version=project.version,
+                target=target,
+                legacy=args.do_legacy,
+                rpm_name=project.rpm_name,
+                license_files=project.license_files,
+                doc_files=project.doc_files,
+                vendor_tarball=project.vendor_tarball,
+                tomlconf=tomlconf,
+                rpmautospec=do_rpmautospec,
+                auto_changelog_entry=args.do_auto_changelog_entry,
+                packager=packager,
+            )
 
-        generator = WorkspaceTemplate(
-            project=project,
-            conf=tomlconf,
-            target=target,
-            legacy=args.do_legacy,
-            date=None,
-            packager=packager,
-            use_rpmautospec=do_rpmautospec,
-            make_changelog_entry=args.do_auto_changelog_entry,
-        )
-        spec_contents = generator.render()
+            generator = WorkspaceTemplate(
+                project=project,
+                conf=tomlconf,
+                target=target,
+                legacy=args.do_legacy,
+                date=None,
+                packager=packager,
+                use_rpmautospec=do_rpmautospec,
+                make_changelog_entry=args.do_auto_changelog_entry,
+            )
+            spec_contents = generator.render()
+
+        except InvalidMetadataError as exc:
+            # this can happen for crates that do not specify a license
+            log.error(str(exc.args))
+            sys.exit(1)
 
         if spec_contents_old != spec_contents:
             import difflib
@@ -384,34 +401,40 @@ def main():
 
         warn_if_package_uses_restrictive_dependencies(package)
 
-        spec_contents_old = spec_render_project(
-            metadata=project.metadata,
-            upstream_version=project.version,
-            target=target,
-            legacy=args.do_legacy,
-            rpm_name=project.rpm_name,
-            patch_file_automatic=patch_files[0],
-            patch_file_manual=patch_files[1],
-            license_files=project.license_files,
-            doc_files=project.doc_files,
-            vendor_tarball=project.vendor_tarball,
-            tomlconf=tomlconf,
-            rpmautospec=do_rpmautospec,
-            auto_changelog_entry=args.do_auto_changelog_entry,
-            packager=packager,
-        )
+        try:
+            spec_contents_old = spec_render_project(
+                metadata=project.metadata,
+                upstream_version=project.version,
+                target=target,
+                legacy=args.do_legacy,
+                rpm_name=project.rpm_name,
+                patch_file_automatic=patch_files[0],
+                patch_file_manual=patch_files[1],
+                license_files=project.license_files,
+                doc_files=project.doc_files,
+                vendor_tarball=project.vendor_tarball,
+                tomlconf=tomlconf,
+                rpmautospec=do_rpmautospec,
+                auto_changelog_entry=args.do_auto_changelog_entry,
+                packager=packager,
+            )
 
-        generator = ProjectTemplate(
-            project=project,
-            conf=tomlconf,
-            target=target,
-            legacy=args.do_legacy,
-            date=None,
-            packager=packager,
-            use_rpmautospec=do_rpmautospec,
-            make_changelog_entry=args.do_auto_changelog_entry,
-        )
-        spec_contents = generator.render()
+            generator = ProjectTemplate(
+                project=project,
+                conf=tomlconf,
+                target=target,
+                legacy=args.do_legacy,
+                date=None,
+                packager=packager,
+                use_rpmautospec=do_rpmautospec,
+                make_changelog_entry=args.do_auto_changelog_entry,
+            )
+            spec_contents = generator.render()
+
+        except InvalidMetadataError as exc:
+            # this can happen for crates that do not specify a license
+            log.error(str(exc.args))
+            sys.exit(1)
 
         if spec_contents_old != spec_contents:
             import difflib
@@ -494,23 +517,28 @@ def main():
             )
             spec_contents = generator.render()
 
-            if spec_contents_old != spec_contents:
-                import difflib
-
-                diff = "\n".join(
-                    difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
-                )
-
-                with Path("spec.diff").open("w") as file:
-                    file.write(diff)
-
-                log.warn("Difference between old and new rendering paths - written to spec.diff")
+        except InvalidMetadataError as exc:
+            # this can happen for crates that do not specify a license
+            log.error(str(exc.args))
+            sys.exit(1)
 
         except ValueError as exc:
             # this can happen for weird version requirements in ancient crates
             # that cannot be translated correctly into RPM dependencies
             log.error(f"Could not generate spec file due to invalid version requirement: {exc!s}")
             sys.exit(1)
+
+        if spec_contents_old != spec_contents:
+            import difflib
+
+            diff = "\n".join(
+                difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
+            )
+
+            with Path("spec.diff").open("w") as file:
+                file.write(diff)
+
+            log.warn("Difference between old and new rendering paths - written to spec.diff")
 
     else:
         log.error("Invalid project - this should not happen.")

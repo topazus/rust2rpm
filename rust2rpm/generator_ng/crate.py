@@ -7,7 +7,7 @@ from cargo2rpm import rpm
 from cargo2rpm.metadata import Metadata, Package
 from cargo2rpm.semver import Version
 
-from rust2rpm import __version__, log
+from rust2rpm import __version__
 from rust2rpm.cli import Target
 from rust2rpm.conf import Patch, Source, TomlConf
 from rust2rpm.generator import (
@@ -22,6 +22,7 @@ from rust2rpm.metadata import get_required_features_for_binaries
 from rust2rpm.project import CrateProject
 
 from .meta import (
+    InvalidMetadataError,
     InvalidTargetError,
     Parameters,
     ParametersFedora,
@@ -55,17 +56,6 @@ class CrateParameters(Parameters):
     @property
     def _package(self) -> Package:
         return self._metadata.packages[0]
-
-    @cached_property
-    def _rpm_license_and_comments(self) -> tuple[str | None, str | None]:
-        if license_str := self._package.license:
-            rpm_license, rpm_license_comments = normalize_spdx_expr(license_str), None
-        else:
-            log.warn("No license information in crate metadata.")
-            rpm_license = None
-            rpm_license_comments = "# FIXME: No license information in crate metadata."
-
-        return rpm_license, rpm_license_comments
 
     @cached_property
     def _buildrequires(self) -> tuple[list[str], list[str]]:
@@ -143,12 +133,21 @@ class CrateParameters(Parameters):
     @property
     def rpm_license(self) -> str | None:
         """RPM License tag (derived from package.license value from Cargo.toml)"""
-        return self._rpm_license_and_comments[0]
+        if license_str := self._package.license:
+            return normalize_spdx_expr(license_str)
+
+        msg = (
+            "No license specified in crate metadata. The 'package.license' property MUST be "
+            "set in crate metadata, otherwise RPM packaging macros will not work properly. "
+            "To resolve this issue, patch Cargo.toml to set the correct license expression "
+            "in SPDX format."
+        )
+        raise InvalidMetadataError(msg)
 
     @property
     def rpm_license_comments(self) -> str | None:
         """additional information returned by license string translation"""
-        return self._rpm_license_and_comments[1]
+        return None
 
     @property
     def rpm_patch_file_automatic(self) -> str | None:

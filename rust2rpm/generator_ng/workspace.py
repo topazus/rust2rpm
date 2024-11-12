@@ -22,6 +22,7 @@ from rust2rpm.metadata import guess_main_package
 from rust2rpm.project import LocalProject
 
 from .meta import (
+    InvalidMetadataError,
     InvalidTargetError,
     Parameters,
     ParametersFedora,
@@ -58,8 +59,20 @@ class WorkspaceParameters(Parameters):
     @cached_property
     def _rpm_license_and_comments(self) -> tuple[str | None, str | None]:
         license_strs = list({package.license for package in self._metadata.packages if package.license})
+
+        if len(license_strs) == 0:
+            msg = (
+                "None of the crates in this workspace project specify a license in crate "
+                "metadata. The 'package.license' property MUST be set in at least one workspace "
+                "member, otherwise RPM packaging macros will not work properly. To resolve this "
+                "issue, set the 'package.license' property in at least one workspace member to "
+                "the correct license expression in SPDX format with a patch."
+            )
+            raise InvalidMetadataError(msg)
+
         if len(license_strs) == 1:
             rpm_license_tag, rpm_license_comments = normalize_spdx_expr(license_strs[0]), None
+
         else:
             license_strs = [
                 license_str if not license_is_composite(license_str) else f"({license_str})"

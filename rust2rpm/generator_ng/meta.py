@@ -4,6 +4,10 @@ from dataclasses import dataclass
 from typing import Any
 
 
+class InvalidMetadataError(ValueError):
+    pass
+
+
 class InvalidTargetError(ValueError):
     pass
 
