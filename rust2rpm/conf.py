@@ -54,7 +54,7 @@ class IniConf:
     lib_requires: dict[str | None, list[str]] | None = None
 
     @staticmethod
-    def load(filenames: list[str], target: str, features: set[str] | None) -> "IniConf":
+    def load(filenames: list[str], target: str, validate_features: set[str] | None) -> "IniConf":
         conf = configparser.ConfigParser(interpolation=configparser.ExtendedInterpolation())
         confs = conf.read(filenames)
 
@@ -81,12 +81,17 @@ class IniConf:
         # validate configuration file
         valid_keys = VALID_INI_KEYS.copy()
 
-        if features is not None:
-            # the "default" feature is always implicitly defined
-            if "default" not in features:
-                features.add("default")
+        # determine features that are mentioned in the configuration file
+        known_features = set()
+        for key in merged:
+            if key.startswith("lib+") and key.endswith(".requires"):
+                known_features.add(key.removeprefix("lib+").removesuffix(".requires"))
 
-            valid_keys.extend(f"lib+{feature}.requires" for feature in features)
+        if validate_features is not None:
+            # the "default" feature is always implicitly defined
+            if "default" not in validate_features:
+                validate_features.add("default")
+            valid_keys.extend(f"lib+{feature}.requires" for feature in validate_features)
 
         # check section names
         for section in conf:
@@ -97,6 +102,10 @@ class IniConf:
         # check setting keys
         for key in merged:
             if key not in valid_keys:
+                if validate_features is None and key in [f"lib+{feature}.requires" for feature in known_features]:
+                    # if cannot validate against actual crate features:
+                    # just validate *mentioned* features and for valid syntax
+                    continue
                 msg = f"Invalid key: {key!r}"
                 raise ConfError(msg)
 
@@ -116,18 +125,18 @@ class IniConf:
         if unwanted_features := merged.get("unwanted-features"):
             settings["unwanted_features"] = to_list(unwanted_features)
 
-            if features is not None:
+            if validate_features is not None:
                 for unwanted_feature in settings["unwanted_features"]:
-                    if unwanted_feature not in features:
+                    if unwanted_feature not in validate_features:
                         msg = f'Unrecognized "unwanted" feature: {unwanted_feature!r}'
                         raise ConfError(msg)
 
         if enabled_features := merged.get("enabled-features"):
             settings["enabled_features"] = to_list(enabled_features)
 
-            if features is not None:
+            if validate_features is not None:
                 for enabled_feature in settings["enabled_features"]:
-                    if enabled_feature not in features:
+                    if enabled_feature not in validate_features:
                         msg = f'Unrecognized "enabled" feature: {enabled_feature!r}'
                         raise ConfError(msg)
 
@@ -143,12 +152,11 @@ class IniConf:
                 settings["lib_requires"] = {}
             settings["lib_requires"][None] = to_list(lib_requires)  # type: ignore[index]
 
-        if features is not None:
-            for feature in features:
-                if lib_feature_requires := merged.get(f"lib+{feature}.requires"):
-                    if "lib_requires" not in settings:
-                        settings["lib_requires"] = {}
-                    settings["lib_requires"][feature] = to_list(lib_feature_requires)  # type: ignore[index]
+        for feature in known_features:
+            lib_feature_requires = merged.get(f"lib+{feature}.requires")
+            if "lib_requires" not in settings:
+                settings["lib_requires"] = {}
+            settings["lib_requires"][feature] = to_list(lib_feature_requires)  # type: ignore[index]
 
         return IniConf(**settings)  # type: ignore[arg-type]
 
@@ -561,12 +569,6 @@ class TomlConf:
 def load_config_ini(paths: list[str], target: str, features: set[str] | None = None) -> IniConf | None:
     try:
         distconf = IniConf.load(paths, target, features)
-
-        log.warn(
-            "The rust2rpm.conf file format is deprecated and support for it will "
-            "be removed in a future release of rust2rpm. Please migrate settings "
-            "to the new TOML based format (rust2rpm.toml).",
-        )
 
     except FileNotFoundError:
         return None

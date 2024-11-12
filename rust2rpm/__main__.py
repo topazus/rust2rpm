@@ -98,6 +98,12 @@ def load_config(target: str, features: set[str] | None = None) -> TomlConf:
     distconf = load_config_ini(ini_paths, target, features)
     if distconf is not None:
 
+        log.warn(
+            "The rust2rpm.conf file format is deprecated and support for it will be removed "
+            "removed in a future release of rust2rpm. The current settings have been "
+            "automatically migrated to the new TOML based format (rust2rpm.toml).",
+        )
+
         # automatically migrate to TOML format
         with toml_path.open("w") as file:
             file.write(distconf.upgrade(features))
