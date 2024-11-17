@@ -482,7 +482,7 @@ def handle_local(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[
     try:
         spec_contents_old = spec_render_project(
             metadata=project.metadata,
-            upstream_version=project.version,
+            upstream_version=package.version,
             target=args.target,
             legacy=args.options.legacy,
             rpm_name=project.rpm_name,

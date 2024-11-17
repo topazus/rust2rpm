@@ -285,9 +285,9 @@ class ProjectParameters(Parameters):
     # Parameters for crate metadata
 
     @property
-    def crate_version(self) -> str:
-        """crate version (from Cargo.toml metadata, SemVer format, normalized)"""
-        return self._project.version
+    def upstream_version(self) -> str:
+        """upstream version (from Cargo.toml metadata, SemVer format, normalized)"""
+        return self._package.version
 
     @property
     def crate_license(self) -> str | None:

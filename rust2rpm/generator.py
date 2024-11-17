@@ -746,7 +746,7 @@ def spec_render_project(
         "rpm_check_pre": tomlconf.scripts.check.pre or [],
         "rpm_check_post": tomlconf.scripts.check.post or [],
         # Parameters for crate metadata
-        "crate_version": upstream_version,
+        "upstream_version": upstream_version,
         "crate_license": package.license,
         # Parameters for RPM macros
         "rpm_autosetup_args": " -a1" if vendor_tarball else "",

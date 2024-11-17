@@ -18,9 +18,9 @@
 
 # prevent library files from being installed
 %global cargo_install_lib 0
-{% if crate_version != rpm_version %}
+{% if upstream_version != rpm_version %}
 
-%global crate_version {{ crate_version }}
+%global upstream_version {{ upstream_version }}
 {% endif %}
 
 Name:           {{ rpm_name }}
@@ -125,8 +125,8 @@ Requires:       {{ req }}
 %description %{_description}
 
 %prep
-{% if crate_version != rpm_version %}
-%autosetup -n {{ rpm_name }}-%{crate_version} -p1{{ rpm_autosetup_args}}
+{% if upstream_version != rpm_version %}
+%autosetup -n {{ rpm_name }}-%{upstream_version} -p1{{ rpm_autosetup_args}}
 {% else %}
 %autosetup -n {{ rpm_name }}-%{version} -p1{{ rpm_autosetup_args}}
 {% endif %}
