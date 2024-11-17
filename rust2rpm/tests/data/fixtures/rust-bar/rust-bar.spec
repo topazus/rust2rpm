@@ -1,0 +1,1 @@
+%global crate bar
