@@ -40,9 +40,7 @@ class CrateParameters(Parameters):
 
     _project: CrateProject
     _conf: TomlConf
-
     _target: Target
-    _legacy: bool
 
     _use_relative_license_paths: bool
     _make_changelog_entry: bool
@@ -80,11 +78,6 @@ class CrateParameters(Parameters):
     def rust2rpm_target(self) -> str:
         """target platform (fedora, epel8, mageia, opensuse, plain)"""
         return self._target
-
-    @property
-    def rust2rpm_legacy(self) -> bool:
-        """generate spec file compatible with RHEL 9"""
-        return self._legacy
 
     @property
     def rust_packaging_dep(self) -> str:
@@ -479,9 +472,7 @@ class CrateParametersPlain(CrateParameters, ParametersPlain):
 class CrateTemplate(Template):
     project: CrateProject
     conf: TomlConf
-
     target: Target
-    legacy: bool
 
     date: time.struct_time | None
     packager: str | None
@@ -509,7 +500,6 @@ class CrateTemplate(Template):
             _project=self.project,
             _conf=self.conf,
             _target=self.target,
-            _legacy=self.legacy,
             _use_relative_license_paths=self.use_relative_license_paths,
             _make_changelog_entry=self.make_changelog_entry,
             _date=self.date,

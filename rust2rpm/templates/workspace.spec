@@ -29,11 +29,7 @@ Group:          {{ rpm_group }}
 {% endif %}
 
 {% if rpm_vendor_source is none %}
-{% if rust2rpm_legacy %}
-# Source License: {{ rpm_license|default("# FIXME") }}
-{% else %}
 SourceLicense:  {{ rpm_license|default("# FIXME") }}
-{% endif %}
 {% endif %}
 # FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME

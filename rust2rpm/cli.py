@@ -150,15 +150,6 @@ crate@version   (pkgid on crates.io)
         help="Do not check whether the package already exists in dist-git",
     )
 
-    # legacy: bool = False
-    parser.add_argument(
-        "-l",
-        "--legacy",
-        action="store_true",
-        dest="legacy",
-        help="Generate a spec file that is compatible with older versions of RPM",
-    )
-
     # offline: bool = False
     parser.add_argument(
         "-O",
@@ -232,7 +223,6 @@ class Options:
     compat: bool = False
     existence_check: bool = True
     ignore_missing_license_files: bool = False
-    legacy: bool = False
     offline: bool = False
     patch_foreign: bool = True
     patch: bool = False
@@ -267,7 +257,6 @@ class CliArgs:
             compat=parsed.compat,
             existence_check=parsed.existence_check,
             ignore_missing_license_files=parsed.ignore_missing_license_files,
-            legacy=parsed.legacy,
             offline=parsed.offline,
             patch_foreign=parsed.patch_foreign,
             patch=parsed.patch,
