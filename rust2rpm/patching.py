@@ -7,6 +7,7 @@ from difflib import unified_diff
 from pathlib import Path
 
 from rust2rpm import cfg, log
+from rust2rpm.cli import Options
 from rust2rpm.utils import detect_editor
 
 # [target.'cfg(not(any(target_os="windows", target_os="macos")))'.dependencies]
@@ -107,7 +108,7 @@ def preprocess_cargo_toml_helper(contents: str) -> str | None:
     return patched2
 
 
-def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> str | None:  # pragma nocover
+def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> str | None:  # noqa: PLR0912 # pragma nocover
     lines = contents.splitlines()
 
     kept_lines = []
@@ -186,9 +187,7 @@ def make_patches(
     version: str,
     toml_path: Path,
     features: set[str],
-    *,
-    patch: bool,
-    patch_foreign: bool,
+    options: Options,
 ) -> tuple[list[str] | None, list[str] | None]:
     """Returns up to two patches (automatic and manual).
 
@@ -216,7 +215,7 @@ def make_patches(
     # calculated metadata and generated spec file will not reflect the patches
     # to Cargo.toml that were generated here.
 
-    if toml_after := patch_foreign and preprocess_cargo_toml(toml_before, features):
+    if toml_after := options.patch_foreign and preprocess_cargo_toml(toml_before, features):
         # remove original Cargo.toml file
         toml_path.unlink()
 
@@ -235,7 +234,7 @@ def make_patches(
     else:
         toml_after = toml_before
 
-    if patch:
+    if options.patch:
         # open editor for Cargo.toml
         editor = detect_editor()
         subprocess.check_call([editor, toml_path])  # noqa: S603

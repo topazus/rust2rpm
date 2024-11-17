@@ -138,8 +138,7 @@ class LocalProject(Project):
                     package.version,
                     path,
                     features,
-                    patch=options.patch,
-                    patch_foreign=options.patch_foreign,
+                    options,
                 )
 
                 # ensure metadata is up-to-date with changes from patches

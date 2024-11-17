@@ -479,7 +479,7 @@ def test_conf_upgrade(filename: str, features: set[str]):
     [{"foobar", "barbaz", "bazbar", "barbar"}, None],
     ids=repr,
 )
-def test_load_full_example(features: set[str] | None):
+def test_load_full_example(features: set[str] | None):  # noqa: PLR0915
     path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath("example-full.rust2rpm.toml")))
     conf = TomlConf.load(path, features)
 
