@@ -120,7 +120,7 @@ class CrateParameters(Parameters):
         """RPM package Version (translated to RPM format from SemVer)"""
         return Version.parse(self._package.version).to_rpm()
 
-    @property
+    @cached_property
     def rpm_summary(self) -> str | None:
         """RPM package summary (derived from package.description value from Cargo.toml)"""
         return make_rpm_summary(self._conf, self._package)
@@ -130,7 +130,7 @@ class CrateParameters(Parameters):
         """RPM package description (derived from package.description value from Cargo.toml)"""
         return self._conf.package.description or self._package.get_description()
 
-    @property
+    @cached_property
     def rpm_license(self) -> str | None:
         """RPM License tag (derived from package.license value from Cargo.toml)"""
         if license_str := self._package.license:

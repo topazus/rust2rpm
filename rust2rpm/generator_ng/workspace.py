@@ -160,7 +160,7 @@ class WorkspaceParameters(Parameters):
             log.warn(f"Version {self._project.version!r} is not valid according to SemVer.")
             return self._project.version
 
-    @property
+    @cached_property
     def rpm_summary(self) -> str | None:
         """RPM package summary (derived from package.description value from Cargo.toml)"""
         return make_rpm_summary(self._conf, self._main_package)
