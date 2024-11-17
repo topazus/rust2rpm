@@ -223,7 +223,7 @@ crate@version   (pkgid on crates.io)
     return parser
 
 
-@dataclass(frozen=True)
+@dataclass
 class Options:
     _: KW_ONLY
 

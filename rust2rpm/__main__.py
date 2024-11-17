@@ -601,6 +601,9 @@ def main(argv: list[str] | None = None):
     if args.options.validate_only:
         sys.exit(0)
 
+    # force generation of a Cargo.toml patch if comments are configured
+    args.options.patch = args.options.patch or len(conf.package.cargo_toml_patch_comments) > 0
+
     project = load_project(args, conf)
 
     # validate config with known feature names
