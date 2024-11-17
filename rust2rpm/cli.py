@@ -1,8 +1,10 @@
 import argparse
 from argparse import ArgumentParser, RawTextHelpFormatter
-from dataclasses import dataclass
+from dataclasses import KW_ONLY, dataclass
 from enum import StrEnum
 from pathlib import Path
+
+from rust2rpm.sysinfo import read_os_release
 
 
 class Target(StrEnum):
@@ -14,6 +16,23 @@ class Target(StrEnum):
 
 
 TARGET_NAMES = [target.value for target in Target]
+
+
+def get_default_target() -> Target:
+    os_release = read_os_release()
+    os_id = os_release.get("ID")
+
+    # ID_LIKE is a space-separated list of identifiers like ID
+    os_like = os_release.get("ID_LIKE", "").split()
+
+    # Order matters here!
+    if "mageia" in (os_id, *os_like):
+        return Target.MAGEIA
+    if "fedora" in (os_id, *os_like):
+        return Target.FEDORA
+    if "suse" in os_like:
+        return Target.OPENSUSE
+    return Target.PLAIN
 
 
 def get_parser() -> ArgumentParser:
@@ -195,53 +214,64 @@ crate@version   (pkgid on crates.io)
 
 
 @dataclass(frozen=True)
+class Options:
+    _: KW_ONLY
+
+    # keep sorted alphabetically
+    auto_changelog_entry: bool = True
+    compat: bool = False
+    existence_check: bool = True
+    ignore_missing_license_files: bool = False
+    legacy: bool = False
+    offline: bool = False
+    patch_foreign: bool = True
+    patch: bool = False
+    relative_license_paths: bool = False
+    rpmautospec: bool | None = None
+    store_crate: bool = False
+    validate_only: bool = False
+    vendor: bool = False
+
+
+@dataclass(frozen=True)
 class CliArgs:
-    # arguments
     pkgid: str | None
     output_directory: Path | None
-    path: str | None
-    target: Target | None
-
-    # flags (keep sorted alphabetically)
-    do_auto_changelog_entry: bool
-    do_compat: bool
-    do_existence_check: bool
-    do_ignore_missing_license_files: bool
-    do_legacy: bool
-    do_offline: bool
-    do_patch_foreign: bool
-    do_patch: bool
-    do_relative_license_paths: bool
-    do_rpmautospec: bool | None
-    do_store_crate: bool
-    do_validate_only: bool
-    do_vendor: bool
+    path: Path | None
+    target: Target
+    options: Options
 
     @staticmethod
     def parse(args: list[str] | None = None) -> "CliArgs":
         parser = get_parser()
         parsed = parser.parse_args(args)
 
+        output_directory = Path(parsed.output_directory) if parsed.output_directory else None
+        path = Path(parsed.path) if parsed.path else None
+        target = Target(parsed.target) if parsed.target else Target(get_default_target())
+
+        options = Options(
+            auto_changelog_entry=parsed.auto_changelog_entry,
+            compat=parsed.compat,
+            existence_check=parsed.existence_check,
+            ignore_missing_license_files=parsed.ignore_missing_license_files,
+            legacy=parsed.legacy,
+            offline=parsed.offline,
+            patch_foreign=parsed.patch_foreign,
+            patch=parsed.patch,
+            relative_license_paths=parsed.relative_license_paths,
+            rpmautospec=parsed.rpmautospec,
+            store_crate=parsed.store_crate,
+            validate_only=parsed.validate_only,
+            vendor=parsed.vendor,
+        )
+
         return CliArgs(
-            # arguments
             pkgid=parsed.pkgid,
-            output_directory=Path(parsed.output_directory) if parsed.output_directory else None,
-            path=parsed.path,
-            target=Target(parsed.target) if parsed.target else None,
-            # flags (keep sorted alphabetically)
-            do_auto_changelog_entry=parsed.auto_changelog_entry,
-            do_compat=parsed.compat,
-            do_existence_check=parsed.existence_check,
-            do_ignore_missing_license_files=parsed.ignore_missing_license_files,
-            do_legacy=parsed.legacy,
-            do_offline=parsed.offline,
-            do_patch_foreign=parsed.patch_foreign,
-            do_patch=parsed.patch,
-            do_relative_license_paths=parsed.relative_license_paths,
-            do_rpmautospec=parsed.rpmautospec,
-            do_store_crate=parsed.store_crate,
-            do_validate_only=parsed.validate_only,
-            do_vendor=parsed.vendor,
+            output_directory=output_directory,
+            path=path,
+            target=target,
+            options=options,
         )
 
     @property

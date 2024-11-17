@@ -24,20 +24,3 @@ def read_os_release() -> dict[str, str]:
             data[name] = val
 
     return data
-
-
-def get_default_target() -> str:
-    os_release = read_os_release()
-    os_id = os_release.get("ID")
-
-    # ID_LIKE is a space-separated list of identifiers like ID
-    os_like = os_release.get("ID_LIKE", "").split()
-
-    # Order matters here!
-    if "mageia" in (os_id, *os_like):
-        return "mageia"
-    if "fedora" in (os_id, *os_like):
-        return "fedora"
-    if "suse" in os_like:
-        return "opensuse"
-    return "plain"

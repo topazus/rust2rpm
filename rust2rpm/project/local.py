@@ -6,8 +6,9 @@ from cargo2rpm.metadata import Metadata
 from cargo2rpm.semver import Version
 
 from rust2rpm import log
+from rust2rpm.cli import Options
+from rust2rpm.conf import TomlConf
 from rust2rpm.inspect import get_doc_files, get_license_files
-from rust2rpm.options import Options
 from rust2rpm.patching import make_patches
 from rust2rpm.vendor import generate_vendor_tarball
 
@@ -83,11 +84,12 @@ class LocalProject(Project):
         path: Path,
         name: str | None,
         version: str | None,
+        conf: TomlConf,
         options: Options,
     ) -> "LocalProject":
         project_root = path.parent
-        doc_files = get_doc_files(project_root, options.conf)
-        license_files = get_license_files(project_root, options.conf)
+        doc_files = get_doc_files(project_root, conf)
+        license_files = get_license_files(project_root, conf)
 
         metadata = Metadata.from_cargo(str(path))
         parent_dir = Path(project_root).parent
@@ -109,7 +111,7 @@ class LocalProject(Project):
                 f"Falling back to {name!r} as the name of the project (based on the name of the containing folder).",
             )
 
-            vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if options.do_vendor else None
+            vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if options.vendor else None
 
             return LocalProject(
                 name,
@@ -136,14 +138,14 @@ class LocalProject(Project):
                     package.version,
                     path,
                     features,
-                    patch=options.do_patch,
-                    patch_foreign=options.do_patch_foreign,
+                    patch=options.patch,
+                    patch_foreign=options.patch_foreign,
                 )
 
                 # ensure metadata is up-to-date with changes from patches
                 metadata = Metadata.from_cargo(str(path))
 
-                vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if options.do_vendor else None
+                vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if options.vendor else None
 
             return LocalProject(
                 name,
@@ -161,6 +163,7 @@ class LocalProject(Project):
         path: Path,
         name: str | None,
         version: str | None,
+        conf: TomlConf,
         options: Options,
     ) -> "LocalProject":
         toml_path = path / "Cargo.toml"
@@ -169,5 +172,6 @@ class LocalProject(Project):
             toml_path,
             name,
             version,
+            conf,
             options,
         )

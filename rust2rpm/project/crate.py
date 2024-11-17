@@ -7,9 +7,10 @@ from cargo2rpm.metadata import Metadata, Package
 from cargo2rpm.semver import Version, VersionReq
 
 from rust2rpm import log
+from rust2rpm.cli import Options
+from rust2rpm.conf import TomlConf
 from rust2rpm.cratesio import download_crate, query_available_versions, query_newest_version
 from rust2rpm.inspect import files_from_crate
-from rust2rpm.options import Options
 from rust2rpm.patching import make_patches
 from rust2rpm.vendor import generate_vendor_tarball
 
@@ -75,14 +76,9 @@ class CrateProject(Project):
         return package_name_suffixed(self.name, None)
 
     @staticmethod
-    def from_crate_file(
-        path: Path,
-        name: str,
-        version: str,
-        options: Options,
-    ) -> "Project":
+    def from_crate_file(path: Path, name: str, version: str, conf: TomlConf, options: Options) -> "Project":
         # process files from  a .crate archive
-        with files_from_crate(path, name, version, options.conf) as (toml_path, doc_files, license_files):
+        with files_from_crate(path, name, version, conf) as (toml_path, doc_files, license_files):
             metadata = Metadata.from_cargo(str(toml_path))
 
             if len(metadata.packages) > 1:
@@ -99,16 +95,14 @@ class CrateProject(Project):
                 version,
                 toml_path,
                 features,
-                patch=options.do_patch,
-                patch_foreign=options.do_patch_foreign,
+                patch=options.patch,
+                patch_foreign=options.patch_foreign,
             )
 
             # ensure metadata is up-to-date with changes from patches
             metadata = Metadata.from_cargo(str(toml_path))
 
-            vendor_tarball = (
-                generate_vendor_tarball(toml_path, name, version, Path.cwd()) if options.do_vendor else None
-            )
+            vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd()) if options.vendor else None
 
         return CrateProject(
             name,
@@ -119,35 +113,25 @@ class CrateProject(Project):
             diffs[0],
             diffs[1],
             vendor_tarball,
-            options.do_compat,
+            options.compat,
         )
 
     @staticmethod
-    def from_local_crate(
-        path: Path,
-        options: Options,
-    ) -> "Project":
+    def from_local_crate(path: Path, conf: TomlConf, options: Options) -> "Project":
         # determine name and version from the filename
         name, version = parse_crate_file_name(path.name)
 
-        return CrateProject.from_crate_file(
-            path,
-            name,
-            version,
-            options,
-        )
+        return CrateProject.from_crate_file(path, name, version, conf, options)
 
     @staticmethod
     def from_crates_io(
         name: str,
         version: str | None,
+        conf: TomlConf,
         options: Options,
-        *,
-        store: bool,
-        offline: bool,
     ) -> "Project":  # pragma nocover: requires internet access
         if version:
-            if offline:
+            if options.offline:
                 try:
                     valid_version = Version.parse(version)
                 except ValueError as exc:
@@ -171,7 +155,7 @@ class CrateProject(Project):
                 version = str(resolved_version)
 
         else:
-            if offline:
+            if options.offline:
                 msg = "Crate version needs to be explicitly and fully specified in offline mode."
                 raise OfflineError(msg)
 
@@ -183,22 +167,17 @@ class CrateProject(Project):
 
         copy_target = Path.cwd() / crate_file_path.name
 
-        if offline and not crate_file_path.exists() and not copy_target.exists():
+        if options.offline and not crate_file_path.exists() and not copy_target.exists():
             msg = "The specified crate version has not been downloaded yet."
             raise OfflineError(msg)
 
-        if store:
+        if options.store_crate:
             # crate file was manually downloaded but is not in the cache yet
-            if offline and copy_target.exists() and not crate_file_path.exists():
+            if options.offline and copy_target.exists() and not crate_file_path.exists():
                 shutil.copy2(copy_target, crate_file_path)
 
             # crate file was downloaded to the cache but not yet copied to CWD
             if not (copy_target.exists() and crate_file_path.samefile(copy_target)):
                 shutil.copy2(crate_file_path, copy_target)
 
-        return CrateProject.from_crate_file(
-            crate_file_path,
-            name,
-            version,
-            options,
-        )
+        return CrateProject.from_crate_file(crate_file_path, name, version, conf, options)

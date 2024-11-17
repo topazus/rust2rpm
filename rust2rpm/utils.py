@@ -10,6 +10,7 @@ from pathlib import Path
 import requests
 
 from rust2rpm import log
+from rust2rpm.cli import Target
 
 DEFAULT_EDITOR = "nano"
 
@@ -131,7 +132,7 @@ def guess_crate_name() -> str | None:
     return None
 
 
-def detect_rpmautospec(default_target: str, spec_file: Path) -> bool:
+def detect_rpmautospec(target: Target, spec_file: Path) -> bool:
     """Guess whether %autorelease+%autochangelog should be used
 
     Returns False if we're not on Fedora or if the spec file exists and
@@ -139,7 +140,7 @@ def detect_rpmautospec(default_target: str, spec_file: Path) -> bool:
     """
 
     # We default to on only for selected distros for now…
-    if default_target not in {"fedora", "epel8"}:
+    if target not in {Target.FEDORA, Target.EPEL8}:
         return False
 
     try:

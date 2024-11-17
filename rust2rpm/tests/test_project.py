@@ -4,9 +4,8 @@ from pathlib import Path
 import pytest
 from cargo2rpm.semver import Version
 
-from rust2rpm.cli import CliArgs
+from rust2rpm.cli import Options
 from rust2rpm.conf import TomlConf
-from rust2rpm.options import Options
 from rust2rpm.project.crate import CrateProject, package_name_compat, package_name_suffixed, resolve_version
 from rust2rpm.project.local import InvalidVersionError, LocalProject, guess_local_project_version_from_dir
 
@@ -110,11 +109,7 @@ def test_guess_local_project_version_from_dir_fail(path: str, error: str):
 )
 def test_project_from_local_crate(filename: str, compat: bool, rpm_name: str):  # noqa: FBT001
     path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(filename)))
-    options = Options(CliArgs.parse(["--compat"] if compat else []), TomlConf())
-    project = CrateProject.from_local_crate(
-        path,
-        options,
-    )
+    project = CrateProject.from_local_crate(path, TomlConf(), Options(compat=compat))
     assert project.rpm_name == rpm_name
 
 
@@ -128,13 +123,7 @@ def test_project_from_local_crate(filename: str, compat: bool, rpm_name: str):  
 )
 def test_project_from_cargo_toml_path(folder: str, name_hint: str | None, version_hint: str | None, rpm_name: str):
     path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(folder).joinpath("Cargo.toml")))
-    options = Options.default()
-    project = LocalProject.from_cargo_toml_path(
-        path,
-        name_hint,
-        version_hint,
-        options,
-    )
+    project = LocalProject.from_cargo_toml_path(path, name_hint, version_hint, TomlConf(), Options())
     assert project.rpm_name == rpm_name
 
 
@@ -148,11 +137,5 @@ def test_project_from_cargo_toml_path(folder: str, name_hint: str | None, versio
 )
 def test_project_from_project_folder(folder: str, name_hint: str | None, version_hint: str | None, rpm_name: str):
     path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(folder)))
-    options = Options.default()
-    project = LocalProject.from_project_folder(
-        path,
-        name_hint,
-        version_hint,
-        options,
-    )
+    project = LocalProject.from_project_folder(path, name_hint, version_hint, TomlConf(), Options())
     assert project.rpm_name == rpm_name
