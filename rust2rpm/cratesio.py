@@ -1,3 +1,4 @@
+import contextlib
 import os
 from pathlib import Path
 from urllib.parse import urljoin
@@ -7,7 +8,6 @@ import tqdm
 from cargo2rpm.semver import Version
 
 from rust2rpm import log
-from rust2rpm.utils import remove_on_error
 
 CRATES_IO_API_URL = "https://crates.io/api/v1/"
 
@@ -72,6 +72,15 @@ def query_newest_version(crate: str) -> Version:  # pragma nocover: requires int
 
     # there are no non-yanked versions: fatal
     raise NoVersionsError
+
+
+@contextlib.contextmanager
+def remove_on_error(path: Path):  # pragma nocover: only used in download_crate
+    try:
+        yield
+    except:  # this is supposed to include ^C
+        path.unlink()
+        raise
 
 
 def download_crate(name: str, version: Version, *, offline: bool) -> Path:  # pragma nocover: requires internet access

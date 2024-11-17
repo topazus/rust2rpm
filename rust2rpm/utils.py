@@ -20,15 +20,6 @@ class NoEditorError(Exception):
 
 
 @contextlib.contextmanager
-def remove_on_error(path: Path):
-    try:
-        yield
-    except:  # this is supposed to include ^C
-        path.unlink()
-        raise
-
-
-@contextlib.contextmanager
 def exit_on_common_errors():
     """Suppress tracebacks on common "expected" exceptions"""
     try:
