@@ -18,7 +18,7 @@ from rust2rpm.generator_ng import (
 )
 from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
 from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject, OfflineError, Project
-from rust2rpm.utils import detect_packager, detect_rpmautospec, exit_on_common_errors, guess_crate_name
+from rust2rpm.utils import detect_packager, detect_rpmautospec, guess_crate_name
 
 
 def validate_extra_sources(conf: TomlConf, vendor_tarball: str | None):
@@ -584,7 +584,6 @@ def handle_workspace(project: LocalProject, args: CliArgs, conf: TomlConf) -> tu
     return spec_file, spec_contents
 
 
-@exit_on_common_errors()
 def main(argv: list[str] | None = None):
     args = CliArgs.parse(argv)
 
@@ -640,4 +639,7 @@ def main(argv: list[str] | None = None):
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(0)

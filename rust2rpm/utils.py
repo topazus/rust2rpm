@@ -1,13 +1,8 @@
-import contextlib
 import os
 import re
-import shlex
 import shutil
 import subprocess
-import sys
 from pathlib import Path
-
-import requests
 
 from rust2rpm import log
 from rust2rpm.cli import Target
@@ -17,20 +12,6 @@ DEFAULT_EDITOR = "nano"
 
 class NoEditorError(Exception):
     pass
-
-
-@contextlib.contextmanager
-def exit_on_common_errors():
-    """Suppress tracebacks on common "expected" exceptions"""
-    try:
-        yield
-    except requests.exceptions.HTTPError as e:
-        sys.exit(f"Failed to download metadata: {e}")
-    except subprocess.CalledProcessError as e:
-        cmd = shlex.join(e.cmd)
-        sys.exit(f"Subcommand failed with code {e.returncode}: {cmd}")
-    except FileNotFoundError as e:
-        sys.exit(str(e))
 
 
 def detect_editor() -> str:
