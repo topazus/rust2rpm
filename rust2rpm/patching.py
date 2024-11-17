@@ -107,7 +107,7 @@ def preprocess_cargo_toml_helper(contents: str) -> str | None:
     return patched2
 
 
-def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> str | None:
+def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> str | None:  # pragma nocover
     lines = contents.splitlines()
 
     kept_lines = []
