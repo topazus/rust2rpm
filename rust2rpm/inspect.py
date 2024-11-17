@@ -53,7 +53,7 @@ class UnsafeTarballError(Exception):
 @contextlib.contextmanager
 def files_from_crate(crate_path: Path, crate_name: str, crate_version: str, tomlconf: TomlConf):
     """Unpacks crate_path and returns path to toml file, list of doc files, list of license files"""
-    # -> tuple[str, list[str], list[str]]
+    # -> tuple[Path, list[str], list[str]]
 
     with tempfile.TemporaryDirectory() as tmpdir:
         target_dir = f"{tmpdir}/"
@@ -74,69 +74,74 @@ def files_from_crate(crate_path: Path, crate_name: str, crate_version: str, toml
             raise FileNotFoundError(msg)
 
         root_path = Path(f"{tmpdir}/{crate_name}-{crate_version}")
-        doc_files = get_doc_files(root_path, tomlconf)
         license_files = get_license_files(root_path, tomlconf)
+        doc_files = get_doc_files(root_path, tomlconf)
 
-        yield toml_path, doc_files, license_files
+        yield toml_path, license_files, doc_files
+
+
+def filter_files_list(typ: str, path: Path, overrides: list[str]) -> list[str]:
+    results: set[str] = set()
+
+    for entry in overrides:
+        if "*" in entry or "?" in entry:
+            matches = sorted(path.glob(entry))
+            if not matches:
+                log.warn(f"No matches for specified %{typ} file glob: {entry!r}")
+            results.update(str(match.relative_to(path)) for match in matches)
+        else:
+            results.add(entry)
+
+    return sorted(results)
+
+
+def filter_files_in_ex(typ: str, path: Path, files: set[str], overrides: FileInEx) -> list[str]:
+    results = files.copy()
+
+    include_list: list[str] = []
+    exclude_list: list[str] = []
+
+    for include in overrides.include or []:
+        if "*" in include or "?" in include:
+            matches = sorted(path.glob(include))
+            if not matches:
+                log.warn(f"No matches for specified %{typ} file glob: {include!r}")
+            include_list.extend(str(match.relative_to(path)) for match in matches)
+        else:
+            if include in results:
+                log.warn(f"Manually included %{typ} file already detected: {include!r}")
+                continue
+            include_list.append(include)
+
+    for exclude in overrides.exclude or []:
+        if "*" in exclude or "?" in exclude:
+            matches = sorted(path.glob(exclude))
+            if not matches:
+                log.warn(f"No matches for specified %{typ} file glob: {exclude!r}")
+            exclude_list.extend(str(match.relative_to(path)) for match in matches)
+        else:
+            if exclude not in results:
+                log.warn(f"Manually excluded %{typ} file not detected: {exclude!r}")
+                continue
+            exclude_list.append(exclude)
+
+    for include in include_list:
+        results.add(include)
+
+    for exclude in exclude_list:
+        results.remove(exclude)
+
+    return sorted(results)
 
 
 def filter_files(typ: str, path: Path, files: set[str], overrides: list[str] | FileInEx) -> list[str]:
     if isinstance(overrides, list):
-        results: set[str] = set()
-
-        for entry in overrides:
-            if "*" in entry or "?" in entry:
-                matches = sorted(path.glob(entry))
-                if not matches:
-                    log.warn(f"No matches for specified %{typ} file glob: {entry!r}")
-                results.update(str(match.relative_to(path)) for match in matches)
-            else:
-                results.add(entry)
-
-        return sorted(results)
+        return filter_files_list(typ, path, overrides)
 
     if isinstance(overrides, FileInEx):
-        results = files.copy()
+        return filter_files_in_ex(typ, path, files, overrides)
 
-        include_list: list[str] = []
-        exclude_list: list[str] = []
-
-        for include in overrides.include or []:
-            if "*" in include or "?" in include:
-                matches = sorted(path.glob(include))
-                if not matches:
-                    log.warn(f"No matches for specified %{typ} file glob: {include!r}")
-                include_list.extend(str(match.relative_to(path)) for match in matches)
-            else:
-                if include in results:
-                    log.warn(f"Manually included %{typ} file already detected: {include!r}")
-                    continue
-                include_list.append(include)
-
-        for exclude in overrides.exclude or []:
-            if "*" in exclude or "?" in exclude:
-                matches = sorted(path.glob(exclude))
-                if not matches:
-                    log.warn(f"No matches for specified %{typ} file glob: {exclude!r}")
-                exclude_list.extend(str(match.relative_to(path)) for match in matches)
-            else:
-                if exclude not in results:
-                    log.warn(f"Manually excluded %{typ} file not detected: {exclude!r}")
-                    continue
-                exclude_list.append(exclude)
-
-        if set.intersection(set(include_list), set(exclude_list)):
-            log.error("Files specified in %{typ} includes and excludes lists overlap")
-
-        for include in include_list:
-            results.add(include)
-
-        for exclude in exclude_list:
-            results.remove(exclude)
-
-        return sorted(results)
-
-    raise ValueError
+    raise ValueError  # pragma nocover
 
 
 def get_license_files(path: Path, tomlconf: TomlConf) -> list[str]:

@@ -78,7 +78,7 @@ class CrateProject(Project):
     @staticmethod
     def from_crate_file(path: Path, name: str, version: str, conf: TomlConf, options: Options) -> "Project":
         # process files from  a .crate archive
-        with files_from_crate(path, name, version, conf) as (toml_path, doc_files, license_files):
+        with files_from_crate(path, name, version, conf) as (toml_path, license_files, doc_files):
             metadata = Metadata.from_cargo(str(toml_path))
 
             if len(metadata.packages) > 1:
