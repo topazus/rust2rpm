@@ -3,7 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from rust2rpm.utils import guess_crate_name
+from rust2rpm.utils import detect_editor, guess_crate_name
+
+
+def test_detect_editor():
+    detect_editor()
 
 
 @pytest.mark.parametrize(
