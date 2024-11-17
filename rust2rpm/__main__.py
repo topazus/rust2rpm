@@ -85,7 +85,7 @@ def validate_extra_patches(conf: TomlConf, patch_files: tuple[Path | None, Path 
                 )
 
 
-def load_config(target: str, features: set[str] | None = None) -> TomlConf:
+def load_config(target: str, features: set[str] | None, *, migrate: bool = False) -> TomlConf:
     ini_paths = [".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"]
     toml_path = Path("rust2rpm.toml")
 
@@ -108,13 +108,14 @@ def load_config(target: str, features: set[str] | None = None) -> TomlConf:
             "automatically migrated to the new TOML based format (rust2rpm.toml).",
         )
 
-        # automatically migrate to TOML format
-        with toml_path.open("w") as file:
-            file.write(distconf.migrate(features))
+        if migrate:
+            # automatically migrate to TOML format
+            with toml_path.open("w") as file:
+                file.write(distconf.migrate(features))
 
-        for ini_path in ini_paths:
-            if Path(ini_path).exists():
-                Path(ini_path).unlink()
+            for ini_path in ini_paths:
+                if Path(ini_path).exists():
+                    Path(ini_path).unlink()
 
         return distconf.upgrade()
 
@@ -588,7 +589,7 @@ def main(argv: list[str] | None = None):
     args = CliArgs.parse(argv)
 
     # validate config and exit early if config is invalid
-    conf = load_config(args.target)
+    conf = load_config(args.target, None, migrate=False)
     if args.options.validate_only:
         sys.exit(0)
 
@@ -596,9 +597,9 @@ def main(argv: list[str] | None = None):
 
     # validate config with known feature names
     if isinstance(project, CrateProject):
-        conf = load_config(args.target, project.package.get_feature_names())
+        conf = load_config(args.target, project.package.get_feature_names(), migrate=True)
     else:
-        conf = load_config(args.target, None)
+        conf = load_config(args.target, None, migrate=True)
 
     # special handling for epel8 target
     if args.target == Target.EPEL8 and isinstance(project, CrateProject):
