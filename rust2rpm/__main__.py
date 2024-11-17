@@ -85,15 +85,22 @@ def validate_extra_patches(conf: TomlConf, patch_files: tuple[Path | None, Path 
                 )
 
 
-def load_config(target: str, features: set[str] | None, *, migrate: bool = False) -> TomlConf:
+def load_config(
+    target: str,
+    *,
+    path: Path | None = None,
+    features: set[str] | None = None,
+    migrate: bool = False,
+) -> TomlConf:
     ini_paths = [".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"]
-    toml_path = Path("rust2rpm.toml")
+    toml_path = path or Path("rust2rpm.toml")
 
     # check if both new and old config format are present
-    for ini_path in ini_paths:
-        if Path(ini_path).exists() and toml_path.exists():
-            log.error(f"Both rust2rpm.toml and {ini_path!s} exist.")
-            sys.exit(1)
+    if path is None:
+        for ini_path in ini_paths:
+            if Path(ini_path).exists() and toml_path.exists():
+                log.error(f"Both rust2rpm.toml and {ini_path!s} exist.")
+                sys.exit(1)
 
     tomlconf = load_config_toml(toml_path, features)
     if tomlconf is not None:
@@ -158,7 +165,12 @@ def load_project(args: CliArgs, conf: TomlConf) -> Project:
                 name = project.name
                 return project
 
-            log.error("Invalid path argument.")
+            msg = (
+                "Invalid path argument."
+                if args.path.exists()
+                else f"Invalid path argument: {args.path!s} is not a local file or directory"
+            )
+            log.error(msg)
             sys.exit(1)
 
         else:  # pragma nocover: requires internet access
@@ -175,12 +187,8 @@ def load_project(args: CliArgs, conf: TomlConf) -> Project:
                 args.options,
             )
 
-    except NoVersionsError:
+    except NoVersionsError:  # pragma nocover: requires internet access
         log.error(f"No versions are available for crate {name!r}.")
-        sys.exit(1)
-
-    except FileNotFoundError:
-        log.error(f"Invalid argument: {name!r} is not a local file or directory")
         sys.exit(1)
 
     except InvalidVersionError:
@@ -589,7 +597,7 @@ def main(argv: list[str] | None = None):
     args = CliArgs.parse(argv)
 
     # validate config and exit early if config is invalid
-    conf = load_config(args.target, None, migrate=False)
+    conf = load_config(args.target, path=args.config_file, features=None, migrate=False)
     if args.options.validate_only:
         sys.exit(0)
 
@@ -597,9 +605,10 @@ def main(argv: list[str] | None = None):
 
     # validate config with known feature names
     if isinstance(project, CrateProject):
-        conf = load_config(args.target, project.package.get_feature_names(), migrate=True)
+        feature_names = project.package.get_feature_names()
+        conf = load_config(args.target, path=args.config_file, features=feature_names, migrate=True)
     else:
-        conf = load_config(args.target, None, migrate=True)
+        conf = load_config(args.target, path=args.config_file, features=None, migrate=True)
 
     # special handling for epel8 target
     if args.target == Target.EPEL8 and isinstance(project, CrateProject):

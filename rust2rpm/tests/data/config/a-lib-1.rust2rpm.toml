@@ -1,0 +1,8 @@
+[[package.extra-sources]]
+number = 1
+file = "foo"
+
+[[package.extra-patches]]
+number = 0
+file = "bar"
+

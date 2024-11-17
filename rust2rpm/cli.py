@@ -56,6 +56,16 @@ crate@version   (pkgid on crates.io)
     # options with a value #
     # ==================== #
 
+    # config_file: str | None
+    parser.add_argument(
+        "-C",
+        "--config-file",
+        action="store",
+        default=None,
+        dest="config_file",
+        help="Path to rust2rpm.toml config file (defaults to ./rust2rpm.toml)",
+    )
+
     # output_directory: str | None
     parser.add_argument(
         "-o",
@@ -238,6 +248,7 @@ class CliArgs:
     pkgid: str | None
     output_directory: Path | None
     path: Path | None
+    config_file: Path | None
     target: Target
     options: Options
 
@@ -248,6 +259,7 @@ class CliArgs:
 
         output_directory = Path(parsed.output_directory) if parsed.output_directory else None
         path = Path(parsed.path) if parsed.path else None
+        config_file = Path(parsed.config_file) if parsed.config_file else None
         target = Target(parsed.target) if parsed.target else Target(get_default_target())
 
         options = Options(
@@ -270,6 +282,7 @@ class CliArgs:
             pkgid=parsed.pkgid,
             output_directory=output_directory,
             path=path,
+            config_file=config_file,
             target=target,
             options=options,
         )

@@ -1,6 +1,6 @@
 import pytest
 
-from rust2rpm.cli import TARGET_NAMES, CliArgs, Options, get_default_target
+from rust2rpm.cli import TARGET_NAMES, CliArgs, Options, Target, get_default_target
 
 
 def test_get_default_target():
@@ -16,6 +16,7 @@ def test_get_default_target():
                 pkgid=None,
                 path=None,
                 output_directory=None,
+                config_file=None,
                 target=get_default_target(),
                 options=Options(
                     auto_changelog_entry=True,
@@ -42,6 +43,7 @@ def test_get_default_target():
                 pkgid="cargo-c@0.9.32",
                 output_directory=None,
                 path=None,
+                config_file=None,
                 target=get_default_target(),
                 options=Options(
                     auto_changelog_entry=True,
@@ -68,6 +70,7 @@ def test_get_default_target():
                 pkgid="rand_core@=0.9.0-alpha.2",
                 output_directory=None,
                 path=None,
+                config_file=None,
                 target=get_default_target(),
                 options=Options(
                     auto_changelog_entry=True,
@@ -94,6 +97,7 @@ def test_get_default_target():
                 pkgid="syn",
                 output_directory=None,
                 path=None,
+                config_file=None,
                 target=get_default_target(),
                 options=Options(
                     auto_changelog_entry=True,
@@ -120,6 +124,7 @@ def test_get_default_target():
                 pkgid="syn@1",
                 output_directory=None,
                 path=None,
+                config_file=None,
                 target=get_default_target(),
                 options=Options(
                     auto_changelog_entry=True,
@@ -141,12 +146,13 @@ def test_get_default_target():
             "1",
         ),
         (
-            ["--rpmautospec", "--no-patch-foreign", "--legacy"],
+            ["--target", "epel8", "--rpmautospec", "--no-patch-foreign", "--legacy"],
             CliArgs(
                 pkgid=None,
                 output_directory=None,
                 path=None,
-                target=get_default_target(),
+                config_file=None,
+                target=Target.EPEL8,
                 options=Options(
                     auto_changelog_entry=True,
                     compat=False,
@@ -172,6 +178,7 @@ def test_get_default_target():
                 pkgid=None,
                 output_directory=None,
                 path=None,
+                config_file=None,
                 target=get_default_target(),
                 options=Options(
                     auto_changelog_entry=True,

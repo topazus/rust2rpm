@@ -10,6 +10,8 @@ import textwrap
 
 from termcolor import colored
 
+NOWRAP = False
+
 
 def _eprint(message: str):
     # T201: this print is used to implement custom logging
@@ -17,6 +19,9 @@ def _eprint(message: str):
 
 
 def _wrap(message: str, prefix: str, width: int | None = None) -> list[str]:
+    if NOWRAP:
+        return [f"{prefix} {message}"]
+
     if not width:
         width = shutil.get_terminal_size().columns
 
