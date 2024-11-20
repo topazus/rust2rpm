@@ -126,6 +126,7 @@ class CrateProject(Project):
     def from_crates_io(
         name: str,
         version: str | None,
+        out_dir: Path | None,
         conf: TomlConf,
         options: Options,
     ) -> "Project":  # pragma nocover: requires internet access
@@ -164,7 +165,8 @@ class CrateProject(Project):
             crate_file_path = download_crate(name, newest_version, offline=False)
             version = str(newest_version)
 
-        copy_target = Path.cwd() / crate_file_path.name
+        copy_target = (out_dir or Path.cwd()) / crate_file_path.name
+        copy_target.parent.mkdir(parents=True, exist_ok=True)
 
         if options.offline and not crate_file_path.exists() and not copy_target.exists():
             msg = "The specified crate version has not been downloaded yet."

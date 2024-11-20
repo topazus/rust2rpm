@@ -105,6 +105,10 @@ def load_config(
     if tomlconf is not None:
         return tomlconf
 
+    if path and tomlconf is None:
+        log.error("Configuration file not found: {path!s}")
+        sys.exit(1)
+
     distconf = load_config_ini(ini_paths, target, features)
     if distconf is not None:
 
@@ -114,8 +118,8 @@ def load_config(
             "automatically migrated to the new TOML based format (rust2rpm.toml).",
         )
 
-        if migrate:
-            # automatically migrate to TOML format
+        # automatically migrate to TOML format unless given explicit path
+        if migrate and path is None:
             with toml_path.open("w") as file:
                 file.write(distconf.migrate(features))
 
@@ -182,6 +186,7 @@ def load_project(args: CliArgs, conf: TomlConf) -> Project:
             project = CrateProject.from_crates_io(
                 name,
                 args.version,
+                args.output_directory,
                 conf,
                 args.options,
             )
@@ -209,11 +214,10 @@ def use_rpmautospec(args: CliArgs, spec_file: Path) -> bool:
     return detect_rpmautospec(args.target, spec_file) if args.options.rpmautospec is None else args.options.rpmautospec
 
 
-def patch_file_names(project: Project, args: CliArgs) -> tuple[Path | None, Path | None]:
-    target_directory = args.output_directory or Path()
+def patch_file_names(project: Project, out_dir: Path | None) -> tuple[Path | None, Path | None]:
     return (
-        target_directory / f"{project.name}-fix-metadata-auto.diff" if project.automatic_diff else None,
-        target_directory / f"{project.name}-fix-metadata.diff" if project.manual_diff else None,
+        (out_dir or Path()) / f"{project.name}-fix-metadata-auto.diff" if project.automatic_diff else None,
+        (out_dir or Path()) / f"{project.name}-fix-metadata.diff" if project.manual_diff else None,
     )
 
 
@@ -254,7 +258,7 @@ def license_file_check(project: Project, options: Options):
 def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str, Path | None, Path | None]:
     package = project.metadata.packages[0]
     spec_file = (args.output_directory or Path()) / f"{project.rpm_name}.spec"
-    patch_files = patch_file_names(project, args)
+    patch_files = patch_file_names(project, args.output_directory)
     packager = detect_packager()
 
     license_file_check(project, args.options)
@@ -326,7 +330,7 @@ def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
 def handle_epel8(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str, Path | None, Path | None]:
     package = project.metadata.packages[0]
     spec_file = (args.output_directory or Path()) / f"{project.rpm_name}.spec"
-    patch_files = patch_file_names(project, args)
+    patch_files = patch_file_names(project, args.output_directory)
     packager = detect_packager()
 
     license_file_check(project, args.options)
@@ -396,7 +400,7 @@ def handle_epel8(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
 def handle_local(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str, Path | None, Path | None]:
     package = project.metadata.packages[0]
     spec_file = (args.output_directory or Path()) / f"{project.rpm_name}.spec"
-    patch_files = patch_file_names(project, args)
+    patch_files = patch_file_names(project, args.output_directory)
     packager = detect_packager()
 
     license_file_check(project, args.options)
