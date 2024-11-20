@@ -288,10 +288,10 @@ class TomlConf:
 
         return TomlConf.from_str(contents, features)
 
-    def to_bcond_check(self) -> bool:
+    def to_bcond_check(self) -> int:
         if tests_run := self.tests.run:
-            return "none" not in tests_run
-        return True
+            return 0 if "none" in tests_run else 1
+        return 1
 
     def to_feature_flags(self) -> FeatureFlags:
         return FeatureFlags(

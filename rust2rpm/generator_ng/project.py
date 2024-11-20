@@ -176,7 +176,7 @@ class ProjectParameters(Parameters):
         return self._project.doc_files
 
     @property
-    def rpm_bcond_check(self) -> bool:
+    def rpm_bcond_check(self) -> int:
         """flag to switch default value of the "check" bcond"""
         return self._conf.to_bcond_check()
 

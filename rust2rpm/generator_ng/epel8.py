@@ -200,7 +200,7 @@ class CrateParametersEpelEight(ParametersEpelEight, Parameters):
     @property
     def rpm_bcond_check(self) -> bool:
         """flag to switch default value of the "check" bcond"""
-        return self._conf.to_bcond_check()
+        return self._conf.to_bcond_check() == 1
 
     @property
     def rpm_test_comments(self) -> list[str]:
