@@ -2,103 +2,48 @@ import time
 from dataclasses import KW_ONLY, dataclass
 from functools import cached_property
 
+from cargo2rpm import rpm
 from cargo2rpm.metadata import Metadata, Package
 from cargo2rpm.semver import Version
 
-from rust2rpm import __version__
-from rust2rpm.conf import FeatureFlags, Patch, Source, TomlConf
-from rust2rpm.generator import (
+from rust2rpm import __version__, log
+from rust2rpm.cli import Target
+from rust2rpm.conf import Patch, Source, TomlConf
+from rust2rpm.metadata import guess_main_package
+from rust2rpm.project import LocalProject
+
+from .common import (
     RUST_PACKAGING_DEPS,
+    cargo_args_from_flags,
     make_rpm_summary,
+    min_rust_packaging_dep,
     normalize_spdx_expr,
     spec_file_template,
 )
-from rust2rpm.metadata import get_required_features_for_binaries
-from rust2rpm.project import CrateProject
-
 from .meta import (
     InvalidMetadataError,
+    InvalidTargetError,
     Parameters,
-    ParametersEpelEight,
+    ParametersFedora,
+    ParametersMageia,
+    ParametersOpenSUSE,
+    ParametersPlain,
     Template,
     parameters_as_dict,
 )
 
 
-def cargo_args_from_flags(
-    feature_flags: FeatureFlags,
-    required_features: set[str],
-    enabled_by_default: set[str],
-) -> str:
-    if feature_flags.all_features:
-        cargo_args = " --all-features"
-
-    elif required_features:
-        # remove required features that are already part of the enabled feature set
-        for f in enabled_by_default:
-            if f in required_features:
-                required_features.remove(f)
-
-        # merge, de-duplicate, and re-sort lists of enabled features
-        if features_enable := feature_flags.features:
-            enabled_features = sorted(set.union(set(required_features), set(features_enable)))
-        else:
-            enabled_features = sorted(required_features)
-
-        cargo_args_list = ["--no-default-features"] if feature_flags.no_default_features else []
-
-        if len(enabled_features) > 0:
-            cargo_args_list.append(f"--features {','.join(enabled_features)}")
-
-        cargo_args = " " + " ".join(cargo_args_list) if cargo_args_list else ""
-
-    elif feature_flags.features:
-        # list of features is already sorted when parsing the configuration file
-        cargo_args_list = ["--no-default-features"] if feature_flags.no_default_features else []
-
-        cargo_args_list.append(f"--features {','.join(feature_flags.features)}")
-        cargo_args = " " + " ".join(cargo_args_list)
-
-    elif feature_flags.no_default_features:
-        cargo_args = " --no-default-features"
-
-    else:
-        cargo_args = ""
-
-    return cargo_args
-
-
-def cargo_test_args(conf: TomlConf) -> list[str]:
-    if skip := conf.tests.skip:
-        skip_flags = []
-        for name in skip:
-            skip_flags.extend(["--skip", name])
-    else:
-        skip_flags = []
-
-    skip_exact_flag = ["--exact"] if conf.tests.skip_exact is True else []
-
-    if (run := conf.tests.run) and not ("all" in run or "none" in run):
-        multi = []
-        for kind in run:
-            if skip_flags:
-                multi.append(" " + " ".join([f"--{kind}", "--", *skip_exact_flag, *skip_flags]))
-            else:
-                multi.append(" " + " ".join([f"--{kind}"]))
-        return multi
-
-    if skip_flags:
-        return [" " + " ".join(["--", *skip_exact_flag, *skip_flags])]
-
-    return []
+def license_is_composite(expr: str) -> bool:
+    return " " in expr and " WITH " not in expr and "(" not in expr and ")" not in expr or "(" in expr or ")" in expr
 
 
 @dataclass(frozen=True)
-class CrateParametersEpelEight(ParametersEpelEight, Parameters):
+class WorkspaceParameters(Parameters):
     _: KW_ONLY
 
-    _project: CrateProject
+    _project: LocalProject
     _conf: TomlConf
+    _target: Target
 
     _make_changelog_entry: bool
 
@@ -109,8 +54,49 @@ class CrateParametersEpelEight(ParametersEpelEight, Parameters):
         return self._project.metadata
 
     @property
-    def _package(self) -> Package:
-        return self._metadata.packages[0]
+    def _main_package(self) -> Package:
+        return guess_main_package(self._metadata, self._project.name)
+
+    @cached_property
+    def _rpm_license_and_comments(self) -> tuple[str | None, str | None]:
+        license_strs = list({package.license for package in self._metadata.packages if package.license})
+
+        if len(license_strs) == 0:
+            msg = (
+                "None of the crates in this workspace project specify a license in crate "
+                "metadata. The 'package.license' property MUST be set in at least one workspace "
+                "member, otherwise RPM packaging macros will not work properly. To resolve this "
+                "issue, set the 'package.license' property in at least one workspace member to "
+                "the correct license expression in SPDX format with a patch."
+            )
+            raise InvalidMetadataError(msg)
+
+        if len(license_strs) == 1:
+            rpm_license_tag, rpm_license_comments = normalize_spdx_expr(license_strs[0]), None
+
+        else:
+            license_strs = [
+                license_str if not license_is_composite(license_str) else f"({license_str})"
+                for license_str in license_strs
+                if license_str is not None
+            ]
+            license_strs.sort()
+            license_str = " AND ".join(license_strs)
+            rpm_license_tag, rpm_license_comments = normalize_spdx_expr(license_str), None
+
+        return rpm_license_tag, rpm_license_comments
+
+    @cached_property
+    def _buildrequires(self) -> tuple[list[str], list[str]]:
+        feature_flags = self._conf.to_feature_flags()
+
+        buildrequires = rpm.workspace_buildrequires(self._metadata, feature_flags, with_dev_deps=False)
+        test_requires = set.difference(
+            rpm.workspace_buildrequires(self._metadata, feature_flags, with_dev_deps=True),
+            rpm.workspace_buildrequires(self._metadata, feature_flags, with_dev_deps=False),
+        )
+
+        return sorted(buildrequires), sorted(test_requires)
 
     # Parameters specific to rust2rpm
 
@@ -120,9 +106,32 @@ class CrateParametersEpelEight(ParametersEpelEight, Parameters):
         return __version__.split(".")[0]
 
     @property
+    def rust2rpm_target(self) -> str:
+        """target platform (fedora, epel8, mageia, opensuse, plain)"""
+        return self._target
+
+    @property
     def rust_packaging_dep(self) -> str:
         """dependency string for RPM Rust packaging tools"""
-        return RUST_PACKAGING_DEPS[0]
+        return RUST_PACKAGING_DEPS[
+            max(
+                (
+                    24,
+                    max(
+                        min_rust_packaging_dep(
+                            package,
+                            self._target,
+                            self._project.vendor_tarball,
+                            is_bin=package.is_bin(),
+                            is_cdylib=package.is_cdylib(),
+                            cargo_install_lib=True,
+                            cargo_install_bin=True,
+                        )
+                        for package in self._metadata.packages
+                    ),
+                ),
+            )
+        ]
 
     # Parameters that control compiler flags
 
@@ -141,46 +150,51 @@ class CrateParametersEpelEight(ParametersEpelEight, Parameters):
     @property
     def rpm_version(self) -> str:
         """RPM package Version (translated to RPM format from SemVer)"""
-        return Version.parse(self._package.version).to_rpm()
+        try:
+            return Version.parse(self._project.version).to_rpm()
+        except ValueError:
+            log.warn(f"Version {self._project.version!r} is not valid according to SemVer.")
+            return self._project.version
 
     @cached_property
     def rpm_summary(self) -> str | None:
         """RPM package summary (derived from package.description value from Cargo.toml)"""
-        return make_rpm_summary(self._conf, self._package)
+        return make_rpm_summary(self._conf, self._main_package)
 
     @property
     def rpm_description(self) -> str | None:
         """RPM package description (derived from package.description value from Cargo.toml)"""
-        return self._conf.package.description or self._package.get_description()
+        return self._conf.package.description or self._main_package.get_description()
 
-    @cached_property
+    @property
+    def rpm_url(self) -> str:
+        """RPM URL tag (derived from the rust2rpm.toml setting or Cargo.toml metadata)"""
+        return self._conf.package.url or "# FIXME"
+
+    @property
+    def rpm_source_url(self) -> str:
+        """RPM Source tag (derive from the rust2rpm.toml setting)"""
+        return self._conf.package.source_url or "# FIXME"
+
+    @property
     def rpm_license(self) -> str | None:
         """RPM License tag (derived from package.license value from Cargo.toml)"""
-        if license_str := self._package.license:
-            return normalize_spdx_expr(license_str)
-
-        msg = (
-            "No license specified in crate metadata. The 'package.license' property MUST be "
-            "set in crate metadata, otherwise RPM packaging macros will not work properly. "
-            "To resolve this issue, patch Cargo.toml to set the correct license expression "
-            "in SPDX format."
-        )
-        raise InvalidMetadataError(msg)
+        return self._rpm_license_and_comments[0]
 
     @property
     def rpm_license_comments(self) -> str | None:
         """additional information returned by license string translation"""
-        return None
+        return self._rpm_license_and_comments[1]
 
     @property
     def rpm_patch_file_automatic(self) -> str | None:
         """file name of the automatically generated patch"""
-        return f"{self._project.name}-fix-metadata-auto.diff" if self._project.automatic_diff else None
+        return None
 
     @property
     def rpm_patch_file_manual(self) -> str | None:
         """file name of the manually generated patch"""
-        return f"{self._project.name}-fix-metadata.diff" if self._project.manual_diff else None
+        return None
 
     @property
     def rpm_patch_file_comments(self) -> list[str]:
@@ -198,9 +212,9 @@ class CrateParametersEpelEight(ParametersEpelEight, Parameters):
         return self._project.doc_files
 
     @property
-    def rpm_bcond_check(self) -> bool:
+    def rpm_bcond_check(self) -> int:
         """flag to switch default value of the "check" bcond"""
-        return self._conf.to_bcond_check() == 1
+        return self._conf.to_bcond_check()
 
     @property
     def rpm_test_comments(self) -> list[str]:
@@ -230,9 +244,14 @@ class CrateParametersEpelEight(ParametersEpelEight, Parameters):
     # Parameters that control generation of subpackages
 
     @property
-    def rpm_binary_package_name(self) -> str:
-        """override name of the binary subpackage (default: %{crate})"""
-        return self._conf.package.bin_package_name or "%{crate}"
+    def rpm_binary_package(self) -> bool:
+        """True if package ships any binary targets (bin targets)"""
+        return self._metadata.is_bin()
+
+    @property
+    def rpm_cdylib_package(self) -> bool:
+        """True if package ships any shared libraries (cdylib targets)"""
+        return self._metadata.is_cdylib()
 
     @property
     def rpm_binary_names(self) -> list[str]:
@@ -292,32 +311,33 @@ class CrateParametersEpelEight(ParametersEpelEight, Parameters):
         """additional commands that are injected after %cargo_check"""
         return self._conf.scripts.check.post
 
-    # Parameters for crate metadata
-
-    @property
-    def crate_name(self) -> str:
-        """crate name (from Cargo.toml metadata)"""
-        return self._project.name
-
-    @property
-    def crate_license(self) -> str | None:
-        """crate license (from Cargo.toml metadata, not normalized)"""
-        return self._package.license
-
     # Parameters for RPM macros
+
+    @property
+    def upstream_version(self) -> str | None:
+        """project version"""
+        return self._project.version
+
+    @property
+    def rpm_autosetup_args(self) -> str:
+        """additional arguments for the %autosetup macro"""
+        return " -a1" if self._project.vendor_tarball else ""
 
     @property
     def cargo_args(self) -> str:
         """additional arguments for %cargo_build, %cargo_install, etc."""
         feature_flags = self._conf.to_feature_flags()
-        required_features = get_required_features_for_binaries(self._package)
-        features_enabled_by_default = self._package.get_enabled_features_transitive(feature_flags)[0]
-        return cargo_args_from_flags(feature_flags, required_features, features_enabled_by_default)
+        return cargo_args_from_flags(feature_flags, set(), set())
+
+    @property
+    def cargo_prep_args(self) -> str:
+        """additional arguments for %cargo_prep"""
+        return " -v vendor" if self._project.vendor_tarball else ""
 
     @property
     def cargo_test_args(self) -> list[str]:
         """additional arguments for %cargo_test"""
-        return cargo_test_args(self._conf)
+        return self._conf.to_cargo_test_args()
 
     # Parameters derived from rust2rpm.toml
 
@@ -366,21 +386,83 @@ class CrateParametersEpelEight(ParametersEpelEight, Parameters):
 
 
 @dataclass(frozen=True)
-class EpelEightTemplate(Template):
-    project: CrateProject
+class WorkspaceParametersFedora(WorkspaceParameters, ParametersFedora):
+    pass
+
+
+@dataclass(frozen=True)
+class WorkspaceParametersMageia(WorkspaceParameters, ParametersMageia):
+    @property
+    def rpm_buildrequires(self) -> list[str]:
+        return self._buildrequires[0]
+
+    @property
+    def rpm_test_requires(self) -> list[str]:
+        return self._buildrequires[1]
+
+
+@dataclass(frozen=True)
+class WorkspaceParametersOpenSUSE(WorkspaceParameters, ParametersOpenSUSE):
+    @property
+    def rpm_buildrequires(self) -> list[str]:
+        return self._buildrequires[0]
+
+    @property
+    def rpm_test_requires(self) -> list[str]:
+        return self._buildrequires[1]
+
+
+@dataclass(frozen=True)
+class WorkspaceParametersPlain(WorkspaceParameters, ParametersPlain):
+    @property
+    def rpm_buildrequires(self) -> list[str]:
+        return self._buildrequires[0]
+
+    @property
+    def rpm_test_requires(self) -> list[str]:
+        return self._buildrequires[1]
+
+    @property
+    def rpm_requires(self) -> dict[str | None, list[str]]:
+        return {}
+
+    @property
+    def rpm_provides(self) -> dict[str | None, str]:
+        return {}
+
+
+@dataclass(frozen=True)
+class WorkspaceTemplate(Template):
+    project: LocalProject
     conf: TomlConf
+    target: Target
 
     date: time.struct_time | None
     packager: str | None
+
     use_rpmautospec: bool
     make_changelog_entry: bool
 
     def render(self) -> str:
-        template = spec_file_template("epel8.spec")
+        template = spec_file_template("workspace.spec")
 
-        parameters = CrateParametersEpelEight(
+        match self.target:
+            case Target.FEDORA:
+                parameter_cls = WorkspaceParametersFedora  # type: ignore[assignment]
+            case Target.MAGEIA:
+                parameter_cls = WorkspaceParametersMageia  # type: ignore[assignment]
+            case Target.OPENSUSE:
+                parameter_cls = WorkspaceParametersOpenSUSE  # type: ignore[assignment]
+            case Target.PLAIN:
+                parameter_cls = WorkspaceParametersPlain  # type: ignore[assignment]
+            case x:  # pragma nocover
+                msg = f"{x} is not a supported target for workspace-type packages"
+                raise InvalidTargetError(msg)
+
+        parameters = parameter_cls(
             _project=self.project,
             _conf=self.conf,
+            _target=self.target,
             _make_changelog_entry=self.make_changelog_entry,
             _date=self.date,
             _packager=self.packager,

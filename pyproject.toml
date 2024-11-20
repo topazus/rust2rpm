@@ -95,9 +95,7 @@ suppress-none-returning = true
     # allow magic numbers in tests
     "PLR2004",
 ]
-"rust2rpm/generator.py" = [
-    # old generator will not be refactored
-    "PLR09",
+"rust2rpm/generator/common.py" = [
     # autoescape is not useful for non-HTML output
     "S701",
 ]

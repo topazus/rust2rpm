@@ -8,15 +8,14 @@ from rust2rpm.cli import CliArgs, Options, Target
 from rust2rpm.conf import TomlConf, load_config_ini, load_config_toml
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
-from rust2rpm.generator import spec_render_crate, spec_render_epel8, spec_render_project, spec_render_workspace
-from rust2rpm.generator_ng import (
+from rust2rpm.generator import (
     CrateTemplate,
     EpelEightTemplate,
     InvalidMetadataError,
     ProjectTemplate,
     WorkspaceTemplate,
 )
-from rust2rpm.metadata import guess_main_package, warn_if_package_uses_restrictive_dependencies
+from rust2rpm.metadata import warn_if_package_uses_restrictive_dependencies
 from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject, OfflineError, Project
 from rust2rpm.utils import detect_packager, detect_rpmautospec, guess_crate_name
 
@@ -298,24 +297,6 @@ def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
     warn_if_package_uses_restrictive_dependencies(package)
 
     try:
-        spec_contents_old = spec_render_crate(
-            metadata=project.metadata,
-            upstream_version=project.version,
-            target=args.target,
-            rpm_name=project.rpm_name,
-            compat=args.options.compat,
-            patch_file_automatic=patch_files[0].name if patch_files[0] else None,
-            patch_file_manual=patch_files[1].name if patch_files[1] else None,
-            license_files=project.license_files,
-            doc_files=project.doc_files,
-            vendor_tarball=project.vendor_tarball,
-            tomlconf=conf,
-            relative_license_paths=args.options.relative_license_paths,
-            rpmautospec=use_rpmautospec(args, spec_file),
-            auto_changelog_entry=args.options.auto_changelog_entry,
-            packager=packager,
-        )
-
         generator = CrateTemplate(
             project=project,
             conf=conf,
@@ -338,18 +319,6 @@ def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
         # that cannot be translated correctly into RPM dependencies
         log.error(f"Could not generate spec file due to invalid version requirement: {exc!s}")
         sys.exit(1)
-
-    if spec_contents_old != spec_contents:
-        import difflib
-
-        diff = "\n".join(
-            difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
-        )
-
-        with Path("spec.diff").open("w") as file:
-            file.write(diff)
-
-        log.warn("Difference between old and new rendering paths - written to spec.diff")
 
     return spec_file, spec_contents, patch_files[0], patch_files[1]
 
@@ -400,20 +369,6 @@ def handle_epel8(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
     warn_if_package_uses_restrictive_dependencies(package)
 
     try:
-        spec_contents_old = spec_render_epel8(
-            metadata=project.metadata,
-            rpm_name=project.rpm_name,
-            patch_file_automatic=patch_files[0].name if patch_files[0] else None,
-            patch_file_manual=patch_files[1].name if patch_files[1] else None,
-            license_files=project.license_files,
-            doc_files=project.doc_files,
-            vendor_tarball=project.vendor_tarball,
-            tomlconf=conf,
-            rpmautospec=use_rpmautospec(args, spec_file),
-            auto_changelog_entry=args.options.auto_changelog_entry,
-            packager=packager,
-        )
-
         generator = EpelEightTemplate(
             project=project,
             conf=conf,
@@ -434,18 +389,6 @@ def handle_epel8(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
         # that cannot be translated correctly into RPM dependencies
         log.error(f"Could not generate spec file due to invalid version requirement: {exc!s}")
         sys.exit(1)
-
-    if spec_contents_old != spec_contents:
-        import difflib
-
-        diff = "\n".join(
-            difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
-        )
-
-        with Path("spec.diff").open("w") as file:
-            file.write(diff)
-
-        log.warn("Difference between old and new rendering paths - written to spec.diff")
 
     return spec_file, spec_contents, patch_files[0], patch_files[1]
 
@@ -478,22 +421,6 @@ def handle_local(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[
     warn_if_package_uses_restrictive_dependencies(package)
 
     try:
-        spec_contents_old = spec_render_project(
-            metadata=project.metadata,
-            upstream_version=package.version,
-            target=args.target,
-            rpm_name=project.rpm_name,
-            patch_file_automatic=patch_files[0].name if patch_files[0] else None,
-            patch_file_manual=patch_files[1].name if patch_files[1] else None,
-            license_files=project.license_files,
-            doc_files=project.doc_files,
-            vendor_tarball=project.vendor_tarball,
-            tomlconf=conf,
-            rpmautospec=use_rpmautospec(args, spec_file),
-            auto_changelog_entry=args.options.auto_changelog_entry,
-            packager=packager,
-        )
-
         generator = ProjectTemplate(
             project=project,
             conf=conf,
@@ -510,27 +437,10 @@ def handle_local(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[
         log.error(str(exc.args))
         sys.exit(1)
 
-    if spec_contents_old != spec_contents:
-        import difflib
-
-        diff = "\n".join(
-            difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
-        )
-
-        with Path("spec.diff").open("w") as file:
-            file.write(diff)
-
-        log.warn("Difference between old and new rendering paths - written to spec.diff")
-
     return spec_file, spec_contents, patch_files[0], patch_files[1]
 
 
 def handle_workspace(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str]:
-    try:
-        main_package = guess_main_package(project.metadata, hint=args.name or project.name)
-    except ValueError:
-        sys.exit(1)
-
     spec_file = (args.output_directory or Path()) / f"{project.rpm_name}.spec"
     packager = detect_packager()
 
@@ -541,21 +451,6 @@ def handle_workspace(project: LocalProject, args: CliArgs, conf: TomlConf) -> tu
     validate_extra_sources(conf, project.vendor_tarball)
 
     try:
-        spec_contents_old = spec_render_workspace(
-            metadata=project.metadata,
-            main_package=main_package,
-            upstream_version=project.version,
-            target=args.target,
-            rpm_name=project.rpm_name,
-            license_files=project.license_files,
-            doc_files=project.doc_files,
-            vendor_tarball=project.vendor_tarball,
-            tomlconf=conf,
-            rpmautospec=use_rpmautospec(args, spec_file),
-            auto_changelog_entry=args.options.auto_changelog_entry,
-            packager=packager,
-        )
-
         generator = WorkspaceTemplate(
             project=project,
             conf=conf,
@@ -571,18 +466,6 @@ def handle_workspace(project: LocalProject, args: CliArgs, conf: TomlConf) -> tu
         # this can happen for crates that do not specify a license
         log.error(str(exc.args))
         sys.exit(1)
-
-    if spec_contents_old != spec_contents:
-        import difflib
-
-        diff = "\n".join(
-            difflib.unified_diff(spec_contents_old.splitlines(), spec_contents.splitlines()),
-        )
-
-        with Path("spec.diff").open("w") as file:
-            file.write(diff)
-
-        log.warn("Difference between old and new rendering paths - written to spec.diff")
 
     return spec_file, spec_contents
 

@@ -6,21 +6,20 @@ from cargo2rpm import rpm
 from cargo2rpm.metadata import Metadata, Package
 from cargo2rpm.semver import Version
 
-from rust2rpm import __version__, log
+from rust2rpm import __version__
 from rust2rpm.cli import Target
 from rust2rpm.conf import Patch, Source, TomlConf
-from rust2rpm.generator import (
+from rust2rpm.metadata import get_required_features_for_binaries
+from rust2rpm.project import LocalProject
+
+from .common import (
     RUST_PACKAGING_DEPS,
     cargo_args_from_flags,
-    license_is_composite,
     make_rpm_summary,
     min_rust_packaging_dep,
     normalize_spdx_expr,
     spec_file_template,
 )
-from rust2rpm.metadata import guess_main_package
-from rust2rpm.project import LocalProject
-
 from .meta import (
     InvalidMetadataError,
     InvalidTargetError,
@@ -35,7 +34,7 @@ from .meta import (
 
 
 @dataclass(frozen=True)
-class WorkspaceParameters(Parameters):
+class ProjectParameters(Parameters):
     _: KW_ONLY
 
     _project: LocalProject
@@ -51,47 +50,18 @@ class WorkspaceParameters(Parameters):
         return self._project.metadata
 
     @property
-    def _main_package(self) -> Package:
-        return guess_main_package(self._metadata, self._project.name)
-
-    @cached_property
-    def _rpm_license_and_comments(self) -> tuple[str | None, str | None]:
-        license_strs = list({package.license for package in self._metadata.packages if package.license})
-
-        if len(license_strs) == 0:
-            msg = (
-                "None of the crates in this workspace project specify a license in crate "
-                "metadata. The 'package.license' property MUST be set in at least one workspace "
-                "member, otherwise RPM packaging macros will not work properly. To resolve this "
-                "issue, set the 'package.license' property in at least one workspace member to "
-                "the correct license expression in SPDX format with a patch."
-            )
-            raise InvalidMetadataError(msg)
-
-        if len(license_strs) == 1:
-            rpm_license_tag, rpm_license_comments = normalize_spdx_expr(license_strs[0]), None
-
-        else:
-            license_strs = [
-                license_str if not license_is_composite(license_str) else f"({license_str})"
-                for license_str in license_strs
-                if license_str is not None
-            ]
-            license_strs.sort()
-            license_str = " AND ".join(license_strs)
-            rpm_license_tag, rpm_license_comments = normalize_spdx_expr(license_str), None
-
-        return rpm_license_tag, rpm_license_comments
+    def _package(self) -> Package:
+        return self._metadata.packages[0]
 
     @cached_property
     def _buildrequires(self) -> tuple[list[str], list[str]]:
         feature_flags = self._conf.to_feature_flags()
 
-        buildrequires = rpm.workspace_buildrequires(self._metadata, feature_flags, with_dev_deps=False)
-        test_requires = set.difference(
-            rpm.workspace_buildrequires(self._metadata, feature_flags, with_dev_deps=True),
-            rpm.workspace_buildrequires(self._metadata, feature_flags, with_dev_deps=False),
-        )
+        buildrequires_with_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=True)
+        buildrequires_without_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=False)
+
+        buildrequires = buildrequires_without_dev
+        test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
 
         return sorted(buildrequires), sorted(test_requires)
 
@@ -111,22 +81,14 @@ class WorkspaceParameters(Parameters):
     def rust_packaging_dep(self) -> str:
         """dependency string for RPM Rust packaging tools"""
         return RUST_PACKAGING_DEPS[
-            max(
-                (
-                    24,
-                    max(
-                        min_rust_packaging_dep(
-                            package,
-                            self._target,
-                            self._project.vendor_tarball,
-                            is_bin=package.is_bin(),
-                            is_cdylib=package.is_cdylib(),
-                            cargo_install_lib=True,
-                            cargo_install_bin=True,
-                        )
-                        for package in self._metadata.packages
-                    ),
-                ),
+            min_rust_packaging_dep(
+                self._package,
+                self._target,
+                self._project.vendor_tarball,
+                is_bin=self.rpm_binary_package,
+                is_cdylib=self.rpm_cdylib_package,
+                cargo_install_lib=False,
+                cargo_install_bin=True,
             )
         ]
 
@@ -147,51 +109,56 @@ class WorkspaceParameters(Parameters):
     @property
     def rpm_version(self) -> str:
         """RPM package Version (translated to RPM format from SemVer)"""
-        try:
-            return Version.parse(self._project.version).to_rpm()
-        except ValueError:
-            log.warn(f"Version {self._project.version!r} is not valid according to SemVer.")
-            return self._project.version
+        return Version.parse(self._package.version).to_rpm()
 
     @cached_property
     def rpm_summary(self) -> str | None:
         """RPM package summary (derived from package.description value from Cargo.toml)"""
-        return make_rpm_summary(self._conf, self._main_package)
+        return make_rpm_summary(self._conf, self._package)
 
     @property
     def rpm_description(self) -> str | None:
         """RPM package description (derived from package.description value from Cargo.toml)"""
-        return self._conf.package.description or self._main_package.get_description()
+        return self._conf.package.description or self._package.get_description()
 
     @property
     def rpm_url(self) -> str:
         """RPM URL tag (derived from the rust2rpm.toml setting or Cargo.toml metadata)"""
-        return self._conf.package.url or "# FIXME"
+        return self._conf.package.url or self._package.repository or self._package.homepage or "# FIXME"
 
     @property
     def rpm_source_url(self) -> str:
         """RPM Source tag (derive from the rust2rpm.toml setting)"""
         return self._conf.package.source_url or "# FIXME"
 
-    @property
+    @cached_property
     def rpm_license(self) -> str | None:
         """RPM License tag (derived from package.license value from Cargo.toml)"""
-        return self._rpm_license_and_comments[0]
+        if license_str := self._package.license:
+            return normalize_spdx_expr(license_str)
+
+        msg = (
+            "No license specified in crate metadata. The 'package.license' property MUST be "
+            "set in crate metadata, otherwise RPM packaging macros will not work properly. "
+            "To resolve this issue, patch Cargo.toml to set the correct license expression "
+            "in SPDX format."
+        )
+        raise InvalidMetadataError(msg)
 
     @property
     def rpm_license_comments(self) -> str | None:
         """additional information returned by license string translation"""
-        return self._rpm_license_and_comments[1]
+        return None
 
     @property
     def rpm_patch_file_automatic(self) -> str | None:
         """file name of the automatically generated patch"""
-        return None
+        return f"{self._project.name}-fix-metadata-auto.diff" if self._project.automatic_diff else None
 
     @property
     def rpm_patch_file_manual(self) -> str | None:
         """file name of the manually generated patch"""
-        return None
+        return f"{self._project.name}-fix-metadata.diff" if self._project.manual_diff else None
 
     @property
     def rpm_patch_file_comments(self) -> list[str]:
@@ -308,12 +275,19 @@ class WorkspaceParameters(Parameters):
         """additional commands that are injected after %cargo_check"""
         return self._conf.scripts.check.post
 
-    # Parameters for RPM macros
+    # Parameters for crate metadata
 
     @property
-    def upstream_version(self) -> str | None:
-        """project version"""
-        return self._project.version
+    def upstream_version(self) -> str:
+        """upstream version (from Cargo.toml metadata, SemVer format, normalized)"""
+        return self._package.version
+
+    @property
+    def crate_license(self) -> str | None:
+        """crate license (from Cargo.toml metadata, not normalized)"""
+        return self._package.license
+
+    # Parameters for RPM macros
 
     @property
     def rpm_autosetup_args(self) -> str:
@@ -324,7 +298,9 @@ class WorkspaceParameters(Parameters):
     def cargo_args(self) -> str:
         """additional arguments for %cargo_build, %cargo_install, etc."""
         feature_flags = self._conf.to_feature_flags()
-        return cargo_args_from_flags(feature_flags, set(), set())
+        required_features = get_required_features_for_binaries(self._package)
+        features_enabled_by_default = self._package.get_enabled_features_transitive(feature_flags)[0]
+        return cargo_args_from_flags(feature_flags, required_features, features_enabled_by_default)
 
     @property
     def cargo_prep_args(self) -> str:
@@ -383,12 +359,12 @@ class WorkspaceParameters(Parameters):
 
 
 @dataclass(frozen=True)
-class WorkspaceParametersFedora(WorkspaceParameters, ParametersFedora):
+class ProjectParametersFedora(ProjectParameters, ParametersFedora):
     pass
 
 
 @dataclass(frozen=True)
-class WorkspaceParametersMageia(WorkspaceParameters, ParametersMageia):
+class ProjectParametersMageia(ProjectParameters, ParametersMageia):
     @property
     def rpm_buildrequires(self) -> list[str]:
         return self._buildrequires[0]
@@ -399,7 +375,7 @@ class WorkspaceParametersMageia(WorkspaceParameters, ParametersMageia):
 
 
 @dataclass(frozen=True)
-class WorkspaceParametersOpenSUSE(WorkspaceParameters, ParametersOpenSUSE):
+class ProjectParametersOpenSUSE(ProjectParameters, ParametersOpenSUSE):
     @property
     def rpm_buildrequires(self) -> list[str]:
         return self._buildrequires[0]
@@ -410,7 +386,7 @@ class WorkspaceParametersOpenSUSE(WorkspaceParameters, ParametersOpenSUSE):
 
 
 @dataclass(frozen=True)
-class WorkspaceParametersPlain(WorkspaceParameters, ParametersPlain):
+class ProjectParametersPlain(ProjectParameters, ParametersPlain):
     @property
     def rpm_buildrequires(self) -> list[str]:
         return self._buildrequires[0]
@@ -429,7 +405,7 @@ class WorkspaceParametersPlain(WorkspaceParameters, ParametersPlain):
 
 
 @dataclass(frozen=True)
-class WorkspaceTemplate(Template):
+class ProjectTemplate(Template):
     project: LocalProject
     conf: TomlConf
     target: Target
@@ -441,19 +417,19 @@ class WorkspaceTemplate(Template):
     make_changelog_entry: bool
 
     def render(self) -> str:
-        template = spec_file_template("workspace.spec")
+        template = spec_file_template("project.spec")
 
         match self.target:
             case Target.FEDORA:
-                parameter_cls = WorkspaceParametersFedora  # type: ignore[assignment]
+                parameter_cls = ProjectParametersFedora  # type: ignore[assignment]
             case Target.MAGEIA:
-                parameter_cls = WorkspaceParametersMageia  # type: ignore[assignment]
+                parameter_cls = ProjectParametersMageia  # type: ignore[assignment]
             case Target.OPENSUSE:
-                parameter_cls = WorkspaceParametersOpenSUSE  # type: ignore[assignment]
+                parameter_cls = ProjectParametersOpenSUSE  # type: ignore[assignment]
             case Target.PLAIN:
-                parameter_cls = WorkspaceParametersPlain  # type: ignore[assignment]
+                parameter_cls = ProjectParametersPlain  # type: ignore[assignment]
             case x:  # pragma nocover
-                msg = f"{x} is not a supported target for workspace-type packages"
+                msg = f"{x} is not a supported target for project-type packages"
                 raise InvalidTargetError(msg)
 
         parameters = parameter_cls(

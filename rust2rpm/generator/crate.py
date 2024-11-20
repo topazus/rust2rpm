@@ -10,7 +10,10 @@ from cargo2rpm.semver import Version
 from rust2rpm import __version__
 from rust2rpm.cli import Target
 from rust2rpm.conf import Patch, Source, TomlConf
-from rust2rpm.generator import (
+from rust2rpm.metadata import get_required_features_for_binaries
+from rust2rpm.project import CrateProject
+
+from .common import (
     RUST_PACKAGING_DEPS,
     cargo_args_from_flags,
     make_rpm_summary,
@@ -18,9 +21,6 @@ from rust2rpm.generator import (
     normalize_spdx_expr,
     spec_file_template,
 )
-from rust2rpm.metadata import get_required_features_for_binaries
-from rust2rpm.project import CrateProject
-
 from .meta import (
     InvalidMetadataError,
     InvalidTargetError,

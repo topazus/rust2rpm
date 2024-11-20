@@ -2,44 +2,103 @@ import time
 from dataclasses import KW_ONLY, dataclass
 from functools import cached_property
 
-from cargo2rpm import rpm
 from cargo2rpm.metadata import Metadata, Package
 from cargo2rpm.semver import Version
 
 from rust2rpm import __version__
-from rust2rpm.cli import Target
-from rust2rpm.conf import Patch, Source, TomlConf
-from rust2rpm.generator import (
+from rust2rpm.conf import FeatureFlags, Patch, Source, TomlConf
+from rust2rpm.metadata import get_required_features_for_binaries
+from rust2rpm.project import CrateProject
+
+from .common import (
     RUST_PACKAGING_DEPS,
-    cargo_args_from_flags,
     make_rpm_summary,
-    min_rust_packaging_dep,
     normalize_spdx_expr,
     spec_file_template,
 )
-from rust2rpm.metadata import get_required_features_for_binaries
-from rust2rpm.project import LocalProject
-
 from .meta import (
     InvalidMetadataError,
-    InvalidTargetError,
     Parameters,
-    ParametersFedora,
-    ParametersMageia,
-    ParametersOpenSUSE,
-    ParametersPlain,
+    ParametersEpelEight,
     Template,
     parameters_as_dict,
 )
 
 
+def cargo_args_from_flags(
+    feature_flags: FeatureFlags,
+    required_features: set[str],
+    enabled_by_default: set[str],
+) -> str:
+    if feature_flags.all_features:
+        cargo_args = " --all-features"
+
+    elif required_features:
+        # remove required features that are already part of the enabled feature set
+        for f in enabled_by_default:
+            if f in required_features:
+                required_features.remove(f)
+
+        # merge, de-duplicate, and re-sort lists of enabled features
+        if features_enable := feature_flags.features:
+            enabled_features = sorted(set.union(set(required_features), set(features_enable)))
+        else:
+            enabled_features = sorted(required_features)
+
+        cargo_args_list = ["--no-default-features"] if feature_flags.no_default_features else []
+
+        if len(enabled_features) > 0:
+            cargo_args_list.append(f"--features {','.join(enabled_features)}")
+
+        cargo_args = " " + " ".join(cargo_args_list) if cargo_args_list else ""
+
+    elif feature_flags.features:
+        # list of features is already sorted when parsing the configuration file
+        cargo_args_list = ["--no-default-features"] if feature_flags.no_default_features else []
+
+        cargo_args_list.append(f"--features {','.join(feature_flags.features)}")
+        cargo_args = " " + " ".join(cargo_args_list)
+
+    elif feature_flags.no_default_features:
+        cargo_args = " --no-default-features"
+
+    else:
+        cargo_args = ""
+
+    return cargo_args
+
+
+def cargo_test_args(conf: TomlConf) -> list[str]:
+    if skip := conf.tests.skip:
+        skip_flags = []
+        for name in skip:
+            skip_flags.extend(["--skip", name])
+    else:
+        skip_flags = []
+
+    skip_exact_flag = ["--exact"] if conf.tests.skip_exact is True else []
+
+    if (run := conf.tests.run) and not ("all" in run or "none" in run):
+        multi = []
+        for kind in run:
+            if skip_flags:
+                multi.append(" " + " ".join([f"--{kind}", "--", *skip_exact_flag, *skip_flags]))
+            else:
+                multi.append(" " + " ".join([f"--{kind}"]))
+        return multi
+
+    if skip_flags:
+        return [" " + " ".join(["--", *skip_exact_flag, *skip_flags])]
+
+    return []
+
+
 @dataclass(frozen=True)
-class ProjectParameters(Parameters):
+class CrateParametersEpelEight(ParametersEpelEight, Parameters):
     _: KW_ONLY
 
-    _project: LocalProject
+    _project: CrateProject
     _conf: TomlConf
-    _target: Target
 
     _make_changelog_entry: bool
 
@@ -53,18 +112,6 @@ class ProjectParameters(Parameters):
     def _package(self) -> Package:
         return self._metadata.packages[0]
 
-    @cached_property
-    def _buildrequires(self) -> tuple[list[str], list[str]]:
-        feature_flags = self._conf.to_feature_flags()
-
-        buildrequires_with_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=True)
-        buildrequires_without_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=False)
-
-        buildrequires = buildrequires_without_dev
-        test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
-
-        return sorted(buildrequires), sorted(test_requires)
-
     # Parameters specific to rust2rpm
 
     @property
@@ -73,24 +120,9 @@ class ProjectParameters(Parameters):
         return __version__.split(".")[0]
 
     @property
-    def rust2rpm_target(self) -> str:
-        """target platform (fedora, epel8, mageia, opensuse, plain)"""
-        return self._target
-
-    @property
     def rust_packaging_dep(self) -> str:
         """dependency string for RPM Rust packaging tools"""
-        return RUST_PACKAGING_DEPS[
-            min_rust_packaging_dep(
-                self._package,
-                self._target,
-                self._project.vendor_tarball,
-                is_bin=self.rpm_binary_package,
-                is_cdylib=self.rpm_cdylib_package,
-                cargo_install_lib=False,
-                cargo_install_bin=True,
-            )
-        ]
+        return RUST_PACKAGING_DEPS[0]
 
     # Parameters that control compiler flags
 
@@ -120,16 +152,6 @@ class ProjectParameters(Parameters):
     def rpm_description(self) -> str | None:
         """RPM package description (derived from package.description value from Cargo.toml)"""
         return self._conf.package.description or self._package.get_description()
-
-    @property
-    def rpm_url(self) -> str:
-        """RPM URL tag (derived from the rust2rpm.toml setting or Cargo.toml metadata)"""
-        return self._conf.package.url or self._package.repository or self._package.homepage or "# FIXME"
-
-    @property
-    def rpm_source_url(self) -> str:
-        """RPM Source tag (derive from the rust2rpm.toml setting)"""
-        return self._conf.package.source_url or "# FIXME"
 
     @cached_property
     def rpm_license(self) -> str | None:
@@ -176,9 +198,9 @@ class ProjectParameters(Parameters):
         return self._project.doc_files
 
     @property
-    def rpm_bcond_check(self) -> int:
+    def rpm_bcond_check(self) -> bool:
         """flag to switch default value of the "check" bcond"""
-        return self._conf.to_bcond_check()
+        return self._conf.to_bcond_check() == 1
 
     @property
     def rpm_test_comments(self) -> list[str]:
@@ -208,14 +230,9 @@ class ProjectParameters(Parameters):
     # Parameters that control generation of subpackages
 
     @property
-    def rpm_binary_package(self) -> bool:
-        """True if package ships any binary targets (bin targets)"""
-        return self._metadata.is_bin()
-
-    @property
-    def rpm_cdylib_package(self) -> bool:
-        """True if package ships any shared libraries (cdylib targets)"""
-        return self._metadata.is_cdylib()
+    def rpm_binary_package_name(self) -> str:
+        """override name of the binary subpackage (default: %{crate})"""
+        return self._conf.package.bin_package_name or "%{crate}"
 
     @property
     def rpm_binary_names(self) -> list[str]:
@@ -278,9 +295,9 @@ class ProjectParameters(Parameters):
     # Parameters for crate metadata
 
     @property
-    def upstream_version(self) -> str:
-        """upstream version (from Cargo.toml metadata, SemVer format, normalized)"""
-        return self._package.version
+    def crate_name(self) -> str:
+        """crate name (from Cargo.toml metadata)"""
+        return self._project.name
 
     @property
     def crate_license(self) -> str | None:
@@ -288,11 +305,6 @@ class ProjectParameters(Parameters):
         return self._package.license
 
     # Parameters for RPM macros
-
-    @property
-    def rpm_autosetup_args(self) -> str:
-        """additional arguments for the %autosetup macro"""
-        return " -a1" if self._project.vendor_tarball else ""
 
     @property
     def cargo_args(self) -> str:
@@ -303,14 +315,9 @@ class ProjectParameters(Parameters):
         return cargo_args_from_flags(feature_flags, required_features, features_enabled_by_default)
 
     @property
-    def cargo_prep_args(self) -> str:
-        """additional arguments for %cargo_prep"""
-        return " -v vendor" if self._project.vendor_tarball else ""
-
-    @property
     def cargo_test_args(self) -> list[str]:
         """additional arguments for %cargo_test"""
-        return self._conf.to_cargo_test_args()
+        return cargo_test_args(self._conf)
 
     # Parameters derived from rust2rpm.toml
 
@@ -359,83 +366,21 @@ class ProjectParameters(Parameters):
 
 
 @dataclass(frozen=True)
-class ProjectParametersFedora(ProjectParameters, ParametersFedora):
-    pass
-
-
-@dataclass(frozen=True)
-class ProjectParametersMageia(ProjectParameters, ParametersMageia):
-    @property
-    def rpm_buildrequires(self) -> list[str]:
-        return self._buildrequires[0]
-
-    @property
-    def rpm_test_requires(self) -> list[str]:
-        return self._buildrequires[1]
-
-
-@dataclass(frozen=True)
-class ProjectParametersOpenSUSE(ProjectParameters, ParametersOpenSUSE):
-    @property
-    def rpm_buildrequires(self) -> list[str]:
-        return self._buildrequires[0]
-
-    @property
-    def rpm_test_requires(self) -> list[str]:
-        return self._buildrequires[1]
-
-
-@dataclass(frozen=True)
-class ProjectParametersPlain(ProjectParameters, ParametersPlain):
-    @property
-    def rpm_buildrequires(self) -> list[str]:
-        return self._buildrequires[0]
-
-    @property
-    def rpm_test_requires(self) -> list[str]:
-        return self._buildrequires[1]
-
-    @property
-    def rpm_requires(self) -> dict[str | None, list[str]]:
-        return {}
-
-    @property
-    def rpm_provides(self) -> dict[str | None, str]:
-        return {}
-
-
-@dataclass(frozen=True)
-class ProjectTemplate(Template):
-    project: LocalProject
+class EpelEightTemplate(Template):
+    project: CrateProject
     conf: TomlConf
-    target: Target
 
     date: time.struct_time | None
     packager: str | None
-
     use_rpmautospec: bool
     make_changelog_entry: bool
 
     def render(self) -> str:
-        template = spec_file_template("project.spec")
+        template = spec_file_template("epel8.spec")
 
-        match self.target:
-            case Target.FEDORA:
-                parameter_cls = ProjectParametersFedora  # type: ignore[assignment]
-            case Target.MAGEIA:
-                parameter_cls = ProjectParametersMageia  # type: ignore[assignment]
-            case Target.OPENSUSE:
-                parameter_cls = ProjectParametersOpenSUSE  # type: ignore[assignment]
-            case Target.PLAIN:
-                parameter_cls = ProjectParametersPlain  # type: ignore[assignment]
-            case x:  # pragma nocover
-                msg = f"{x} is not a supported target for project-type packages"
-                raise InvalidTargetError(msg)
-
-        parameters = parameter_cls(
+        parameters = CrateParametersEpelEight(
             _project=self.project,
             _conf=self.conf,
-            _target=self.target,
             _make_changelog_entry=self.make_changelog_entry,
             _date=self.date,
             _packager=self.packager,
