@@ -516,6 +516,7 @@ def test_load_full_example(features: set[str] | None):  # noqa: PLR0915
     assert conf.package.extra_patches[0].comment_lines == ["# * a patch"]
 
     assert conf.package.extra_files == ["%{_mandir}/man1/man.1*"]
+    assert conf.package.exclude_crate_files == ["assets/"]
     assert conf.package.bin_renames == {"hello": "world"}
 
     # [scripts] table

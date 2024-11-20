@@ -213,6 +213,9 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 %doc %{crate_instdir}/{{ file }}
       {% endfor %}
 %{crate_instdir}/
+      {% for file in rpm_exclude_crate_files %}
+%exclude %{crate_instdir}/{{ file }}
+      {% endfor %}
     {% else %}
 %ghost %{crate_instdir}/Cargo.toml
     {% endif %}

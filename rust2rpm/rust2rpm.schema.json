@@ -196,6 +196,13 @@
                         "type": "string"
                     }
                 },
+                "exclude-crate-files": {
+                    "title": "specify files that are to be %exclude'd from installed crate sources",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "bin-renames": {
                     "title": "mapping for renaming installed binaries to avoid conflicts with other packages",
                     "type": "object",

@@ -110,6 +110,7 @@ class Package:
     extra_sources: list[Source] = field(default_factory=list)
     extra_patches: list[Patch] = field(default_factory=list)
     extra_files: list[str] = field(default_factory=list)
+    exclude_crate_files: list[str] = field(default_factory=list)
     bin_renames: dict[str, str] = field(default_factory=dict)
 
     @staticmethod

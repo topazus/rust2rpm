@@ -197,6 +197,11 @@ class CrateParameters(Parameters):
         """additional files to be included (only applies if there is a non-devel package)"""
         return self._conf.package.extra_files
 
+    @property
+    def rpm_exclude_crate_files(self) -> list[str]:
+        """list of files / directories to be excluded from installed crate sources"""
+        return self._conf.package.exclude_crate_files
+
     # Parameters that control generation of subpackages
 
     @property

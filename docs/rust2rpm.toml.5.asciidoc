@@ -126,6 +126,12 @@ This table contains settings that affect RPM metadata.
   accepts boolean values. The default behaviour is equivalent to specifying
   _false_ for this setting.
 
+*exclude-crate-files*::
+  This setting allows specifying a list of files (or directories) that should be
+  "%exclude"d from installed crate sources in built rust-$crate-devel packages.
+  This setting accepts a list of strings, which are all treated as paths
+  relative to the crate root directory.
+
 *bin-renames*::
   This nested table can be used to specify a re-mapping of executable names
   to avoid conflicts with other packages. To cause a rename of an existing

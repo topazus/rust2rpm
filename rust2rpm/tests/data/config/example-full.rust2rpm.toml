@@ -39,6 +39,9 @@ extra-patches = [
 extra-files = [
     "%{_mandir}/man1/man.1*",
 ]
+exclude-crate-files = [
+    "assets/",
+]
 bin-renames = { hello = "world" }
 
 [scripts]
