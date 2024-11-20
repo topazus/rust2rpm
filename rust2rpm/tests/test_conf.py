@@ -492,6 +492,7 @@ def test_load_full_example(features: set[str] | None):  # noqa: PLR0915
     assert conf.package.bin_package_name == "hello"
     assert conf.package.cargo_install_bin is True
     assert conf.package.cargo_install_lib is True
+    assert conf.package.suppress_cdylib_install_fixme is True
     assert conf.package.debuginfo_level == 2
     assert conf.package.cargo_toml_patch_comments == ["hello", "world"]
 

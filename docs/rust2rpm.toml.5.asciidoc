@@ -119,6 +119,13 @@ This table contains settings that affect RPM metadata.
   end up on a separate line in the "%files" list. Specifying "extra-files" for
   a library-only Rust crate has no effect.
 
+*suppress-cdylib-install-fixme*::
+  This setting can be used to prevent generation of a FIXME comment for projects
+  that build a "cdylib" crate target. Usually this should be used in conjunction
+  with the "scripts.install.post" setting to handle installation. This setting
+  accepts boolean values. The default behaviour is equivalent to specifying
+  _false_ for this setting.
+
 *bin-renames*::
   This nested table can be used to specify a re-mapping of executable names
   to avoid conflicts with other packages. To cause a rename of an existing

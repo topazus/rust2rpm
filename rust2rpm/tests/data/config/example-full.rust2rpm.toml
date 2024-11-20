@@ -12,6 +12,7 @@ supported-arches = [
 bin-package-name = "hello"
 cargo-install-bin = true
 cargo-install-lib = true
+suppress-cdylib-install-fixme = true
 debuginfo-level = 2
 cargo-toml-patch-comments = [
     "hello",

@@ -155,9 +155,13 @@ Requires:       {{ req }}
 {% endfor %}
 {% if rpm_cdylib_package and rpm_binary_package %}
 %cargo_install{{ cargo_args }}
+{% if not conf_suppress_cdylib_install_fixme %}
 # FIXME: install shared library
+{% endif %}
 {% elif rpm_cdylib_package %}
+{% if not conf_suppress_cdylib_install_fixme %}
 # FIXME: install shared library
+{% endif %}
 {% else %}
 %cargo_install{{ cargo_args }}
 {% for rpm_bin_rename in rpm_bin_renames %}

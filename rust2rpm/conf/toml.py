@@ -98,6 +98,7 @@ class Package:
     url: str | None = None
     source_url: str | None = None
     supported_arches: list[str] | None = None
+    suppress_cdylib_install_fixme: bool | None = None
     bin_package_name: str | None = None
     cargo_install_bin: bool | None = None
     cargo_install_lib: bool | None = None

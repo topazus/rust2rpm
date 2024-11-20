@@ -405,6 +405,11 @@ class CrateParameters(Parameters):
         return conf_supported_arches
 
     @property
+    def conf_suppress_cdylib_install_fixme(self) -> bool:
+        """toggle suppression of the FIXME comment for installing cdylib crate targets"""
+        return self._conf.package.suppress_cdylib_install_fixme is True
+
+    @property
     def rpm_bin_renames(self) -> list[str]:
         """list of "mv" commands to rename binaries installed in %{_bindir}"""
         return self._conf.to_bin_rename_commands()
