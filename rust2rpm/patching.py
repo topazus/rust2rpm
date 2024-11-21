@@ -26,6 +26,10 @@ TARGET_DEPENDENCY_LINE = re.compile(
 )
 
 
+class PatchError(ValueError):
+    pass
+
+
 def filter_out_features_re(dropped_features: set[str]) -> re.Pattern:
     # This is a bit simplistic. But it doesn't seem worth the trouble to write
     # a grammar for this. Can be always done later. If we parse this using a
@@ -182,11 +186,31 @@ def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> str | N
     return "\n".join(output_lines)
 
 
+def reapply_patch(toml_path: Path, reapply_path: Path) -> bool:
+    patch = shutil.which("patch")
+
+    if patch is None:
+        msg = "No 'patch' executable found."
+        raise PatchError(msg)
+
+    try:
+        subprocess.run(  # noqa: S603
+            [patch, "-p1", "--no-backup-if-mismatch", str(toml_path), str(reapply_path)],
+            check=True,
+            capture_output=True,
+        )
+    except subprocess.CalledProcessError:
+        return False
+    else:
+        return True
+
+
 def make_patches(
     name: str,
     version: str,
     toml_path: Path,
     features: set[str],
+    reapply_path: Path | None,
     options: Options,
 ) -> tuple[list[str] | None, list[str] | None]:
     """Returns up to two patches (automatic and manual).
@@ -234,21 +258,36 @@ def make_patches(
     else:
         toml_after = toml_before
 
-    if options.patch:
-        # open editor for Cargo.toml
+    # early exit
+    if not (options.patch or reapply_path):
+        return diff1, diff2
+
+    open_editor = options.patch and reapply_path is None
+
+    # attempt to reapply existing patch
+    if reapply_path and not reapply_patch(toml_path, reapply_path):
+        if options.patch:
+            log.warn("Re-applying existing patch failed, opening editor instead.")
+            open_editor = True
+        else:
+            msg = "Failed to re-apply existing patch."
+            raise PatchError(msg)
+
+    # open editor for Cargo.toml
+    if open_editor:
         editor = detect_editor()
         subprocess.check_call([editor, toml_path])  # noqa: S603
 
-        with toml_path.open() as file:
-            toml_after2 = file.read()
+    with toml_path.open() as file:
+        toml_after2 = file.read()
 
-        mtime_after2 = file_mtime_in_iso_format(toml_path)
-        diff2 = make_diff_from_lines(
-            diff_path,
-            toml_after.splitlines(),
-            mtime_before,
-            toml_after2.splitlines(),
-            mtime_after2,
-        )
+    mtime_after2 = file_mtime_in_iso_format(toml_path)
+    diff2 = make_diff_from_lines(
+        diff_path,
+        toml_after.splitlines(),
+        mtime_before,
+        toml_after2.splitlines(),
+        mtime_after2,
+    )
 
     return diff1, diff2

@@ -1,10 +1,11 @@
 from .crate import CrateProject, OfflineError
 from .local import LocalProject
-from .meta import InvalidVersionError, Project
+from .meta import InvalidVersionError, PatchFile, Project
 
 __all__ = [
     "CrateProject",
     "LocalProject",
+    "PatchFile",
     "Project",
     "InvalidVersionError",
     "OfflineError",

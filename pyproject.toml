@@ -86,7 +86,12 @@ ignore = [
 ]
 
 [tool.ruff.lint.flake8-annotations]
+# adding explicit -> None annotations is silly
 suppress-none-returning = true
+
+[tool.ruff.lint.pylint]
+# default limit of 5 is very restrictive
+max-args = 6
 
 [tool.ruff.lint.per-file-ignores]
 "rust2rpm/tests/*" = [

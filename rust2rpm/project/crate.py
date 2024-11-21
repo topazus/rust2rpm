@@ -14,7 +14,8 @@ from rust2rpm.inspect import files_from_crate
 from rust2rpm.patching import make_patches
 from rust2rpm.vendor import generate_vendor_tarball
 
-from .meta import InvalidVersionError, Project
+from .meta import InvalidVersionError, PatchFile, Project
+from .shared import file_name_auto_patch, file_name_manual_patch, toml_temp_copy
 
 
 class OfflineError(Exception):
@@ -76,7 +77,14 @@ class CrateProject(Project):
         return package_name_suffixed(self.name, None)
 
     @staticmethod
-    def from_crate_file(path: Path, name: str, version: str, conf: TomlConf, options: Options) -> "Project":
+    def from_crate_file(
+        path: Path,
+        name: str,
+        version: str,
+        out_dir: Path | None,
+        conf: TomlConf,
+        options: Options,
+    ) -> "Project":
         # process files from  a .crate archive
         with files_from_crate(path, name, version, conf) as (toml_path, license_files, doc_files):
             metadata = Metadata.from_cargo(str(toml_path))
@@ -90,18 +98,26 @@ class CrateProject(Project):
             package = metadata.packages[0]
             version = package.version
             features = package.get_feature_names()
-            diffs = make_patches(
-                name,
-                version,
-                toml_path,
-                features,
-                options,
-            )
 
-            # ensure metadata is up-to-date with changes from patches
-            metadata = Metadata.from_cargo(str(toml_path))
+            reapply_path = (out_dir or Path()) / file_name_manual_patch(name) if options.reuse_patch else None
 
-            vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd(), options.vendor)
+            with toml_temp_copy(toml_path):
+                auto_diff, manual_diff = make_patches(
+                    name,
+                    version,
+                    toml_path,
+                    features,
+                    reapply_path,
+                    options,
+                )
+
+                # ensure metadata is up-to-date with changes from patches
+                metadata = Metadata.from_cargo(str(toml_path))
+
+                vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd(), options.vendor)
+
+        auto_patch = PatchFile(file_name_auto_patch(name), diff) if (diff := auto_diff) else None
+        manual_patch = PatchFile(file_name_manual_patch(name), diff) if (diff := manual_diff) else None
 
         return CrateProject(
             name,
@@ -109,18 +125,23 @@ class CrateProject(Project):
             metadata,
             doc_files,
             license_files,
-            diffs[0],
-            diffs[1],
+            auto_patch,
+            manual_patch,
             vendor_tarball,
             options.compat,
         )
 
     @staticmethod
-    def from_local_crate(path: Path, conf: TomlConf, options: Options) -> "Project":
+    def from_local_crate(
+        path: Path,
+        out_dir: Path | None,
+        conf: TomlConf,
+        options: Options,
+    ) -> "Project":
         # determine name and version from the filename
         name, version = parse_crate_file_name(path.name)
 
-        return CrateProject.from_crate_file(path, name, version, conf, options)
+        return CrateProject.from_crate_file(path, name, version, out_dir, conf, options)
 
     @staticmethod
     def from_crates_io(
@@ -181,4 +202,4 @@ class CrateProject(Project):
             if not (copy_target.exists() and crate_file_path.samefile(copy_target)):
                 shutil.copy2(crate_file_path, copy_target)
 
-        return CrateProject.from_crate_file(crate_file_path, name, version, conf, options)
+        return CrateProject.from_crate_file(crate_file_path, name, version, out_dir, conf, options)

@@ -176,6 +176,15 @@ crate@version   (pkgid on crates.io)
         help="Put all license files in main license directory",
     )
 
+    # reuse_patch: bool = False
+    parser.add_argument(
+        "-r",
+        "--reuse-patch",
+        action="store_true",
+        dest="reuse_patch",
+        help="Attempt to re-apply existing Cargo.toml patch",
+    )
+
     # store_crate: bool = False
     parser.add_argument(
         "-s",
@@ -210,6 +219,7 @@ class Options:
     patch_foreign: bool = True
     patch: bool = False
     relative_license_paths: bool = False
+    reuse_patch: bool = False
     rpmautospec: bool | None = None
     store_crate: bool = False
     validate_only: bool = False
@@ -245,6 +255,7 @@ class CliArgs:
             patch_foreign=parsed.patch_foreign,
             patch=parsed.patch,
             relative_license_paths=parsed.relative_license_paths,
+            reuse_patch=parsed.reuse_patch,
             rpmautospec=parsed.rpmautospec,
             store_crate=parsed.store_crate,
             validate_only=parsed.validate_only,

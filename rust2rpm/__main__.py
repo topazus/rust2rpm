@@ -16,6 +16,7 @@ from rust2rpm.generator import (
     WorkspaceTemplate,
 )
 from rust2rpm.metadata import warn_if_package_uses_restrictive_dependencies
+from rust2rpm.patching import PatchError
 from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject, OfflineError, Project
 from rust2rpm.sysinfo import Target
 from rust2rpm.utils import detect_packager, detect_rpmautospec, guess_crate_name
@@ -48,29 +49,29 @@ def validate_extra_sources(conf: TomlConf, vendor_tarball: str | None):
                 )
 
 
-def validate_extra_patches(conf: TomlConf, patch_files: tuple[Path | None, Path | None]):
+def validate_extra_patches(conf: TomlConf, *, auto_patch: bool, manual_patch: bool):
     if extra_patches := conf.package.extra_patches:
         min_patch_number = 0
-        if patch_files[0]:
+        if auto_patch:
             min_patch_number += 1
-        if patch_files[1]:
+        if manual_patch:
             min_patch_number += 1
         safe_patch_number = 2
 
         for extra_patch in extra_patches:
-            if extra_patch.number == 0 and patch_files[0]:
+            if extra_patch.number == 0 and auto_patch:
                 log.error(
                     f"Extra patch {extra_patch.file!r} conflicts with the automatically generated patch. "
                     f"Use a number larger than {min_patch_number} instead.",
                 )
                 sys.exit(1)
-            if extra_patch.number == 0 and patch_files[1]:
+            if extra_patch.number == 0 and manual_patch:
                 log.error(
                     f"Extra patch {extra_patch.file!r} conflicts with the manually created patch. "
                     f"Use a number larger than {min_patch_number} instead.",
                 )
                 sys.exit(1)
-            if extra_patch.number == 1 and patch_files[0] and patch_files[1]:
+            if extra_patch.number == 1 and auto_patch and manual_patch:
                 log.error(
                     f"Extra patch {extra_patch.file!r} conflicts with the manually created patch. "
                     f"Use a number larger than {min_patch_number} instead.",
@@ -143,6 +144,7 @@ def load_project(args: CliArgs, conf: TomlConf) -> Project:
                     args.path,
                     args.name,
                     args.version,
+                    args.output_directory,
                     conf,
                     args.options,
                 )
@@ -154,6 +156,7 @@ def load_project(args: CliArgs, conf: TomlConf) -> Project:
                     args.path,
                     args.name,
                     args.version,
+                    args.output_directory,
                     conf,
                     args.options,
                 )
@@ -163,6 +166,7 @@ def load_project(args: CliArgs, conf: TomlConf) -> Project:
             if args.path.name.endswith(".crate"):
                 project = CrateProject.from_local_crate(
                     args.path,
+                    args.output_directory,
                     conf,
                     args.options,
                 )
@@ -203,6 +207,10 @@ def load_project(args: CliArgs, conf: TomlConf) -> Project:
         )
         sys.exit(1)
 
+    except PatchError as exc:
+        log.error(str(exc))
+        sys.exit(1)
+
     except OfflineError as exc:
         log.error(str(exc))
         sys.exit(1)
@@ -213,13 +221,6 @@ def load_project(args: CliArgs, conf: TomlConf) -> Project:
 
 def use_rpmautospec(args: CliArgs, spec_file: Path) -> bool:
     return detect_rpmautospec(args.target, spec_file) if args.options.rpmautospec is None else args.options.rpmautospec
-
-
-def patch_file_names(project: Project, out_dir: Path | None) -> tuple[Path | None, Path | None]:
-    return (
-        (out_dir or Path()) / f"{project.name}-fix-metadata-auto.diff" if project.automatic_diff else None,
-        (out_dir or Path()) / f"{project.name}-fix-metadata.diff" if project.manual_diff else None,
-    )
 
 
 def existence_check(project: Project, args: CliArgs, spec_file: Path):  # pragma nocover: requires internet access
@@ -256,10 +257,9 @@ def license_file_check(project: Project, options: Options):
         sys.exit(1)
 
 
-def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str, Path | None, Path | None]:
+def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str]:
     package = project.metadata.packages[0]
     spec_file = (args.output_directory or Path()) / f"{project.rpm_name}.spec"
-    patch_files = patch_file_names(project, args.output_directory)
     packager = detect_packager()
 
     license_file_check(project, args.options)
@@ -267,7 +267,11 @@ def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
 
     # basic validation for extra sources and patches
     validate_extra_sources(conf, project.vendor_tarball)
-    validate_extra_patches(conf, patch_files)
+    validate_extra_patches(
+        conf,
+        auto_patch=project.auto_patch is not None,
+        manual_patch=project.manual_patch is not None,
+    )
 
     if build_meta := Version.parse(package.version).build:
         log.error(f"Crate version {package.version!r} contains build metadata: '+{build_meta}'")
@@ -278,7 +282,7 @@ def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
         log.error("Building library-only crates with vendored dependencies is not supported.")
         sys.exit(1)
 
-    if conf.package.cargo_toml_patch_comments and patch_files[1] is None:
+    if conf.package.cargo_toml_patch_comments and project.manual_patch is None:
         log.error(
             "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
             "but Cargo.toml was not patched.",
@@ -325,13 +329,12 @@ def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
         log.error(f"Could not generate spec file due to invalid version requirement: {exc!s}")
         sys.exit(1)
 
-    return spec_file, spec_contents, patch_files[0], patch_files[1]
+    return spec_file, spec_contents
 
 
-def handle_epel8(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str, Path | None, Path | None]:
+def handle_epel8(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str]:
     package = project.metadata.packages[0]
     spec_file = (args.output_directory or Path()) / f"{project.rpm_name}.spec"
-    patch_files = patch_file_names(project, args.output_directory)
     packager = detect_packager()
 
     license_file_check(project, args.options)
@@ -339,7 +342,11 @@ def handle_epel8(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
 
     # basic validation for extra sources and patches
     validate_extra_sources(conf, project.vendor_tarball)
-    validate_extra_patches(conf, patch_files)
+    validate_extra_patches(
+        conf,
+        auto_patch=project.auto_patch is not None,
+        manual_patch=project.manual_patch is not None,
+    )
 
     if build_meta := Version.parse(package.version).build:
         log.error(f"Crate version {package.version!r} contains build metadata: '+{build_meta}'")
@@ -350,7 +357,7 @@ def handle_epel8(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
         log.error("Building library-only crates with vendored dependencies is not supported.")
         sys.exit(1)
 
-    if conf.package.cargo_toml_patch_comments and patch_files[1] is None:
+    if conf.package.cargo_toml_patch_comments and project.manual_patch is None:
         log.error(
             "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
             "but Cargo.toml was not patched.",
@@ -395,13 +402,12 @@ def handle_epel8(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
         log.error(f"Could not generate spec file due to invalid version requirement: {exc!s}")
         sys.exit(1)
 
-    return spec_file, spec_contents, patch_files[0], patch_files[1]
+    return spec_file, spec_contents
 
 
-def handle_local(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str, Path | None, Path | None]:
+def handle_local(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str]:
     package = project.metadata.packages[0]
     spec_file = (args.output_directory or Path()) / f"{project.rpm_name}.spec"
-    patch_files = patch_file_names(project, args.output_directory)
     packager = detect_packager()
 
     license_file_check(project, args.options)
@@ -409,14 +415,18 @@ def handle_local(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[
 
     # basic validation for extra sources and patches
     validate_extra_sources(conf, project.vendor_tarball)
-    validate_extra_patches(conf, patch_files)
+    validate_extra_patches(
+        conf,
+        auto_patch=project.auto_patch is not None,
+        manual_patch=project.manual_patch is not None,
+    )
 
     if build_meta := Version.parse(package.version).build:
         log.error(f"Crate version {package.version!r} contains build metadata: '+{build_meta}'")
         log.error(f"This is not supported by rust2rpm; remove the '+{build_meta}' suffix.")
         sys.exit(1)
 
-    if conf.package.cargo_toml_patch_comments and patch_files[1] is None:
+    if conf.package.cargo_toml_patch_comments and project.manual_patch is None:
         log.error(
             "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
             "but Cargo.toml was not patched.",
@@ -442,7 +452,7 @@ def handle_local(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[
         log.error(str(exc.args))
         sys.exit(1)
 
-    return spec_file, spec_contents, patch_files[0], patch_files[1]
+    return spec_file, spec_contents
 
 
 def handle_workspace(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str]:
@@ -497,20 +507,19 @@ def main(argv: list[str] | None = None):
 
     # special handling for epel8 target
     if args.target == Target.EPEL8 and isinstance(project, CrateProject):
-        spec_file, spec_contents, *patch_files = handle_epel8(project, args, conf)
+        spec_file, spec_contents = handle_epel8(project, args, conf)
 
     # package for a workspace project
     elif isinstance(project, LocalProject) and project.metadata.is_workspace():
         spec_file, spec_contents = handle_workspace(project, args, conf)
-        patch_files = [None, None]
 
     # package for non-crate, non-workspace project
     elif isinstance(project, LocalProject):
-        spec_file, spec_contents, *patch_files = handle_local(project, args, conf)
+        spec_file, spec_contents = handle_local(project, args, conf)
 
     # package for an actual Rust crate
     elif isinstance(project, CrateProject):
-        spec_file, spec_contents, *patch_files = handle_crate(project, args, conf)
+        spec_file, spec_contents = handle_crate(project, args, conf)
 
     else:
         log.error("Invalid project - this should not happen.")
@@ -519,18 +528,20 @@ def main(argv: list[str] | None = None):
     # ensure output directory exists
     if out_dir := args.output_directory:
         out_dir.mkdir(parents=True, exist_ok=True)
+    else:
+        out_dir = Path()
 
     # write spec file
-    with spec_file.open("w") as fobj:
-        fobj.write(spec_contents)
-    log.success(f"Generated: {fobj.name}")
+    with spec_file.open("w") as file:
+        file.write(spec_contents)
+    log.success(f"Generated: {file.name}")
 
     # write patch files
-    for fname, diff in zip(patch_files, [project.automatic_diff, project.manual_diff], strict=True):
-        if fname and diff:
-            with Path(fname).open("w") as fobj:
-                fobj.write("\n".join(diff) + "\n")
-            log.success(f"Generated: {fobj.name}")
+    for patch in [project.auto_patch, project.manual_patch]:
+        if patch is not None:
+            with (out_dir / patch.name).open("w") as file:
+                file.write("\n".join(patch.contents) + "\n")
+            log.success(f"Generated: {file.name}")
 
 
 if __name__ == "__main__":

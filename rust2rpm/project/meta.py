@@ -9,6 +9,12 @@ class InvalidVersionError(ValueError):
 
 
 @dataclass(frozen=True)
+class PatchFile:
+    name: str
+    contents: list[str]
+
+
+@dataclass(frozen=True)
 class Project(metaclass=ABCMeta):
     name: str
     version: str
@@ -17,8 +23,9 @@ class Project(metaclass=ABCMeta):
     doc_files: list[str]
     license_files: list[str]
 
-    automatic_diff: list[str] | None
-    manual_diff: list[str] | None
+    auto_patch: PatchFile | None
+    manual_patch: PatchFile | None
+
     vendor_tarball: str | None
 
     @property

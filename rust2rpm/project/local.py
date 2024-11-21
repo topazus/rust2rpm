@@ -1,4 +1,3 @@
-import contextlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,16 +11,8 @@ from rust2rpm.inspect import get_doc_files, get_license_files
 from rust2rpm.patching import make_patches
 from rust2rpm.vendor import generate_vendor_tarball
 
-from .meta import InvalidVersionError, Project
-
-
-@contextlib.contextmanager
-def toml_temp_copy(toml_path: Path):
-    with toml_path.open("rb") as toml_file:
-        orig = toml_file.read()
-    yield
-    with toml_path.open("wb") as toml_file:
-        toml_file.write(orig)
+from .meta import InvalidVersionError, PatchFile, Project
+from .shared import file_name_auto_patch, file_name_manual_patch, toml_temp_copy
 
 
 def guess_local_project_version_from_dir(dir_name: str) -> tuple[str, str]:
@@ -84,6 +75,7 @@ class LocalProject(Project):
         path: Path,
         name: str | None,
         version: str | None,
+        out_dir: Path | None,
         conf: TomlConf,
         options: Options,
     ) -> "LocalProject":
@@ -132,12 +124,15 @@ class LocalProject(Project):
             name = package.name
             version = package.version
 
+            reapply_path = (out_dir or Path()) / file_name_manual_patch(name) if options.reuse_patch else None
+
             with toml_temp_copy(path):
-                diffs = make_patches(
+                auto_diff, manual_diff = make_patches(
                     name,
                     package.version,
                     path,
                     features,
+                    reapply_path,
                     options,
                 )
 
@@ -146,14 +141,17 @@ class LocalProject(Project):
 
                 vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir, options.vendor)
 
+            auto_patch = PatchFile(file_name_auto_patch(name), diff) if (diff := auto_diff) else None
+            manual_patch = PatchFile(file_name_manual_patch(name), diff) if (diff := manual_diff) else None
+
             return LocalProject(
                 name,
                 version,
                 metadata,
                 doc_files,
                 license_files,
-                diffs[0],
-                diffs[1],
+                auto_patch,
+                manual_patch,
                 vendor_tarball,
             )
 
@@ -162,6 +160,7 @@ class LocalProject(Project):
         path: Path,
         name: str | None,
         version: str | None,
+        out_dir: Path | None,
         conf: TomlConf,
         options: Options,
     ) -> "LocalProject":
@@ -171,6 +170,7 @@ class LocalProject(Project):
             toml_path,
             name,
             version,
+            out_dir,
             conf,
             options,
         )

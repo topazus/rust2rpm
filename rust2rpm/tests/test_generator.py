@@ -13,7 +13,8 @@ from rust2rpm.generator import CrateTemplate, EpelEightTemplate, ProjectTemplate
 from rust2rpm.generator.common import cargo_args_from_flags
 from rust2rpm.generator.epel8 import cargo_args_from_flags as caff_epel8
 from rust2rpm.generator.epel8 import cargo_test_args as cta_epel8
-from rust2rpm.project import CrateProject, LocalProject
+from rust2rpm.project import CrateProject, LocalProject, PatchFile
+from rust2rpm.project.shared import file_name_auto_patch, file_name_manual_patch
 from rust2rpm.sysinfo import Target
 
 FIXED_DATE = time.gmtime(12345)
@@ -45,8 +46,8 @@ def test_spec_file_render_crate(crate: str, version: str, conf: str | None, targ
         metadata=metadata,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
-        automatic_diff=["some"],
-        manual_diff=["content"],
+        auto_patch=PatchFile(file_name_auto_patch(crate), ["some"]),
+        manual_patch=PatchFile(file_name_manual_patch(crate), ["content"]),
         vendor_tarball=None,
         compat=False,
     )
@@ -107,8 +108,8 @@ def test_spec_file_render_epel8(filename: str, conf: str | None):
         metadata=metadata,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
-        automatic_diff=["some"],
-        manual_diff=["content"],
+        auto_patch=PatchFile(file_name_auto_patch(crate), ["some"]),
+        manual_patch=PatchFile(file_name_manual_patch(crate), ["content"]),
         vendor_tarball="%{crate}-%{version}-vendor.tar.xz",
         compat=False,
     )
@@ -166,8 +167,8 @@ def test_spec_file_render_project(filename: str, conf: str | None, vendor_tarbal
         metadata=metadata,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
-        automatic_diff=["some"],
-        manual_diff=["content"],
+        auto_patch=PatchFile(file_name_auto_patch(crate), ["some"]),
+        manual_patch=PatchFile(file_name_manual_patch(crate), ["content"]),
         vendor_tarball=vendor_tarball,
     )
 
@@ -228,8 +229,8 @@ def test_spec_file_render_workspace(filename: str, conf: str | None, vendor_tarb
         metadata=metadata,
         license_files=["LIC1", "LIC2"],
         doc_files=["DOC1", "DOC2"],
-        automatic_diff=["some"],
-        manual_diff=["content"],
+        auto_patch=PatchFile(file_name_auto_patch(crate), ["some"]),
+        manual_patch=PatchFile(file_name_manual_patch(crate), ["content"]),
         vendor_tarball=vendor_tarball,
     )
 

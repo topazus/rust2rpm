@@ -90,6 +90,15 @@ need to be explicitly specified.
   supported way to patch *Cargo.toml*, since many changes to this file affect
   the content of the generated spec file.
 
+*-r, --reuse-patch*::
+  This flag can be used to attempt re-applying an existing patch file instead
+  of opening an editor, for example for non-interactive use or when re-running
+  rust2rpm for a reason other than changing the patch for Cargo.toml. This flag
+  works in conjunction with the _--patch_ flag: If only this flag is present and
+  the existing patch fails to apply, rust2rpm exits with an error. If both flags
+  are present, rust2rpm falls back to opening Cargo.toml in an editor so the
+  patch can be manually rebased.
+
 *-V[MODE], --vendor=[MODE]*::
   This option enables generating a spec file that builds against dependencies
   from a vendor tarball instead of packaged Rust crates. The default mode is
