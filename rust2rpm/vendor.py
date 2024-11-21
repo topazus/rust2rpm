@@ -3,6 +3,7 @@ import subprocess
 from pathlib import Path
 
 from rust2rpm import log
+from rust2rpm.cli import VendorMode
 
 
 def generate_vendor_tarball(
@@ -10,9 +11,19 @@ def generate_vendor_tarball(
     project_name: str,
     project_version: str,
     dest_dir: Path,
-) -> str:  # pragma nocover: requires internet access
+    mode: VendorMode,
+) -> str | None:  # pragma nocover: requires internet access
+    if mode == VendorMode.OFF:
+        return None
+
     tarball_name = f"{project_name}-{project_version}-vendor.tar.xz"
     tarball_dest = dest_dir / tarball_name
+
+    if mode == VendorMode.MANUAL:
+        log.info(f"Assuming manually created vendor tarball named {tarball_name}")
+        return tarball_name
+
+    # mode == VendorMode.AUTO:
 
     if tarball_dest.is_file():
         log.info(f"Vendor tarball already exists: {tarball_name}")

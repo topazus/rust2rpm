@@ -101,7 +101,7 @@ class CrateProject(Project):
             # ensure metadata is up-to-date with changes from patches
             metadata = Metadata.from_cargo(str(toml_path))
 
-            vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd()) if options.vendor else None
+            vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd(), options.vendor)
 
         return CrateProject(
             name,

@@ -1,9 +1,19 @@
 import argparse
 from argparse import ArgumentParser, RawTextHelpFormatter
 from dataclasses import KW_ONLY, dataclass
+from enum import StrEnum, auto
 from pathlib import Path
 
 from rust2rpm.sysinfo import TARGET_NAMES, Target, get_default_target
+
+
+class VendorMode(StrEnum):
+    OFF = auto()
+    AUTO = auto()
+    MANUAL = auto()
+
+
+VENDOR_MODES = [mode.value for mode in VendorMode]
 
 
 def get_parser() -> ArgumentParser:
@@ -65,6 +75,17 @@ crate@version   (pkgid on crates.io)
         default=None,
         dest="target",
         help="Distribution target",
+    )
+
+    # vendor: VendorMode = VendorMode.OFF
+    parser.add_argument(
+        "-V",
+        "--vendor",
+        action="store",
+        choices=VENDOR_MODES,
+        default=None,
+        dest="vendor",
+        help="Write a spec for building with vendored dependencies (default=off)",
     )
 
     # ==================== #
@@ -173,15 +194,6 @@ crate@version   (pkgid on crates.io)
         help="Validate rust2rpm.toml config file and exit",
     )
 
-    # vendor: bool = False
-    parser.add_argument(
-        "-V",
-        "--vendor",
-        action="store_true",
-        dest="vendor",
-        help="Create a vendor tarball and write a spec for building with vendored dependencies",
-    )
-
     return parser
 
 
@@ -201,7 +213,7 @@ class Options:
     rpmautospec: bool | None = None
     store_crate: bool = False
     validate_only: bool = False
-    vendor: bool = False
+    vendor: VendorMode = VendorMode.OFF
 
 
 @dataclass(frozen=True)
@@ -222,6 +234,7 @@ class CliArgs:
         path = Path(parsed.path) if parsed.path else None
         config_file = Path(parsed.config_file) if parsed.config_file else None
         target = Target(parsed.target) if parsed.target else Target(get_default_target())
+        vendor = VendorMode(parsed.vendor) if parsed.vendor else VendorMode.OFF
 
         options = Options(
             auto_changelog_entry=parsed.auto_changelog_entry,
@@ -235,7 +248,7 @@ class CliArgs:
             rpmautospec=parsed.rpmautospec,
             store_crate=parsed.store_crate,
             validate_only=parsed.validate_only,
-            vendor=parsed.vendor,
+            vendor=vendor,
         )
 
         return CliArgs(

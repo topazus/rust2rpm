@@ -90,12 +90,15 @@ need to be explicitly specified.
   supported way to patch *Cargo.toml*, since many changes to this file affect
   the content of the generated spec file.
 
-*-V, --vendor*::
-  Create a vendor tarball with *cargo vendor* and generate a spec file that
-  builds against dependencies from the vendor tarball instead of packaged
-  Rust crates. Both automatic and manually written patches (_--patch_ option)
-  are taken into account. Using this option disables generation of devel
-  subpackages when packaging crates.
+*-V[MODE], --vendor=[MODE]*::
+  This option enables generating a spec file that builds against dependencies
+  from a vendor tarball instead of packaged Rust crates. The default mode is
+  _off_, i.e. generate a spec file for building without a vendor tarball.
+  In _auto_ mode, a vendor tarball is automatically generated with default
+  settings, but both automatic and manually written patches (_--patch_ option)
+  are taken into account. Using _manual_ mode skips the automatic generation
+  of the vendor tarball and is intended to be used when manually creating a
+  vendor tarball in cases where _auto_ mode is not flexible enough.
 
 *--compat*::
   Generate a spec file for an alternative version of a crate, applying a version

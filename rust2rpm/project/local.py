@@ -111,7 +111,7 @@ class LocalProject(Project):
                 f"Falling back to {name!r} as the name of the project (based on the name of the containing folder).",
             )
 
-            vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if options.vendor else None
+            vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir, options.vendor)
 
             return LocalProject(
                 name,
@@ -144,7 +144,7 @@ class LocalProject(Project):
                 # ensure metadata is up-to-date with changes from patches
                 metadata = Metadata.from_cargo(str(path))
 
-                vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir) if options.vendor else None
+                vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir, options.vendor)
 
             return LocalProject(
                 name,

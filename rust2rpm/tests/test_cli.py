@@ -1,6 +1,6 @@
 import pytest
 
-from rust2rpm.cli import CliArgs, Options
+from rust2rpm.cli import CliArgs, Options, VendorMode
 from rust2rpm.sysinfo import Target, get_default_target
 
 
@@ -27,7 +27,7 @@ from rust2rpm.sysinfo import Target, get_default_target
                     rpmautospec=None,
                     store_crate=False,
                     validate_only=False,
-                    vendor=False,
+                    vendor=VendorMode.OFF,
                 ),
             ),
             None,
@@ -53,7 +53,7 @@ from rust2rpm.sysinfo import Target, get_default_target
                     rpmautospec=None,
                     store_crate=False,
                     validate_only=False,
-                    vendor=False,
+                    vendor=VendorMode.OFF,
                 ),
             ),
             "cargo-c",
@@ -79,7 +79,7 @@ from rust2rpm.sysinfo import Target, get_default_target
                     rpmautospec=None,
                     store_crate=False,
                     validate_only=False,
-                    vendor=False,
+                    vendor=VendorMode.OFF,
                 ),
             ),
             "rand_core",
@@ -105,7 +105,7 @@ from rust2rpm.sysinfo import Target, get_default_target
                     rpmautospec=None,
                     store_crate=True,
                     validate_only=True,
-                    vendor=False,
+                    vendor=VendorMode.OFF,
                 ),
             ),
             "syn",
@@ -131,14 +131,14 @@ from rust2rpm.sysinfo import Target, get_default_target
                     rpmautospec=None,
                     store_crate=True,
                     validate_only=False,
-                    vendor=False,
+                    vendor=VendorMode.OFF,
                 ),
             ),
             "syn",
             "1",
         ),
         (
-            ["--target", "epel8", "--rpmautospec", "--no-patch-foreign"],
+            ["--target", "epel8", "--rpmautospec", "--no-patch-foreign", "--vendor", "auto"],
             CliArgs(
                 pkgid=None,
                 output_directory=None,
@@ -157,14 +157,14 @@ from rust2rpm.sysinfo import Target, get_default_target
                     rpmautospec=True,
                     store_crate=False,
                     validate_only=False,
-                    vendor=False,
+                    vendor=VendorMode.AUTO,
                 ),
             ),
             None,
             None,
         ),
         (
-            ["--no-rpmautospec", "--relative-license-paths", "--no-existence-check"],
+            ["--no-rpmautospec", "--relative-license-paths", "--no-existence-check", "--vendor", "manual"],
             CliArgs(
                 pkgid=None,
                 output_directory=None,
@@ -183,7 +183,7 @@ from rust2rpm.sysinfo import Target, get_default_target
                     rpmautospec=False,
                     store_crate=False,
                     validate_only=False,
-                    vendor=False,
+                    vendor=VendorMode.MANUAL,
                 ),
             ),
             None,
