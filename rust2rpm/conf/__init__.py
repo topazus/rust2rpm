@@ -1,6 +1,6 @@
 from .common import ConfError
 from .ini import IniConf, load_config_ini
-from .toml import FeatureFlags, FileInEx, Patch, Source, TomlConf, load_config_toml
+from .toml import FileInEx, Patch, Source, TomlConf, load_config_toml
 
 __all__ = [
     "TomlConf",
@@ -9,7 +9,6 @@ __all__ = [
     "load_config_toml",
     "ConfError",
     "FileInEx",
-    "FeatureFlags",
     "Patch",
     "Source",
 ]

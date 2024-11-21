@@ -16,6 +16,11 @@ from rust2rpm.sysinfo import Target
 from .common import (
     RUST_PACKAGING_DEPS,
     cargo_args_from_flags,
+    conf_to_bcond_check,
+    conf_to_bcond_check_comments,
+    conf_to_bin_rename_commands,
+    conf_to_cargo_test_commands,
+    conf_to_feature_flags,
     make_rpm_summary,
     min_rust_packaging_dep,
     normalize_spdx_expr,
@@ -57,7 +62,7 @@ class CrateParameters(Parameters):
 
     @cached_property
     def _buildrequires(self) -> tuple[list[str], list[str]]:
-        feature_flags = self._conf.to_feature_flags()
+        feature_flags = conf_to_feature_flags(self._conf)
 
         buildrequires_with_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=True)
         buildrequires_without_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=False)
@@ -170,12 +175,12 @@ class CrateParameters(Parameters):
     @property
     def rpm_bcond_check(self) -> int:
         """flag to switch default value of the "check" bcond"""
-        return self._conf.to_bcond_check()
+        return conf_to_bcond_check(self._conf)
 
     @property
-    def rpm_test_comments(self) -> list[str]:
-        """comments that document why (specific) tests are disabled"""
-        return self._conf.tests.comment_lines
+    def rpm_bcond_check_comments(self) -> list[str]:
+        """comments associated with a disabled "check" bcond"""
+        return conf_to_bcond_check_comments(self._conf)
 
     @property
     def rpm_vendor_source(self) -> str | None:
@@ -342,7 +347,7 @@ class CrateParameters(Parameters):
     @property
     def cargo_args(self) -> str:
         """additional arguments for %cargo_build, %cargo_install, etc."""
-        feature_flags = self._conf.to_feature_flags()
+        feature_flags = conf_to_feature_flags(self._conf)
         required_features = get_required_features_for_binaries(self._package)
         features_enabled_by_default = self._package.get_enabled_features_transitive(feature_flags)[0]
         return cargo_args_from_flags(feature_flags, required_features, features_enabled_by_default)
@@ -353,9 +358,9 @@ class CrateParameters(Parameters):
         return " -v vendor" if self._project.vendor_tarball else ""
 
     @property
-    def cargo_test_args(self) -> list[str]:
-        """additional arguments for %cargo_test"""
-        return self._conf.to_cargo_test_args()
+    def cargo_test_commands(self) -> list[str]:
+        """list of customized %cargo_test commands"""
+        return conf_to_cargo_test_commands(self._conf, self.cargo_args)
 
     # Parameters derived from rust2rpm.toml
 
@@ -417,7 +422,7 @@ class CrateParameters(Parameters):
     @property
     def rpm_bin_renames(self) -> list[str]:
         """list of "mv" commands to rename binaries installed in %{_bindir}"""
-        return self._conf.to_bin_rename_commands()
+        return conf_to_bin_rename_commands(self._conf)
 
     # Parameters derived from command-line flags
 

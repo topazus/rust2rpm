@@ -8,7 +8,6 @@ from importlib import resources
 from pathlib import Path
 
 import jsonschema
-from cargo2rpm.metadata import FeatureFlags
 
 from rust2rpm import log
 
@@ -160,30 +159,88 @@ class Scripts:
 
 
 @dataclass(frozen=True)
+class TestsSkip:
+    lib: list[str] = field(default_factory=list)
+    bin: list[str] = field(default_factory=list)
+    doc: list[str] = field(default_factory=list)
+    bins: list[str] = field(default_factory=list)
+    tests: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class TestsSkipExact:
+    lib: bool = False
+    bin: bool = False
+    doc: bool = False
+    bins: bool = False
+    tests: bool = False
+
+
+@dataclass(frozen=True)
+class TestsComments:
+    lib: list[str] = field(default_factory=list)
+    bin: list[str] = field(default_factory=list)
+    doc: list[str] = field(default_factory=list)
+    bins: list[str] = field(default_factory=list)
+    tests: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
 class Tests:
-    run: list[str] | None = None
-    skip: list[str] | None = field(default_factory=list)
-    skip_exact: bool | None = None
-    comments: list[str] | None = None
+    run: str | list[str] = field(default_factory=list)
+    skip: list[str] | TestsSkip = field(default_factory=list)
+    skip_exact: bool | TestsSkipExact = False
+    comments: list[str] | TestsComments = field(default_factory=list)
 
     @staticmethod
     def from_data(data: dict) -> "Tests":
+        args = {key.replace("-", "_"): value for key, value in data.items()}
+
         # validate the "tests.run" setting:
         # both "all" and "none" cannot be combimed with other values
-        if tests_run := data.get("run"):
-            if "all" in tests_run and len(tests_run) != 1:
+        if (tests_run := data.get("run")) and isinstance(tests_run, list):
+            if ("all" in tests_run or "none" in tests_run) and len(tests_run) != 1:
                 msg = f"Invalid set of tests to run: {tests_run!r}"
                 raise ConfError(msg)
-            if "none" in tests_run and len(tests_run) != 1:
-                msg = f"Invalid set of tests to run: {tests_run!r}"
-                raise ConfError(msg)
+        else:
+            tests_run = []
 
-        args = {key.replace("-", "_"): value for key, value in data.items()}
+        if (tests_skip := data.get("skip")) and isinstance(tests_skip, dict):
+            args["skip"] = TestsSkip(**tests_skip)
+
+            # validate the "tests.skip" setting:
+            # skipping tests for targets that are not separately run has no effect
+            for key in tests_skip:
+                if key not in tests_run:
+                    log.warn(
+                        f"Skipping tests for {key!r} targets only has no effect if they are not run separately.",
+                    )
+
+        if (tests_skip_exact := data.get("skip-exact")) and isinstance(tests_skip_exact, dict):
+            args["skip_exact"] = TestsSkipExact(**tests_skip_exact)
+
+            # validate the "tests.skip-exact" setting:
+            # exact test name matching for targets that are not separately run has no effect
+            for key in tests_skip_exact:
+                if key not in tests_run:
+                    log.warn(
+                        f"Using exact test name matches for {key!r} targets only has no effect "
+                        "if they are not run separately.",
+                    )
+
+        if (tests_comments := data.get("comments")) and isinstance(tests_comments, dict):
+            args["comments"] = TestsComments(**tests_comments)
+
+            # validate the "tests.comments" setting:
+            # specifying comments for test targets that are not separately run has no effect
+            for key in tests_comments:
+                if key not in tests_run:
+                    log.warn(
+                        f"Specifying comments for {key!r} target tests only has no effect "
+                        "if they are not run separately.",
+                    )
+
         return Tests(**args)
-
-    @property
-    def comment_lines(self) -> list[str]:
-        return conf_comments_to_spec_comments(self.comments)
 
 
 @dataclass(frozen=True)
@@ -289,48 +346,6 @@ class TomlConf:
             contents = file.read()
 
         return TomlConf.from_str(contents, features)
-
-    def to_bcond_check(self) -> int:
-        if tests_run := self.tests.run:
-            return 0 if "none" in tests_run else 1
-        return 1
-
-    def to_feature_flags(self) -> FeatureFlags:
-        return FeatureFlags(
-            all_features=self.features.enable_all is True,
-            no_default_features=self.features.disable_default is True,
-            features=sorted(set(self.features.enable) if self.features.enable else set()),
-        )
-
-    def to_cargo_test_args(self) -> list[str]:
-        if skip := self.tests.skip:
-            skip_flags = []
-            for name in skip:
-                skip_flags.extend(["--skip", name])
-        else:
-            skip_flags = []
-
-        skip_exact_flag = ["--exact"] if self.tests.skip_exact is True else []
-
-        if (run := self.tests.run) and not ("all" in run or "none" in run):
-            multi = []
-            for kind in run:
-                if skip_flags:
-                    multi.append(" " + " ".join(["--", f"--{kind}", "--", *skip_exact_flag, *skip_flags]))
-                else:
-                    multi.append(" " + " ".join(["--", f"--{kind}"]))
-            return multi
-
-        if skip_flags:
-            return [" " + " ".join(["--", "--", *skip_exact_flag, *skip_flags])]
-
-        return []
-
-    def to_bin_rename_commands(self) -> list[str]:
-        return [
-            f"mv %{{buildroot}}/%{{_bindir}}/{old} %{{buildroot}}/%{{_bindir}}/{new}"
-            for old, new in self.package.bin_renames.items()
-        ]
 
 
 def load_config_toml(path: Path, features: set[str] | None = None) -> TomlConf | None:

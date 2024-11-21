@@ -303,36 +303,100 @@
             ],
             "properties": {
                 "run": {
-                    "type": "array",
-                    "items": {
-                        "type": "string",
-                        "enum": [
-                            "none",
-                            "all",
-                            "lib",
-                            "bin",
-                            "doc",
-                            "bins",
-                            "tests"
-                        ],
-                        "uniqueItems": true
-                    }
+                    "anyOf": [
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "none",
+                                    "all",
+                                    "lib",
+                                    "bin",
+                                    "doc",
+                                    "bins",
+                                    "tests"
+                                ],
+                                "uniqueItems": true,
+                                "minItems": 1
+                            }
+                        },
+                        {
+                            "type": "string",
+                            "enum": [
+                                "none",
+                                "all",
+                                "lib",
+                                "bin",
+                                "doc",
+                                "bins",
+                                "tests"
+                            ]
+                        }
+                    ]
                 },
                 "skip": {
-                    "type": "array",
-                    "items": {
-                        "type": "string",
-                        "uniqueItems": true
-                    }
+                    "anyOf": [
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "uniqueItems": true
+                            }
+                        },
+                        {
+                            "type": "object",
+                            "patternProperties": {
+                                "lib|bin|doc|bins|tests": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "uniqueItems": true
+                                    }
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    ]
                 },
                 "skip-exact": {
-                    "type": "boolean"
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "object",
+                            "patternProperties": {
+                                "lib|bin|doc|bins|tests": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    ]
                 },
                 "comments": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
+                    "anyOf": [
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "type": "object",
+                            "patternProperties": {
+                                "lib|bin|doc|bins|tests": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "uniqueItems": true
+                                    }
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    ]
                 }
             }
         },

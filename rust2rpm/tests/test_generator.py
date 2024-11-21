@@ -1,18 +1,19 @@
 import os
 import re
+import textwrap
 import time
 from importlib import resources
 from pathlib import Path
 from typing import cast
 
 import pytest
-from cargo2rpm.metadata import Metadata
+from cargo2rpm.metadata import FeatureFlags, Metadata
 
-from rust2rpm.conf import FeatureFlags, TomlConf
+from rust2rpm.conf import TomlConf
 from rust2rpm.generator import CrateTemplate, EpelEightTemplate, ProjectTemplate, WorkspaceTemplate
-from rust2rpm.generator.common import cargo_args_from_flags
+from rust2rpm.generator.common import cargo_args_from_flags, conf_to_cargo_test_commands, format_cargo_test_command
 from rust2rpm.generator.epel8 import cargo_args_from_flags as caff_epel8
-from rust2rpm.generator.epel8 import cargo_test_args as cta_epel8
+from rust2rpm.generator.epel8 import cargo_test_commands as ctc_epel8
 from rust2rpm.project import CrateProject, LocalProject, PatchFile
 from rust2rpm.project.shared import file_name_auto_patch, file_name_manual_patch
 from rust2rpm.sysinfo import Target
@@ -299,6 +300,42 @@ def test_cargo_args_from_flags(flags: FeatureFlags, required: set[str], enabled:
         (
             "dotenvy-0.15.7.rust2rpm.toml",
             set(),
+            [
+                "# * files required by doctests are not included in published crates",
+                "%cargo_test -- --lib",
+                "%cargo_test -- --tests",
+            ],
+        ),
+        (
+            "reqwest-0.11.20.rust2rpm.toml",
+            set(),
+            [
+                textwrap.dedent(
+                    """\
+                    # * skip tests which require internet access
+                    %{cargo_test -- -- --exact %{shrink:
+                        --skip test_allowed_methods
+                        --skip test_badssl_modern
+                        --skip test_badssl_self_signed
+                    }}""",
+                ),
+            ],
+        ),
+    ],
+    ids=repr,
+)
+def test_conf_to_cargo_test_args(filename: str, features: set[str], expected: str):
+    path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(filename)))
+    conf = TomlConf.load(path, features)
+    assert conf_to_cargo_test_commands(conf, "") == expected
+
+
+@pytest.mark.parametrize(
+    ("filename", "features", "expected"),
+    [
+        (
+            "dotenvy-0.15.7.rust2rpm.toml",
+            set(),
             [" --lib", " --tests"],
         ),
         (
@@ -312,7 +349,7 @@ def test_cargo_args_from_flags(flags: FeatureFlags, required: set[str], enabled:
 def test_conf_to_cargo_test_args_epel8(filename: str, features: set[str], expected: str):
     path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(filename)))
     conf = TomlConf.load(path, features)
-    assert cta_epel8(conf) == expected
+    assert ctc_epel8(conf) == expected
 
 
 @pytest.mark.parametrize(
@@ -351,3 +388,58 @@ def test_conf_to_cargo_test_args_epel8(filename: str, features: set[str], expect
 )
 def test_cargo_args_from_flags_epel8(flags: FeatureFlags, required: set[str], enabled: set[str], expected: str):
     assert caff_epel8(flags, required, enabled) == expected
+
+
+@pytest.mark.parametrize(
+    ("kind", "cargo_args", "skip_exact", "skip", "comments", "expected"),
+    [
+        (
+            None,
+            "",
+            False,
+            [],
+            [],
+            "%cargo_test",
+        ),
+        (
+            "lib",
+            " -a",
+            True,
+            ["foo"],
+            ["hello"],
+            textwrap.dedent(
+                """\
+                # * hello
+                %cargo_test -a -- --lib -- --exact --skip foo""",
+            ),
+        ),
+        (
+            "lib",
+            " -f baz",
+            False,
+            ["foo", "bar"],
+            ["hello", "world"],
+            textwrap.dedent(
+                """\
+                # * hello
+                # * world
+                %{cargo_test -f baz -- --lib -- %{shrink:
+                    --skip foo
+                    --skip bar
+                }}""",
+            ),
+        ),
+    ],
+)
+def test_format_cargo_test_command(
+    kind: str | None,
+    cargo_args: str,
+    skip_exact: bool,  # noqa: FBT001
+    skip: list[str],
+    comments: list[str],
+    expected: str,
+):
+    assert (
+        format_cargo_test_command(kind=kind, cargo_args=cargo_args, skip_exact=skip_exact, skip=skip, comments=comments)
+        == expected
+    )

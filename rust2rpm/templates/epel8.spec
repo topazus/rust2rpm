@@ -3,7 +3,7 @@
 %bcond_without check
 {% else %}
 {% if rpm_test_comments %}
-{% for comment in rpm_test_comments %}
+{% for comment in rpm_bcond_check_comments %}
 {{ comment }}
 {% endfor %}
 {% endif %}
@@ -153,14 +153,9 @@ cp -pav %{SOURCE2} .
 {% for command in rpm_check_pre %}
 {{ command }}
 {% endfor %}
-{% if cargo_test_args %}
-{% if rpm_test_comments %}
-{% for comment in rpm_test_comments %}
-{{ comment }}
-{% endfor %}
-{% endif %}
-{% for args in cargo_test_args %}
-%cargo_test{{ cargo_args }}{{ args }}
+{% if cargo_test_commands %}
+{% for command in cargo_test_commands %}
+{{ command }}
 {% endfor %}
 {% else %}
 %cargo_test{{ cargo_args }}

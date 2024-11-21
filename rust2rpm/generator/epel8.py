@@ -2,16 +2,20 @@ import time
 from dataclasses import KW_ONLY, dataclass
 from functools import cached_property
 
-from cargo2rpm.metadata import Metadata, Package
+from cargo2rpm.metadata import FeatureFlags, Metadata, Package
 from cargo2rpm.semver import Version
 
 from rust2rpm import __version__
-from rust2rpm.conf import FeatureFlags, Patch, Source, TomlConf
+from rust2rpm.conf import ConfError, Patch, Source, TomlConf
 from rust2rpm.metadata import get_required_features_for_binaries
 from rust2rpm.project import CrateProject
 
 from .common import (
     RUST_PACKAGING_DEPS,
+    conf_to_bcond_check,
+    conf_to_bcond_check_comments,
+    conf_to_bin_rename_commands,
+    conf_to_feature_flags,
     make_rpm_summary,
     normalize_spdx_expr,
     spec_file_template,
@@ -68,8 +72,12 @@ def cargo_args_from_flags(
     return cargo_args
 
 
-def cargo_test_args(conf: TomlConf) -> list[str]:
+def cargo_test_commands(conf: TomlConf) -> list[str]:
     if skip := conf.tests.skip:
+        if not isinstance(skip, list):
+            msg = "EPEL8 target does not support specifying per-test-target skips."
+            raise ConfError(msg)
+
         skip_flags = []
         for name in skip:
             skip_flags.extend(["--skip", name])
@@ -200,12 +208,12 @@ class CrateParametersEpelEight(ParametersEpelEight, Parameters):
     @property
     def rpm_bcond_check(self) -> bool:
         """flag to switch default value of the "check" bcond"""
-        return self._conf.to_bcond_check() == 1
+        return conf_to_bcond_check(self._conf) == 1
 
     @property
-    def rpm_test_comments(self) -> list[str]:
-        """comments that document why (specific) tests are disabled"""
-        return self._conf.tests.comment_lines
+    def rpm_bcond_check_comments(self) -> list[str]:
+        """comments associated with a disabled "check" bcond"""
+        return conf_to_bcond_check_comments(self._conf)
 
     @property
     def rpm_vendor_source(self) -> str | None:
@@ -309,15 +317,15 @@ class CrateParametersEpelEight(ParametersEpelEight, Parameters):
     @property
     def cargo_args(self) -> str:
         """additional arguments for %cargo_build, %cargo_install, etc."""
-        feature_flags = self._conf.to_feature_flags()
+        feature_flags = conf_to_feature_flags(self._conf)
         required_features = get_required_features_for_binaries(self._package)
         features_enabled_by_default = self._package.get_enabled_features_transitive(feature_flags)[0]
         return cargo_args_from_flags(feature_flags, required_features, features_enabled_by_default)
 
     @property
-    def cargo_test_args(self) -> list[str]:
-        """additional arguments for %cargo_test"""
-        return cargo_test_args(self._conf)
+    def cargo_test_commands(self) -> list[str]:
+        """list of customized %cargo_test commands"""
+        return cargo_test_commands(self._conf)
 
     # Parameters derived from rust2rpm.toml
 
@@ -355,7 +363,7 @@ class CrateParametersEpelEight(ParametersEpelEight, Parameters):
     @property
     def rpm_bin_renames(self) -> list[str]:
         """list of "mv" commands to rename binaries installed in %{_bindir}"""
-        return self._conf.to_bin_rename_commands()
+        return conf_to_bin_rename_commands(self._conf)
 
     # Parameters derived from command-line flags
 

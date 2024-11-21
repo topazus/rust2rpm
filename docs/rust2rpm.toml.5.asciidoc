@@ -158,8 +158,9 @@ also be added with an explanation of *why* the tests are disabled.
 *run*::
   Specific (or all) tests can be turned off with this setting. It accepts a TOML
   array of strings (with only "none", "all", "lib", "bin", "doc", "bins", and
-  "tests" being accepted values). Neither "none" or "all" can be used in
-  combination with other settings, but other settings can be combined freely. +
+  "tests" being accepted values), or a single string from this list. Neither
+  "none" or "all" can be used in combination with other settings, but other
+  settings can be combined freely. +
   If this setting is not specified, the default is equivalent to "all" (i.e.
   all tests are run, no arguments are passed to "cargo test"). If the setting
   is set to "none", the "check" bcond is turned off. The other options specify
@@ -167,23 +168,31 @@ also be added with an explanation of *why* the tests are disabled.
 
 *skip*::
   This setting can be used to skip specific tests. They are passed as "--skip"
-  arguments to the cargo test harness. Accepts a TOML array of strings.
+  arguments to the cargo test harness. Accepts a TOML array of strings when
+  the specified tests should be skipped for all _run_ targets, or a mapping
+  from _run_ target names (except _"all"_ and _"none"_) to arrays of strings.
 
 *skip-exact*::
   This setting contols whether tests are skipped based on substring match
   (the default) or only on exact match. Unless there is a large number of
   skipped tests, it is recommended to enable this setting to avoid skipping
-  too many / unrelated tests. Accepts a TOML boolean. If this setting is
-  unspecified, the default behaviour is equivalent to setting it to "false".
+  too many / unrelated tests. Accepts a TOML boolean when the "--exact" flag
+  should be passed for all _run_ targets, or a mapping from _run_ target names
+  (except _"all"_ and _"none"_) to booleans when the flag should only be passed
+  to *some* targets. If this setting is unspecified, the default behaviour is
+  equivalent to setting it to "false".
 
 *comments*::
   Whenever any tests (or kinds of tests) are skipped or disabled, it is
   strongly recomemended to add short comments (or links to upstream issues)
-  that explain *why* that is the case. Accepts a TOML array of strings.
-  The comment text is automatically formatted, line-wrapped to 80 columns,
-  and prefixed with "#". If *run* is set to *["none"]*, the comments are
-  added just before the disabled "check" bcond. Otherwise, the comments
-  are added just before the "%cargo_test" macro calls.
+  that explain *why* that is the case. The comment text is automatically
+  formatted, line-wrapped to 80 columns, and prefixed with "#". If *run* is
+  set to *["none"]*, the comments are added just before the disabled "check"
+  bcond. Otherwise, the comments are added just before the "%cargo_test" macro
+  calls. Accepts a TOML array of strings when comments should apply to all
+  tests, or a mapping from _run_ target names (except _"all"_ and _"none"_)
+  to arrays of strings when comments should get associated with specific
+  targets.
 
 === [features] table
 

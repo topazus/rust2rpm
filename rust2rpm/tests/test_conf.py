@@ -345,28 +345,6 @@ def test_conf_toml_from_ini(
     ("filename", "features", "expected"),
     [
         (
-            "dotenvy-0.15.7.rust2rpm.toml",
-            set(),
-            ["# * files required by doctests are not included in published crates"],
-        ),
-        (
-            "reqwest-0.11.20.rust2rpm.toml",
-            set(),
-            ["# * skip tests which require internet access"],
-        ),
-    ],
-    ids=repr,
-)
-def test_conf_to_test_comments(filename: str, features: set[str], expected: str):
-    path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(filename)))
-    conf = TomlConf.load(path, features)
-    assert conf_comments_to_spec_comments(conf.tests.comments) == expected
-
-
-@pytest.mark.parametrize(
-    ("filename", "features", "expected"),
-    [
-        (
             "difftastic-0.61.0.rust2rpm.toml",
             set(),
             [
@@ -386,28 +364,6 @@ def test_conf_to_patch_comments(filename: str, features: set[str], expected: str
     path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(filename)))
     conf = TomlConf.load(path, features)
     assert conf_comments_to_spec_comments(conf.package.cargo_toml_patch_comments) == expected
-
-
-@pytest.mark.parametrize(
-    ("filename", "features", "expected"),
-    [
-        (
-            "dotenvy-0.15.7.rust2rpm.toml",
-            set(),
-            [" -- --lib", " -- --tests"],
-        ),
-        (
-            "reqwest-0.11.20.rust2rpm.toml",
-            set(),
-            [" -- -- --exact --skip test_allowed_methods --skip test_badssl_modern --skip test_badssl_self_signed"],
-        ),
-    ],
-    ids=repr,
-)
-def test_conf_to_cargo_test_args(filename: str, features: set[str], expected: str):
-    path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(filename)))
-    conf = TomlConf.load(path, features)
-    assert conf.to_cargo_test_args() == expected
 
 
 @pytest.mark.parametrize(
@@ -534,7 +490,6 @@ def test_load_full_example(features: set[str] | None):  # noqa: PLR0915
     assert conf.tests.skip == ["foo", "bar"]
     assert conf.tests.skip_exact is True
     assert conf.tests.comments == ["run most but not all tests"]
-    assert conf.tests.comment_lines == ["# * run most but not all tests"]
 
     # [features] table
     assert conf.features.enable_all is False
@@ -566,7 +521,6 @@ def test_load_some_example():
 
     assert conf.tests.run == ["none"]
     assert conf.tests.comments == ["run no tests"]
-    assert conf.tests.comment_lines == ["# * run no tests"]
 
 
 @pytest.mark.parametrize(

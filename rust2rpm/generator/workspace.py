@@ -15,6 +15,11 @@ from rust2rpm.sysinfo import Target
 from .common import (
     RUST_PACKAGING_DEPS,
     cargo_args_from_flags,
+    conf_to_bcond_check,
+    conf_to_bcond_check_comments,
+    conf_to_bin_rename_commands,
+    conf_to_cargo_test_commands,
+    conf_to_feature_flags,
     make_rpm_summary,
     min_rust_packaging_dep,
     normalize_spdx_expr,
@@ -88,7 +93,7 @@ class WorkspaceParameters(Parameters):
 
     @cached_property
     def _buildrequires(self) -> tuple[list[str], list[str]]:
-        feature_flags = self._conf.to_feature_flags()
+        feature_flags = conf_to_feature_flags(self._conf)
 
         buildrequires = rpm.workspace_buildrequires(self._metadata, feature_flags, with_dev_deps=False)
         test_requires = set.difference(
@@ -214,12 +219,12 @@ class WorkspaceParameters(Parameters):
     @property
     def rpm_bcond_check(self) -> int:
         """flag to switch default value of the "check" bcond"""
-        return self._conf.to_bcond_check()
+        return conf_to_bcond_check(self._conf)
 
     @property
-    def rpm_test_comments(self) -> list[str]:
-        """comments that document why (specific) tests are disabled"""
-        return self._conf.tests.comment_lines
+    def rpm_bcond_check_comments(self) -> list[str]:
+        """comments associated with a disabled "check" bcond"""
+        return conf_to_bcond_check_comments(self._conf)
 
     @property
     def rpm_vendor_source(self) -> str | None:
@@ -326,7 +331,7 @@ class WorkspaceParameters(Parameters):
     @property
     def cargo_args(self) -> str:
         """additional arguments for %cargo_build, %cargo_install, etc."""
-        feature_flags = self._conf.to_feature_flags()
+        feature_flags = conf_to_feature_flags(self._conf)
         return cargo_args_from_flags(feature_flags, set(), set())
 
     @property
@@ -335,9 +340,9 @@ class WorkspaceParameters(Parameters):
         return " -v vendor" if self._project.vendor_tarball else ""
 
     @property
-    def cargo_test_args(self) -> list[str]:
-        """additional arguments for %cargo_test"""
-        return self._conf.to_cargo_test_args()
+    def cargo_test_commands(self) -> list[str]:
+        """list of customized %cargo_test commands"""
+        return conf_to_cargo_test_commands(self._conf, self.cargo_args)
 
     # Parameters derived from rust2rpm.toml
 
@@ -380,7 +385,7 @@ class WorkspaceParameters(Parameters):
     @property
     def rpm_bin_renames(self) -> list[str]:
         """list of "mv" commands to rename binaries installed in %{_bindir}"""
-        return self._conf.to_bin_rename_commands()
+        return conf_to_bin_rename_commands(self._conf)
 
     # Parameters derived from command-line flags
 

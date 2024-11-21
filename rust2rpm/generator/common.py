@@ -1,8 +1,11 @@
+from typing import cast
+
 import jinja2
 from cargo2rpm.metadata import FeatureFlags, Package
 
 from rust2rpm import log
 from rust2rpm.conf import TomlConf
+from rust2rpm.conf.toml import TestsComments, TestsSkip, TestsSkipExact, conf_comments_to_spec_comments
 from rust2rpm.metadata import package_uses_rust_1_60_feature_syntax
 
 MAX_SUMMARY_WIDTH = 80
@@ -132,3 +135,132 @@ def spec_file_template(filename: str) -> jinja2.Template:
     )
 
     return env.get_template(filename)
+
+
+def conf_to_bcond_check(conf: TomlConf) -> int:
+    if tests_run := conf.tests.run:
+        return 0 if "none" in tests_run else 1
+    return 1
+
+
+def conf_to_feature_flags(conf: TomlConf) -> FeatureFlags:
+    return FeatureFlags(
+        all_features=conf.features.enable_all is True,
+        no_default_features=conf.features.disable_default is True,
+        features=sorted(set(conf.features.enable) if conf.features.enable else set()),
+    )
+
+
+def conf_to_bcond_check_comments(conf: TomlConf) -> list[str]:
+    tests_run = [conf.tests.run] if isinstance(conf.tests.run, str) else conf.tests.run
+
+    if tests_run == ["none"]:
+        return conf_comments_to_spec_comments(cast(list, conf.tests.comments))
+
+    # the bcond only has associated comments if no tests are run
+    return []
+
+
+def conf_to_bin_rename_commands(conf: TomlConf) -> list[str]:
+    return [
+        f"mv %{{buildroot}}/%{{_bindir}}/{old} %{{buildroot}}/%{{_bindir}}/{new}"
+        for old, new in conf.package.bin_renames.items()
+    ]
+
+
+def format_cargo_test_command(
+    *,
+    kind: str | None,
+    cargo_args: str,
+    skip_exact: bool,
+    skip: list[str],
+    comments: list[str],
+) -> str:
+    parts = []
+
+    has_args = len(skip) > 0 or skip_exact
+
+    if len(skip) <= 1:
+        parts.append("%cargo_test")
+        end = ""
+    else:
+        parts.append("%{cargo_test")
+        end = "}"
+
+    parts.append(cargo_args)
+
+    if has_args or kind:
+        parts.append(" --")
+
+    if kind is not None:
+        parts.append(f" --{kind}")
+
+    if has_args:
+        parts.append(" --")
+
+    if skip_exact:
+        parts.append(" --exact")
+
+    if len(skip) == 1:
+        parts.append(f" --skip {skip[0]}")
+    elif len(skip) > 1:
+        parts.append(" %{shrink:\n")
+        parts.extend(f"    --skip {name}\n" for name in skip)
+        parts.extend("}")
+
+    parts.append(end)
+
+    return "".join(line + "\n" for line in conf_comments_to_spec_comments(comments)) + "".join(parts)
+
+
+def conf_to_cargo_test_commands(conf: TomlConf, cargo_args: str) -> list[str]:
+    tests_run = [conf.tests.run] if isinstance(conf.tests.run, str) else conf.tests.run
+
+    if tests_run == ["none"]:
+        return [
+            format_cargo_test_command(
+                kind=None,
+                cargo_args=cargo_args,
+                skip=[],
+                skip_exact=False,
+                comments=[],
+            ),
+        ]
+
+    if len(tests_run) == 0 or tests_run == ["all"]:
+        return [
+            format_cargo_test_command(
+                kind=None,
+                cargo_args=cargo_args,
+                skip=cast(list[str], conf.tests.skip),
+                skip_exact=cast(bool, conf.tests.skip_exact),
+                comments=cast(list[str], conf.tests.comments),
+            ),
+        ]
+
+    commands = []
+
+    if isinstance(conf.tests.comments, list):
+        commands.extend(conf_comments_to_spec_comments(conf.tests.comments))
+
+    for run in tests_run:
+        kind = run
+        skip = getattr(conf.tests.skip, kind) if isinstance(conf.tests.skip, TestsSkip) else conf.tests.skip
+        skip_exact = (
+            getattr(conf.tests.skip_exact, kind)
+            if isinstance(conf.tests.skip_exact, TestsSkipExact)
+            else conf.tests.skip_exact
+        )
+        comments = getattr(conf.tests.comments, kind) if isinstance(conf.tests.comments, TestsComments) else []
+
+        commands.append(
+            format_cargo_test_command(
+                kind=kind,
+                cargo_args=cargo_args,
+                skip=skip,
+                skip_exact=skip_exact,
+                comments=comments,
+            ),
+        )
+
+    return commands
