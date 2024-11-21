@@ -8,13 +8,13 @@ from typing import cast
 import pytest
 from cargo2rpm.metadata import Metadata
 
-from rust2rpm.cli import Target
 from rust2rpm.conf import FeatureFlags, TomlConf
 from rust2rpm.generator import CrateTemplate, EpelEightTemplate, ProjectTemplate, WorkspaceTemplate
 from rust2rpm.generator.common import cargo_args_from_flags
 from rust2rpm.generator.epel8 import cargo_args_from_flags as caff_epel8
 from rust2rpm.generator.epel8 import cargo_test_args as cta_epel8
 from rust2rpm.project import CrateProject, LocalProject
+from rust2rpm.sysinfo import Target
 
 FIXED_DATE = time.gmtime(12345)
 

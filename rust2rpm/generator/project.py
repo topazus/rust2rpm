@@ -7,10 +7,10 @@ from cargo2rpm.metadata import Metadata, Package
 from cargo2rpm.semver import Version
 
 from rust2rpm import __version__
-from rust2rpm.cli import Target
 from rust2rpm.conf import Patch, Source, TomlConf
 from rust2rpm.metadata import get_required_features_for_binaries
 from rust2rpm.project import LocalProject
+from rust2rpm.sysinfo import Target
 
 from .common import (
     RUST_PACKAGING_DEPS,

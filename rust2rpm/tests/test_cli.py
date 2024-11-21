@@ -1,10 +1,7 @@
 import pytest
 
-from rust2rpm.cli import TARGET_NAMES, CliArgs, Options, Target, get_default_target
-
-
-def test_get_default_target():
-    assert get_default_target() in TARGET_NAMES
+from rust2rpm.cli import CliArgs, Options
+from rust2rpm.sysinfo import Target, get_default_target
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,18 @@
 import ast
 import re
+from enum import StrEnum
 from pathlib import Path
+
+
+class Target(StrEnum):
+    FEDORA = "fedora"
+    OPENSUSE = "opensuse"
+    EPEL8 = "epel8"
+    MAGEIA = "mageia"
+    PLAIN = "plain"
+
+
+TARGET_NAMES = [target.value for target in Target]
 
 
 def read_os_release() -> dict[str, str]:
@@ -24,3 +36,20 @@ def read_os_release() -> dict[str, str]:
             data[name] = val
 
     return data
+
+
+def get_default_target() -> Target:
+    os_release = read_os_release()
+    os_id = os_release.get("ID")
+
+    # ID_LIKE is a space-separated list of identifiers like ID
+    os_like = os_release.get("ID_LIKE", "").split()
+
+    # Order matters here!
+    if "mageia" in (os_id, *os_like):
+        return Target.MAGEIA
+    if "fedora" in (os_id, *os_like):
+        return Target.FEDORA
+    if "suse" in os_like:
+        return Target.OPENSUSE
+    return Target.PLAIN

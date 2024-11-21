@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 
 from rust2rpm import log
-from rust2rpm.cli import Target
+from rust2rpm.sysinfo import Target
 
 DEFAULT_EDITOR = "nano"
 

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from rust2rpm import log
-from rust2rpm.cli import TARGET_NAMES
+from rust2rpm.sysinfo import TARGET_NAMES
 
 from .common import ConfError
 from .toml import TomlConf

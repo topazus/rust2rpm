@@ -1,38 +1,9 @@
 import argparse
 from argparse import ArgumentParser, RawTextHelpFormatter
 from dataclasses import KW_ONLY, dataclass
-from enum import StrEnum
 from pathlib import Path
 
-from rust2rpm.sysinfo import read_os_release
-
-
-class Target(StrEnum):
-    FEDORA = "fedora"
-    OPENSUSE = "opensuse"
-    EPEL8 = "epel8"
-    MAGEIA = "mageia"
-    PLAIN = "plain"
-
-
-TARGET_NAMES = [target.value for target in Target]
-
-
-def get_default_target() -> Target:
-    os_release = read_os_release()
-    os_id = os_release.get("ID")
-
-    # ID_LIKE is a space-separated list of identifiers like ID
-    os_like = os_release.get("ID_LIKE", "").split()
-
-    # Order matters here!
-    if "mageia" in (os_id, *os_like):
-        return Target.MAGEIA
-    if "fedora" in (os_id, *os_like):
-        return Target.FEDORA
-    if "suse" in os_like:
-        return Target.OPENSUSE
-    return Target.PLAIN
+from rust2rpm.sysinfo import TARGET_NAMES, Target, get_default_target
 
 
 def get_parser() -> ArgumentParser:

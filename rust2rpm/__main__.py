@@ -4,7 +4,7 @@ from pathlib import Path
 from cargo2rpm.semver import Version
 
 from rust2rpm import log
-from rust2rpm.cli import CliArgs, Options, Target
+from rust2rpm.cli import CliArgs, Options
 from rust2rpm.conf import TomlConf, load_config_ini, load_config_toml
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import get_package_info
@@ -17,6 +17,7 @@ from rust2rpm.generator import (
 )
 from rust2rpm.metadata import warn_if_package_uses_restrictive_dependencies
 from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject, OfflineError, Project
+from rust2rpm.sysinfo import Target
 from rust2rpm.utils import detect_packager, detect_rpmautospec, guess_crate_name
 
 
