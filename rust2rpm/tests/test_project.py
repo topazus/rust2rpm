@@ -88,7 +88,7 @@ def test_guess_local_project_version_from_dir(path: str, project: str, version: 
 @pytest.mark.parametrize(
     ("path", "error"),
     [
-        ("helix-23.10-source", "Invalid version"),
+        ("helix-23.10-source", "Could not determine valid version from directory name"),
     ],
     ids=repr,
 )

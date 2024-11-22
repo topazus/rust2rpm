@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 
+import requests
 from cargo2rpm.semver import Version
 
 from rust2rpm import log
@@ -196,22 +197,7 @@ def load_project(args: CliArgs, conf: TomlConf) -> Project:
                 args.options,
             )
 
-    except NoVersionsError:  # pragma nocover: requires internet access
-        log.error(f"No versions are available for crate {name!r}.")
-        sys.exit(1)
-
-    except InvalidVersionError:
-        log.error(
-            "Could not determine project name and version automatically. "
-            "Please specify the project version on the command line.",
-        )
-        sys.exit(1)
-
-    except PatchError as exc:
-        log.error(str(exc))
-        sys.exit(1)
-
-    except OfflineError as exc:
+    except (InvalidVersionError, NoVersionsError, OfflineError, PatchError, requests.RequestException) as exc:
         log.error(str(exc))
         sys.exit(1)
 

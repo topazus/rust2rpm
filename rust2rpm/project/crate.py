@@ -52,7 +52,8 @@ def resolve_version(version: str, query: Callable[[], list[Version]]) -> Version
     try:
         parsed_version = VersionReq.parse(version)
     except ValueError as exc:
-        raise InvalidVersionError(version) from exc
+        msg = f"Version argument does not parse as a version or version requirement: {version!r}"
+        raise InvalidVersionError(msg) from exc
 
     log.info("Resolving version requirement ...")
 

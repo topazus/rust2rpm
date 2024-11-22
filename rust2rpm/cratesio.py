@@ -71,7 +71,8 @@ def query_newest_version(crate: str) -> Version:  # pragma nocover: requires int
         return Version.parse(version)
 
     # there are no non-yanked versions: fatal
-    raise NoVersionsError
+    msg = f"No versions are available for crate {crate!r}."
+    raise NoVersionsError(msg)
 
 
 @contextlib.contextmanager

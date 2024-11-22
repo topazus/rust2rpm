@@ -30,7 +30,8 @@ def guess_local_project_version_from_dir(dir_name: str) -> tuple[str, str]:
     try:
         Version.parse(version)
     except ValueError as exc:
-        raise InvalidVersionError(exc.args) from exc
+        msg = f"Could not determine valid version from directory name: {dir_name!r}"
+        raise InvalidVersionError(msg) from exc
 
     return project, version
 
