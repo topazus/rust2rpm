@@ -1,3 +1,5 @@
+"""Module containing command-line argument parsing logic."""
+
 import argparse
 from argparse import ArgumentParser, RawTextHelpFormatter
 from dataclasses import KW_ONLY, dataclass
@@ -8,15 +10,25 @@ from rust2rpm.sysinfo import TARGET_NAMES, Target, get_default_target
 
 
 class VendorMode(StrEnum):
+    """Description of different modes for using vendored dependencies."""
+
     OFF = auto()
+    """Generate a spec file without any references to a vendor tarball."""
+
     AUTO = auto()
+    """Generate a spec file for use with a vendor tarball, and create a
+    tarball with vendored dependencies with default settings."""
+
     MANUAL = auto()
+    """Generate a spec file for use with a vendor tarball, but require
+    manual assembly of vendored sources into a tarball."""
 
 
 VENDOR_MODES = [mode.value for mode in VendorMode]
 
 
 def get_parser() -> ArgumentParser:
+    """Construct an `argparse.ArgumentParser` for parsing command-line arguments."""
     parser = ArgumentParser("rust2rpm", formatter_class=RawTextHelpFormatter)
 
     # ==================== #
@@ -208,35 +220,96 @@ crate@version   (pkgid on crates.io)
 
 @dataclass
 class Options:
-    _: KW_ONLY
+    """Collection of boolean or flag-like command-line arguments."""
 
+    _: KW_ONLY
     # keep sorted alphabetically
+
     auto_changelog_entry: bool = True
+    """Include an auto-generated changelog entry in rendered spec files
+    (default: ON)."""
+
     compat: bool = False
+    """Apply *"compat"* version suffis to the RPM `Name` and file name of the
+    written spec file (default: OFF).
+    """
+
     existence_check: bool = True
+    """Check whether the package that a spec file is being generated for already
+    exists in the distribution repositories (default: ON)."""
+
     ignore_missing_license_files: bool = False
+    """Do not treat it as a hard error if the heuristics for detecting license
+    files in project sources don't detect any files (default: OFF)."""
+
     offline: bool = False
-    patch_foreign: bool = True
+    """Skip any operations that would require accessing the network and fail if
+    any requested operation would require internet access default: OFF)."""
+
     patch: bool = False
+    """Open an editor for interactively patching `Cargo.toml` metadata. This is
+    the only supported way of editing `Cargo.toml` since it is the only way to
+    have metadata changes affect the generated spec file (default: OFF)."""
+
+    patch_foreign: bool = True
+    """Automatically generate a patch that strips "foreign" dependencies from
+    `Cargo.toml` (i.e. dependencies for non-Linux targets; default: ON)."""
+
     relative_license_paths: bool = False
+    """Use relative paths instead of absolute paths for `%license` files in
+    `%files` lists in spec files. This usually causes built RPM packages to
+    contain two copies of these files (default: OFF)."""
+
     reuse_patch: bool = False
+    """Attempt to re-apply existing `Cargo.toml` patch. Falls back to opening an
+    editor if the `patch` flag is set (default: OFF)."""
+
     rpmautospec: bool | None = None
+    """Override automatically detected use of rpmautospec in an existing spec
+    file (default: fall back to autodetection)."""
+
     store_crate: bool = False
+    """Copy the `.crate` file from the download cache into the output directory
+    after downloading and processing it. This option has no effect when using
+    local sources (default: OFF)."""
+
     validate_only: bool = False
+    """Only attempt to load and validate a `rust2rpm.toml` configuration file
+    and exit (default: OFF)."""
+
     vendor: VendorMode = VendorMode.OFF
+    """Use vendored dependencies and / or create a tarball containing vendored
+    dependencies (default: OFF)."""
 
 
 @dataclass(frozen=True)
 class CliArgs:
+    """Parsed and processed command-line arguments."""
+
     pkgid: str | None
+    """Project identifier consisting of name and version (both optional) in the
+    format `<name>`, `<name>@<version>`, `@<version>`, or `None`."""
+
     output_directory: Path | None
+    """Optional output directory (default: current working directory)."""
+
     path: Path | None
+    """Optional path to a local `.crate` file, local `Cargo.toml` file, or a
+    directory containing a `Cargo.toml` file for operating on local sources."""
+
     config_file: Path | None
+    """Optional explicit path to a `rust2rpm.toml` configuration file
+    (default: `rust2rpm.toml` in current working directory, if it exists)."""
+
     target: Target
+    """Target to generate spec file for (default: based on current system)."""
+
     options: Options
+    """Collection of other flags and flag-like command-line arguments."""
 
     @staticmethod
     def parse(args: list[str] | None = None) -> "CliArgs":
+        """Parse a list of arguments into `CliArgs`."""
         parser = get_parser()
         parsed = parser.parse_args(args)
 
@@ -252,8 +325,8 @@ class CliArgs:
             existence_check=parsed.existence_check,
             ignore_missing_license_files=parsed.ignore_missing_license_files,
             offline=parsed.offline,
-            patch_foreign=parsed.patch_foreign,
             patch=parsed.patch,
+            patch_foreign=parsed.patch_foreign,
             relative_license_paths=parsed.relative_license_paths,
             reuse_patch=parsed.reuse_patch,
             rpmautospec=parsed.rpmautospec,
@@ -273,6 +346,7 @@ class CliArgs:
 
     @property
     def name(self) -> str | None:
+        """The optional `<name>` part of the `pkgid` argument."""
         if self.pkgid is None:
             return None
 
@@ -284,6 +358,7 @@ class CliArgs:
 
     @property
     def version(self) -> str | None:
+        """The optional `<version>` part of the `pkgid` argument."""
         if self.pkgid is None:
             return None
 
