@@ -1,3 +1,5 @@
+"""Module containing template rendering and template parameter gathering functionality."""
+
 from .crate import CrateTemplate
 from .epel8 import EpelEightTemplate
 from .meta import InvalidMetadataError

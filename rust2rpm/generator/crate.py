@@ -30,7 +30,6 @@ from .common import (
 )
 from .meta import (
     InvalidMetadataError,
-    InvalidTargetError,
     Parameters,
     ParametersFedora,
     ParametersMageia,
@@ -203,7 +202,7 @@ class CrateParameters(Parameters):
 
     @property
     def rpm_extra_files(self) -> list[str]:
-        """Additional files to be included (only applies if there is a non-devel package)."""
+        """Additional files to be included in the built package (only applies if there is a non-devel package)."""
         return self._conf.package.extra_files
 
     @property
@@ -332,7 +331,7 @@ class CrateParameters(Parameters):
 
     @property
     def crate_version(self) -> str:
-        """Crate version (from Cargo.toml metadata, SemVer format, normalized)."""
+        """Crate version (from Cargo.toml metadata, SemVer format, not normalized)."""
         return self._project.version
 
     @property
@@ -448,10 +447,12 @@ class CrateParametersMageia(CrateParameters, ParametersMageia):
 
     @property
     def rpm_buildrequires(self) -> list[str]:
+        """Automatically generated RPM BuildRequires for crate dependencies."""
         return self._buildrequires[0]
 
     @property
     def rpm_test_requires(self) -> list[str]:
+        """Automatically generated test-only RPM BuildRequires for crate dependencies."""
         return self._buildrequires[1]
 
 
@@ -461,10 +462,12 @@ class CrateParametersOpenSUSE(CrateParameters, ParametersOpenSUSE):
 
     @property
     def rpm_buildrequires(self) -> list[str]:
+        """Automatically generated RPM BuildRequires for crate dependencies."""
         return self._buildrequires[0]
 
     @property
     def rpm_test_requires(self) -> list[str]:
+        """Automatically generated test-only RPM BuildRequires for crate dependencies."""
         return self._buildrequires[1]
 
 
@@ -474,18 +477,22 @@ class CrateParametersPlain(CrateParameters, ParametersPlain):
 
     @property
     def rpm_buildrequires(self) -> list[str]:
+        """Automatically generated RPM BuildRequires for crate dependencies."""
         return self._buildrequires[0]
 
     @property
     def rpm_test_requires(self) -> list[str]:
+        """Automatically generated test-only RPM BuildRequires for crate dependencies."""
         return self._buildrequires[1]
 
     @property
     def rpm_requires(self) -> dict[str | None, list[str]]:
+        """Automatically generated RPM Requires for subpackages."""
         return {feature: sorted(rpm.requires(self._package, feature)) for feature in self.crate_features}
 
     @property
     def rpm_provides(self) -> dict[str | None, str]:
+        """Automatically generated RPM Provides for subpackages."""
         return {feature: rpm.provides(self._package, feature) for feature in self.crate_features}
 
 
@@ -536,7 +543,7 @@ class CrateTemplate(Template):
                 parameter_cls = CrateParametersPlain  # type: ignore[assignment]
             case x:  # pragma nocover
                 msg = f"{x} is not a supported target for project-type packages"
-                raise InvalidTargetError(msg)
+                raise ValueError(msg)
 
         parameters = parameter_cls(
             _project=self.project,

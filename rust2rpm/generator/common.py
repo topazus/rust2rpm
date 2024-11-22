@@ -1,3 +1,5 @@
+"""Module containing common functionality for preparing template parameters."""
+
 from typing import cast
 
 import jinja2
@@ -38,6 +40,7 @@ def min_rust_packaging_dep(  # noqa: PLR0913
     cargo_install_lib: bool,
     cargo_install_bin: bool,
 ) -> int:
+    """Compute the minimum version of rust-packaging supported by this package."""
     if (not cargo_install_lib) or (not cargo_install_bin):
         min_dep = 26
     elif vendor_tarball:
@@ -53,6 +56,7 @@ def min_rust_packaging_dep(  # noqa: PLR0913
 
 
 def normalize_spdx_expr(expr: str) -> str:
+    """Normalze SPDX expression (i.e. replace deprecated "/" operator with "OR")."""
     if "/" in expr:
         log.info("Replacing deprecated '/' operator in SPDX license expression with 'OR'")
         parts = [part.strip() for part in expr.split("/")]
@@ -65,6 +69,17 @@ def cargo_args_from_flags(
     required_features: set[str],
     enabled_by_default: set[str],
 ) -> str:
+    """Format cargo arguments for the Rust macros from rust-packaging.
+
+    Arguments:
+        feature_flags: Feature flags from configuration.
+        required_features: Features required by binary targets.
+        enabled_by_default: Transitive closure of the "default" feature.
+
+    Returns:
+        Formatted string with cargo arguments.
+
+    """
     if feature_flags.all_features:
         cargo_args = " -a"
 
@@ -104,6 +119,7 @@ def cargo_args_from_flags(
 
 
 def make_rpm_summary(tomlconf: TomlConf, package: Package) -> str:
+    """Collect RPM summary from settings or crate metadata and print warnings if it's too long."""
     if rpm_summary := tomlconf.package.summary:
         if len(rpm_summary) > MAX_SUMMARY_WIDTH:
             log.warn(
@@ -124,6 +140,7 @@ def make_rpm_summary(tomlconf: TomlConf, package: Package) -> str:
 
 
 def spec_file_template(filename: str) -> jinja2.Template:
+    """Load Jinja2 spec file template."""
     env = jinja2.Environment(
         loader=jinja2.ChoiceLoader([jinja2.FileSystemLoader(["/"]), jinja2.PackageLoader("rust2rpm", "templates")]),
         extensions=["jinja2.ext.do"],
@@ -138,12 +155,14 @@ def spec_file_template(filename: str) -> jinja2.Template:
 
 
 def conf_to_bcond_check(conf: TomlConf) -> int:
+    """Compute value of the "check" bcond based on the rust2rpm configuration."""
     if tests_run := conf.tests.run:
         return 0 if "none" in tests_run else 1
     return 1
 
 
 def conf_to_feature_flags(conf: TomlConf) -> FeatureFlags:
+    """Compute feature flags based on the rust2rpm configuration."""
     return FeatureFlags(
         all_features=conf.features.enable_all is True,
         no_default_features=conf.features.disable_default is True,
@@ -152,6 +171,7 @@ def conf_to_feature_flags(conf: TomlConf) -> FeatureFlags:
 
 
 def conf_to_bcond_check_comments(conf: TomlConf) -> list[str]:
+    """Compute comments associated with "%bcond check" based on the rust2rpm configuration."""
     tests_run = [conf.tests.run] if isinstance(conf.tests.run, str) else conf.tests.run
 
     if tests_run == ["none"]:
@@ -162,6 +182,7 @@ def conf_to_bcond_check_comments(conf: TomlConf) -> list[str]:
 
 
 def conf_to_bin_rename_commands(conf: TomlConf) -> list[str]:
+    """Compute commands for renaming executables based on the rust2rpm configuration."""
     return [
         f"mv %{{buildroot}}/%{{_bindir}}/{old} %{{buildroot}}/%{{_bindir}}/{new}"
         for old, new in conf.package.bin_renames.items()
@@ -176,6 +197,22 @@ def format_cargo_test_command(
     skip: list[str],
     comments: list[str],
 ) -> str:
+    """Prepare a pre-formatted %cargo_test command.
+
+    Arguments:
+        kind: Test target kind ("lib", "bin", "doc", "tests", "bins").
+        cargo_args: Pre-formatted arguments that are passed to all `%cargo_*`
+            macros.
+        skip_exact: Toggle inclusion of the `--exact` flag.
+        skip: List of names of tests (or substrings of tests) that are
+            `--skip`ped.
+        comments: List of comments associated with this `%cargo_test` macro
+            invocation.
+
+    Returns:
+        Pre-formatted `%cargo_test` command.
+
+    """
     parts = []
 
     has_args = len(skip) > 0 or skip_exact
@@ -214,6 +251,17 @@ def format_cargo_test_command(
 
 
 def conf_to_cargo_test_commands(conf: TomlConf, cargo_args: str) -> list[str]:
+    """Prepare a list of pre-formatted %cargo_test command based on the rust2rpm configuration.
+
+    Arguments:
+        conf: Global rust2rpm configuration.
+        cargo_args: Pre-formatted arguments that are passed to all `%cargo_*`
+            macros.
+
+    Returns:
+        List of pre-formatted `%cargo_test` commands.
+
+    """
     tests_run = [conf.tests.run] if isinstance(conf.tests.run, str) else conf.tests.run
 
     if tests_run == ["none"]:
