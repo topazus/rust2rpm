@@ -1,3 +1,5 @@
+"""Module containing various helper functionality for interacting with the filesystem."""
+
 import os
 import re
 import shutil
@@ -11,10 +13,25 @@ DEFAULT_EDITOR = "nano"
 
 
 class NoEditorError(Exception):
-    pass
+    """Exception raised when no suitable terminal editor can be found."""
 
 
 def detect_editor() -> str:
+    """Return the executable name of the default editor.
+
+    Precedence:
+
+    - Return the value of the `$VISUAL` environment variable if it is set.
+    - Return the value of the `$EDITOR` environment variable if it is set.
+    - Return the default editor (`DEFAULT_EDITOR`) if neither are set.
+
+    Returns:
+        Name of the editor executable, which is expected to be available in `$PATH`.
+
+    Raises:
+        `NoEditorError`: The current terminal is too dumb to handle interactive use.
+
+    """
     terminal = os.getenv("TERM")
     terminal_is_dumb = not terminal or terminal == "dumb"
     editor = None
@@ -31,6 +48,20 @@ def detect_editor() -> str:
 
 
 def detect_packager() -> str | None:
+    """Return an identifier for the current user in the `name <email>` format.
+
+    Precedence:
+
+    - `None` if the `RUST2RPM_NO_DETECT_PACKAGER` environment variable is set.
+    - The value of the `RUST2RPM_PACKAGER` environment variable if it is set.
+    - The string printed by the `rpmdev-packager` tool if it is available.
+    - A user identifier based on the current user's `git` configuration.
+    - `None` if none of the previous were available.
+
+    Returns:
+        Identifier for the current user for use in RPM changelog entries.
+
+    """
     # If we're forcing the fallback...
     if os.getenv("RUST2RPM_NO_DETECT_PACKAGER"):
         return None
@@ -53,16 +84,29 @@ def detect_packager() -> str | None:
 
 
 def guess_crate_name(root: Path | None = None) -> str | None:
-    """Guess crate name from directory name and/or spec file name
+    """Return guessed crate name based on directory, spec file, and spec file contents.
 
-    If a spec file is present, we use the %crate variable. This is the best
-    option. But if we're in a new directory, and don't have a spec file yet,
-    let's assume that this is a dist-git directory and extract the crate name.
-    For compat packages, the directory name will contain a version suffix,
-    but a compat package would almost always be created from an existing
-    dist-git directory, hence there'd be a spec file, so we can ignore this.
+    Precedence:
+
+    - If exactly one file matching `*.spec` is present in the root directory,
+        check contents for the presence of a `%crate` macro and return its value.
+        This supports spec files for *"compat"* packages, where spec file names
+        cannot be uniquely parsed into (name, version).
+    - If more than one file matching `*.spec` are present in the root directory,
+        return `None` and require specifying the crate name explicitly in CLI
+        arguments.
+    - If no files matching `*.spec` are present in the root directory, return
+        a guess based on the name of the root directory.
+    - If none of the previous heuristics matched, return `None` and require
+        specifying the crate name explicitly in CLI arguments.
+
+    Arguments:
+        root: Override root directory for heuristics. Defaults to the current directory.
+
+    Returns:
+        Name of the current crate based on heuristics.
+
     """
-
     path = root or Path()
     specs = [*path.rglob("*.spec")]
 
@@ -106,12 +150,22 @@ def guess_crate_name(root: Path | None = None) -> str | None:
 
 
 def detect_rpmautospec(target: Target, spec_file: Path) -> bool:
-    """Guess whether %autorelease+%autochangelog should be used
+    """Return guess whether %autorelease+%autochangelog should be used.
 
-    Returns False if we're not on Fedora or if the spec file exists and
-    wasn't using rpmautospec already.
+    Precedence:
+
+    - False if the target is not Fedora or EPEL 8
+    - If a spec file already exists, return whether it is using rpmautospec.
+    - If no spec file exists yet, return True.
+
+    Arguments:
+        target: `Target` for the spec file generator.
+        spec_file: Path to a spec file that might or might not exist.
+
+    Returns:
+        Boolean flag that determines whether rpmautospec will be used.
+
     """
-
     # We default to on only for selected distros for now…
     if target not in {Target.FEDORA, Target.EPEL8}:
         return False
