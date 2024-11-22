@@ -39,7 +39,7 @@ from .meta import (
 
 
 def _license_is_composite(expr: str) -> bool:
-    return " " in expr and " WITH " not in expr and "(" not in expr and ")" not in expr or "(" in expr or ")" in expr
+    return (" " in expr and " WITH " not in expr and "(" not in expr and ")" not in expr) or "(" in expr or ")" in expr
 
 
 @dataclass(frozen=True)
