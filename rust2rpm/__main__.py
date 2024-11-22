@@ -16,7 +16,7 @@ from rust2rpm.generator import (
     ProjectTemplate,
     WorkspaceTemplate,
 )
-from rust2rpm.metadata import warn_if_package_uses_restrictive_dependencies
+from rust2rpm.metadata import WorkspaceError, warn_if_package_uses_restrictive_dependencies
 from rust2rpm.patching import PatchError
 from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject, OfflineError, Project
 from rust2rpm.sysinfo import Target
@@ -465,6 +465,11 @@ def handle_workspace(project: LocalProject, args: CliArgs, conf: TomlConf) -> tu
 
     except InvalidMetadataError as exc:
         # this can happen for crates that do not specify a license
+        log.error(str(exc.args))
+        sys.exit(1)
+
+    except WorkspaceError as exc:
+        # this can happen for confusing workspace metadata or invalid hints
         log.error(str(exc.args))
         sys.exit(1)
 
