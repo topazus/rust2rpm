@@ -262,19 +262,16 @@ def make_patches(
     if not (options.patch or reapply_path):
         return diff1, diff2
 
-    open_editor = options.patch and reapply_path is None
-
     # attempt to reapply existing patch
     if reapply_path and not reapply_patch(toml_path, reapply_path):
         if options.patch:
             log.warn("Re-applying existing patch failed, opening editor instead.")
-            open_editor = True
         else:
             msg = "Failed to re-apply existing patch."
             raise PatchError(msg)
 
     # open editor for Cargo.toml
-    if open_editor:
+    if options.patch:
         editor = detect_editor()
         subprocess.check_call([editor, toml_path])  # noqa: S603
 
