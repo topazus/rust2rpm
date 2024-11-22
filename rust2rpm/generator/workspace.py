@@ -3,12 +3,11 @@ from dataclasses import KW_ONLY, dataclass
 from functools import cached_property
 
 from cargo2rpm import rpm
-from cargo2rpm.metadata import Metadata, Package
+from cargo2rpm.metadata import Metadata
 from cargo2rpm.semver import Version
 
 from rust2rpm import __version__, log
 from rust2rpm.conf import Patch, Source, TomlConf
-from rust2rpm.metadata import guess_main_package
 from rust2rpm.project import LocalProject
 from rust2rpm.sysinfo import Target
 
@@ -57,10 +56,6 @@ class WorkspaceParameters(Parameters):
     @property
     def _metadata(self) -> Metadata:
         return self._project.metadata
-
-    @property
-    def _main_package(self) -> Package:
-        return guess_main_package(self._metadata, self._project.name)
 
     @cached_property
     def _rpm_license_and_comments(self) -> tuple[str | None, str | None]:
@@ -164,12 +159,12 @@ class WorkspaceParameters(Parameters):
     @cached_property
     def rpm_summary(self) -> str | None:
         """RPM package summary (derived from package.description value from Cargo.toml)"""
-        return make_rpm_summary(self._conf, self._main_package)
+        return make_rpm_summary(self._conf, self._project.main_package)
 
     @property
     def rpm_description(self) -> str | None:
         """RPM package description (derived from package.description value from Cargo.toml)"""
-        return self._conf.package.description or self._main_package.get_description()
+        return self._conf.package.description or self._project.main_package.get_description()
 
     @property
     def rpm_url(self) -> str:

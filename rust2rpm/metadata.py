@@ -32,7 +32,7 @@ def get_required_features_for_binaries(package: Package) -> set[str]:
     return required_features
 
 
-def guess_main_package(metadata: Metadata, hint: str | None = None) -> Package:
+def guess_main_package(metadata: Metadata, hint: str | None, guess: str | None) -> Package:
     """Guess the "main" member of a cargo workspace.
 
     This function uses some heuristics to try to determine the "main"
@@ -48,6 +48,8 @@ def guess_main_package(metadata: Metadata, hint: str | None = None) -> Package:
     Arguments:
         metadata: Metadata for the whole cargo workspace.
         hint: Optional hint pointing at the "main" workspace member.
+        guess: Optional guess for the project name based on the name of the
+            parent directory.
 
     Returns:
         Metadata for the "main" workspace member.
@@ -57,15 +59,12 @@ def guess_main_package(metadata: Metadata, hint: str | None = None) -> Package:
             determined heuristically or the supplied hint was invalid.
 
     """
-    if not metadata.is_workspace():
-        return metadata.packages[0]
-
     if hint:
         for package in metadata.packages:
             if package.name == hint:
                 return package
 
-        msg = "The supplied hint for the name of the 'main' crate of the " "did not match any workspace member."
+        msg = "The supplied hint for the name of the 'main' crate of the did not match any workspace member."
         raise WorkspaceError(msg)
 
     with_bin = []
@@ -84,9 +83,14 @@ def guess_main_package(metadata: Metadata, hint: str | None = None) -> Package:
     if len(with_bin) == 1:
         return with_bin[0]
 
+    if guess:
+        for package in metadata.packages:
+            if package.name == guess:
+                return package
+
     msg = (
         "Heuristic for determining the 'main' crate of the workspace failed. "
-        "Please supply the 'pkgid' argument to select the 'main' workspace member.",
+        "Please supply the 'pkgid' argument to select the 'main' workspace member."
     )
     raise WorkspaceError(msg)
 

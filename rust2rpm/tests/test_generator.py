@@ -14,6 +14,7 @@ from rust2rpm.generator import CrateTemplate, EpelEightTemplate, ProjectTemplate
 from rust2rpm.generator.common import cargo_args_from_flags, conf_to_cargo_test_commands, format_cargo_test_command
 from rust2rpm.generator.epel8 import cargo_args_from_flags as caff_epel8
 from rust2rpm.generator.epel8 import cargo_test_commands as ctc_epel8
+from rust2rpm.metadata import guess_main_package
 from rust2rpm.project import CrateProject, LocalProject, PatchFile
 from rust2rpm.project.shared import file_name_auto_patch, file_name_manual_patch
 from rust2rpm.sysinfo import Target
@@ -171,6 +172,7 @@ def test_spec_file_render_project(filename: str, conf: str | None, vendor_tarbal
         auto_patch=PatchFile(file_name_auto_patch(crate), ["some"]),
         manual_patch=PatchFile(file_name_manual_patch(crate), ["content"]),
         vendor_tarball=vendor_tarball,
+        main_package=metadata.packages[0],
     )
 
     if conf:
@@ -210,14 +212,20 @@ def test_spec_file_render_project(filename: str, conf: str | None, vendor_tarbal
 
 
 @pytest.mark.parametrize(
-    ("filename", "conf", "vendor_tarball"),
+    ("filename", "hint", "conf", "vendor_tarball"),
     [
-        ("system76-keyboard-configurator-1.3.9.json", None, None),
-        ("zola-0.16.1.json", None, "zola-0.16.1-vendor.tar.xz"),
+        ("system76-keyboard-configurator-1.3.9.json", "system76-keyboard-configurator", None, None),
+        ("zola-0.16.1.json", "zola", None, "zola-0.16.1-vendor.tar.xz"),
     ],
 )
 @pytest.mark.parametrize("target", ["plain", "fedora", "mageia", "opensuse"])
-def test_spec_file_render_workspace(filename: str, conf: str | None, vendor_tarball: str | None, target: str):
+def test_spec_file_render_workspace(
+    filename: str,
+    hint: str,
+    conf: str | None,
+    vendor_tarball: str | None,
+    target: str,
+):
     crate_name_version = filename.removesuffix(".json")
     crate, version = crate_name_version.rsplit("-", 1)
 
@@ -233,6 +241,7 @@ def test_spec_file_render_workspace(filename: str, conf: str | None, vendor_tarb
         auto_patch=PatchFile(file_name_auto_patch(crate), ["some"]),
         manual_patch=PatchFile(file_name_manual_patch(crate), ["content"]),
         vendor_tarball=vendor_tarball,
+        main_package=guess_main_package(metadata, hint, None),
     )
 
     if conf:
@@ -336,12 +345,18 @@ def test_conf_to_cargo_test_args(filename: str, features: set[str], expected: st
         (
             "dotenvy-0.15.7.rust2rpm.toml",
             set(),
-            [" --lib", " --tests"],
+            [
+                "%cargo_test --lib",
+                "%cargo_test --tests",
+            ],
         ),
         (
             "reqwest-0.11.20.rust2rpm.toml",
             set(),
-            [" -- --exact --skip test_allowed_methods --skip test_badssl_modern --skip test_badssl_self_signed"],
+            [
+                "%cargo_test -- --exact "
+                "--skip test_allowed_methods --skip test_badssl_modern --skip test_badssl_self_signed",
+            ],
         ),
     ],
     ids=repr,

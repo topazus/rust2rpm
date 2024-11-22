@@ -7,7 +7,7 @@ from cargo2rpm.semver import Version
 from rust2rpm.cli import Options
 from rust2rpm.conf import TomlConf
 from rust2rpm.project.crate import CrateProject, package_name_compat, package_name_suffixed, resolve_version
-from rust2rpm.project.local import InvalidVersionError, LocalProject, guess_local_project_version_from_dir
+from rust2rpm.project.local import LocalProject, guess_local_project_version_from_dir
 
 
 @pytest.mark.parametrize(
@@ -86,16 +86,14 @@ def test_guess_local_project_version_from_dir(path: str, project: str, version: 
 
 
 @pytest.mark.parametrize(
-    ("path", "error"),
+    "path",
     [
-        ("helix-23.10-source", "Could not determine valid version from directory name"),
+        "helix-23.10-source",
     ],
     ids=repr,
 )
-def test_guess_local_project_version_from_dir_fail(path: str, error: str):
-    with pytest.raises(InvalidVersionError) as exc:
-        guess_local_project_version_from_dir(path)
-    assert error in str(exc.value)
+def test_guess_local_project_version_from_dir_fail(path: str):
+    assert guess_local_project_version_from_dir(path) == (None, None)
 
 
 @pytest.mark.parametrize(

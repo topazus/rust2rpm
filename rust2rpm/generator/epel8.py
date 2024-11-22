@@ -1,3 +1,5 @@
+"""Module containing functionality for preparing arguments for the "epel8" type spec file template."""
+
 import time
 from dataclasses import KW_ONLY, dataclass
 from functools import cached_property
@@ -34,6 +36,17 @@ def cargo_args_from_flags(
     required_features: set[str],
     enabled_by_default: set[str],
 ) -> str:
+    """Format cargo arguments for rust-toolset macros on RHEL 8.
+
+    Arguments:
+        feature_flags: Feature flags from configuration.
+        required_features: Features required by binary targets.
+        enabled_by_default: Transitive closure of the "default" feature.
+
+    Returns:
+        Formatted string with cargo arguments.
+
+    """
     if feature_flags.all_features:
         cargo_args = " --all-features"
 
@@ -73,6 +86,15 @@ def cargo_args_from_flags(
 
 
 def cargo_test_commands(conf: TomlConf) -> list[str]:
+    """Format %cargo_test arguments for rust-toolset macros on RHEL 8.
+
+    Arguments:
+        conf: Global rust2rpm configuration.
+
+    Returns:
+        List of formatted string with %cargo_test arguments.
+
+    """
     if skip := conf.tests.skip:
         if not isinstance(skip, list):
             msg = "EPEL8 target does not support specifying per-test-target skips."
@@ -93,12 +115,15 @@ def cargo_test_commands(conf: TomlConf) -> list[str]:
                 multi.append(" " + " ".join([f"--{kind}", "--", *skip_exact_flag, *skip_flags]))
             else:
                 multi.append(" " + " ".join([f"--{kind}"]))
-        return multi
+        args = multi
 
-    if skip_flags:
-        return [" " + " ".join(["--", *skip_exact_flag, *skip_flags])]
+    elif skip_flags:
+        args = [" " + " ".join(["--", *skip_exact_flag, *skip_flags])]
 
-    return []
+    else:
+        args = []
+
+    return [f"%cargo_test{arg}" for arg in args]
 
 
 @dataclass(frozen=True)
