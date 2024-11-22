@@ -1,1 +1,325 @@
-{"packages":[{"name":"dotenvy","version":"0.15.6","id":"dotenvy 0.15.6 (path+file:///home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6)","license":"MIT","license_file":null,"description":"A well-maintained fork of the dotenv crate","source":null,"dependencies":[{"name":"clap","source":"registry+https://github.com/rust-lang/crates.io-index","req":"^3.2","kind":null,"rename":null,"optional":true,"uses_default_features":true,"features":[],"target":null,"registry":null},{"name":"dirs","source":"registry+https://github.com/rust-lang/crates.io-index","req":"^4.0","kind":"dev","rename":null,"optional":false,"uses_default_features":true,"features":[],"target":null,"registry":null},{"name":"tempfile","source":"registry+https://github.com/rust-lang/crates.io-index","req":"^3.3.0","kind":"dev","rename":null,"optional":false,"uses_default_features":true,"features":[],"target":null,"registry":null}],"targets":[{"kind":["lib"],"crate_types":["lib"],"name":"dotenvy","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/src/lib.rs","edition":"2018","doc":true,"doctest":true,"test":true},{"kind":["bin"],"crate_types":["bin"],"name":"dotenvy","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/src/bin/dotenvy.rs","edition":"2018","required-features":["cli"],"doc":true,"doctest":false,"test":true},{"kind":["example"],"crate_types":["bin"],"name":"list_variables","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/examples/list_variables.rs","edition":"2018","doc":false,"doctest":false,"test":false},{"kind":["test"],"crate_types":["bin"],"name":"test-child-dir","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-child-dir.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-default-location","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-default-location.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-dotenv-iter","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-dotenv-iter.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-from-filename-iter","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-from-filename-iter.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-from-filename","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-from-filename.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-from-path-iter","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-from-path-iter.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-from-path","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-from-path.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-ignore-bom","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-ignore-bom.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-multiline-comment","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-multiline-comment.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-multiline","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-multiline.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-var","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-var.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-variable-substitution","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-variable-substitution.rs","edition":"2018","doc":false,"doctest":false,"test":true},{"kind":["test"],"crate_types":["bin"],"name":"test-vars","src_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-vars.rs","edition":"2018","doc":false,"doctest":false,"test":true}],"features":{"clap":["dep:clap"],"cli":["clap"]},"manifest_path":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/Cargo.toml","metadata":null,"publish":null,"authors":["Noemi Lapresta <noemi.lapresta@gmail.com>","Craig Hills <chills@gmail.com>","Mike Piccolo <mfpiccolo@gmail.com>","Alice Maz <alice@alicemaz.com>","Sean Griffin <sean@seantheprogrammer.com>","Adam Sharp <adam@sharplet.me>","Arpad Borsos <arpad.borsos@googlemail.com>","Allan Zhang <al@ayz.ai>"],"categories":[],"keywords":["dotenv","env","environment","settings","config"],"readme":"README.md","repository":"https://github.com/allan2/dotenvy","homepage":"https://github.com/allan2/dotenvy","documentation":null,"edition":"2018","links":null,"default_run":null,"rust_version":null}],"workspace_members":["dotenvy 0.15.6 (path+file:///home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6)"],"resolve":null,"target_directory":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/target","version":1,"workspace_root":"/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6","metadata":null}
+{
+  "packages": [
+    {
+      "name": "dotenvy",
+      "version": "0.15.6",
+      "id": "dotenvy 0.15.6 (path+file:///home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6)",
+      "license": "MIT",
+      "license_file": null,
+      "description": "A well-maintained fork of the dotenv crate",
+      "source": null,
+      "dependencies": [
+        {
+          "name": "clap",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^3.2",
+          "kind": null,
+          "rename": null,
+          "optional": true,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "dirs",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^4.0",
+          "kind": "dev",
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        },
+        {
+          "name": "tempfile",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "req": "^3.3.0",
+          "kind": "dev",
+          "rename": null,
+          "optional": false,
+          "uses_default_features": true,
+          "features": [],
+          "target": null,
+          "registry": null
+        }
+      ],
+      "targets": [
+        {
+          "kind": [
+            "lib"
+          ],
+          "crate_types": [
+            "lib"
+          ],
+          "name": "dotenvy",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/src/lib.rs",
+          "edition": "2018",
+          "doc": true,
+          "doctest": true,
+          "test": true
+        },
+        {
+          "kind": [
+            "bin"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "dotenvy",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/src/bin/dotenvy.rs",
+          "edition": "2018",
+          "required-features": [
+            "cli"
+          ],
+          "doc": true,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "example"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "list_variables",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/examples/list_variables.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": false
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-child-dir",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-child-dir.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-default-location",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-default-location.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-dotenv-iter",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-dotenv-iter.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-from-filename-iter",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-from-filename-iter.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-from-filename",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-from-filename.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-from-path-iter",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-from-path-iter.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-from-path",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-from-path.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-ignore-bom",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-ignore-bom.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-multiline-comment",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-multiline-comment.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-multiline",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-multiline.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-var",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-var.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-variable-substitution",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-variable-substitution.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        },
+        {
+          "kind": [
+            "test"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "name": "test-vars",
+          "src_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/tests/test-vars.rs",
+          "edition": "2018",
+          "doc": false,
+          "doctest": false,
+          "test": true
+        }
+      ],
+      "features": {
+        "clap": [
+          "dep:clap"
+        ],
+        "cli": [
+          "clap"
+        ]
+      },
+      "manifest_path": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/Cargo.toml",
+      "metadata": null,
+      "publish": null,
+      "authors": [
+        "Noemi Lapresta <noemi.lapresta@gmail.com>",
+        "Craig Hills <chills@gmail.com>",
+        "Mike Piccolo <mfpiccolo@gmail.com>",
+        "Alice Maz <alice@alicemaz.com>",
+        "Sean Griffin <sean@seantheprogrammer.com>",
+        "Adam Sharp <adam@sharplet.me>",
+        "Arpad Borsos <arpad.borsos@googlemail.com>",
+        "Allan Zhang <al@ayz.ai>"
+      ],
+      "categories": [],
+      "keywords": [
+        "dotenv",
+        "env",
+        "environment",
+        "settings",
+        "config"
+      ],
+      "readme": "README.md",
+      "repository": "https://github.com/allan2/dotenvy",
+      "homepage": "https://github.com/allan2/dotenvy",
+      "documentation": null,
+      "edition": "2018",
+      "links": null,
+      "default_run": null,
+      "rust_version": null
+    }
+  ],
+  "workspace_members": [
+    "dotenvy 0.15.6 (path+file:///home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6)"
+  ],
+  "resolve": null,
+  "target_directory": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6/target",
+  "version": 1,
+  "workspace_root": "/home/deca/Workspace/rust-dotenvy/dotenvy-0.15.6",
+  "metadata": null
+}
