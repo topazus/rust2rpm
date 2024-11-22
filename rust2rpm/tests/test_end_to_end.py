@@ -49,13 +49,14 @@ def test_cli_crate(tmp_path: Path, filename: str, compat: bool, spec_name: str):
 
 
 @pytest.mark.parametrize(
-    ("directory", "spec_name"),
+    ("directory", "version", "spec_name"),
     [
-        ("a-bin", "a-bin.spec"),
+        ("a-bin", None, "a-bin.spec"),
+        ("a-workspace", "0.1.0", "a-workspace.spec"),
     ],
     ids=repr,
 )
-def test_cli_local(tmp_path: Path, directory: str, spec_name: str):
+def test_cli_path_toml(tmp_path: Path, directory: str, version: str | None, spec_name: str):
     project_path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(directory)))
     spec_path = Path(str(resources.files("rust2rpm.tests.data.specs").joinpath(spec_name)))
 
@@ -68,6 +69,9 @@ def test_cli_local(tmp_path: Path, directory: str, spec_name: str):
         "--output-directory",
         str(tmp_path),
     ]
+
+    if version:
+        cli_args.append(f"@{version}")
 
     main(cli_args)
 
@@ -86,24 +90,27 @@ def test_cli_local(tmp_path: Path, directory: str, spec_name: str):
 @pytest.mark.parametrize(
     ("directory", "version", "spec_name"),
     [
+        ("a-bin", None, "a-bin.spec"),
         ("a-workspace", "0.1.0", "a-workspace.spec"),
     ],
     ids=repr,
 )
-def test_cli_workspace(tmp_path: Path, directory: str, version: str, spec_name: str):
+def test_cli_path_dir(tmp_path: Path, directory: str, version: str | None, spec_name: str):
     project_path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(directory)))
     spec_path = Path(str(resources.files("rust2rpm.tests.data.specs").joinpath(spec_name)))
 
     cli_args: list[str] = [
-        f"@{version}",
         "--target",
         "fedora",
         "--offline",
         "--path",
-        str(project_path / "Cargo.toml"),
+        str(project_path),
         "--output-directory",
         str(tmp_path),
     ]
+
+    if version:
+        cli_args.append(f"@{version}")
 
     main(cli_args)
 
