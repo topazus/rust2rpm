@@ -521,7 +521,7 @@ def main(argv: list[str] | None = None):
     elif isinstance(project, CrateProject):
         spec_file, spec_contents = handle_crate(project, args, conf)
 
-    else:
+    else:  # pragma nocover
         log.error("Invalid project - this should not happen.")
         sys.exit(1)
 
@@ -544,7 +544,7 @@ def main(argv: list[str] | None = None):
             log.success(f"Generated: {file.name}")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma nocover
     try:
         main()
     except KeyboardInterrupt:
