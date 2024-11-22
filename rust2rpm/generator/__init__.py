@@ -9,7 +9,7 @@ from .workspace import WorkspaceTemplate
 __all__ = [
     "CrateTemplate",
     "EpelEightTemplate",
+    "InvalidMetadataError",
     "ProjectTemplate",
     "WorkspaceTemplate",
-    "InvalidMetadataError",
 ]
