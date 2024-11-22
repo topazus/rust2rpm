@@ -1,3 +1,5 @@
+"""Module containing functionality for interacting with the <https://src.fedoraproject.org> API."""
+
 from urllib.parse import urljoin
 
 import requests
@@ -6,18 +8,16 @@ DIST_GIT_API_URL = "https://src.fedoraproject.org/api/0/"
 
 
 def get_package_info(package: str) -> dict | None:  # pragma nocover: requires internet access
-    """Download information about package from dist-git.
+    """Query src.fedoraproject.org API for information about a package.
 
-    Returns JSON with package metadata, or None if the package is
-    unnkown or the spec file is not present.
+    Arguments:
+        package: The (source) name of the package under the `rpms/` namespace.
 
-    >>> get_package_info('rust-alacritty')
-    {...
-    'name': 'rust-alacritty',
-    'namespace': 'rpms',
-    ...}
+    Returns:
+        Metadata in JSON format if the package exists in Fedora and is not
+        retired in Rawhide, or `None` if the package is not present in Fedora.
+
     """
-
     # check if the dist-git repository exists
 
     url = urljoin(DIST_GIT_API_URL, f"rpms/{package}")
