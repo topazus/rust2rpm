@@ -1,3 +1,5 @@
+"""Module containing functionality for handling tarballs containing vendored sources."""
+
 import shutil
 import subprocess
 from pathlib import Path
@@ -13,6 +15,29 @@ def generate_vendor_tarball(
     dest_dir: Path,
     mode: VendorMode,
 ) -> str | None:  # pragma nocover: requires internet access
+    """Return a default name for a tarball containing vendored sources.
+
+    There are three different modes of operation depending on the `VendorMode`:
+
+    - `OFF`: do nothing and return `None`
+    - `MANUAL`: do nothing and return a file name in the default format
+    - `AUTO`: create a tarball containing vendored sources, with default settings,
+        move it to `dest_dir`, and return its file name
+
+    Arguments:
+        toml_path: Path to the Cargo.toml file of the project for which
+            a tarball with vendored sources will be generated.
+        project_name: Name of the project used in the default filename.
+        project_version: Version of the project used in the default filename.
+        dest_dir: Output directory for the generated vendor tarball.
+        mode: Mode of operation.
+
+    Returns:
+        File name of the generated tarball or `None` if no tarball is used.
+        Returns `None` in `VendorMode` is `OFF`, and a file name in default
+        format for other modes.
+
+    """
     if mode == VendorMode.OFF:
         return None
 
