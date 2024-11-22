@@ -1,7 +1,6 @@
 cargo2rpm>=0.1.15
 jinja2
 jsonschema
-pyparsing
 requests
 termcolor
 tqdm

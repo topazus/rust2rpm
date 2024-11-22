@@ -1,51 +1,16 @@
-import ast
-import re
 import shutil
 import subprocess
 from datetime import UTC, datetime
 from difflib import unified_diff
 from pathlib import Path
 
-from rust2rpm import cfg, log
+from rust2rpm import log
 from rust2rpm.cli import Options
 from rust2rpm.utils import detect_editor
-
-# [target.'cfg(not(any(target_os="windows", target_os="macos")))'.dependencies]
-# [target."cfg(windows)".dependencies.winapi]
-# [target."cfg(target_arch = \"wasm32\")".dev-dependencies.wasm-bindgen-test]
-
-TARGET_DEPENDENCY_LINE = re.compile(
-    r"""
-    ^ \[ target\.(?P<cfg>(?P<quote>['"])cfg\(.*\)(?P=quote))
-    \.
-    (?P<type> dependencies|build-dependencies|dev-dependencies)
-    (?:\. (?P<feature>[a-zA-Z0-9_-]+) )?
-    ] \s* $
-    """,
-    re.VERBOSE,
-)
 
 
 class PatchError(ValueError):
     pass
-
-
-def filter_out_features_re(dropped_features: set[str]) -> re.Pattern:
-    # This is a bit simplistic. But it doesn't seem worth the trouble to write
-    # a grammar for this. Can be always done later. If we parse this using a
-    # grammar, we beget the question of how to preserve formatting idiosyncrasies.
-    # Regexp replacement makes it trivial to minimize changes.
-    match_features = "|".join(dropped_features)
-    match_suffix = f"(?:/[{cfg.IDENT_CHARS[1]}]+)?"
-
-    return re.compile(
-        rf"""
-        (?P<comma> ,)? \s* (?P<quote>['"])
-        ({match_features}) {match_suffix}
-        (?P=quote) \s* (?(comma) |,?) \s*
-        """,
-        re.VERBOSE,
-    )
 
 
 def file_mtime_in_iso_format(path: Path) -> str:
@@ -73,15 +38,12 @@ def make_diff_from_lines(
     )
 
 
-def preprocess_cargo_toml(contents: str, features: set[str]) -> str | None:
+def preprocess_cargo_toml(contents: str) -> str | None:
     if shutil.which("rust2rpm-helper"):
         return preprocess_cargo_toml_helper(contents)
 
-    log.warn(
-        "Falling back to broken built-in implementation for stripping non-applicable "
-        "target-specific depdendencies: rust2rpm-helper is not installed",
-    )
-    return preprocess_cargo_toml_fallback(contents, features)
+    log.warn("rust2rpm-helper is not installed. Skipping automatic patching of Cargo.toml.")
+    return None
 
 
 def preprocess_cargo_toml_helper(contents: str) -> str | None:
@@ -112,80 +74,6 @@ def preprocess_cargo_toml_helper(contents: str) -> str | None:
     return patched2
 
 
-def preprocess_cargo_toml_fallback(contents: str, features: set[str]) -> str | None:  # noqa: PLR0912 # pragma nocover
-    lines = contents.splitlines()
-
-    kept_lines = []
-    dropped_lines = 0
-    dropped_optional_deps = set()
-
-    keep = True
-    feature = None
-
-    for line in lines:
-        if m := TARGET_DEPENDENCY_LINE.match(line):
-            expr = m.group("cfg")
-            expr = ast.literal_eval(expr)
-
-            try:
-                keep = cfg.parse_and_evaluate(expr)
-            except (ValueError, cfg.ParseException):
-                log.warn(f"Could not evaluate {expr!r}, treating as true.")
-                keep = True
-
-            if not keep:
-                feature = m.group("feature")
-                log.info(f"Dropping target-specific dependency on {feature!r}.")
-
-        elif line == "optional = true\n" and feature:
-            if not keep:
-                # dropped feature was optional:
-                # remove occurrences from feature dependencies
-                if feature in features:
-                    dropped_optional_deps.add(feature)
-                else:
-                    dropped_optional_deps.add(f"dep:{feature}")
-
-            else:
-                # optional dependency occurs in multiple targets:
-                # do not drop from feature dependencies
-                if feature in dropped_optional_deps:
-                    dropped_optional_deps.remove(feature)
-                if f"dep:{feature}" in dropped_optional_deps:
-                    dropped_optional_deps.remove(f"dep:{feature}")
-
-        elif line.startswith("["):
-            # previous section ended, let's keep printing lines again
-            keep = True
-
-        if keep:
-            kept_lines.append(line)
-        else:
-            dropped_lines += 1
-
-    if not dropped_lines:
-        # nothing to do, let's bail out
-        return None
-
-    output_lines = []
-    in_features = False
-    feature_filter = filter_out_features_re(dropped_optional_deps)
-
-    for line in kept_lines:
-        if line.rstrip() == "[features]":
-            in_features = True
-        elif line.startswith("["):
-            in_features = False
-        elif in_features:
-            match = re.sub(feature_filter, "", line)
-            if not match:
-                continue
-
-        output_lines += [line]
-
-    return "\n".join(output_lines)
-
-
 def reapply_patch(toml_path: Path, reapply_path: Path) -> bool:
     patch = shutil.which("patch")
 
@@ -209,7 +97,6 @@ def make_patches(
     name: str,
     version: str,
     toml_path: Path,
-    features: set[str],
     reapply_path: Path | None,
     options: Options,
 ) -> tuple[list[str] | None, list[str] | None]:
@@ -239,7 +126,7 @@ def make_patches(
     # calculated metadata and generated spec file will not reflect the patches
     # to Cargo.toml that were generated here.
 
-    if toml_after := options.patch_foreign and preprocess_cargo_toml(toml_before, features):
+    if toml_after := options.patch_foreign and preprocess_cargo_toml(toml_before):
         # remove original Cargo.toml file
         toml_path.unlink()
 

@@ -98,7 +98,6 @@ class CrateProject(Project):
 
             package = metadata.packages[0]
             version = package.version
-            features = package.get_feature_names()
 
             reapply_path = (out_dir or Path()) / file_name_manual_patch(name) if options.reuse_patch else None
 
@@ -107,7 +106,6 @@ class CrateProject(Project):
                     name,
                     version,
                     toml_path,
-                    features,
                     reapply_path,
                     options,
                 )

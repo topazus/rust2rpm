@@ -103,7 +103,6 @@ class LocalProject(Project):
         # RET505: removing this else branch makes this less readable
         else:  # noqa: RET505
             package = metadata.packages[0]
-            features = package.get_feature_names()
 
             name = package.name
             version = package.version
@@ -115,7 +114,6 @@ class LocalProject(Project):
                     name,
                     package.version,
                     path,
-                    features,
                     reapply_path,
                     options,
                 )
