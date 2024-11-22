@@ -97,7 +97,7 @@ def guess_crate_name(root: Path | None = None) -> str | None:
             log.error(f"Invalid spec file {spec!s}; unable to determine crate name automatically.")
         return crate
 
-    if m := re.match("^rust-([a-z+0-9_-]+)$", path.name):
+    if m := re.match("^rust-([a-z+0-9_-]+)$", path.absolute().name):
         crate = m.group(1)
         log.info(f"Continuing with crate name {crate!r} based on the current working directory.")
         return crate
