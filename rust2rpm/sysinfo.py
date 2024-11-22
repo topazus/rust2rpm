@@ -1,3 +1,5 @@
+"""Module containing functionality for determining the default `Target` from the current system."""
+
 import ast
 import re
 from enum import StrEnum
@@ -5,17 +7,26 @@ from pathlib import Path
 
 
 class Target(StrEnum):
+    """Target for generated spec files."""
+
     FEDORA = "fedora"
     OPENSUSE = "opensuse"
     EPEL8 = "epel8"
     MAGEIA = "mageia"
     PLAIN = "plain"
+    """Target for build environments with minimal RPM macros but no dependency generators."""
 
 
 TARGET_NAMES = [target.value for target in Target]
 
 
 def read_os_release() -> dict[str, str]:
+    """Return parsed contents of the os-release file.
+
+    Returns:
+        Mapping from keys to values.
+
+    """
     try:
         with Path("/etc/os-release").open() as file:
             contents = file.read()
@@ -39,6 +50,12 @@ def read_os_release() -> dict[str, str]:
 
 
 def get_default_target() -> Target:
+    """Return default `Target` based on the current system.
+
+    Returns:
+        Default target for the current system.
+
+    """
     os_release = read_os_release()
     os_id = os_release.get("ID")
 

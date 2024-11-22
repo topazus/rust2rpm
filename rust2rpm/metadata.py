@@ -65,10 +65,7 @@ def guess_main_package(metadata: Metadata, hint: str | None = None) -> Package:
             if package.name == hint:
                 return package
 
-        msg = (
-            "The supplied hint for the name of the 'main' crate of the "
-            "did not match any workspace member."
-        )
+        msg = "The supplied hint for the name of the 'main' crate of the " "did not match any workspace member."
         raise WorkspaceError(msg)
 
     with_bin = []
