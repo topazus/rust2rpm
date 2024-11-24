@@ -139,7 +139,7 @@ need to be explicitly specified.
   dependencies results in broken metadata. Please file bug reports for cases
   like this (including the name and version of the affected crate).
 
-*-t, --target={plain,fedora,mageia,opensuse}*::
+*-t, --target={fedora,epel8,mageia,opensuse,plain}*::
   Write spec file tailored to the specified distribution target. The default
   value is determined by the contents of _os-release(5)_.
 
@@ -154,6 +154,8 @@ need to be explicitly specified.
   *enabled* on *Fedora* but *disabled* for other targets - the *Target Support*
   section has more information about the differences between supported targets.
 
+=== Deprecated options
+
 *--no-auto-changelog-entry*::
   Do not include a generic %changelog entry in the generated spec file. By
   default, this is *enabled* on all targets. Passing this option will result in
@@ -163,22 +165,6 @@ need to be explicitly specified.
   Use relative paths when listing license files in the _%files_ section of the
   generated spec file. Causes a copy of the license files to be installed in
   the default license directory. This is *disabled* by default on all targets.
-
-=== Deprecated options
-
-*--show-license-map*::
-  Print the mapping between SPDX license identifiers and Fedora / Callaway
-  identifiers that's used internally for "translating" crate licenses from
-  SPDX instead of generating a spec file. +
-  SPDX identifiers are now used for the License tag on all targets except
-  *mageia*.
-
-*--translate-license*::
-  Parse the _crate_ argument as a license expression, and print the result
-  of translating it from SPDX into Fedora / Callaway notations instead of
-  generating a spec file. +
-  SPDX identifiers are now used for the License tag on all targets except
-  *mageia*.
 
 == Target support
 
@@ -196,6 +182,12 @@ cargo-rpm-macros) and / or cargo2rpm.
 * set Release and %changelog for use with rpmautospec
 * rely on RPM generators for setting BuildRequires, Requires, and Provides
 * do not set Group tag (no longer used in Fedora)
+
+=== EPEL 8
+
+The "epel8" target uses a stripped down version of the "crate" template
+tailored towards the limited functionality of the RPM macros available in
+"*rust-toolset*" on RHEL 8 and is based on the "fedora" target.
 
 === Mageia
 

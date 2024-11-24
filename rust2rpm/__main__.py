@@ -476,8 +476,20 @@ def handle_workspace(project: LocalProject, args: CliArgs, conf: TomlConf) -> tu
     return spec_file, spec_contents
 
 
+def print_deprecation_warnings(args: CliArgs):
+    if args.options.relative_license_paths is True:
+        log.warn(
+            "The '--relative-license-paths' flag produces slightly unexpected results."
+            "It is deprecated and will be removed in a future version of rust2rpm.",
+        )
+
+    if args.options.auto_changelog_entry is False:
+        log.warn("The '--no-auto-changelog-entry' is deprecated and will be removed in a future version of rust2rpm.")
+
+
 def main(argv: list[str] | None = None):
     args = CliArgs.parse(argv)
+    print_deprecation_warnings(args)
 
     # validate config and exit early if config is invalid
     conf = load_config(args.target, path=args.config_file, features=None, migrate=False)

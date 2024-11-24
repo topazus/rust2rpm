@@ -126,7 +126,7 @@ crate@version   (pkgid on crates.io)
         "--no-auto-changelog-entry",
         action="store_false",
         dest="auto_changelog_entry",
-        help="Do not generate a changelog entry",
+        help=argparse.SUPPRESS,
     )
 
     # compat: bool = False
@@ -185,7 +185,7 @@ crate@version   (pkgid on crates.io)
         "--relative-license-paths",
         action="store_true",
         dest="relative_license_paths",
-        help="Put all license files in main license directory",
+        help=argparse.SUPPRESS,
     )
 
     # reuse_patch: bool = False
