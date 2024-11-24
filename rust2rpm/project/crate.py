@@ -19,12 +19,37 @@ from .shared import file_name_auto_patch, file_name_manual_patch, toml_temp_copy
 
 
 class OfflineError(Exception):
-    pass
+    """Raised when attempting actions that would require internet access in offline mode."""
 
 
 def parse_crate_file_name(path: str) -> tuple[str, str]:
-    name, version = path.removesuffix(".crate").rsplit("-", 1)
-    return name, version
+    """Parse crate file name into crate name and crate version.
+
+    Arguments:
+        path: File name (including ".crate" suffix)
+
+    Returns:
+        Tuple consisting of (name, version) of the crate.
+
+    """
+    filename = path.removesuffix(".crate")
+
+    try:
+        name, version = filename.rsplit("-", 1)
+        Version.parse(version)
+    except ValueError:
+        pass
+    else:
+        return name, version
+
+    try:
+        name, version, pre = filename.rsplit("-", 2)
+        Version.parse(f"{version}-{pre}")
+    except ValueError as exc:
+        msg = f"Crate version cannot be determined from crate file name: {path}"
+        raise InvalidVersionError(msg) from exc
+    else:
+        return name, version
 
 
 def package_name_suffixed(name: str, suffix: str | None) -> str:
