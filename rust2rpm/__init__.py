@@ -1,3 +1,5 @@
+# noqa: D104
+
 # Versioning policy:
 #
 # - Increment major version if rendered spec files have changed
@@ -8,14 +10,4 @@
 #   release of the last minor version.
 #
 # Only the major version is included in the header of generated spec files.
-__version__ = "26.2.0"
-
-TARGET_ARCHES = [
-    "x86_64",
-    "x86",
-    "aarch64",
-    "arm",
-    "powerpc64",
-    "s390x",
-    "riscv64",
-]
+__version__ = "27.0.0rc1"

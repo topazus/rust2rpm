@@ -5,6 +5,7 @@ target/
 /dist/
 /rust2rpm.egg-info/
 /build/
+/htmldocs/
 /venv/
 /.idea/
 /.vscode/

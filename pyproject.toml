@@ -22,7 +22,7 @@ select = [
     # "C90",    # mccabe
     "I",      # isort
     "N",      # pep8-naming
-    # "D",      # pydocstyle
+    "D",      # pydocstyle
     "UP",     # pyupgrade
     "YTT",    # flake8-2020
     "ANN",    # flake8-annotations
@@ -94,15 +94,9 @@ suppress-none-returning = true
 max-args = 6
 
 [tool.ruff.lint.per-file-ignores]
-"rust2rpm/tests/*" = [
-    # allow assert statements in tests
-    "S101",
-    # allow magic numbers in tests
-    "PLR2004",
-]
-"rust2rpm/generator/common.py" = [
-    # autoescape is not useful for non-HTML output
-    "S701",
+"rust2rpm/__main__.py" = [
+    # do not require docstrings in __main__
+    "D",
 ]
 "rust2rpm/cfg.py" = [
     # false positives for code detection in comments
@@ -111,4 +105,16 @@ max-args = 6
 "rust2rpm/cli.py" = [
     # false positives for code detection in comments
     "ERA",
+]
+"rust2rpm/generator/common.py" = [
+    # autoescape is not useful for non-HTML output
+    "S701",
+]
+"rust2rpm/tests/*" = [
+    # do not require docstrings in tests
+    "D",
+    # allow assert statements in tests
+    "S101",
+    # allow magic numbers in tests
+    "PLR2004",
 ]
