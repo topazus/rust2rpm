@@ -1,3 +1,5 @@
+"""Module containing functionality for patching Cargo.toml files."""
+
 import shutil
 import subprocess
 from datetime import UTC, datetime
@@ -10,10 +12,11 @@ from rust2rpm.utils import detect_editor
 
 
 class PatchError(ValueError):
-    pass
+    """Raised when re-applying an existing patch fails."""
 
 
 def file_mtime_in_iso_format(path: Path) -> str:
+    """Format file modification timestamp in the format expected by patch files."""
     mtime = path.stat().st_mtime
     return datetime.fromtimestamp(mtime, UTC).isoformat()
 
@@ -25,6 +28,19 @@ def make_diff_from_lines(
     lines_after: list[str],
     mtime_after: str,
 ) -> list[str]:
+    """Format a patch file based on the "before" and "after" states.
+
+    Arguments:
+        diff_path: Path of the patched file.
+        lines_before: File contents (as list of lines) before changes were applied.
+        mtime_before: File modification timestamp in the expected format.
+        lines_after: File contents (as list of lines) after changes were applied.
+        mtime_after: File modification timestamp in the expected format.
+
+    Returns:
+        Patch in "unified diff" format (as list of lines).
+
+    """
     return list(
         unified_diff(
             lines_before,
@@ -39,6 +55,15 @@ def make_diff_from_lines(
 
 
 def preprocess_cargo_toml(contents: str) -> str | None:
+    """Automatically pre-process contents of a Cargo.toml file.
+
+    Arguments:
+        contents: Original contents of the Cargo.toml file.
+
+    Returns:
+        Modified Cargo.toml contents or `None` if no modifications were made.
+
+    """
     if shutil.which("rust2rpm-helper"):
         return preprocess_cargo_toml_helper(contents)
 
@@ -47,6 +72,15 @@ def preprocess_cargo_toml(contents: str) -> str | None:
 
 
 def preprocess_cargo_toml_helper(contents: str) -> str | None:
+    """Call rust2rpm-helper executable to pre-process a Cargo.toml file.
+
+    Arguments:
+        contents: Original contents of the Cargo.toml file.
+
+    Returns:
+        Modified Cargo.toml contents or `None` if no modifications were made.
+
+    """
     # S603: rust2rpm-helper validates input itself
     # S607: allowing use of "rust2rpm-helper" from $PATH is intentional
 
@@ -75,6 +109,16 @@ def preprocess_cargo_toml_helper(contents: str) -> str | None:
 
 
 def reapply_patch(toml_path: Path, reapply_path: Path) -> bool:
+    """Attempt to re-apply an existing patch file.
+
+    Arguments:
+        toml_path: Path to the Cargo.toml file.
+        reapply_path: Path to the patch file.
+
+    Returns:
+        Boolean flag indicating whether the patch applied successfully.
+
+    """
     patch = shutil.which("patch")
 
     if patch is None:
@@ -100,12 +144,26 @@ def make_patches(
     reapply_path: Path | None,
     options: Options,
 ) -> tuple[list[str] | None, list[str] | None]:
-    """Returns up to two patches (automatic and manual).
+    """Prepare patches for Cargo.toml (automatic and manual changes).
 
-    For the manual patch, an editor is spawned to open the file at `toml_path`
-    and a diff is made after the editor returns.
+    Any automatically applied changes to Cargo.toml are returned as the first
+    patch. Manual changes to Cargo.toml are either based on changes made
+    interactively in the opened editor, or based on changes from a successfully
+    re-applied existing patch, or both.
+
+    Arguments:
+        name: Name of the crate (used to construct the file path in the patch).
+        version: Version of the crate (used to construct the file path in the patch).
+        toml_path: Path to the Cargo.toml file that will be patched.
+        reapply_path: Optional path to an existing patch file that is attempted
+            to be reapplied.
+        options: Options and flags derived from command-line arguments.
+
+    Returns:
+        Tuple of (automatic, manual) patch file contents as lists of lines,
+            or `None` in case no changes were made.
+
     """
-
     mtime_before = file_mtime_in_iso_format(toml_path)
 
     with toml_path.open() as file:
