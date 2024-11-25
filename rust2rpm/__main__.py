@@ -487,9 +487,16 @@ def print_deprecation_warnings(args: CliArgs):
         log.warn("The '--no-auto-changelog-entry' is deprecated and will be removed in a future version of rust2rpm.")
 
 
+def print_migration_errors(args: CliArgs):
+    if (pkgid := args.pkgid) and ("/" in pkgid):
+        log.error("Paths are no longer accepted as positional arguments. Use the '--path' argument instead.")
+        sys.exit(1)
+
+
 def main(argv: list[str] | None = None):
     args = CliArgs.parse(argv)
     print_deprecation_warnings(args)
+    print_migration_errors(args)
 
     # validate config and exit early if config is invalid
     conf = load_config(args.target, path=args.config_file, features=None, migrate=False)
