@@ -55,6 +55,13 @@ This table contains settings that affect RPM metadata.
   is present, the "cargo build" and "cargo test" steps in the generated spec
   file are wrapped with "%ifarch" conditionals.
 
+*suppress-cdylib-install-fixme*::
+  This setting can be used to prevent generation of a FIXME comment for projects
+  that build a "cdylib" crate target. Usually this should be used in conjunction
+  with the "scripts.install.post" setting to handle installation. This setting
+  accepts boolean values. The default behaviour is equivalent to specifying
+  _false_ for this setting.
+
 *bin-package-name*::
   This setting can be used to override the name of the subpackage that is
   generated if there are any "bin" (or "cdylib") targets. The default is to
@@ -118,13 +125,6 @@ This table contains settings that affect RPM metadata.
   is expected to be an array of strings, where each element of the array will
   end up on a separate line in the "%files" list. Specifying "extra-files" for
   a library-only Rust crate has no effect.
-
-*suppress-cdylib-install-fixme*::
-  This setting can be used to prevent generation of a FIXME comment for projects
-  that build a "cdylib" crate target. Usually this should be used in conjunction
-  with the "scripts.install.post" setting to handle installation. This setting
-  accepts boolean values. The default behaviour is equivalent to specifying
-  _false_ for this setting.
 
 *exclude-crate-files*::
   This setting allows specifying a list of files (or directories) that should be
