@@ -1,3 +1,5 @@
+"""Module containing functionality for loading projects from unpacked local sources."""
+
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,6 +19,20 @@ from .shared import file_name_auto_patch, file_name_manual_patch, toml_temp_copy
 
 
 def guess_local_project_version_from_dir(dir_name: str) -> tuple[str | None, str | None]:
+    """Guess name and version of a local project based on the name of the parent directory.
+
+    The heuristic used in this function does not work for pre-release versions,
+    since a default format of `{name}-{version}` is assumed, but pre-releases
+    contain a `-` character too.
+
+    Arguments:
+        dir_name: Name of the directory.
+
+    Returns:
+        Tuple of (name, version) strings, or (`None`, `None`) in case the
+            directory name could not be parsed.
+
+    """
     project = dir_name.rstrip("0123456789.").removesuffix("-")
     version = dir_name.removeprefix(f"{project}-")
 
@@ -29,6 +45,27 @@ def guess_local_project_version_from_dir(dir_name: str) -> tuple[str | None, str
 
 
 def guess_local_project_version_from_path(path: Path, version: str | None) -> tuple[str | None, str | None]:
+    """Guess name and version of a local project based on the project path and version.
+
+    If the version is specified, it is stripped from the name of the parent
+    directory, and the remaining string is assumed to the the project name.
+
+    If the version is not specified, the name of the parent directory is
+    attempted to be parsed based on the assumption that it is named according to
+    the common `{name}-{version}` format.
+
+    Arguments:
+        path: Path to the project's root directory or to the Cargo.toml file at
+            the project root.
+        version: Optional version string. This is useful for pre-releases (which
+            otherwise cannot be parsed correctly) or if the upstream project
+            releases tarballs with non-SemVer version strings.
+
+    Returns:
+        Tuple of (name, version) strings, or (`None`, `None`) in case the
+            directory name could not be parsed.
+
+    """
     dir_name = path.resolve().name if path.is_dir() else path.resolve().parent.name
 
     if version:
@@ -40,14 +77,23 @@ def guess_local_project_version_from_path(path: Path, version: str | None) -> tu
 
 @dataclass(frozen=True)
 class LocalProject(Project):
+    """Description of a project based on locally unpacked sources."""
+
     main_package: Package
+    """Heuristically determined "main" package of the cargo workspace.
+
+    In the case of local sources that contain a single crate (i.e. which are not
+    cargo workspaces), this contains the metadata of this single crate.
+    """
 
     @property
     def is_workspace(self) -> bool:
+        """Predicate that is True for cargo workspaces and False for single crates."""
         return len(self.metadata.packages) > 1
 
     @property
     def rpm_name(self) -> str:
+        """RPM source package name based on project metadata."""
         return self.name
 
     @staticmethod
@@ -59,6 +105,22 @@ class LocalProject(Project):
         conf: TomlConf,
         options: Options,
     ) -> "LocalProject":
+        """Load project metadata based on the contents of an unpacked source tree.
+
+        Arguments:
+            path: Path to the Cargo.toml file at the root of the project.
+            name: Optional name hint for the project in case it cannot be
+                guessed from the name of the parent directory.
+            version: Optional version hint for the project in case it cannot be
+                guessed from the name of the parent directory.
+            out_dir: Output directory for any generated or downloaded files.
+            conf: Global rust2rpm configuration.
+            options: Options and flags derived from command-line arguments.
+
+        Returns:
+            Project metadata based on the contents of the unpacked source tree.
+
+        """
         project_root = path.parent
         doc_files = get_doc_files(project_root, conf)
         license_files = get_license_files(project_root, conf)
@@ -147,6 +209,24 @@ class LocalProject(Project):
         conf: TomlConf,
         options: Options,
     ) -> "LocalProject":
+        """Load project metadata based on the contents of an unpacked source tree.
+
+        This method is a thin wrapper around `LocalProject.from_cargo_toml_path`.
+
+        Arguments:
+            path: Path to the root directory of the unpacked sources.
+            name: Optional name hint for the project in case it cannot be
+                guessed from the name of the parent directory.
+            version: Optional version hint for the project in case it cannot be
+                guessed from the name of the parent directory.
+            out_dir: Output directory for any generated or downloaded files.
+            conf: Global rust2rpm configuration.
+            options: Options and flags derived from command-line arguments.
+
+        Returns:
+            Project metadata based on the contents of the unpacked source tree.
+
+        """
         toml_path = path / "Cargo.toml"
 
         return LocalProject.from_cargo_toml_path(

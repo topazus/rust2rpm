@@ -1,3 +1,5 @@
+"""Module containing functionality for loading projects from "crate" archives."""
+
 import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -53,11 +55,23 @@ def parse_crate_file_name(path: str) -> tuple[str, str]:
 
 
 def package_name_suffixed(name: str, suffix: str | None) -> str:
+    """Construct RPM package name for a Rust crate with given name and suffix.
+
+    This takes into account the rules for versioning compat packages from the
+    Fedora Packaging Guidelines (i.e. the compat suffix must use a `_` character
+    as a separator of the base package name ends in a digit).
+    """
     joiner = "_" if suffix and name[-1].isdigit() else ""
     return "rust-" + name + joiner + (suffix or "")
 
 
 def package_name_compat(name: str, version: str) -> str:
+    """Construct RPM package name for a Rust crate with the correct version suffix for a "compat" package.
+
+    To avoid dependency resolution issues that might be hard to debug, only one
+    version of a crate may be packaged for every "major" release branch of a
+    crate as defined by the cargo flavor of SemVer.
+    """
     sv = Version.parse(version)
     if sv.major > 0:
         suffix = str(sv.major)
@@ -69,6 +83,22 @@ def package_name_compat(name: str, version: str) -> str:
 
 
 def resolve_version(version: str, query: Callable[[], list[Version]]) -> Version | None:
+    """Query the crates.io API to resolve a fully specified or partial version string.
+
+    Arguments:
+        version: Full or partial version string.
+        query: Callable that takes zero arguments and returns the list of
+            available versions for the given crate.
+
+    Returns:
+        Greatest available version matching the specified version string,
+        or `None` if no available version matches the given version string.
+
+    Raises:
+        `InvalidVersionError` if the version string does not parse correctly
+            as either a SemVer version or version requirement string.
+
+    """
     try:
         return Version.parse(version)
     except ValueError:
@@ -89,14 +119,19 @@ def resolve_version(version: str, query: Callable[[], list[Version]]) -> Version
 
 @dataclass(frozen=True)
 class CrateProject(Project):
+    """Description of a project based on a crate archive."""
+
     compat: bool
+    """Flag that indicates whether this package is intended to be a compat package."""
 
     @property
     def package(self) -> Package:
+        """Metadata for the single cargo "package" present in cargo metadata."""
         return self.metadata.packages[0]
 
     @property
     def rpm_name(self) -> str:
+        """RPM source package name based on project metadata."""
         if self.compat:
             return package_name_compat(self.name, self.version)
 
@@ -111,6 +146,23 @@ class CrateProject(Project):
         conf: TomlConf,
         options: Options,
     ) -> "Project":
+        """Load project metadata based on contents of a crate archive.
+
+        Arguments:
+            path: Path of the crate file.
+            name: Name of the crate.
+            version: Version of the crate.
+            out_dir: Output directory for any generated or downloaded files.
+            conf: Global rust2rpm configuration.
+            options: Options and flags derived from command-line arguments.
+
+        Returns:
+            Project metadata based on the contents of the crate archive.
+
+        Raises:
+            `ValueError` when the crate archive contains multiple crates.
+
+        """
         # process files from  a .crate archive
         with files_from_crate(path, name, version, conf) as (toml_path, license_files, doc_files):
             metadata = Metadata.from_cargo(str(toml_path))
@@ -162,6 +214,26 @@ class CrateProject(Project):
         conf: TomlConf,
         options: Options,
     ) -> "Project":
+        """Load project metadata based on contents of a crate archive.
+
+        This is a wrapper method around `CrateProject.from_crate_file` but
+        it parses the file name into crate (name, version) so they can be
+        passed as arguments and don't need to be explicitly specified in
+        cases where they can be inferred from the file name.
+
+        Arguments:
+            path: Path of the crate file.
+            out_dir: Output directory for any generated or downloaded files.
+            conf: Global rust2rpm configuration.
+            options: Options and flags derived from command-line arguments.
+
+        Returns:
+            Project metadata based on the contents of the crate archive.
+
+        Raises:
+            `ValueError` when the crate archive contains multiple crates.
+
+        """
         # determine name and version from the filename
         name, version = parse_crate_file_name(path.name)
 
@@ -175,6 +247,51 @@ class CrateProject(Project):
         conf: TomlConf,
         options: Options,
     ) -> "Project":  # pragma nocover: requires internet access
+        """Load project metadata based on contents of a crate archive.
+
+        This method downloads the given crate from the crates.io registry
+        and then calls `CrateProject.from_crate_file` internally.
+
+        The behaviour which version from crates.io is used depends on the value
+        of the `version` argument:
+
+        - If the argument is `None`, query crates.io for the greatest
+            non-prerelease version and use it. If there are no non-yanked
+            non-prerelease versions, `InvalidVersionError` is raised.
+        - If the argument is a full SemVer version string (i.e.
+            `major.minor.patch`), then it is used to query crates.io for this
+            exact version. If the version does not exixt, `InvalidVersionError`
+            is raised.
+        - If the argument is a SemVer version requirement (i.e. operator plus
+            partial version string), then crates.io is queried for available
+            versions, and the greatest version that matches the given
+            requirement is used. If no version matches the requirement,
+            `InvalidVersionError` is raised.
+
+        In "offline" mode, the version needs to be fully specified since
+        crates.io cannot be queried for a list of available versions to choose
+        from. The specified version needs to have been previously downloaded
+        into the rust2rpm download cache for "offline" mode to work.
+
+        Arguments:
+            name: Name of the crate in the crates.io registry.
+            version: Optional version or version requirement string, used
+                for filtering and choosing a version from all available versions.
+            out_dir: Output directory for any generated or downloaded files.
+            conf: Global rust2rpm configuration.
+            options: Options and flags derived from command-line arguments.
+
+        Returns:
+            Project metadata based on the contents of the crate archive.
+
+        Raises:
+            `InvalidVersionError` is raised if the `version` argument is invalid
+                or if there is no available version that matches the argument.
+            `OfflineError` is raised if the version argument was not specific
+                enough or if the specified crate version had not been downloaded
+                yet.
+
+        """
         if version:
             if options.offline:
                 try:
