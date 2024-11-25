@@ -1,3 +1,5 @@
+"""Module containing functionality for the deprecated INI-based configuration format."""
+
 import sys
 from configparser import ConfigParser, ExtendedInterpolation, SectionProxy
 from dataclasses import dataclass
@@ -24,6 +26,7 @@ VALID_INI_KEYS = [
 
 
 def to_list(s: str, *, sort: bool = True) -> list[str]:
+    """Parse a multi-line value into a list of strings."""
     f = sorted if sort else list
     return f(filter(None, (elem.strip() for elem in s.splitlines())))
 
@@ -83,15 +86,38 @@ def _validate_ini_conf_without_features(merged: SectionProxy) -> set[str]:
 
 @dataclass(frozen=True)
 class IniConf:
+    """rust2rpm configuration loaded from the deprecated rust2rpm.conf file format."""
+
     summary: str | None = None
+    """Override for the generated RPM Summary tag."""
+
     supported_arches: list[str] | None = None
+    """List of architectures supported by the package.
+
+    For crates, this is used to conditionally run `%build` and `%check` scriptlets.
+    For other projects, it is used as the value of an `ExclusiveArch` tag.
+    """
+
     all_features: bool | None = None
+    """Flag that controls whether the `--all-features` flag is passed to cargo."""
+
     unwanted_features: list[str] | None = None
+    """List of features for which the generation of the corresponding subpackage is suppressed."""
+
     enabled_features: list[str] | None = None
+    """List of features that are enabled and passed with `--features` to cargo."""
+
     buildrequires: list[str] | None = None
+    """List of additional `BuildRequires`."""
+
     testrequires: list[str] | None = None
+    """List of additional `BuildRequires` that only apply when building the package with tests."""
+
     bin_requires: list[str] | None = None
+    """List of additional `Requires` for the built binary subpackage."""
+
     lib_requires: dict[str | None, list[str]] | None = None
+    """List of additional `Requires` for built library subpackages."""
 
     @staticmethod
     def _from_configparser(merged: SectionProxy, validate_features: set[str] | None) -> "IniConf":
@@ -140,6 +166,23 @@ class IniConf:
 
     @staticmethod
     def load(filenames: list[str], target: str, validate_features: set[str] | None) -> "IniConf":
+        """Load and validate rust2rpm configuration for the given target.
+
+        Arguments:
+            filenames: List of file paths that are attempted to be read.
+            target: Name of the spec file generation target.
+            validate_features: Optional set of valid feature names.
+                Used to validate some settings.
+
+        Returns:
+            Loaded and validated rust2rpm configuration.
+
+        Raises:
+            `FileNotFoundError` when none of the expected file paths existed.
+            `FileExistsError` when more than one config file was found.
+            `ConfError` if the configuration file failed validation.
+
+        """
         conf = ConfigParser(interpolation=ExtendedInterpolation())
         confs = conf.read(filenames)
 
@@ -172,6 +215,7 @@ class IniConf:
         return IniConf._from_configparser(merged, validate_features)
 
     def upgrade(self) -> TomlConf:  # noqa: PLR0912
+        """Upgrade from old to new configuration file format."""
         settings: dict[str, Any] = {}
 
         package: dict[str, Any] = {}
@@ -213,7 +257,18 @@ class IniConf:
         # feature names were already validated
         return TomlConf.from_data(settings, None)
 
-    def migrate(self, features: set[str] | None) -> str:
+    def migrate(self, validate_features: set[str] | None) -> str:
+        """Migrate from old to new configuration file format.
+
+        Arguments:
+            validate_features: Optional set of valid feature names.
+                Used to validate some settings.
+
+        Returns:
+            Configuration in rust2rpm.toml format equivalent to the
+                settings in the original config file.
+
+        """
         # check if the written config would be valid
         old = self.upgrade()
 
@@ -254,7 +309,7 @@ class IniConf:
 
         toml = "\n".join(lines)
 
-        new = TomlConf.from_str(toml, features)
+        new = TomlConf.from_str(toml, validate_features)
 
         # check if contents are equivalent
         if old != new:  # pragma nocover: no known failure cases
@@ -264,9 +319,25 @@ class IniConf:
         return toml
 
 
-def load_config_ini(paths: list[str], target: str, features: set[str] | None = None) -> IniConf | None:
+def load_config_ini(paths: list[str], target: str, validate_features: set[str] | None = None) -> IniConf | None:
+    """Load rust2rpm configuration from the deprecated rust2rpm.conf file format.
+
+    Arguments:
+        paths: List of accepted file paths (at most one of them should point to
+            an existing file).
+        target: Spec file generation target.
+        validate_features: Optional set of valid feature names.
+            Used to validate some settings.
+
+    Returns:
+        Configuration loaded from a file in INI format, or `None` if no file was found.
+
+    Raises:
+        `SystemExit` on fatal errors.
+
+    """
     try:
-        distconf = IniConf.load(paths, target, features)
+        distconf = IniConf.load(paths, target, validate_features)
 
     except FileNotFoundError:
         return None

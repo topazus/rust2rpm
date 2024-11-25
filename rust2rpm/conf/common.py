@@ -1,2 +1,4 @@
+"""Module containing functionality shared by different configuration file formats."""
+
 class ConfError(ValueError):
-    pass
+    """Raised for invalid configuration files."""
