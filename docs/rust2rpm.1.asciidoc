@@ -10,7 +10,7 @@ rust2rpm - generate RPM spec files for Rust crates and projects
 
 == Synopsis
 
-*rust2rpm* [_OPTION_]... [_crate_] [_version_]
+*rust2rpm* [_OPTION_]... [_pkgid_]
 
 == Description
 
@@ -33,73 +33,52 @@ unresolvable dependencies.
 
 == Positional Arguments
 
-*crate*::
-  This argument accepts three different kinds of identifiers for projects:
+*pkgid*::
+  This argument accepts a _PKGID_ string similar to cargo for referring to
+  a crate name and version on crates.io, with both components being optional:
 
-  * *Name* of the crate on *crates.io*
-  * Path to a local *.crate* file
-  * Path to a local project *directory*
+  * _<name>_
+  * _<name>@<version>_
+  * _@<version>_
 
-If the argument is the name of a crate, rust2rpm downloads the specified crate
-from crates.io and generates a spec file for a Rust crate (including -devel
-subpackages, if applicable).
+If the _<name>_ component is missing, the crate name is inferred from existing
+spec file contents and / or the name of the output directory.
+If the _<version>_ component is missing, crates.io is queried for available
+versions of the specified crate, and the greatest stable version is used.
 
-If the argument is a path to a *.crate* file or a local *directory*, rust2rpm
-generates a spec file for non-crate cargo projects (no -devel subpackages).
+If the _<version>_ component is a valid SemVer version, crates.io is queried
+for this exact version of the specified crate. An error is raised if the
+specified version does not exist. Alternatively, if the _<version>_ component
+is a partial version or SemVer version requirement, crates.io is queried for
+versions that match the given version requirement, and the greatest matching
+version is used.
 
-If this argument is not passed, the _crate_ argument is "guessed" based on two
-heuristics (the value of the %crate RPM macro if there is a valid
-"rust-$crate.spec" file in the current directory, or the name of the current
-working directory if it matches "rust-$crate").
+Pre-release versions are never chosen automatically, and always need to be
+specified explicitly.
 
-*version*::
-  This argument accepts two kinds of version identifiers:
-
-  * *Version* of the crate on *crates.io*
-  * *Partial* version / SemVer version *requirement*
-
-If the _version_ argument is a valid version according to SemVer, rust2rpm
-generates a spec file for the specified version (if there is a matching
-_version_ published for the _crate_ on crates.io).
-
-If the _version_ argument is a valid SemVer requirement instead, rust2rpm
-queries crates.io for all versions that are available for the current _crate_,
-and generates a spec file for the greatest version that matches the specified
-requirement.
-
-If the argument does not parse as either a valid version or a valid version
-requirement, an error is raised.
-
-If this argument is not passed, rust2rpm will default to the greatest
-available *stable* version of the _crate_ on crates.io. Pre-release versions
-need to be explicitly specified.
+When used in conjunction with the *--path* argument, default project name and
+version can be overridden with this argument.
 
 == Options
 
-=== Options affecting command behaviour
+*-C [PATH], --config-file=[PATH]*::
+  Load rust2rpm configuration from the specified path instead of the default
+  path (_./rust2rpm.toml_). Raises an error if this file does not exist.
 
-*-s, --store-crate*::
-  Store the .crate file downloaded from crates.io in the current directory
-  (not applicable if the _crate_ argument points to a local file or directory).
-  If this option is not passed, crates are only stored in rust2rpm's cache
-  directory ($HOME/.cache/rust2rpm/).
+*-o [PATH], --output-directory=[PATH]*::
+  Specify the directory to which any output files should be written. If this
+  directory does not exist yet, it will be created.
 
-*-p, --patch*::
-  Open Cargo.toml in the default editor to apply changes and generate a patch
-  file *before* loading project metadata from this file. This is the only
-  supported way to patch *Cargo.toml*, since many changes to this file affect
-  the content of the generated spec file.
+*--path=[PATH]*::
+  Path to unpacked sources (project root directory or Cargo.toml file) for
+  generating a spec file for non-crate projects.
 
-*-r, --reuse-patch*::
-  This flag can be used to attempt re-applying an existing patch file instead
-  of opening an editor, for example for non-interactive use or when re-running
-  rust2rpm for a reason other than changing the patch for Cargo.toml. This flag
-  works in conjunction with the _--patch_ flag: If only this flag is present and
-  the existing patch fails to apply, rust2rpm exits with an error. If both flags
-  are present, rust2rpm falls back to opening Cargo.toml in an editor so the
-  patch can be manually rebased.
+*-t [TARGET], --target=[TARGET]*::
+  Write spec file tailored to the specified distribution target. The default
+  value is determined by the contents of _os-release(5)_. Valid values are
+  _fedora_, _epel8_, _mageia_, _opensuse_, and _plain_.
 
-*-V[MODE], --vendor=[MODE]*::
+*-V, --vendor=[MODE]*::
   This option enables generating a spec file that builds against dependencies
   from a vendor tarball instead of packaged Rust crates. The default mode is
   _off_, i.e. generate a spec file for building without a vendor tarball.
@@ -108,6 +87,13 @@ need to be explicitly specified.
   are taken into account. Using _manual_ mode skips the automatic generation
   of the vendor tarball and is intended to be used when manually creating a
   vendor tarball in cases where _auto_ mode is not flexible enough.
+
+== Flags
+
+*-a, --rpmautospec, --no-rpmautospec*::
+  Explicitly enable or disable use of _rpmautospec_. The default setting is
+  *enabled* on *Fedora* but *disabled* for other targets - the *Target Support*
+  section has more information about the differences between supported targets.
 
 *--compat*::
   Generate a spec file for an alternative version of a crate, applying a version
@@ -119,13 +105,6 @@ need to be explicitly specified.
   versions before 0.1 the suffix is <0.0.patch>, according to the SemVer API
   stability guarantees as implemented in cargo.
 
-*-o, --offline**::
-  Avoid accessing network resources (crates.io, src.fedoraproject.org). This
-  mode requires specifying crate versions fully on the command line, since
-  matching versions cannot be queried from crates.io, and the corresponding
-  .crate file needs to already have been downloaded into the cache. This
-  flag has no effect in combination with the "--path" argument.
-
 *--no-existence-check*::
   Do not check whether the package already exists in Fedora dist-git. The
   default setting is *enabled* on *Fedora* but *disabled* for other targets.
@@ -133,28 +112,47 @@ need to be explicitly specified.
   whether there is a spec file in the current rawhide branch (so retired
   packages also count as "non-existent").
 
+*-o, --offline*::
+  Avoid accessing network resources (crates.io, src.fedoraproject.org). This
+  mode requires specifying crate versions fully on the command line, since
+  matching versions cannot be queried from crates.io, and the corresponding
+  .crate file needs to already have been downloaded into the cache. This
+  flag has no effect in combination with the "--path" argument.
+
+*-p, --patch*::
+  Open Cargo.toml in the default editor to apply changes and generate a patch
+  file *before* loading project metadata from this file. This is the only
+  supported way to patch *Cargo.toml*, since many changes to this file affect
+  the content of the generated spec file.
+
 *--no-patch-foreign*::
   Do not automatically strip non-applicable target-specific dependencies from
   Cargo.toml. This option can be used if the implementation for stripping these
   dependencies results in broken metadata. Please file bug reports for cases
   like this (including the name and version of the affected crate).
 
-*-t, --target={fedora,epel8,mageia,opensuse,plain}*::
-  Write spec file tailored to the specified distribution target. The default
-  value is determined by the contents of _os-release(5)_.
+*-r, --reuse-patch*::
+  This flag can be used to attempt re-applying an existing patch file instead
+  of opening an editor, for example for non-interactive use or when re-running
+  rust2rpm for a reason other than changing the patch for Cargo.toml. This flag
+  works in conjunction with the _--patch_ flag: If only this flag is present and
+  the existing patch fails to apply, rust2rpm exits with an error. If both flags
+  are present, rust2rpm falls back to opening Cargo.toml in an editor so the
+  patch can be manually rebased.
+
+*-s, --store-crate*::
+  Store the .crate file downloaded from crates.io in the current directory
+  (not applicable if the _crate_ argument points to a local file or directory).
+  If this option is not passed, crates are only stored in rust2rpm's cache
+  directory ($HOME/.cache/rust2rpm/).
 
 *-v, --validate-only*::
   Only load configuration files, validate them, and exit. Crate metadata is not
   loaded in this mode, so not all configuration options can be fully validated.
 
-=== Options affecting spec file generation
+=== Deprecated flags
 
-*-a, --rpmautospec, --no-rpmautospec*::
-  Explicitly enable or disable use of _rpmautospec_. The default setting is
-  *enabled* on *Fedora* but *disabled* for other targets - the *Target Support*
-  section has more information about the differences between supported targets.
-
-=== Deprecated options
+These flags will be removed in the next major version of rust2rpm.
 
 *--no-auto-changelog-entry*::
   Do not include a generic %changelog entry in the generated spec file. By
@@ -170,8 +168,8 @@ need to be explicitly specified.
 
 While the primary supported target is *Fedora* Linux, rust2rpm also has
 best-effort support for generating spec files that should work on other
-distributions (*Mageia*, *OpenSUSE*, and other generic RPM-based Linux with
-the "*plain*" target).
+distributions (*EPEL 8*, *Mageia*, *OpenSUSE*, and other generic RPM-based
+Linux with the "*plain*" target).
 
 === Fedora
 
