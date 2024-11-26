@@ -2,6 +2,7 @@
 
 import shutil
 import subprocess
+import tempfile
 import time
 from datetime import UTC, datetime
 from difflib import unified_diff
@@ -130,20 +131,22 @@ def reapply_patch(toml_path: Path, reapply_path: Path) -> bool:
         msg = "No applicable patch file found."
         raise PatchError(msg)
 
-    backup = toml_path.parent / f"{toml_path.name}.orig"
+    # copy file to a temporary directory to work around weird behaviour of "patch"
+    with tempfile.TemporaryDirectory() as temp_dir:
+        temp_toml = Path(temp_dir) / toml_path.name
+        shutil.copy2(toml_path, temp_toml)
 
-    try:
-        subprocess.run(  # noqa: S603
-            [patch, "-p1", "--backup", str(toml_path), str(reapply_path)],
-            check=True,
-            capture_output=True,
-        )
-        backup.unlink()
-    except subprocess.CalledProcessError:
-        shutil.move(backup, toml_path)
-        return False
-    else:
-        return True
+        try:
+            subprocess.run(  # noqa: S603
+                [patch, "-p1", str(temp_toml), str(reapply_path)],
+                check=True,
+                capture_output=True,
+            )
+        except subprocess.CalledProcessError:
+            return False
+        else:
+            shutil.copy2(temp_toml, toml_path)
+            return True
 
 
 def make_patches(
