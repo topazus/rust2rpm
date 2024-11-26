@@ -126,13 +126,17 @@ def reapply_patch(toml_path: Path, reapply_path: Path) -> bool:
         msg = "No 'patch' executable found."
         raise PatchError(msg)
 
+    backup = toml_path.parent / f"{toml_path.name}.orig"
+
     try:
         subprocess.run(  # noqa: S603
-            [patch, "-p1", "--no-backup-if-mismatch", str(toml_path), str(reapply_path)],
+            [patch, "-p1", "--backup", str(toml_path), str(reapply_path)],
             check=True,
             capture_output=True,
         )
+        backup.unlink()
     except subprocess.CalledProcessError:
+        shutil.move(backup, toml_path)
         return False
     else:
         return True
