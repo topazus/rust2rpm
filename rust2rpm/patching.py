@@ -126,6 +126,10 @@ def reapply_patch(toml_path: Path, reapply_path: Path) -> bool:
         msg = "No 'patch' executable found."
         raise PatchError(msg)
 
+    if not reapply_path.exists():
+        msg = "No applicable patch file found."
+        raise PatchError(msg)
+
     backup = toml_path.parent / f"{toml_path.name}.orig"
 
     try:
