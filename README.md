@@ -2,16 +2,21 @@
 
 rust2rpm is a tool for automatically generating RPM spec files for Rust crates.
 
-## Testing
+## Deveopment
 
-### tox
+### tox (recommended)
 
 Invoking `tox` will automatically run the test suite for all supported versions
-of Python. `tox -- -vv` can be used to show very verbose output from pytest.
+of Python. `tox -- -vv` can be used to show very verbose output.
 
-The tox configuration also includes environments for running `mypy` (static
-analysis) and `coverage` (running tests and writing a test coverage report
-in HTML format).
+The tox configuration also includes environments for:
+
+- `black` (check code formatting)
+- `coverage` (run tests and generate coverage report in HTML format in `./htmlcov`)
+- `docs` (build documentation with `pdoc` in HTML format in `./htmldocs`)
+- `fixtures` (run tests and update test fixtures if necessary)
+- `mypy` (static analysis)
+- `ruff` (linter)
 
 ### pytest
 

@@ -1,3 +1,145 @@
+Unreleased
+==========
+
+Notable user-facing changes:
+
+- rust2rpm no longer accepts two positional arguments for name and version,
+  but instead only accepts one argument in the form of a `pkgid`. With this
+  change, it is now possible to pass *only* a version and no name, which was
+  previously impossible.
+- Paths are no longer accepted as positional CLI arguments, and must instead
+  be passed with `--path PATH`.
+- Interactive mode was removed. Name and version hints can instead be passed
+  via the `pkgid` positional argument.
+- The `--vendor` argument is no longer a boolean flag, but instead accepts one
+  of three values: `off` (equivalent to not passing the flag), `auto`
+  (equivalent to passing `--vendor` in rust2rpm v26), and `manual` (new).
+- The `--legacy` flag was dropped, it is no longer necessary when targeting
+  any release of Fedora or EPEL on RHEL 9.5+.
+
+Added:
+
+- Configuration files in the old file format (`rust2rpm.conf`) are automatically
+  migrated to equivalent `rust2rpm.toml` files. Support for the old file format
+  will be removed in a future version of rust2rpm.
+- A validate-only mode for configuration files was added (`--validate-only`).
+- Settings were added to override the heuristics for determining `%license` and
+  `%doc` files from unpacked project sources.
+- An offline-only mode was added (`--offline`). In this mode, no operations that
+  require internet access are attempted. For crates from crates.io, this requires
+  explicitly specifying the exact version on the command line, and that the
+  `.crate` tarball was already downloaded previously (useful for tests).
+- Allow specifying an explicit output directory for all files written by
+  rust2rpm (`-o PATH` / `--output-directory PATH` - useful for tests).
+- Allow explicitly specifying which path to load a `rust2rpm.toml` configuration
+  file from (`--config-file PATH` - useful for tests).
+- Added a setting to `rust2rpm.toml` to allow suppressing the `FIXME` item for
+  packages for crates that have a `cdylib` target. This is useful in conjunction
+  with the `scripts.install.post` setting.
+- Added a setting to `rust2rpm.toml` to exclude files from installed crate
+  sources automatically (using `%exclude` directives in the `%files` list).
+- Added a command-line flag for reusing an existing patch for `Cargo.toml`
+  (`--reuse-patch`). This can be useful for non-interactive package updates or
+  for applying iterative changes to `Cargo.toml` without needing to re-apply
+  previous changes each time. This fails if the existing patch does not apply
+  cleanly, or falls back to opening an editor if the `--patch` flag was passed.
+- Settings for skipping tests or comments associated with `%cargo_test` calls
+  can now be specified separately for each test target (i.e. `lib`, `doc`,
+  `tests`, etc.).
+
+Changed:
+
+- Comments that are specified in rust2rpm.toml configuration (for extra-sources,
+  extra-patches, cargo-toml-patch-comments, or comments for tests) that contain
+  newlines are treated as pre-formatted and are not line-wrapped.
+- The command line now accepts only one positional argument (`pkgid`) instead of
+  two (`name` and `version`). The `pkgid` is similar to what cargo accepts for
+  specifying crate name and version (i.e. `[name]@[version]`), except that in
+  rust2rpm both parts are optional. If the `[name]` part of the `pkgid` is
+  missing, it is inferred from the current environment. If the `[version]` part
+  is missing, the greatest available version is chosen.
+- Local paths are no longer accepted as positional arguments, and instead need
+  to be passed with the new `--path PATH` argument. In this mode, the `pkgid`
+  argument is used as hints for determining the project name and version for
+  cargo workspace projects.
+- Missing `package.license` in crate metadata is now treated as a hard error.
+  Tooling expects this setting to be present in crate metadata and returns wrong
+  or incomplete results when it's missing.
+- Use `%bcond check 1` syntax instead of `%bcond_without check` on all targets
+  except `epel8`.
+- The `--vendor` CLI argument is no longer a flag, but now accepts an argument,
+  with `off` being the default, `auto` being equivalent to the behaviour of
+  `--vendor` in rust2rpm v26, and a new `manual` mode which causes the generated
+  spec file to build with vendored sources, but which does not cause automatic
+  generation of the actual tarball with vendored sources.
+
+Fixed:
+
+- Set jinja2 option to reject undefined parameters when rendering templates,
+  and fix any undefined parameters uncovered by this change.
+- Files with names like `license.rs` are no longer matched as license files
+  while crawling project sources for license files.
+- Fixed name and version detection for local projects if the version is a
+  SemVer pre-release (i.e. includes a `-` character).
+- Fixed potentially racy temporary `Cargo.toml` file copy / restore when
+  patching files in locally unpacked sources. This also allows running tests
+  in parallel with `tox`.
+
+Removed:
+
+- Dropped support for non-SPDX license expressions and related functionality
+  (the `rust2rpm.licensing` module, and the `--show-license-map` and
+  `--translate-license` command line arguments). This functionality was
+  previously deprecated in rust2rpm v26.
+- Dropped `--interactive` mode since it is no longer necessary.
+- Dropped `--legacy` mode since it is no longer necessary. It only affected
+  usage of the `SourceLicense` tag in generated spec files, and support for
+  this tag was backported to RHEL 9.5.
+- Dropped the unmaintained fallback code path for automatic patching of
+  `Cargo.toml` files, and dropped the `pyparsing` dependency. If
+  `rust2rpm-helper` is not available, automatic patching is just skipped
+  instead of falling back to the broken fallback path.
+
+Deprecated:
+
+- The `--no-auto-changelog-entry` command line flag was marked as deprecated and
+  will be removed in a future version of rust2rpm. Likely this behaviour will
+  become the new default in cases where rpmautospec is not used. Tools like
+  `rpmdev-bumpspec` are better suited to adding a changelog entry.
+- The `--relative-license-paths` command line flag was mared as deprecated and
+  will be removed in a future version of rust2rpm. Using relative paths for
+  `%license` files in `%files` listings is known to cause unexpected behaviour
+  (i.e. it causes the files to be included in built packages *twice*).
+
+Internals:
+
+- The command line argument parsing logic was refactored so referencing CLI
+  arguments and flags in other places is less error-prone.
+- The project loading logic was completely rewritten and should be easier to
+  maintain in the future.
+- The configuration file loading and validation logic was refactored to be
+  simpler and easier to maintain and extend. Additionally, the JSON Schema
+  for `rust2rpm.toml` files was moved from an inline Python `dict` to an
+  external JSON file.
+- Template rendering code was rewritten entirely. This should be an internal
+  change only, since rendered output was confirmed to be identical between the
+  old and new implementations before the old implementation was removed.
+- Version resolution logic was refactored to split functionality that needs
+  internet access from functionality that doesn't, and the latter is now
+  covered by tests.
+- The entire project was ported from `os.path` to `pathlib.Path`.
+
+Development:
+
+- Configuration for the `ruff` linter was added. Almost all lints are enabled
+  by default, and all issues known at this point have been resolved. Use
+  `tox -e ruff` to run the linter.
+- The rust2rpm CLI is now covered by end-to-end tests, and all code paths that
+  require internet access were marked as excluded from test coverage. Use
+  `tox -e coverage` to run tests and generate coverage report in HTML format.
+- All "public" API is now documented. Use `tox -e docs` to build documentation
+  in HTML format.
+
 Version 26.2.0
 ==============
 
