@@ -1,7 +1,12 @@
 """Module containing functionality for loading projects from unpacked local sources."""
 
+import contextlib
+import shutil
+import tempfile
+from collections.abc import Generator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from cargo2rpm.metadata import Metadata, Package
 from cargo2rpm.semver import Version
@@ -15,7 +20,15 @@ from rust2rpm.patching import make_patches
 from rust2rpm.vendor import generate_vendor_tarball
 
 from .meta import PatchFile, Project
-from .shared import file_name_auto_patch, file_name_manual_patch, toml_temp_copy
+from .shared import file_name_auto_patch, file_name_manual_patch
+
+
+@contextlib.contextmanager
+def temp_project_copy(path: Path) -> Generator[Path, Any, None]:
+    """Provide a copy of the project sources in a temporary directory."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        target = Path(tmpdir) / path.name
+        yield shutil.copytree(path, target)
 
 
 def guess_local_project_version_from_dir(dir_name: str) -> tuple[str | None, str | None]:
@@ -148,7 +161,7 @@ class LocalProject(Project):
                 "specify the correct name in the 'pkgid' argument on the command line.",
             )
 
-            vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir, options.vendor)
+            vendor_tarball = generate_vendor_tarball(path, name, version, out_dir or parent_dir, options.vendor)
 
             return LocalProject(
                 name,
@@ -171,19 +184,27 @@ class LocalProject(Project):
 
             reapply_path = (out_dir or Path()) / file_name_manual_patch(name) if options.reuse_patch else None
 
-            with toml_temp_copy(path):
+            with temp_project_copy(project_root) as temp_root:
+                temp_toml = temp_root / "Cargo.toml"
+
                 auto_diff, manual_diff = make_patches(
                     name,
                     package.version,
-                    path,
+                    temp_toml,
                     reapply_path,
                     options,
                 )
 
                 # ensure metadata is up-to-date with changes from patches
-                metadata = Metadata.from_cargo(str(path))
+                metadata = Metadata.from_cargo(str(temp_toml))
 
-                vendor_tarball = generate_vendor_tarball(path, name, version, parent_dir, options.vendor)
+                vendor_tarball = generate_vendor_tarball(
+                    temp_toml,
+                    name,
+                    version,
+                    out_dir or parent_dir,
+                    options.vendor,
+                )
 
             auto_patch = PatchFile(file_name_auto_patch(name), diff) if (diff := auto_diff) else None
             manual_patch = PatchFile(file_name_manual_patch(name), diff) if (diff := manual_diff) else None

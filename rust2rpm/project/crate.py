@@ -17,7 +17,7 @@ from rust2rpm.patching import make_patches
 from rust2rpm.vendor import generate_vendor_tarball
 
 from .meta import InvalidVersionError, PatchFile, Project
-from .shared import file_name_auto_patch, file_name_manual_patch, toml_temp_copy
+from .shared import file_name_auto_patch, file_name_manual_patch
 
 
 class OfflineError(Exception):
@@ -178,19 +178,18 @@ class CrateProject(Project):
 
             reapply_path = (out_dir or Path()) / file_name_manual_patch(name) if options.reuse_patch else None
 
-            with toml_temp_copy(toml_path):
-                auto_diff, manual_diff = make_patches(
-                    name,
-                    version,
-                    toml_path,
-                    reapply_path,
-                    options,
-                )
+            auto_diff, manual_diff = make_patches(
+                name,
+                version,
+                toml_path,
+                reapply_path,
+                options,
+            )
 
-                # ensure metadata is up-to-date with changes from patches
-                metadata = Metadata.from_cargo(str(toml_path))
+            # ensure metadata is up-to-date with changes from patches
+            metadata = Metadata.from_cargo(str(toml_path))
 
-                vendor_tarball = generate_vendor_tarball(toml_path, name, version, Path.cwd(), options.vendor)
+            vendor_tarball = generate_vendor_tarball(toml_path, name, version, out_dir or Path(), options.vendor)
 
         auto_patch = PatchFile(file_name_auto_patch(name), diff) if (diff := auto_diff) else None
         manual_patch = PatchFile(file_name_manual_patch(name), diff) if (diff := manual_diff) else None
