@@ -504,7 +504,12 @@ def main(argv: list[str] | None = None):
         sys.exit(0)
 
     # force generation of a Cargo.toml patch if comments are configured
-    args.options.patch = args.options.patch or len(conf.package.cargo_toml_patch_comments) > 0
+    args.options.patch = args.options.patch or (
+        # only force opening an editor if comments are present but neither --patch nor --reuse-patch were specified
+        len(conf.package.cargo_toml_patch_comments) > 0
+        and not args.options.patch
+        and not args.options.reuse_patch
+    )
 
     project = load_project(args, conf)
 
