@@ -3,10 +3,10 @@ Unreleased
 
 Notable user-facing changes:
 
-- rust2rpm no longer accepts two positional arguments for name and version,
-  but instead only accepts one argument in the form of a `pkgid`. With this
-  change, it is now possible to pass *only* a version and no name, which was
-  previously impossible.
+- rust2rpm no longer accepts two separate positional arguments for name and
+  version, but instead only accepts one argument in the form of a `pkgid` which
+  combines both arguments. With this change, it is now possible to pass *only*
+  a version and no name, which was previously impossible.
 - Paths are no longer accepted as positional CLI arguments, and must instead
   be passed with `--path PATH`.
 - Interactive mode was removed. Name and version hints can instead be passed
@@ -106,7 +106,7 @@ Deprecated:
   will be removed in a future version of rust2rpm. Likely this behaviour will
   become the new default in cases where rpmautospec is not used. Tools like
   `rpmdev-bumpspec` are better suited to adding a changelog entry.
-- The `--relative-license-paths` command line flag was mared as deprecated and
+- The `--relative-license-paths` command line flag was marked as deprecated and
   will be removed in a future version of rust2rpm. Using relative paths for
   `%license` files in `%files` listings is known to cause unexpected behaviour
   (i.e. it causes the files to be included in built packages *twice*).
