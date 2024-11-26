@@ -2,6 +2,7 @@
 
 import shutil
 import subprocess
+import time
 from datetime import UTC, datetime
 from difflib import unified_diff
 from pathlib import Path
@@ -211,6 +212,8 @@ def make_patches(
     if reapply_path and not reapply_patch(toml_path, reapply_path):
         if options.patch:
             log.warn("Re-applying existing patch failed, opening editor instead.")
+            # sleep so the user has an actual chance to see this log message
+            time.sleep(2)
         else:
             msg = "Failed to re-apply existing patch."
             raise PatchError(msg)
