@@ -1,5 +1,5 @@
-Unreleased
-==========
+Version 27.0.0
+==============
 
 Notable user-facing changes:
 
