@@ -195,11 +195,8 @@ def filter_files_in_ex(kind: str, path: Path, files: set[str], overrides: FileIn
                 continue
             exclude_list.append(exclude)
 
-    for include in include_list:
-        results.add(include)
-
-    for exclude in exclude_list:
-        results.remove(exclude)
+    results.update(include_list)
+    results.difference_update(exclude_list)
 
     return sorted(results)
 
