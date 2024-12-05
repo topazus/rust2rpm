@@ -306,7 +306,7 @@ def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
 
     except InvalidMetadataError as exc:
         # this can happen for crates that do not specify a license
-        log.error(str(exc.args))
+        log.error(str(exc))
         sys.exit(1)
 
     except ValueError as exc:
@@ -379,7 +379,7 @@ def handle_epel8(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
 
     except InvalidMetadataError as exc:
         # this can happen for crates that do not specify a license
-        log.error(str(exc.args))
+        log.error(str(exc))
         sys.exit(1)
 
     except ValueError as exc:
@@ -435,7 +435,7 @@ def handle_local(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[
 
     except InvalidMetadataError as exc:
         # this can happen for crates that do not specify a license
-        log.error(str(exc.args))
+        log.error(str(exc))
         sys.exit(1)
 
     return spec_file, spec_contents
@@ -465,12 +465,12 @@ def handle_workspace(project: LocalProject, args: CliArgs, conf: TomlConf) -> tu
 
     except InvalidMetadataError as exc:
         # this can happen for crates that do not specify a license
-        log.error(str(exc.args))
+        log.error(str(exc))
         sys.exit(1)
 
     except WorkspaceError as exc:
         # this can happen for confusing workspace metadata or invalid hints
-        log.error(str(exc.args))
+        log.error(str(exc))
         sys.exit(1)
 
     return spec_file, spec_contents
