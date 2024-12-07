@@ -383,6 +383,9 @@ class Features:
                     if hidden not in validate_features:
                         msg = f"Unrecognized hidden feature: {hidden}"
                         raise ConfError(msg)
+                if "default" in hide_list:
+                    msg = "The 'default' feature is implicitly defined by cargo, it cannot be hidden."
+                    raise ConfError(msg)
 
         # warn when conflicting settings are used
         if (data.get("enable-all") is True) and (data.get("hide") is not None and len(data["hide"]) > 0):
