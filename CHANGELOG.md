@@ -1,3 +1,15 @@
+Version 27.0.1
+==============
+
+This is a small release that contains mostly bug fixes on top of v27.0.0, and
+one rust2rpm.toml file validation addition that prevents generating broken
+packages.
+
+- Fixed edge case in license / doc file filtering logic to avoid crashes.
+- Fixed formatting of log messages for error messages from some exceptions.
+- Fixed formatting of multi-line spec comments by stripping more whitespace.
+- Reject rust2rpm.toml settings that attempt to hide the "default" feature.
+
 Version 27.0.0
 ==============
 
