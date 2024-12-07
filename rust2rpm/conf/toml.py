@@ -53,7 +53,7 @@ def conf_comments_to_spec_comments(comments: list[str] | None) -> list[str]:
 
         # multi-line comments: assume pre-formatted
         else:
-            first, *rest = (line.strip() for line in comment.splitlines())
+            first, *rest = (line.strip() for line in comment.strip().splitlines())
             lines.append(f"# * {first}")
             lines.extend([f"#   {line}" for line in rest])
 
