@@ -108,7 +108,7 @@ def guess_crate_name(root: Path | None = None) -> str | None:
 
     """
     path = root or Path()
-    specs = [*path.rglob("*.spec")]
+    specs = [*path.glob("*.spec")]
 
     if len(specs) > 1:
         log.error(
