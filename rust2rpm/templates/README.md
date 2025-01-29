@@ -10,7 +10,7 @@
 | `rust2rpm_target`    | `str` | target OS (fedora, mageia, opensuse, plain)    |
 | `rust_packaging_dep` | `str` | dependency string for RPM Rust packaging tools |
 
-### Paramters that control compiler flags
+### Parameters that control compiler flags
 
 | parameter name              | type            | value                                              |
 | --------------------------- | --------------- | -------------------------------------------------- |
@@ -110,7 +110,7 @@
 | `rust2rpm_target`    | `str` | target OS (fedora, mageia, opensuse, plain)    |
 | `rust_packaging_dep` | `str` | dependency string for RPM Rust packaging tools |
 
-### Paramters that control compiler flags
+### Parameters that control compiler flags
 
 | parameter name              | type            | value                                              |
 | --------------------------- | --------------- | -------------------------------------------------- |

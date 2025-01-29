@@ -259,7 +259,7 @@ class CrateProject(Project):
             non-prerelease versions, `InvalidVersionError` is raised.
         - If the argument is a full SemVer version string (i.e.
             `major.minor.patch`), then it is used to query crates.io for this
-            exact version. If the version does not exixt, `InvalidVersionError`
+            exact version. If the version does not exit, `InvalidVersionError`
             is raised.
         - If the argument is a SemVer version requirement (i.e. operator plus
             partial version string), then crates.io is queried for available

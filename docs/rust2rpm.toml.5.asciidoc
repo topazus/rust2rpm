@@ -173,7 +173,7 @@ also be added with an explanation of *why* the tests are disabled.
   from _run_ target names (except _"all"_ and _"none"_) to arrays of strings.
 
 *skip-exact*::
-  This setting contols whether tests are skipped based on substring match
+  This setting controls whether tests are skipped based on substring match
   (the default) or only on exact match. Unless there is a large number of
   skipped tests, it is recommended to enable this setting to avoid skipping
   too many / unrelated tests. Accepts a TOML boolean when the "--exact" flag

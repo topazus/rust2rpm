@@ -198,13 +198,13 @@ tailored towards the limited functionality of the RPM macros available in
 
 * hard-code BuildRequires in the generated spec file
 * rely on RPM generators for setting package Requires and Provides
-* include spec file header as exepcted for OpenSUSE packages
+* include spec file header as expected for OpenSUSE packages
 * generate a manual changelog entry in the format expected on OpenSUSE
 * set Group tag to "Development/Libraries/Rust"
 
 === Plain
 
-The "plain" target has more limited requirements, and should procude working
+The "plain" target has more limited requirements, and should produce working
 packages for environments without RPM generators for Rust crates:
 
 * hard-code BuildRequires, Requires, and Provides in the generated spec file

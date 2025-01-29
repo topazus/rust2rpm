@@ -2,7 +2,7 @@
 
 rust2rpm is a tool for automatically generating RPM spec files for Rust crates.
 
-## Deveopment
+## Development
 
 ### tox (recommended)
 
