@@ -35,6 +35,7 @@ LICENSE_EXCLUDE_DIRS = {
     "_examples",
     "testdata",
     "_testdata",
+    ".git",
     ".github",
     "tests",
     "test",
