@@ -209,6 +209,11 @@ class CrateParameters(Parameters):
     def rpm_exclude_crate_files(self) -> list[str]:
         """List of files / directories to be excluded from installed crate sources."""
         return self._conf.package.exclude_crate_files
+    
+    @property
+    def rpm_url(self) -> str:
+        """RPM URL tag (derived from the rust2rpm.toml setting or Cargo.toml metadata)."""
+        return self._conf.package.url or "https://crates.io/crates/%{crate}"
 
     # Parameters that control generation of subpackages
 
