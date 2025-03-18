@@ -213,7 +213,7 @@ class CrateParameters(Parameters):
     @property
     def rpm_url(self) -> str:
         """RPM URL tag (derived from the rust2rpm.toml setting or Cargo.toml metadata)."""
-        return self._conf.package.url or "https://crates.io/crates/%{crate}"
+        return self._conf.package.url or f"https://crates.io/crates/{self.crate_name}"
 
     # Parameters that control generation of subpackages
 
