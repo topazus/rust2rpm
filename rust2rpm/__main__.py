@@ -276,7 +276,7 @@ def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
         sys.exit(1)
 
     if conf.package.url:
-        log.warn(
+        log.info(
             "The rust2rpm.toml configuration file specifies an override for the package URL."
         )
 
