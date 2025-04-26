@@ -134,6 +134,7 @@ class LocalProject(Project):
             Project metadata based on the contents of the unpacked source tree.
 
         """
+        path = path.absolute()
         project_root = path.parent
         doc_files = get_doc_files(project_root, conf)
         license_files = get_license_files(project_root, conf)
