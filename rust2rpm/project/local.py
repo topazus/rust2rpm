@@ -184,7 +184,7 @@ class LocalProject(Project):
 
             reapply_path = (out_dir or Path()) / file_name_manual_patch(name) if options.reuse_patch else None
 
-            with temp_project_copy(project_root) as temp_root:
+            with temp_project_copy(project_root.absolute()) as temp_root:
                 temp_toml = temp_root / "Cargo.toml"
 
                 auto_diff, manual_diff = make_patches(
