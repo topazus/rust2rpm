@@ -131,6 +131,11 @@ class CrateParameters(Parameters):
         """RPM package description (derived from package.description value from Cargo.toml)."""
         return self._conf.package.description or self._package.get_description()
 
+    @property
+    def rpm_url(self) -> str:
+        """RPM URL tag (derived from the crate name)."""
+        return self._conf.package.url or f"https://crates.io/crates/{self.crate_name}"
+
     @cached_property
     def rpm_license(self) -> str | None:
         """RPM License tag (derived from package.license value from Cargo.toml)."""

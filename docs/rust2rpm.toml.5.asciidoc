@@ -36,10 +36,10 @@ This table contains settings that affect RPM metadata.
 
 *url*::
   This setting allows specifying the homepage of the packaged project which is
-  used as the value of the "URL" tag in the generated spec file. This setting is
-  only valid for non-crate and workspace projects and can be used when the
-  upstream project does not specify a homepage or repository URL in its
-  metadata.
+  used as the value of the "URL" tag in the generated spec file. This setting
+  can be used when the upstream project does not specify a homepage or
+  repository URL in its metadata, or to override the default homepage on
+  crates.io for crates.
 
 *source-url*::
   This setting allows specifying the download URL for the source code of the

@@ -50,7 +50,7 @@ License:        {{ rpm_license|default("# FIXME") }}
 {% if rpm_license_comments is not none %}
 {{ rpm_license_comments }}
 {% endif %}
-URL:            https://crates.io/crates/{{ crate_name }}
+URL:            {{ rpm_url }}
 {% if crate_version != rpm_version %}
 Source:         %{crates_source %{crate} %{crate_version}}
 {% else %}
