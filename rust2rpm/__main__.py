@@ -8,7 +8,7 @@ from rust2rpm import log
 from rust2rpm.cli import CliArgs, Options
 from rust2rpm.conf import TomlConf, load_config_ini, load_config_toml
 from rust2rpm.cratesio import NoVersionsError
-from rust2rpm.distgit import get_package_info
+from rust2rpm.distgit import PackageState, get_package_info
 from rust2rpm.generator import (
     CrateTemplate,
     EpelEightTemplate,
@@ -210,24 +210,40 @@ def use_rpmautospec(args: CliArgs, spec_file: Path) -> bool:
 
 
 def existence_check(project: Project, args: CliArgs, spec_file: Path):  # pragma nocover: requires internet access
-    if (
-        args.target in {Target.FEDORA}
-        and args.options.existence_check
-        and not args.options.offline
-        and not spec_file.exists()
-        and (package_info := get_package_info(project.rpm_name))
-    ):
-        if args.options.compat:
-            version_suffix = project.rpm_name.removeprefix(project.name)
-            log.warn(
-                f"Version {version_suffix}.* of the crate {project.name!r} is already "
-                f"packaged for Fedora: {package_info['full_url']}",
-            )
-        else:
-            log.warn(f"Crate {project.name!r} is already packaged for Fedora: {package_info['full_url']}")
+    if args.target not in {Target.FEDORA}:
+        return
 
-        log.info("Re-run with --no-existence-check to create a new spec file from scratch.")
-        sys.exit(1)
+    if not args.options.existence_check:
+        return
+
+    if args.options.offline:
+        return
+
+    if spec_file.exists():
+        return
+
+    package_state, package_url = get_package_info(project.rpm_name)
+
+    if package_state == PackageState.MISSING:
+        return
+
+    if package_state == PackageState.RETIRED:
+        log.warn(f"The {project.name!r} crate was already packaged for Fedora, but was retired: {package_url}")
+        return
+
+    # package_state == PackageState.CURRENT:
+
+    if args.options.compat:
+        version_suffix = project.rpm_name.removeprefix(project.name)
+        log.warn(
+            f"Version {version_suffix}.* of the crate {project.name!r} is already "
+            f"packaged for Fedora: {package_url}",
+        )
+    else:
+        log.warn(f"The {project.name!r} crate is already packaged for Fedora: {package_url}")
+
+    log.info("Re-run with --no-existence-check to create a new spec file from scratch.")
+    sys.exit(1)
 
 
 def license_file_check(project: Project, options: Options):

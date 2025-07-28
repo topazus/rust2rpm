@@ -1,5 +1,7 @@
 """Module containing functionality for interacting with the <https://src.fedoraproject.org> API."""
 
+from enum import StrEnum, auto
+from http import HTTPStatus
 from urllib.parse import urljoin
 
 import requests
@@ -7,15 +9,25 @@ import requests
 DIST_GIT_API_URL = "https://src.fedoraproject.org/api/0/"
 
 
-def get_package_info(package: str) -> dict | None:  # pragma nocover: requires internet access
+class PackageState(StrEnum):
+    """Different states a package can be in (missing. retired, current)."""
+
+    MISSING = auto()
+    RETIRED = auto()
+    CURRENT = auto()
+
+
+def get_package_info(package: str) -> tuple[PackageState, str | None]:  # pragma nocover: requires internet access
     """Query src.fedoraproject.org API for information about a package.
 
     Arguments:
         package: The (source) name of the package under the `rpms/` namespace.
 
     Returns:
-        Metadata in JSON format if the package exists in Fedora and is not
-        retired in Rawhide, or `None` if the package is not present in Fedora.
+        Tuple of PackageState and an optional URL string. If the package
+        doesn't exist, no URL is returned. If the package currently exists or
+        did exist in the past and is currently retired in the rawhide branch, a
+        URL is returned.
 
     """
     # check if the dist-git repository exists
@@ -24,8 +36,8 @@ def get_package_info(package: str) -> dict | None:  # pragma nocover: requires i
     req = requests.get(url, headers={"User-Agent": "rust2rpm"}, timeout=10)
     data = req.json()
 
-    if "name" not in data:
-        return None
+    if req.status_code == HTTPStatus.NOT_FOUND:
+        return PackageState.MISSING, None
 
     # check if there is a spec file on the rawhide branch
 
@@ -39,6 +51,6 @@ def get_package_info(package: str) -> dict | None:  # pragma nocover: requires i
     req = requests.head(spec_url, headers={"User-Agent": "rust2rpm"}, timeout=10)
 
     if not req.ok:
-        return None
+        return PackageState.RETIRED, full_url
 
-    return data
+    return PackageState.CURRENT, full_url
