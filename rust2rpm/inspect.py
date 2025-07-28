@@ -111,6 +111,11 @@ def files_from_crate(
         license_files = get_license_files(root_path, tomlconf)
         doc_files = get_doc_files(root_path, tomlconf)
 
+        if exec_files := get_exec_files(root_path):
+            log.warn("Found Rust source files with executable bit set:")
+            for exec_file in exec_files:
+                log.info(exec_file)
+
         yield toml_path, license_files, doc_files
 
 
@@ -284,3 +289,24 @@ def get_doc_files(path: Path, tomlconf: TomlConf) -> list[str]:
                     results.add(relpath)
 
     return filter_files("doc", path, results, tomlconf.package.doc_files)
+
+
+def get_exec_files(path: Path) -> list[str]:
+    """Crawl the given path for executable files that should probably not be executable.
+
+    Arguments:
+        path: Root directory of the project sources.
+
+    Returns:
+        Sorted list of file names relative to the project root directory.
+
+    """
+    results: set[str] = set()
+
+    for root, _dirs, files in os.walk(path, topdown=True):
+        for f in files:
+            p = Path(root).joinpath(f)
+            if p.suffix == ".rs" and os.access(p, os.X_OK):
+                results.add(str(p.relative_to(path)))
+
+    return sorted(results)
