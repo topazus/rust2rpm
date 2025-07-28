@@ -36,7 +36,7 @@ def _wrap(message: str, prefix: str, width: int | None = None) -> list[str]:
     if not width:
         width = shutil.get_terminal_size().columns
 
-    return textwrap.wrap(message, 80, initial_indent=f"{prefix} ", subsequent_indent=" " * (len(prefix) + 1))
+    return textwrap.wrap(message, width, initial_indent=f"{prefix} ", subsequent_indent=" " * (len(prefix) + 1))
 
 
 def success(message: str):
