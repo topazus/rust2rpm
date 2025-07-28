@@ -81,8 +81,8 @@ select = [
     "RUF",    # ruff
 ]
 ignore = [
-    "ANN101",   # flake8-annotations (deprecated: missing-type-self)
-    "ANN102",   # flake8-annotations (deprecated: missing-type-cls)
+    "D203",
+    "D213",
 ]
 
 [tool.ruff.lint.flake8-annotations]

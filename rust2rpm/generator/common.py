@@ -86,8 +86,7 @@ def cargo_args_from_flags(
     elif required_features:
         # remove required features that are already part of the enabled feature set
         for f in enabled_by_default:
-            if f in required_features:
-                required_features.remove(f)
+            required_features.discard(f)
 
         # merge, de-duplicate, and re-sort lists of enabled features
         if features_enable := feature_flags.features:
@@ -175,7 +174,7 @@ def conf_to_bcond_check_comments(conf: TomlConf) -> list[str]:
     tests_run = [conf.tests.run] if isinstance(conf.tests.run, str) else conf.tests.run
 
     if tests_run == ["none"]:
-        return conf_comments_to_spec_comments(cast(list, conf.tests.comments))
+        return conf_comments_to_spec_comments(cast("list", conf.tests.comments))
 
     # the bcond only has associated comments if no tests are run
     return []
@@ -280,9 +279,9 @@ def conf_to_cargo_test_commands(conf: TomlConf, cargo_args: str) -> list[str]:
             format_cargo_test_command(
                 kind=None,
                 cargo_args=cargo_args,
-                skip=cast(list[str], conf.tests.skip),
-                skip_exact=cast(bool, conf.tests.skip_exact),
-                comments=cast(list[str], conf.tests.comments),
+                skip=cast("list[str]", conf.tests.skip),
+                skip_exact=cast("bool", conf.tests.skip_exact),
+                comments=cast("list[str]", conf.tests.comments),
             ),
         ]
 

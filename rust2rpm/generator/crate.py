@@ -250,7 +250,7 @@ class CrateParameters(Parameters):
     @property
     def crate_features(self) -> list[str | None]:
         """List of names of features for which sub-packages are generated."""
-        features: list[str | None] = cast(list[str | None], sorted(self._package.get_feature_names()))
+        features: list[str | None] = cast("list[str | None]", sorted(self._package.get_feature_names()))
 
         # enforce consistent order:
         # - None is always the first element,

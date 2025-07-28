@@ -53,8 +53,7 @@ def cargo_args_from_flags(
     elif required_features:
         # remove required features that are already part of the enabled feature set
         for f in enabled_by_default:
-            if f in required_features:
-                required_features.remove(f)
+            required_features.discard(f)
 
         # merge, de-duplicate, and re-sort lists of enabled features
         if features_enable := feature_flags.features:

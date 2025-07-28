@@ -86,7 +86,7 @@ def preprocess_cargo_toml_helper(contents: str) -> str | None:
     # S603: rust2rpm-helper validates input itself
     # S607: allowing use of "rust2rpm-helper" from $PATH is intentional
 
-    ret1 = subprocess.run(  # noqa: S603
+    ret1 = subprocess.run(  # noqa: S603, RUF100
         ["rust2rpm-helper", "normalize-version", "-"],  # noqa: S607
         input=contents,
         text=True,
@@ -95,7 +95,7 @@ def preprocess_cargo_toml_helper(contents: str) -> str | None:
     )
     patched1 = ret1.stdout or contents
 
-    ret2 = subprocess.run(  # noqa: S603
+    ret2 = subprocess.run(  # noqa: S603, RUF100
         ["rust2rpm-helper", "strip-foreign", "-"],  # noqa: S607
         input=patched1,
         text=True,

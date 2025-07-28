@@ -1,11 +1,13 @@
 import os
 from importlib import resources
-from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from rust2rpm.patching import preprocess_cargo_toml
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 @pytest.mark.parametrize(
@@ -27,9 +29,9 @@ from rust2rpm.patching import preprocess_cargo_toml
 )
 def test_drop_foreign_dependencies(filename: str, expected: str):
     before_path = resources.files("rust2rpm.tests.data.cargo").joinpath(filename)
-    before_path = cast(Path, before_path)
+    before_path = cast("Path", before_path)
     after_path = resources.files("rust2rpm.tests.data.cargo").joinpath(expected)
-    after_path = cast(Path, after_path)
+    after_path = cast("Path", after_path)
 
     toml_before = before_path.read_text()
     patched = preprocess_cargo_toml(toml_before) or toml_before
