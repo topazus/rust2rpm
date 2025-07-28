@@ -46,15 +46,15 @@ def _validate_ini_conf_with_features(merged: SectionProxy, validate_features: se
             raise ConfError(msg)
 
     # check settings values
-    if unwanted_features := merged.get("unwanted-features"):
-        unwanted_features = to_list(unwanted_features)
+    if unwanted_features_str := merged.get("unwanted-features"):
+        unwanted_features = to_list(unwanted_features_str)
         for unwanted_feature in unwanted_features:
             if unwanted_feature not in validate_features:
                 msg = f'Unrecognized "unwanted" feature: {unwanted_feature!r}'
                 raise ConfError(msg)
 
-    if enabled_features := merged.get("enabled-features"):
-        enabled_features = to_list(enabled_features)
+    if enabled_features_str := merged.get("enabled-features"):
+        enabled_features = to_list(enabled_features_str)
         for enabled_feature in enabled_features:
             if enabled_feature not in validate_features:
                 msg = f'Unrecognized "enabled" feature: {enabled_feature!r}'
@@ -133,7 +133,7 @@ class IniConf:
         summary = value if (value := merged.get("summary")) else None
         supported_arches = to_list(value, sort=False) if (value := merged.get("supported-arches")) else None
 
-        all_features = value if (value := merged.getboolean("all-features")) and value is not None else None
+        all_features = bvalue if (bvalue := merged.getboolean("all-features")) and bvalue is not None else None
         unwanted_features = to_list(value) if (value := merged.get("unwanted-features")) else None
         enabled_features = to_list(value) if (value := merged.get("enabled-features")) else None
 
