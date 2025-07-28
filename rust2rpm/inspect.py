@@ -45,9 +45,13 @@ license files."""
 
 DOC_FILE_PATTERN = re.compile(
     r"""
-    .*\.(?:md|markdown|mdown|mkdn|rst|txt)|AUTHORS|
-    AUTHORS[.-].*|CONTRIBUTORS|CONTRIBUTORS[.-].*|README|
-    README[.-].*|CHANGELOG|CHANGELOG[.-].*|TODO|TODO[.-].*
+    .*\.(?:md|markdown|mdown|mkdn|rst|txt)|
+    AUTHORS|AUTHORS[.-].*|
+    CONTRIBUTORS|CONTRIBUTORS[.-].*|
+    README|README[.-].*|
+    CHANGELOG|CHANGELOG[.-].*|
+    NEWS|NEWS[.-].*|
+    TODO|TODO[.-].*
     """,
     re.IGNORECASE | re.VERBOSE,
 )
