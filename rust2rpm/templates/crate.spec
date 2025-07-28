@@ -239,7 +239,13 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 
 {% if not include_build_requires and not rpm_vendor_source is not none %}
 %generate_buildrequires
+{% for command in rpm_genbr_pre %}
+{{ command }}
+{% endfor %}
 %cargo_generate_buildrequires{{ cargo_args }}
+{% for command in rpm_genbr_post %}
+{{ command }}
+{% endfor %}
 
 {% endif %}
 %build

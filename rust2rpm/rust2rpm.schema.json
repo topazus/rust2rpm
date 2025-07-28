@@ -238,6 +238,24 @@
                         }
                     }
                 },
+                "genbr": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "pre": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "post": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
                 "build": {
                     "type": "object",
                     "additionalProperties": false,

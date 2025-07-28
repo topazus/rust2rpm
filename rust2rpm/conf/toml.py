@@ -221,6 +221,9 @@ class Scripts:
     prep: PrePostScripts = field(default_factory=PrePostScripts)
     """Additional commands for the `%prep` scriptlet."""
 
+    genbr: PrePostScripts = field(default_factory=PrePostScripts)
+    """Additional commands for the `%generate_buildrequires` scriptlet."""
+
     build: PrePostScripts = field(default_factory=PrePostScripts)
     """Additional commands for the `%build` scriptlet."""
 
@@ -234,11 +237,12 @@ class Scripts:
     def from_data(data: dict) -> "Scripts":
         """Initialize from TOML data directly."""
         prep = PrePostScripts(**value) if (value := data.get("prep")) else PrePostScripts()
+        genbr = PrePostScripts(**value) if (value := data.get("genbr")) else PrePostScripts()
         build = PrePostScripts(**value) if (value := data.get("build")) else PrePostScripts()
         install = PrePostScripts(**value) if (value := data.get("install")) else PrePostScripts()
         check = PrePostScripts(**value) if (value := data.get("check")) else PrePostScripts()
 
-        return Scripts(prep, build, install, check)
+        return Scripts(prep, genbr, build, install, check)
 
 
 @dataclass(frozen=True)

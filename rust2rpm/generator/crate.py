@@ -298,6 +298,16 @@ class CrateParameters(Parameters):
         return self._conf.scripts.prep.post
 
     @property
+    def rpm_genbr_pre(self) -> list[str]:
+        """Additional commands that are injected before %cargo_generate_buildrequires."""
+        return self._conf.scripts.genbr.pre
+
+    @property
+    def rpm_genbr_post(self) -> list[str]:
+        """Additional commands that are injected after %cargo_generate_buildrequires."""
+        return self._conf.scripts.genbr.post
+
+    @property
     def rpm_build_pre(self) -> list[str]:
         """Additional commands that are injected before %cargo_build."""
         return self._conf.scripts.build.pre
