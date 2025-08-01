@@ -288,6 +288,22 @@ class TestsComments:
     tests: list[str] = field(default_factory=list)
 
 
+def _validate_tests_run(value: list[str] | str):
+    if isinstance(value, list):
+        if ("all" in value or "none" in value) and len(value) != 1:
+            msg = f"Invalid set of tests to run: {value!r}"
+            raise ConfError(msg)
+        if "bin" in value:
+            log.warn("The 'bin' value for the 'tests.run' setting currently doesn't work as expected.")
+        if "tests" in value:
+            log.warn("The 'tests' value for 'tests.run' setting currently doesn't work as expected.")
+    if isinstance(value, str):
+        if value == "bin":
+            log.warn("The 'bin' value for the 'tests.run' setting currently doesn't work as expected.")
+        if value == "tests":
+            log.warn("The 'tests' value for 'tests.run' setting currently doesn't work as expected.")
+
+
 @dataclass(frozen=True)
 class Tests:
     """Collection of test-specific settings."""
@@ -311,10 +327,8 @@ class Tests:
 
         # validate the "tests.run" setting:
         # both "all" and "none" cannot be combimed with other values
-        if (tests_run := data.get("run")) and isinstance(tests_run, list):
-            if ("all" in tests_run or "none" in tests_run) and len(tests_run) != 1:
-                msg = f"Invalid set of tests to run: {tests_run!r}"
-                raise ConfError(msg)
+        if tests_run := data.get("run"):
+            _validate_tests_run(tests_run)
         else:
             tests_run = []
 
