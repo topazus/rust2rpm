@@ -1,3 +1,77 @@
+Version 27.1.0
+==============
+
+This release includes fixes for some annoying bugs and some more rust2rpm.toml
+settings that enable automating even more parts of spec files. These are purely
+additional features that don't affect spec files that don't use them, so they
+are backwards compatible.
+
+Added:
+
+- The "package existence check" for Fedora now distinguishes between "missing"
+  and "retired" (i.e. previously available but later dropped again) packages,
+  and prints a warning when generating a spec file for a previously "retired"
+  package.
+- Crate sources are now checked for Rust source files (`*.rs`) which are marked
+  as executable. If any such files are found, a warning is printed, since this
+  is almost certainly an error.
+- Commands can now be injected into the `%generate_buildrequires` scriptlet
+  by adding a `scripts.genbr.{pre,post}` setting.
+- Supported architectures can now be specified "negatively" by using the
+  `package.unsupported-arches` setting.
+- Using values for the `tests.run` setting that are known to be broken and / or
+  not work as expected now causes warnings to be printed. Fixing the behaviour
+  of these settings will require breaking changes to the rust2rpm.toml schema
+  and will only happen in the next major release (i.e. v28).
+- It is now possible to inject custom code snippets during spec file generation
+  by using the `package.package-extra` and `package.bin-package-extra` settings.
+  The former can be used to inject custom additional subpackages, the latter
+  can be used to inject custom additional RPM tags / metadata or scriptlets
+  into the generated "binary" package.
+
+Changed:
+
+- The `package.url` setting can now also be used to set the `URL` tag when
+  generating spec files for Rust crates. This previously raised an error.
+- Release notes in `NEWS` files (without any file extension) are now also
+  recognized as documentation and marked as such.
+- Using the `--reuse-patch` / `-r` command line flag no longer fails if no
+  applicable patch is found. Instead, only a warning is printed.
+- The documentation for the `package.{un,}supported-arches` settings was
+  extended. It is now explicitly documented that this setting does likely *not*
+  work as expected when used for a package that contains executable / "bin"
+  targets.
+
+Fixed:
+
+- Detection of `*.spec` files in the current working directory is no longer
+  "over-eager" and includes subdirectories. Now, only the contents of the
+  current working directory are considered.
+- The `.git` directory is ignored when crawling project sources for "license"
+  files. This prevents matching git branches or tags that have matching names.
+- Running rust2rpm with a relative path argument like `--path .` or
+  `--path Cargo.toml` no longer crashes. These paths are now resolved into
+  absolute paths before further processing (like determining the parent
+  directory) to prevent issues like this.
+- Log messages are now *actually* wrapped to the current width of the terminal
+  instead of wrapping to hard-coded 80 columns.
+
+Deprecated:
+
+- The support for generating spec files for non-crates was deprecated.
+  Supporting local sources for generic Rust projects requires a large amount
+  of additional logic, additional Jinja2 templates, and only provides very,
+  very limited benefits over just providing a copy-paste-able template string.
+
+Internals:
+
+- Fixed new warnings for potential issues that were raised by more recent
+  versions of `mypy`. In most cases, this just required renaming a variable so
+  it no longer shadowed a variable with the same name (but a different type).
+- Fixed new warnings for potential issues that were raised by more recent
+  versions of `ruff`. This included fixing type annotations or type casts to
+  be more efficient and simplifying some overcomplicated logic.
+
 Version 27.0.1
 ==============
 
