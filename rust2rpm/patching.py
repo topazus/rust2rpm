@@ -128,8 +128,8 @@ def reapply_patch(toml_path: Path, reapply_path: Path) -> bool:
         raise PatchError(msg)
 
     if not reapply_path.exists():
-        msg = "No applicable patch file found."
-        raise PatchError(msg)
+        log.warn("No applicable patch file found.")
+        return True
 
     # copy file to a temporary directory to work around weird behaviour of "patch"
     with tempfile.TemporaryDirectory() as temp_dir:
