@@ -285,6 +285,26 @@ class CrateParameters(Parameters):
             not self._project.compat if self.rpm_binary_package else True
         )
 
+    # Parameters that allow injecting additional spec snippets verbatim
+
+    @property
+    def rpm_package_extra(self) -> str | None:
+        """Code snippet that is included verbatim after the binary package.
+
+        For example, this can be used to inject additional subpackages.
+        """
+        return self._conf.package.package_extra
+
+    @property
+    def rpm_binary_package_extra(self) -> str | None:
+        """Code snippet that is included verbatim in the binary package.
+
+        This can be used to inject additional RPM tags (like Provides, Suggests,
+        or Recommends) or custom RPM scriptlets that are not directly supported
+        by other settings.
+        """
+        return self._conf.package.bin_package_extra
+
     # Parameters that allow injecting additional commands into scriptlets
 
     @property

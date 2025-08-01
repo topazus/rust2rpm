@@ -143,6 +143,10 @@ License:        # FIXME
 Requires:       {{ req }}
   {% endfor %}
 
+{% if rpm_binary_package_extra is not none %}
+{{ rpm_binary_package_extra }}
+{% endif -%}
+
 %description -n {{ rpm_binary_package_name }} %{_description}
 
 %files       -n {{ rpm_binary_package_name }}
@@ -167,6 +171,10 @@ Requires:       {{ req }}
 {{ file }}
   {% endfor %}
 
+{% endif -%}
+
+{% if rpm_package_extra is not none %}
+{{ rpm_package_extra }}
 {% endif -%}
 
 {% if rpm_library_package and cargo_install_lib %}

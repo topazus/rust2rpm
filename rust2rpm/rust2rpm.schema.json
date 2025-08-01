@@ -181,12 +181,12 @@
                         ],
                         "properties": {
                             "file": {
-                                "type": "string",
-                                "title": "file name or URL"
+                                "title": "file name or URL",
+                                "type": "string"
                             },
                             "number": {
-                                "type": "integer",
-                                "title": "number of the file"
+                                "title": "number of the file",
+                                "type": "integer"
                             },
                             "comments": {
                                 "type": "array",
@@ -220,6 +220,14 @@
                             "type": "string"
                         }
                     }
+                },
+                "package-extra": {
+                    "title": "spec snippet that is included verbatim (for defining additional subpackages)",
+                    "type": "string"
+                },
+                "bin-package-extra": {
+                    "title": "spec snippet that is included verbatim (for adding additional metadata / scriptlets to the binary package)",
+                    "type": "string"
                 }
             }
         },

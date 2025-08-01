@@ -145,6 +145,19 @@ This table contains settings that affect RPM metadata.
   "bin" target with name "foo" to a new name "bar", add a key-value pair
   like foo = "bar" to this table.
 
+*package-extra*::
+  If present, the string in this setting is injected into the generated spec
+  file verbatim after the definition of the "binary" package (if present) and
+  before the definitions of the "-devel" subpackages (if present). This can be
+  used to define custom additional subpackages.
+
+*bin-package-extra*::
+  If present, the string in this setting is injected into the generated spec
+  file verbatim in the definition of the "binary" package between its _License_
+  tag and its _%description_. This can be used to inject additional RPM metadata
+  (i.e. _Recommends_, _Suggests_, _Provides_, etc.) or custom RPM scriptlets
+  (like _%post_, _%pre_, _%postun_, etc.).
+
 === [scripts] table
 
 This table contains settings which allow injecting additional commands into the

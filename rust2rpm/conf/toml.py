@@ -183,6 +183,12 @@ class Package:
     bin_renames: dict[str, str] = field(default_factory=dict)
     """Setting for renaming executables, usually to avoid file conflicts with other packages."""
 
+    package_extra: str | None = None
+    """Setting to include an extra spec file snippet (for example, for defining additional subpackages)"""
+
+    bin_package_extra: str | None = None
+    """Setting to include an extra spec file snippet (for example, for adding RPM metadata or scriptlets)"""
+
     @staticmethod
     def from_data(data: dict) -> "Package":
         """Initialize from TOML data directly."""
