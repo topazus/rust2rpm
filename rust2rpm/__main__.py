@@ -1,3 +1,4 @@
+import subprocess
 import sys
 from pathlib import Path
 
@@ -197,7 +198,14 @@ def load_project(args: CliArgs, conf: TomlConf) -> Project:
                 args.options,
             )
 
-    except (InvalidVersionError, NoVersionsError, OfflineError, PatchError, requests.RequestException) as exc:
+    except (
+        InvalidVersionError,
+        NoVersionsError,
+        OfflineError,
+        PatchError,
+        requests.RequestException,
+        subprocess.CalledProcessError,
+    ) as exc:
         log.error(str(exc))
         sys.exit(1)
 
@@ -492,6 +500,12 @@ def handle_workspace(project: LocalProject, args: CliArgs, conf: TomlConf) -> tu
 
 
 def print_deprecation_warnings(args: CliArgs):
+    if args.path is not None:
+        log.warn(
+            "The '--path' argument (and generating spec files for non-crates) "
+            "is deprecated and will be removed in a future version of rust2rpm.",
+        )
+
     if args.options.relative_license_paths is True:
         log.warn(
             "The '--relative-license-paths' flag produces slightly unexpected results."
