@@ -48,12 +48,19 @@ This table contains settings that affect RPM metadata.
   can be used for persisting the download URL which cannot be known in advance
   for non-crate and workspace projects.
 
-*supported-arches*::
-  This setting can be used to specify that the crate only has support for
+*supported-arches* / *unsupported-arches*::
+  These settings can be used to specify that the crate only has support for
   limited  architectures (i.e. not all CPU architectures that are supported by
-  the distribution). This setting accepts TOML array of strings. If this setting
-  is present, the "cargo build" and "cargo test" steps in the generated spec
-  file are wrapped with "%ifarch" conditionals.
+  the distribution). Both settings accept a TOML array of strings as value. Only
+  one of them can be present (i.e. they are mutually exclusive).
+  If either setting is present and non-empty, the "cargo build" and "cargo test"
+  steps in the generated spec file are wrapped with "%ifarch" or "%ifnarch"
+  conditionals.
+  **NOTE**: This likely does not have the expected effect when used for crates
+  that contain executable targets (i.e. "bin" compilation targets), since these
+  are attempted to be built by "%cargo_install" if they were not already built.
+  In this case, add _ExclusiveArch_ or _ExcludeArch_ tags to the spec file
+  instead of using this setting.
 
 *suppress-cdylib-install-fixme*::
   This setting can be used to prevent generation of a FIXME comment for projects
