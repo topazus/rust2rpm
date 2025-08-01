@@ -34,6 +34,11 @@
 # compile and run tests only on supported architectures
 %global supported_arches {{ conf_supported_arches }}
 {% endif %}
+{% if conf_unsupported_arches %}
+
+# compile and run tests only on supported architectures
+%global unsupported_arches {{ conf_unsupported_arches }}
+{% endif %}
 
 Name:           {{ rpm_name }}
 Version:        {{ rpm_version }}
@@ -255,8 +260,14 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 {% if conf_supported_arches %}
 %ifarch %{supported_arches}
 {% endif %}
+{% if conf_unsupported_arches %}
+%ifnarch %{unsupported_arches}
+{% endif %}
 %cargo_build{{ cargo_args }}
 {% if conf_supported_arches %}
+%endif
+{% endif %}
+{% if conf_unsupported_arches %}
 %endif
 {% endif %}
 {% if (rpm_binary_package or rpm_cdylib_package) and cargo_install_bin %}
@@ -297,6 +308,9 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 {% if conf_supported_arches %}
 %ifarch %{supported_arches}
 {% endif %}
+{% if conf_unsupported_arches %}
+%ifnarch %{unsupported_arches}
+{% endif %}
 %check
 {% for command in rpm_check_pre %}
 {{ command }}
@@ -309,6 +323,9 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
 %cargo_test{{ cargo_args }}
 {% endif %}
 {% if conf_supported_arches %}
+%endif
+{% endif %}
+{% if conf_unsupported_arches %}
 %endif
 {% endif %}
 {% for command in rpm_check_post %}

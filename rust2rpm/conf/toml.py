@@ -136,7 +136,12 @@ class Package:
     """List of architectures supported by the package.
 
     For crates, this is used to conditionally run `%build` and `%check` scriptlets.
-    For other projects, it is used as the value of an `ExclusiveArch` tag.
+    """
+
+    unsupported_arches: list[str] | None = None
+    """List of architectures *not* supported by the package.
+
+    For crates, this is used to conditionally run `%build` and `%check` scriptlets.
     """
 
     suppress_cdylib_install_fixme: bool | None = None
@@ -194,6 +199,11 @@ class Package:
 
         if df_obj := data.get("doc-files"):
             args["doc_files"] = FileInEx(**df_obj) if isinstance(df_obj, dict) else df_obj
+
+        # validate supported-arches / unsupported-arches settings
+        if args.get("supported_arches") and args.get("unsupported_arches"):
+            msg = "The 'supported-arches' and 'unsupported-arches' settings are mutually exclusive."
+            raise ConfError(msg)
 
         return Package(**args)
 

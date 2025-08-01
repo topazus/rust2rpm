@@ -429,6 +429,19 @@ class CrateParameters(Parameters):
         return conf_supported_arches
 
     @property
+    def conf_unsupported_arches(self) -> str | None:
+        """List of unsupported architectures.
+
+        Results in "%ifnarch" conditionals around %cargo_build and %cargo_test macros.
+        """
+        if unsupported_arches := self._conf.package.unsupported_arches:
+            conf_unsupported_arches = " ".join(unsupported_arches)
+        else:
+            conf_unsupported_arches = None
+
+        return conf_unsupported_arches
+
+    @property
     def conf_suppress_cdylib_install_fixme(self) -> bool:
         """Toggle suppression of the FIXME comment for installing cdylib crate targets."""
         return self._conf.package.suppress_cdylib_install_fixme is True

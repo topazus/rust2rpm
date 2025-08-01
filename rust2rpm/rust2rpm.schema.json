@@ -31,6 +31,14 @@
                         "uniqueItems": true
                     }
                 },
+                "unsupported-arches": {
+                    "title": "unsupported target architectures",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "uniqueItems": true
+                    }
+                },
                 "suppress-cdylib-install-fixme": {
                     "title": "suppress generation of FIXME comment for installing cdylib targets",
                     "type": "boolean"
