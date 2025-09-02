@@ -105,6 +105,11 @@ version can be overridden with this argument.
   versions before 0.1 the suffix is <0.0.patch>, according to the SemVer API
   stability guarantees as implemented in cargo.
 
+*-I,--ignore-missing-license-files*::
+  Do not check whether license files exist for the project.
+  This is useful during testing, package development, or
+  when the upstream project is missing license files.
+
 *--no-existence-check*::
   Do not check whether the package already exists in Fedora dist-git. The
   default setting is *enabled* on *Fedora* but *disabled* for other targets.

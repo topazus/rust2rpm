@@ -143,7 +143,7 @@ crate@version   (pkgid on crates.io)
         "--ignore-missing-license-files",
         action="store_true",
         dest="ignore_missing_license_files",
-        help=argparse.SUPPRESS,
+        help="Do not check whether license files exist in the project",
     )
 
     # existence_check: bool = True
