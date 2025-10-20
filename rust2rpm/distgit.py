@@ -47,10 +47,10 @@ def get_package_info(package: str) -> tuple[PackageState, str | None]:  # pragma
         # otherwise urljoin mangles the URL
         full_url += "/"
 
-    spec_url = urljoin(full_url, f"blob/rawhide/f/{package}.spec")
+    spec_url = urljoin(full_url, "blob/rawhide/f/dead.package")
     req = requests.head(spec_url, headers={"User-Agent": "rust2rpm"}, timeout=10)
 
-    if not req.ok:
+    if req.ok:
         return PackageState.RETIRED, full_url
 
     return PackageState.CURRENT, full_url
