@@ -53,4 +53,10 @@ def get_package_info(package: str) -> tuple[PackageState, str | None]:  # pragma
     if req.ok:
         return PackageState.RETIRED, full_url
 
-    return PackageState.CURRENT, full_url
+    if req.status_code == HTTPStatus.NOT_FOUND:
+        return PackageState.CURRENT, full_url
+
+    req.raise_for_status()
+
+    msg = f"Unhandled HTTP response code in retirement check: {req.status_code}"
+    raise ValueError(msg)
