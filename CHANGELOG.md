@@ -1,3 +1,9 @@
+Version 27.1.1
+==============
+
+This release includes small improvements for the new "is this package retired"
+heuristic and warning that was introduced in 27.1.0.
+
 Version 27.1.0
 ==============
 
