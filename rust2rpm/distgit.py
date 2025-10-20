@@ -50,13 +50,11 @@ def get_package_info(package: str) -> tuple[PackageState, str | None]:  # pragma
     spec_url = urljoin(full_url, "blob/rawhide/f/dead.package")
     req = requests.head(spec_url, headers={"User-Agent": "rust2rpm"}, timeout=10)
 
-    if req.ok:
+    try:
+        req.raise_for_status()
+    except requests.exceptions.HTTPError:
+        if req.status_code == HTTPStatus.NOT_FOUND:
+            return PackageState.CURRENT, full_url
+        raise
+    else:
         return PackageState.RETIRED, full_url
-
-    if req.status_code == HTTPStatus.NOT_FOUND:
-        return PackageState.CURRENT, full_url
-
-    req.raise_for_status()
-
-    msg = f"Unhandled HTTP response code in retirement check: {req.status_code}"
-    raise ValueError(msg)
