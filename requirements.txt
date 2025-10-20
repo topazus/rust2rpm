@@ -1,4 +1,4 @@
-cargo2rpm>=0.1.15
+cargo2rpm>=0.1.15,<0.2.0
 jinja2
 jsonschema
 requests
