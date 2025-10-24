@@ -10,10 +10,10 @@ from rust2rpm.cli import CliArgs, Options
 from rust2rpm.conf import TomlConf, load_config_ini, load_config_toml
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import PackageState, get_package_info
-from rust2rpm.generator import CrateTemplate, InvalidMetadataError
+from rust2rpm.generator import InvalidMetadataError, Template
 from rust2rpm.metadata import warn_if_package_uses_restrictive_dependencies
 from rust2rpm.patching import PatchError
-from rust2rpm.project import CrateProject, InvalidVersionError, OfflineError, Project
+from rust2rpm.project import InvalidVersionError, OfflineError, Project
 from rust2rpm.sysinfo import Target
 from rust2rpm.utils import detect_packager, detect_rpmautospec, guess_crate_name
 
@@ -130,13 +130,11 @@ def load_config(
     return TomlConf()
 
 
-def load_project(args: CliArgs, conf: TomlConf) -> CrateProject:
-    project: CrateProject
-
+def load_project(args: CliArgs, conf: TomlConf) -> Project:
     try:
         if args.path:
             if args.path.name.endswith(".crate"):
-                project = CrateProject.from_local_crate(
+                project = Project.from_local_crate(
                     args.path,
                     args.output_directory,
                     conf,
@@ -160,7 +158,7 @@ def load_project(args: CliArgs, conf: TomlConf) -> CrateProject:
                 log.error("Neither pkgid nor --path was specified and auto-detection failed.")
                 sys.exit(1)
 
-            project = CrateProject.from_crates_io(
+            project = Project.from_crates_io(
                 name,
                 args.version,
                 args.output_directory,
@@ -237,7 +235,7 @@ def license_file_check(project: Project, options: Options):
         sys.exit(1)
 
 
-def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str]:
+def handle_crate(project: Project, args: CliArgs, conf: TomlConf) -> tuple[Path, str]:
     package = project.metadata.packages[0]
     spec_file = (args.output_directory or Path()) / f"{project.rpm_name}.spec"
     packager = detect_packager()
@@ -278,7 +276,7 @@ def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
     warn_if_package_uses_restrictive_dependencies(package)
 
     try:
-        generator = CrateTemplate(
+        generator = Template(
             project=project,
             conf=conf,
             target=args.target,
@@ -348,7 +346,7 @@ def main(argv: list[str] | None = None):
     project = load_project(args, conf)
 
     # validate config with known feature names
-    if isinstance(project, CrateProject):
+    if isinstance(project, Project):
         feature_names = project.package.get_feature_names()
         conf = load_config(args.target, path=args.config_file, features=feature_names, migrate=True)
     else:

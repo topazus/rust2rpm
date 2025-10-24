@@ -10,10 +10,9 @@ import pytest
 from cargo2rpm.metadata import FeatureFlags, Metadata
 
 from rust2rpm.conf import TomlConf
-from rust2rpm.generator import CrateTemplate
-from rust2rpm.generator.common import cargo_args_from_flags, conf_to_cargo_test_commands, format_cargo_test_command
-from rust2rpm.project import CrateProject, PatchFile
-from rust2rpm.project.shared import file_name_auto_patch, file_name_manual_patch
+from rust2rpm.generator import Template
+from rust2rpm.generator.utils import cargo_args_from_flags, conf_to_cargo_test_commands, format_cargo_test_command
+from rust2rpm.project import PatchFile, Project, file_name_auto_patch, file_name_manual_patch
 from rust2rpm.sysinfo import Target
 
 FIXED_DATE = time.gmtime(12345)
@@ -39,7 +38,7 @@ def test_spec_file_render_crate(crate: str, version: str, conf: str | None, targ
     real_path = resources.files("rust2rpm.tests.data.metadata").joinpath(filename)
     metadata = Metadata.from_json(real_path.read_text())
 
-    project = CrateProject(
+    project = Project(
         name=crate,
         version=version,
         metadata=metadata,
@@ -57,7 +56,7 @@ def test_spec_file_render_crate(crate: str, version: str, conf: str | None, targ
     else:
         tomlconf = TomlConf()
 
-    template = CrateTemplate(
+    template = Template(
         project=project,
         conf=tomlconf,
         target=Target(target),

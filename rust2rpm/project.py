@@ -1,4 +1,4 @@
-"""Module containing functionality for loading projects from "crate" archives."""
+"""Module containing functionality for loading and gathering project metadata."""
 
 import shutil
 from collections.abc import Callable
@@ -16,12 +16,31 @@ from rust2rpm.inspect import files_from_crate
 from rust2rpm.patching import make_patches
 from rust2rpm.vendor import generate_vendor_tarball
 
-from .meta import InvalidVersionError, PatchFile, Project
-from .shared import file_name_auto_patch, file_name_manual_patch
+__all__ = [
+    "InvalidVersionError",
+    "OfflineError",
+    "PatchFile",
+    "Project",
+]
+
+
+class InvalidVersionError(ValueError):
+    """Raised for version arguments that either don't parse as valid SemVer or don't resolve to an existing version."""
 
 
 class OfflineError(Exception):
     """Raised when attempting actions that would require internet access in offline mode."""
+
+
+@dataclass(frozen=True)
+class PatchFile:
+    """Representation of an automatically generated or manually applied Patch for Cargo.toml."""
+
+    name: str
+    """File name of the patch."""
+
+    contents: list[str]
+    """Contents of the patch as a list of lines."""
 
 
 def parse_crate_file_name(path: str) -> tuple[str, str]:
@@ -117,9 +136,43 @@ def resolve_version(version: str, query: Callable[[], list[Version]]) -> Version
     return max(filtered_versions) if filtered_versions else None
 
 
+def file_name_auto_patch(name: str) -> str:
+    """File name of the default name for the automatically generated Cargo.toml patch."""
+    return f"{name}-fix-metadata-auto.diff"
+
+
+def file_name_manual_patch(name: str) -> str:
+    """File name of the default name for the manually created Cargo.toml patch."""
+    return f"{name}-fix-metadata.diff"
+
+
 @dataclass(frozen=True)
-class CrateProject(Project):
+class Project:
     """Description of a project based on a crate archive."""
+
+    name: str
+    """Name of the project."""
+
+    version: str
+    """Version of the project."""
+
+    metadata: Metadata
+    """Metadata associated with the project (from `cargo metadata`)."""
+
+    license_files: list[str]
+    """List of license files found by crawling the project sources."""
+
+    doc_files: list[str]
+    """List of documentation files found by crawling the project sources."""
+
+    auto_patch: PatchFile | None
+    """Automatically generated patch for Cargo.toml (if present)."""
+
+    manual_patch: PatchFile | None
+    """Manually applied patch for Cargo.toml (if present)."""
+
+    vendor_tarball: str | None
+    """File name of the tarball that contains vendored dependencies (if present)."""
 
     compat: bool
     """Flag that indicates whether this package is intended to be a compat package."""
@@ -145,7 +198,7 @@ class CrateProject(Project):
         out_dir: Path | None,
         conf: TomlConf,
         options: Options,
-    ) -> "CrateProject":
+    ) -> "Project":
         """Load project metadata based on contents of a crate archive.
 
         Arguments:
@@ -194,7 +247,7 @@ class CrateProject(Project):
         auto_patch = PatchFile(file_name_auto_patch(name), diff) if (diff := auto_diff) else None
         manual_patch = PatchFile(file_name_manual_patch(name), diff) if (diff := manual_diff) else None
 
-        return CrateProject(
+        return Project(
             name,
             version,
             metadata,
@@ -212,7 +265,7 @@ class CrateProject(Project):
         out_dir: Path | None,
         conf: TomlConf,
         options: Options,
-    ) -> "CrateProject":
+    ) -> "Project":
         """Load project metadata based on contents of a crate archive.
 
         This is a wrapper method around `CrateProject.from_crate_file` but
@@ -236,7 +289,7 @@ class CrateProject(Project):
         # determine name and version from the filename
         name, version = parse_crate_file_name(path.name)
 
-        return CrateProject.from_crate_file(path, name, version, out_dir, conf, options)
+        return Project.from_crate_file(path, name, version, out_dir, conf, options)
 
     @staticmethod
     def from_crates_io(
@@ -245,7 +298,7 @@ class CrateProject(Project):
         out_dir: Path | None,
         conf: TomlConf,
         options: Options,
-    ) -> "CrateProject":  # pragma nocover: requires internet access
+    ) -> "Project":  # pragma nocover: requires internet access
         """Load project metadata based on contents of a crate archive.
 
         This method downloads the given crate from the crates.io registry
@@ -342,4 +395,4 @@ class CrateProject(Project):
             if not (copy_target.exists() and crate_file_path.samefile(copy_target)):
                 shutil.copy2(crate_file_path, copy_target)
 
-        return CrateProject.from_crate_file(crate_file_path, name, version, out_dir, conf, options)
+        return Project.from_crate_file(crate_file_path, name, version, out_dir, conf, options)

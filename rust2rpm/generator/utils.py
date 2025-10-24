@@ -1,8 +1,7 @@
-"""Module containing common functionality for preparing template parameters."""
+"""Module containing helper functions for determining template parameters."""
 
 from typing import cast
 
-import jinja2
 from cargo2rpm.metadata import FeatureFlags, Package
 
 from rust2rpm import log
@@ -136,21 +135,6 @@ def make_rpm_summary(tomlconf: TomlConf, package: Package) -> str:
         rpm_summary = "# FIXME"
 
     return rpm_summary
-
-
-def spec_file_template(filename: str) -> jinja2.Template:
-    """Load Jinja2 spec file template."""
-    env = jinja2.Environment(
-        loader=jinja2.ChoiceLoader([jinja2.FileSystemLoader(["/"]), jinja2.PackageLoader("rust2rpm", "templates")]),
-        extensions=["jinja2.ext.do"],
-        trim_blocks=True,
-        lstrip_blocks=True,
-        autoescape=False,
-        undefined=jinja2.StrictUndefined,
-        keep_trailing_newline=True,
-    )
-
-    return env.get_template(filename)
 
 
 def conf_to_bcond_check(conf: TomlConf) -> int:

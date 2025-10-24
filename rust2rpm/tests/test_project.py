@@ -6,7 +6,7 @@ from cargo2rpm.semver import Version
 
 from rust2rpm.cli import Options
 from rust2rpm.conf import TomlConf
-from rust2rpm.project.crate import CrateProject, package_name_compat, package_name_suffixed, resolve_version
+from rust2rpm.project import Project, package_name_compat, package_name_suffixed, resolve_version
 
 
 @pytest.mark.parametrize(
@@ -82,5 +82,5 @@ def test_package_name_compat(crate: str, version: str, expected: str):
 )
 def test_project_from_local_crate(filename: str, compat: bool, rpm_name: str):  # noqa: FBT001
     path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(filename)))
-    project = CrateProject.from_local_crate(path, None, TomlConf(), Options(compat=compat))
+    project = Project.from_local_crate(path, None, TomlConf(), Options(compat=compat))
     assert project.rpm_name == rpm_name

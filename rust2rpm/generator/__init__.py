@@ -1,9 +1,9 @@
 """Module containing template rendering and template parameter gathering functionality."""
 
-from .crate import CrateTemplate
-from .meta import InvalidMetadataError
+from .parameters import InvalidMetadataError
+from .template import Template
 
 __all__ = [
-    "CrateTemplate",
     "InvalidMetadataError",
+    "Template",
 ]

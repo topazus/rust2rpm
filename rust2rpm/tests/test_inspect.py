@@ -111,7 +111,7 @@ def test_files_from_crate_messages(
     filename = f"{crate_name}-{crate_version}.crate"
     crate_path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(filename)))
 
-    with files_from_crate(crate_path, crate_name, crate_version, conf) as (_, lf, df):
+    with files_from_crate(crate_path, crate_name, crate_version, conf) as (_path, _lf, _df):
         pass
 
     assert message in capsys.readouterr().err

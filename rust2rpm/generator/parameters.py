@@ -1,6 +1,7 @@
-"""Module containing functionality for preparing arguments for the "crate" type spec file template."""
+"""Module containing classes of parameters for Jinja2 templates."""
 
 import time
+from abc import ABCMeta, abstractmethod
 from dataclasses import KW_ONLY, dataclass
 from functools import cached_property
 from typing import cast
@@ -12,10 +13,10 @@ from cargo2rpm.semver import Version
 from rust2rpm import __version__
 from rust2rpm.conf import Patch, Source, TomlConf
 from rust2rpm.metadata import get_required_features_for_binaries
-from rust2rpm.project import CrateProject
+from rust2rpm.project import Project
 from rust2rpm.sysinfo import Target
 
-from .common import (
+from .utils import (
     RUST_PACKAGING_DEPS,
     cargo_args_from_flags,
     conf_to_bcond_check,
@@ -26,27 +27,24 @@ from .common import (
     make_rpm_summary,
     min_rust_packaging_dep,
     normalize_spdx_expr,
-    spec_file_template,
 )
-from .meta import (
-    InvalidMetadataError,
-    Parameters,
-    ParametersFedora,
-    ParametersMageia,
-    ParametersOpenSUSE,
-    ParametersPlain,
-    Template,
-    parameters_as_dict,
-)
+
+
+class InvalidMetadataError(ValueError):
+    """Raised for invalid project metadata (like missing SPDX license expression)."""
 
 
 @dataclass(frozen=True)
-class CrateParameters(Parameters):
-    """Collection of parameters for the "crate" type template that is common for all targets."""
+class Parameters(metaclass=ABCMeta):
+    """Base class for all parameter classes."""
 
     _: KW_ONLY
 
-    _project: CrateProject
+    _date: time.struct_time | None
+    _packager: str | None
+    _use_rpmautospec: bool
+
+    _project: Project
     _conf: TomlConf
     _target: Target
 
@@ -483,15 +481,148 @@ class CrateParameters(Parameters):
         """Toggle inclusion of a changelog entry in generated spec files."""
         return self._make_changelog_entry
 
+    # Parameters specific to different targets
+
+    @property
+    @abstractmethod
+    def rpm_release(self) -> str:
+        """RPM package Release (exact value depends on the target)."""
+
+    @property
+    @abstractmethod
+    def rpm_group(self) -> str | None:
+        """RPM package Group (not defined in all targets)."""
+
+    @property
+    @abstractmethod
+    def include_build_requires(self) -> bool:
+        """Toggle between dynamically generated and static BuildRequires."""
+
+    @property
+    @abstractmethod
+    def include_requires(self) -> bool:
+        """Toggle between dynamically generated and static Requires."""
+
+    @property
+    @abstractmethod
+    def include_provides(self) -> bool:
+        """Toggle between dynamically generated and static Provides."""
+
+    @property
+    @abstractmethod
+    def rpm_changelog_date(self) -> str:
+        """Date used in the automatically generated %changelog entry."""
+
+    @property
+    @abstractmethod
+    def rpm_changelog_packager(self) -> str:
+        """Packager identity used in the automatically generated %changelog entry."""
+
+    @property
+    @abstractmethod
+    def spec_copyright_year(self) -> str | None:
+        """Copyright year for templates that include it (opensuse)."""
+
+    @property
+    @abstractmethod
+    def rpm_buildrequires(self) -> list[str]:
+        """Automatically generated RPM BuildRequires for crate dependencies."""
+
+    @property
+    @abstractmethod
+    def rpm_test_requires(self) -> list[str]:
+        """Automatically generated test-only RPM BuildRequires for crate dependencies."""
+
+    @property
+    @abstractmethod
+    def rpm_requires(self) -> dict[str | None, list[str]]:
+        """Automatically generated RPM Requires for subpackages."""
+
+    @property
+    @abstractmethod
+    def rpm_provides(self) -> dict[str | None, str]:
+        """Automatically generated RPM Provides for subpackages."""
+
+    @property
+    @abstractmethod
+    def use_rpmautospec(self) -> bool:
+        """Toggle usage of RPMAutospec in the generated spec file."""
+
 
 @dataclass(frozen=True)
-class CrateParametersFedora(CrateParameters, ParametersFedora):
-    """Collection of parameters for the "crate" type template that is specific to the "fedora" target."""
+class ParametersFedora(Parameters):
+    """Parameters specific to the "fedora" target."""
+
+    @property
+    def rpm_release(self) -> str:
+        """RPM package Release (exact value depends on the target)."""
+        return "%autorelease" if self._use_rpmautospec else "1%{?dist}"
+
+    @property
+    def rpm_group(self) -> str | None:
+        """RPM package Group (not defined in all targets)."""
+        return None
+
+    @property
+    def include_build_requires(self) -> bool:
+        """Toggle between dynamically generated and static BuildRequires."""
+        return False
+
+    @property
+    def include_requires(self) -> bool:
+        """Toggle between dynamically generated and static Requires."""
+        return False
+
+    @property
+    def include_provides(self) -> bool:
+        """Toggle between dynamically generated and static Provides."""
+        return False
+
+    @property
+    def rpm_changelog_date(self) -> str:
+        """Date used in the automatically generated %changelog entry."""
+        date_format = "%a %b %d %Y"
+        return time.strftime(date_format, self._date) if self._date else time.strftime(date_format)
+
+    @property
+    def rpm_changelog_packager(self) -> str:
+        """Packager identity used in the automatically generated %changelog entry."""
+        return self._packager or "rust2rpm <nobody@fedoraproject.org>"
+
+    @property
+    def spec_copyright_year(self) -> str | None:
+        """Copyright year for templates that include it (opensuse)."""
+        return None
+
+    @property
+    def rpm_buildrequires(self) -> list[str]:
+        """Automatically generated RPM BuildRequires for crate dependencies."""
+        return []
+
+    @property
+    def rpm_test_requires(self) -> list[str]:
+        """Automatically generated test-only RPM BuildRequires for crate dependencies."""
+        return []
+
+    @property
+    def rpm_requires(self) -> dict[str | None, list[str]]:
+        """Automatically generated RPM Requires for subpackages."""
+        return {}
+
+    @property
+    def rpm_provides(self) -> dict[str | None, str]:
+        """Automatically generated RPM Provides for subpackages."""
+        return {}
+
+    @property
+    def use_rpmautospec(self) -> bool:
+        """Toggle usage of RPMAutospec in the generated spec file."""
+        return self._use_rpmautospec
 
 
 @dataclass(frozen=True)
-class CrateParametersMageia(CrateParameters, ParametersMageia):
-    """Collection of parameters for the "crate" type template that is specific to the "mageia" target."""
+class ParametersMageia(Parameters):
+    """Parameters specific to the "mageia" target."""
 
     @property
     def rpm_buildrequires(self) -> list[str]:
@@ -503,10 +634,66 @@ class CrateParametersMageia(CrateParameters, ParametersMageia):
         """Automatically generated test-only RPM BuildRequires for crate dependencies."""
         return self._buildrequires[1]
 
+    @property
+    def rpm_release(self) -> str:
+        """RPM package Release (exact value depends on the target)."""
+        return "%mkrel 1"
+
+    @property
+    def rpm_group(self) -> str | None:
+        """RPM package Group (not defined in all targets)."""
+        return "Development/Rust"
+
+    @property
+    def include_build_requires(self) -> bool:
+        """Toggle between dynamically generated and static BuildRequires."""
+        return True
+
+    @property
+    def include_requires(self) -> bool:
+        """Toggle between dynamically generated and static Requires."""
+        return False
+
+    @property
+    def include_provides(self) -> bool:
+        """Toggle between dynamically generated and static Provides."""
+        return False
+
+    @property
+    def rpm_changelog_date(self) -> str:
+        """Date used in the automatically generated %changelog entry."""
+        date_format = "%a %b %d %Y"
+        return time.strftime(date_format, self._date) if self._date else time.strftime(date_format)
+
+    @property
+    def rpm_changelog_packager(self) -> str:
+        """Packager identity used in the automatically generated %changelog entry."""
+        return self._packager or "rust2rpm <nobody@mageia.org>"
+
+    @property
+    def spec_copyright_year(self) -> str | None:
+        """Copyright year for templates that include it (opensuse)."""
+        return None
+
+    @property
+    def rpm_requires(self) -> dict[str | None, list[str]]:
+        """Automatically generated RPM Requires for subpackages."""
+        return {}
+
+    @property
+    def rpm_provides(self) -> dict[str | None, str]:
+        """Automatically generated RPM Provides for subpackages."""
+        return {}
+
+    @property
+    def use_rpmautospec(self) -> bool:
+        """Toggle usage of RPMAutospec in the generated spec file."""
+        return False
+
 
 @dataclass(frozen=True)
-class CrateParametersOpenSUSE(CrateParameters, ParametersOpenSUSE):
-    """Collection of parameters for the "crate" type template that is specific to the "opensuse" target."""
+class ParametersOpenSUSE(Parameters):
+    """Parameters specific to the "opensuse" target."""
 
     @property
     def rpm_buildrequires(self) -> list[str]:
@@ -518,10 +705,66 @@ class CrateParametersOpenSUSE(CrateParameters, ParametersOpenSUSE):
         """Automatically generated test-only RPM BuildRequires for crate dependencies."""
         return self._buildrequires[1]
 
+    @property
+    def rpm_release(self) -> str:
+        """RPM package Release (exact value depends on the target)."""
+        return "0"
+
+    @property
+    def rpm_group(self) -> str | None:
+        """RPM package Group (not defined in all targets)."""
+        return "Development/Libraries/Rust"
+
+    @property
+    def include_build_requires(self) -> bool:
+        """Toggle between dynamically generated and static BuildRequires."""
+        return True
+
+    @property
+    def include_requires(self) -> bool:
+        """Toggle between dynamically generated and static Requires."""
+        return False
+
+    @property
+    def include_provides(self) -> bool:
+        """Toggle between dynamically generated and static Provides."""
+        return False
+
+    @property
+    def rpm_changelog_date(self) -> str:
+        """Date used in the automatically generated %changelog entry."""
+        date_format = "%a %b %d %T %Z %Y"
+        return time.strftime(date_format, self._date) if self._date else time.strftime(date_format)
+
+    @property
+    def rpm_changelog_packager(self) -> str:
+        """Packager identity used in the automatically generated %changelog entry."""
+        return self._packager or "rust2rpm <opensuse-packaging@opensuse.org>"
+
+    @property
+    def spec_copyright_year(self) -> str | None:
+        """Copyright year for templates that include it (opensuse)."""
+        return time.strftime("%Y")
+
+    @property
+    def rpm_requires(self) -> dict[str | None, list[str]]:
+        """Automatically generated RPM Requires for subpackages."""
+        return {}
+
+    @property
+    def rpm_provides(self) -> dict[str | None, str]:
+        """Automatically generated RPM Provides for subpackages."""
+        return {}
+
+    @property
+    def use_rpmautospec(self) -> bool:
+        """Toggle usage of RPMAutospec in the generated spec file."""
+        return False
+
 
 @dataclass(frozen=True)
-class CrateParametersPlain(CrateParameters, ParametersPlain):
-    """Collection of parameters for the "crate" type template that is specific to the "plain" target."""
+class ParametersPlain(Parameters):
+    """Parameters specific to the "plain" target."""
 
     @property
     def rpm_buildrequires(self) -> list[str]:
@@ -543,70 +786,48 @@ class CrateParametersPlain(CrateParameters, ParametersPlain):
         """Automatically generated RPM Provides for subpackages."""
         return {feature: rpm.provides(self._package, feature) for feature in self.crate_features}
 
+    @property
+    def rpm_release(self) -> str:
+        """RPM package Release (exact value depends on the target)."""
+        return "1%{?dist}"
 
-@dataclass(frozen=True)
-class CrateTemplate(Template):
-    """Template for rendering spec files with the "crate" template."""
+    @property
+    def rpm_group(self) -> str | None:
+        """RPM package Group (not defined in all targets)."""
+        return None
 
-    project: CrateProject
-    """Project for which the spec file is rendered."""
+    @property
+    def include_build_requires(self) -> bool:
+        """Toggle between dynamically generated and static BuildRequires."""
+        return True
 
-    conf: TomlConf
-    """Global rust2rpm configuration."""
+    @property
+    def include_requires(self) -> bool:
+        """Toggle between dynamically generated and static Requires."""
+        return True
 
-    target: Target
-    """Target for which the spec file is rendered."""
+    @property
+    def include_provides(self) -> bool:
+        """Toggle between dynamically generated and static Provides."""
+        return True
 
-    date: time.struct_time | None
-    """Optional timestamp for generated changelog entries.
-    Falls back to the current time if not specified."""
+    @property
+    def rpm_changelog_date(self) -> str:
+        """Date used in the automatically generated %changelog entry."""
+        date_format = "%a %b %d %Y"
+        return time.strftime(date_format, self._date) if self._date else time.strftime(date_format)
 
-    packager: str | None
-    """Optional user identification for generated changelog entries.
-    Falls back to dummy values if not specified."""
+    @property
+    def rpm_changelog_packager(self) -> str:
+        """Packager identity used in the automatically generated %changelog entry."""
+        return self._packager or "rust2rpm <packager@example.com>"
 
-    use_relative_license_paths: bool
-    """Predicate that controls whether relative or absolute paths are used
-    for %license files in %files listings."""
+    @property
+    def spec_copyright_year(self) -> str | None:
+        """Copyright year for templates that include it (opensuse)."""
+        return time.strftime("%Y")
 
-    use_rpmautospec: bool
-    """Predicate that controls whether rpmautospec is used for
-    the Release tag and %changelog."""
-
-    make_changelog_entry: bool
-    """Predicate that controls whether a changelog entry is automatically generated."""
-
-    def render(self) -> str:
-        """Render spec file from template with the computed parameters."""
-        template = spec_file_template("crate.spec")
-
-        match self.target:
-            case Target.FEDORA:
-                parameter_cls = CrateParametersFedora  # type: ignore[assignment]
-            case Target.MAGEIA:
-                parameter_cls = CrateParametersMageia  # type: ignore[assignment]
-            case Target.OPENSUSE:
-                parameter_cls = CrateParametersOpenSUSE  # type: ignore[assignment]
-            case Target.PLAIN:
-                parameter_cls = CrateParametersPlain  # type: ignore[assignment]
-            case x:  # pragma nocover
-                msg = f"{x} is not a supported target for project-type packages"
-                raise ValueError(msg)
-
-        parameters = parameter_cls(
-            _project=self.project,
-            _conf=self.conf,
-            _target=self.target,
-            _use_relative_license_paths=self.use_relative_license_paths,
-            _make_changelog_entry=self.make_changelog_entry,
-            _date=self.date,
-            _packager=self.packager,
-            _use_rpmautospec=self.use_rpmautospec,
-        )
-
-        contents = template.render(**parameters_as_dict(parameters))
-
-        if not contents.endswith("\n"):
-            contents += "\n"
-
-        return contents
+    @property
+    def use_rpmautospec(self) -> bool:
+        """Toggle usage of RPMAutospec in the generated spec file."""
+        return False

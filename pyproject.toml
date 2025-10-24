@@ -106,7 +106,7 @@ max-args = 6
     # false positives for code detection in comments
     "ERA",
 ]
-"rust2rpm/generator/common.py" = [
+"rust2rpm/generator/template.py" = [
     # autoescape is not useful for non-HTML output
     "S701",
 ]
