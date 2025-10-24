@@ -1,7 +1,0 @@
-[package]
-name = "a-lib-member"
-version = "0.1.0"
-edition = "2018"
-
-description = "A Dummy Cargo Workspace Member"
-license = "MIT"

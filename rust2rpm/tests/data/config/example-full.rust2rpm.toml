@@ -4,7 +4,6 @@ description = """\
 Description Line 1
 Description Line 2"""
 url = "https://example.com/rust2rpm/example-full"
-source-url = "https://example.com/rust2rpm/example-full/archive/0.1.0.tar.gz"
 supported-arches = [
     "x86_64",
     "aarch64",
