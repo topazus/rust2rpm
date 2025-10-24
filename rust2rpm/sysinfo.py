@@ -11,7 +11,6 @@ class Target(StrEnum):
 
     FEDORA = "fedora"
     OPENSUSE = "opensuse"
-    EPEL8 = "epel8"
     MAGEIA = "mageia"
     PLAIN = "plain"
     """Target for build environments with minimal RPM macros but no dependency generators."""

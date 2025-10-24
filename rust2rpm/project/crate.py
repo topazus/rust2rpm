@@ -145,7 +145,7 @@ class CrateProject(Project):
         out_dir: Path | None,
         conf: TomlConf,
         options: Options,
-    ) -> "Project":
+    ) -> "CrateProject":
         """Load project metadata based on contents of a crate archive.
 
         Arguments:
@@ -212,7 +212,7 @@ class CrateProject(Project):
         out_dir: Path | None,
         conf: TomlConf,
         options: Options,
-    ) -> "Project":
+    ) -> "CrateProject":
         """Load project metadata based on contents of a crate archive.
 
         This is a wrapper method around `CrateProject.from_crate_file` but
@@ -245,7 +245,7 @@ class CrateProject(Project):
         out_dir: Path | None,
         conf: TomlConf,
         options: Options,
-    ) -> "Project":  # pragma nocover: requires internet access
+    ) -> "CrateProject":  # pragma nocover: requires internet access
         """Load project metadata based on contents of a crate archive.
 
         This method downloads the given crate from the crates.io registry

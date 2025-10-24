@@ -75,7 +75,7 @@ crate@version   (pkgid on crates.io)
         action="store",
         default=None,
         dest="path",
-        help="Path to local project directory or Cargo.toml file to check instead of crates.io",
+        help=argparse.SUPPRESS,
     )
 
     # target: str | None = None

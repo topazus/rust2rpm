@@ -41,13 +41,6 @@ This table contains settings that affect RPM metadata.
   repository URL in its metadata, or to override the default homepage on
   crates.io for crates.
 
-*source-url*::
-  This setting allows specifying the download URL for the source code of the
-  packaged project. It is used as the value of the "Source" tag in the generated
-  spec file. This setting is only valid for non-crate and workspace projects and
-  can be used for persisting the download URL which cannot be known in advance
-  for non-crate and workspace projects.
-
 *supported-arches* / *unsupported-arches*::
   These settings can be used to specify that the crate only has support for
   limited  architectures (i.e. not all CPU architectures that are supported by

@@ -7,7 +7,6 @@ from cargo2rpm.semver import Version
 from rust2rpm.cli import Options
 from rust2rpm.conf import TomlConf
 from rust2rpm.project.crate import CrateProject, package_name_compat, package_name_suffixed, resolve_version
-from rust2rpm.project.local import LocalProject, guess_local_project_version_from_dir
 
 
 @pytest.mark.parametrize(
@@ -73,30 +72,6 @@ def test_package_name_compat(crate: str, version: str, expected: str):
 
 
 @pytest.mark.parametrize(
-    ("path", "project", "version"),
-    [
-        ("project-1.2.3", "project", "1.2.3"),
-        ("test-project-1.2.3", "test-project", "1.2.3"),
-    ],
-    ids=repr,
-)
-def test_guess_local_project_version_from_dir(path: str, project: str, version: str):
-    p, v = guess_local_project_version_from_dir(path)
-    assert (p, v) == (project, version)
-
-
-@pytest.mark.parametrize(
-    "path",
-    [
-        "helix-23.10-source",
-    ],
-    ids=repr,
-)
-def test_guess_local_project_version_from_dir_fail(path: str):
-    assert guess_local_project_version_from_dir(path) == (None, None)
-
-
-@pytest.mark.parametrize(
     ("filename", "compat", "rpm_name"),
     [
         ("a-lib-0.1.0.crate", False, "rust-a-lib"),
@@ -108,32 +83,4 @@ def test_guess_local_project_version_from_dir_fail(path: str):
 def test_project_from_local_crate(filename: str, compat: bool, rpm_name: str):  # noqa: FBT001
     path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(filename)))
     project = CrateProject.from_local_crate(path, None, TomlConf(), Options(compat=compat))
-    assert project.rpm_name == rpm_name
-
-
-@pytest.mark.parametrize(
-    ("folder", "name_hint", "version_hint", "rpm_name"),
-    [
-        ("a-bin", None, None, "a-bin"),
-        ("a-workspace", None, "0.1.0", "a-workspace"),
-    ],
-    ids=repr,
-)
-def test_project_from_cargo_toml_path(folder: str, name_hint: str | None, version_hint: str | None, rpm_name: str):
-    path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(folder).joinpath("Cargo.toml")))
-    project = LocalProject.from_cargo_toml_path(path, name_hint, version_hint, None, TomlConf(), Options())
-    assert project.rpm_name == rpm_name
-
-
-@pytest.mark.parametrize(
-    ("folder", "name_hint", "version_hint", "rpm_name"),
-    [
-        ("a-bin", None, None, "a-bin"),
-        ("a-workspace", None, "0.1.0", "a-workspace"),
-    ],
-    ids=repr,
-)
-def test_project_from_project_folder(folder: str, name_hint: str | None, version_hint: str | None, rpm_name: str):
-    path = Path(str(resources.files("rust2rpm.tests.data.fixtures").joinpath(folder)))
-    project = LocalProject.from_project_folder(path, name_hint, version_hint, None, TomlConf(), Options())
     assert project.rpm_name == rpm_name

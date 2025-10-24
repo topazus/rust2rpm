@@ -1,7 +1,7 @@
 import pytest
 
 from rust2rpm.cli import CliArgs, Options, VendorMode
-from rust2rpm.sysinfo import Target, get_default_target
+from rust2rpm.sysinfo import get_default_target
 
 
 @pytest.mark.parametrize(
@@ -79,23 +79,6 @@ from rust2rpm.sysinfo import Target, get_default_target
             ),
             "syn",
             "1",
-        ),
-        (
-            ["--target", "epel8", "--rpmautospec", "--no-patch-foreign", "--vendor", "auto"],
-            CliArgs(
-                pkgid=None,
-                output_directory=None,
-                path=None,
-                config_file=None,
-                target=Target.EPEL8,
-                options=Options(
-                    patch_foreign=False,
-                    rpmautospec=True,
-                    vendor=VendorMode.AUTO,
-                ),
-            ),
-            None,
-            None,
         ),
         (
             ["--no-rpmautospec", "--relative-license-paths", "--no-existence-check", "--vendor", "manual"],

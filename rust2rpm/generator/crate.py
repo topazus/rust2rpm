@@ -84,7 +84,7 @@ class CrateParameters(Parameters):
 
     @property
     def rust2rpm_target(self) -> str:
-        """Target platform (fedora, epel8, mageia, opensuse, plain)."""
+        """Target platform (fedora, mageia, opensuse, plain)."""
         return self._target
 
     @property

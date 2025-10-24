@@ -443,7 +443,6 @@ def test_load_full_example(features: set[str] | None):  # noqa: PLR0915
     assert conf.package.summary == "Summary"
     assert conf.package.description == "Description Line 1\nDescription Line 2"
     assert conf.package.url == "https://example.com/rust2rpm/example-full"
-    assert conf.package.source_url == "https://example.com/rust2rpm/example-full/archive/0.1.0.tar.gz"
     assert conf.package.supported_arches == ["x86_64", "aarch64"]
     assert conf.package.bin_package_name == "hello"
     assert conf.package.cargo_install_bin is True

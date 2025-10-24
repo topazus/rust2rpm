@@ -167,7 +167,7 @@ def detect_rpmautospec(target: Target, spec_file: Path) -> bool:
 
     """
     # We default to on only for selected distros for now…
-    if target not in {Target.FEDORA, Target.EPEL8}:
+    if target not in {Target.FEDORA}:
         return False
 
     try:

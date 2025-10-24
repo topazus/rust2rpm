@@ -19,10 +19,6 @@
                     "title": "override RPM URL",
                     "type": "string"
                 },
-                "source-url": {
-                    "title": "override RPM Source with URL",
-                    "type": "string"
-                },
                 "supported-arches": {
                     "title": "supported target architectures",
                     "type": "array",

@@ -129,9 +129,6 @@ class Package:
     url: str | None = None
     """Override for the generated RPM URL tag."""
 
-    source_url: str | None = None
-    """Override for the RPM Source tag."""
-
     supported_arches: list[str] | None = None
     """List of architectures supported by the package.
 

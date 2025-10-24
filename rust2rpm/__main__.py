@@ -10,16 +10,10 @@ from rust2rpm.cli import CliArgs, Options
 from rust2rpm.conf import TomlConf, load_config_ini, load_config_toml
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import PackageState, get_package_info
-from rust2rpm.generator import (
-    CrateTemplate,
-    EpelEightTemplate,
-    InvalidMetadataError,
-    ProjectTemplate,
-    WorkspaceTemplate,
-)
-from rust2rpm.metadata import WorkspaceError, warn_if_package_uses_restrictive_dependencies
+from rust2rpm.generator import CrateTemplate, InvalidMetadataError
+from rust2rpm.metadata import warn_if_package_uses_restrictive_dependencies
 from rust2rpm.patching import PatchError
-from rust2rpm.project import CrateProject, InvalidVersionError, LocalProject, OfflineError, Project
+from rust2rpm.project import CrateProject, InvalidVersionError, OfflineError, Project
 from rust2rpm.sysinfo import Target
 from rust2rpm.utils import detect_packager, detect_rpmautospec, guess_crate_name
 
@@ -136,35 +130,11 @@ def load_config(
     return TomlConf()
 
 
-def load_project(args: CliArgs, conf: TomlConf) -> Project:
-    project: Project
+def load_project(args: CliArgs, conf: TomlConf) -> CrateProject:
+    project: CrateProject
 
     try:
         if args.path:
-            if args.path.is_dir():
-                project = LocalProject.from_project_folder(
-                    args.path,
-                    args.name,
-                    args.version,
-                    args.output_directory,
-                    conf,
-                    args.options,
-                )
-                name = project.name
-                return project
-
-            if args.path.name == "Cargo.toml":
-                project = LocalProject.from_cargo_toml_path(
-                    args.path,
-                    args.name,
-                    args.version,
-                    args.output_directory,
-                    conf,
-                    args.options,
-                )
-                name = project.name
-                return project
-
             if args.path.name.endswith(".crate"):
                 project = CrateProject.from_local_crate(
                     args.path,
@@ -305,13 +275,6 @@ def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
             "but this is discouraged for crates packaged from crates.io.",
         )
 
-    if conf.package.source_url:
-        log.error(
-            "The rust2rpm.toml configuration file specifies an override for the Source URL, "
-            "but this is not valid for crates packaged from crates.io.",
-        )
-        sys.exit(1)
-
     warn_if_package_uses_restrictive_dependencies(package)
 
     try:
@@ -336,164 +299,6 @@ def handle_crate(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[
         # this can happen for weird version requirements in ancient crates
         # that cannot be translated correctly into RPM dependencies
         log.error(f"Could not generate spec file due to invalid version requirement: {exc!s}")
-        sys.exit(1)
-
-    return spec_file, spec_contents
-
-
-def handle_epel8(project: CrateProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str]:
-    package = project.metadata.packages[0]
-    spec_file = (args.output_directory or Path()) / f"{project.rpm_name}.spec"
-    packager = detect_packager()
-
-    license_file_check(project, args.options)
-    existence_check(project, args, spec_file)
-
-    # basic validation for extra sources and patches
-    validate_extra_sources(conf, project.vendor_tarball)
-    validate_extra_patches(
-        conf,
-        auto_patch=project.auto_patch is not None,
-        manual_patch=project.manual_patch is not None,
-    )
-
-    if build_meta := Version.parse(package.version).build:
-        log.error(f"Crate version {package.version!r} contains build metadata: '+{build_meta}'")
-        log.error(f"This is not supported by rust2rpm; remove the '+{build_meta}' suffix.")
-        sys.exit(1)
-
-    if project.vendor_tarball and not (package.is_bin() or package.is_cdylib()):
-        log.error("Building library-only crates with vendored dependencies is not supported.")
-        sys.exit(1)
-
-    if conf.package.cargo_toml_patch_comments and project.manual_patch is None:
-        log.error(
-            "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
-            "but Cargo.toml was not patched.",
-        )
-        sys.exit(1)
-
-    if conf.package.url:
-        log.error(
-            "The rust2rpm.toml configuration file specifies an override for the package URL, "
-            "but this is not valid for crates packaged from crates.io.",
-        )
-        sys.exit(1)
-
-    if conf.package.source_url:
-        log.error(
-            "The rust2rpm.toml configuration file specifies an override for the Source URL, "
-            "but this is not valid for crates packaged from crates.io.",
-        )
-        sys.exit(1)
-
-    warn_if_package_uses_restrictive_dependencies(package)
-
-    try:
-        generator = EpelEightTemplate(
-            project=project,
-            conf=conf,
-            date=None,
-            packager=packager,
-            use_rpmautospec=use_rpmautospec(args, spec_file),
-            make_changelog_entry=args.options.auto_changelog_entry,
-        )
-        spec_contents = generator.render()
-
-    except InvalidMetadataError as exc:
-        # this can happen for crates that do not specify a license
-        log.error(str(exc))
-        sys.exit(1)
-
-    except ValueError as exc:
-        # this can happen for weird version requirements in ancient crates
-        # that cannot be translated correctly into RPM dependencies
-        log.error(f"Could not generate spec file due to invalid version requirement: {exc!s}")
-        sys.exit(1)
-
-    return spec_file, spec_contents
-
-
-def handle_local(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str]:
-    package = project.metadata.packages[0]
-    spec_file = (args.output_directory or Path()) / f"{project.rpm_name}.spec"
-    packager = detect_packager()
-
-    license_file_check(project, args.options)
-    existence_check(project, args, spec_file)
-
-    # basic validation for extra sources and patches
-    validate_extra_sources(conf, project.vendor_tarball)
-    validate_extra_patches(
-        conf,
-        auto_patch=project.auto_patch is not None,
-        manual_patch=project.manual_patch is not None,
-    )
-
-    if build_meta := Version.parse(package.version).build:
-        log.error(f"Crate version {package.version!r} contains build metadata: '+{build_meta}'")
-        log.error(f"This is not supported by rust2rpm; remove the '+{build_meta}' suffix.")
-        sys.exit(1)
-
-    if conf.package.cargo_toml_patch_comments and project.manual_patch is None:
-        log.error(
-            "The rust2rpm.toml configuration file specifies comments for a Cargo.toml patch, "
-            "but Cargo.toml was not patched.",
-        )
-        sys.exit(1)
-
-    warn_if_package_uses_restrictive_dependencies(package)
-
-    try:
-        generator = ProjectTemplate(
-            project=project,
-            conf=conf,
-            target=args.target,
-            date=None,
-            packager=packager,
-            use_rpmautospec=use_rpmautospec(args, spec_file),
-            make_changelog_entry=args.options.auto_changelog_entry,
-        )
-        spec_contents = generator.render()
-
-    except InvalidMetadataError as exc:
-        # this can happen for crates that do not specify a license
-        log.error(str(exc))
-        sys.exit(1)
-
-    return spec_file, spec_contents
-
-
-def handle_workspace(project: LocalProject, args: CliArgs, conf: TomlConf) -> tuple[Path, str]:
-    spec_file = (args.output_directory or Path()) / f"{project.rpm_name}.spec"
-    packager = detect_packager()
-
-    license_file_check(project, args.options)
-    existence_check(project, args, spec_file)
-
-    # basic validation for extra sources and patches
-    validate_extra_sources(conf, project.vendor_tarball)
-
-    try:
-        generator = WorkspaceTemplate(
-            project=project,
-            conf=conf,
-            target=args.target,
-            date=None,
-            packager=packager,
-            use_rpmautospec=use_rpmautospec(args, spec_file),
-            make_changelog_entry=args.options.auto_changelog_entry,
-        )
-        spec_contents = generator.render()
-
-    except InvalidMetadataError as exc:
-        # this can happen for crates that do not specify a license
-        log.error(str(exc))
-        sys.exit(1)
-
-    except WorkspaceError as exc:
-        # this can happen for confusing workspace metadata or invalid hints
-        log.error(str(exc))
         sys.exit(1)
 
     return spec_file, spec_contents
@@ -549,25 +354,7 @@ def main(argv: list[str] | None = None):
     else:
         conf = load_config(args.target, path=args.config_file, features=None, migrate=True)
 
-    # special handling for epel8 target
-    if args.target == Target.EPEL8 and isinstance(project, CrateProject):
-        spec_file, spec_contents = handle_epel8(project, args, conf)
-
-    # package for a workspace project
-    elif isinstance(project, LocalProject) and project.metadata.is_workspace():
-        spec_file, spec_contents = handle_workspace(project, args, conf)
-
-    # package for non-crate, non-workspace project
-    elif isinstance(project, LocalProject):
-        spec_file, spec_contents = handle_local(project, args, conf)
-
-    # package for an actual Rust crate
-    elif isinstance(project, CrateProject):
-        spec_file, spec_contents = handle_crate(project, args, conf)
-
-    else:  # pragma nocover
-        log.error("Invalid project - this should not happen.")
-        sys.exit(1)
+    spec_file, spec_contents = handle_crate(project, args, conf)
 
     # ensure output directory exists
     if out_dir := args.output_directory:

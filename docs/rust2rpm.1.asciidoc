@@ -56,9 +56,6 @@ version is used.
 Pre-release versions are never chosen automatically, and always need to be
 specified explicitly.
 
-When used in conjunction with the *--path* argument, default project name and
-version can be overridden with this argument.
-
 == Options
 
 *-C [PATH], --config-file=[PATH]*::
@@ -69,14 +66,10 @@ version can be overridden with this argument.
   Specify the directory to which any output files should be written. If this
   directory does not exist yet, it will be created.
 
-*--path=[PATH]*::
-  Path to unpacked sources (project root directory or Cargo.toml file) for
-  generating a spec file for non-crate projects.
-
 *-t [TARGET], --target=[TARGET]*::
   Write spec file tailored to the specified distribution target. The default
   value is determined by the contents of _os-release(5)_. Valid values are
-  _fedora_, _epel8_, _mageia_, _opensuse_, and _plain_.
+  _fedora_, _mageia_, _opensuse_, and _plain_.
 
 *-V, --vendor=[MODE]*::
   This option enables generating a spec file that builds against dependencies
@@ -116,8 +109,7 @@ version can be overridden with this argument.
   Avoid accessing network resources (crates.io, src.fedoraproject.org). This
   mode requires specifying crate versions fully on the command line, since
   matching versions cannot be queried from crates.io, and the corresponding
-  .crate file needs to already have been downloaded into the cache. This
-  flag has no effect in combination with the "--path" argument.
+  .crate file needs to already have been downloaded into the cache.
 
 *-p, --patch*::
   Open Cargo.toml in the default editor to apply changes and generate a patch
@@ -180,12 +172,6 @@ cargo-rpm-macros) and / or cargo2rpm.
 * set Release and %changelog for use with rpmautospec
 * rely on RPM generators for setting BuildRequires, Requires, and Provides
 * do not set Group tag (no longer used in Fedora)
-
-=== EPEL 8
-
-The "epel8" target uses a stripped down version of the "crate" template
-tailored towards the limited functionality of the RPM macros available in
-"*rust-toolset*" on RHEL 8 and is based on the "fedora" target.
 
 === Mageia
 
