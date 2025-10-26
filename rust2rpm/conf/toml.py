@@ -8,6 +8,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 import jsonschema
 
@@ -263,10 +264,10 @@ class TestsSkip:
     """Collections of names that are included as `--skip` arguments in `%cargo_test` macro arguments."""
 
     lib: list[str] = field(default_factory=list)
-    bin: list[str] = field(default_factory=list)
-    doc: list[str] = field(default_factory=list)
     bins: list[str] = field(default_factory=list)
-    tests: list[str] = field(default_factory=list)
+    bin: dict[str, list[str]] = field(default_factory=dict)
+    test: dict[str, list[str]] = field(default_factory=dict)
+    doc: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -274,10 +275,10 @@ class TestsSkipExact:
     """Collection of flags that control the inclusion of the `--exact` flag in `%cargo_test` macro arguments."""
 
     lib: bool = False
-    bin: bool = False
-    doc: bool = False
     bins: bool = False
-    tests: bool = False
+    bin: dict[str, bool] = field(default_factory=dict)
+    test: dict[str, bool] = field(default_factory=dict)
+    doc: bool = False
 
 
 @dataclass(frozen=True)
@@ -285,33 +286,28 @@ class TestsComments:
     """Collections of strings that are included as pre-formatted comments for `%cargo_test` macro invocations."""
 
     lib: list[str] = field(default_factory=list)
-    bin: list[str] = field(default_factory=list)
-    doc: list[str] = field(default_factory=list)
     bins: list[str] = field(default_factory=list)
-    tests: list[str] = field(default_factory=list)
+    bin: dict[str, list[str]] = field(default_factory=dict)
+    test: dict[str, list[str]] = field(default_factory=dict)
+    doc: list[str] = field(default_factory=list)
 
 
-def _validate_tests_run(value: list[str] | str):
-    if isinstance(value, list):
-        if ("all" in value or "none" in value) and len(value) != 1:
-            msg = f"Invalid set of tests to run: {value!r}"
-            raise ConfError(msg)
-        if "bin" in value:
-            log.warn("The 'bin' value for the 'tests.run' setting currently doesn't work as expected.")
-        if "tests" in value:
-            log.warn("The 'tests' value for 'tests.run' setting currently doesn't work as expected.")
-    if isinstance(value, str):
-        if value == "bin":
-            log.warn("The 'bin' value for the 'tests.run' setting currently doesn't work as expected.")
-        if value == "tests":
-            log.warn("The 'tests' value for 'tests.run' setting currently doesn't work as expected.")
+def _validate_tests_run(value: list[str]):
+    if ("all" in value or "none" in value) and len(value) != 1:
+        msg = f"Invalid set of tests to run: {value!r}"
+        raise ConfError(msg)
+
+    if "all" in value:
+        log.warn("Using the string 'all' for the 'tests.run' setting is deprecated, use a 'true' boolean instead.")
+    if "none" in value:
+        log.warn("Using the string 'none' for the 'tests.run' setting is deprecated, use 'false' boolean instead.")
 
 
 @dataclass(frozen=True)
 class Tests:
     """Collection of test-specific settings."""
 
-    run: str | list[str] = field(default_factory=list)
+    run: list[str] | str | bool = True
     """Setting that controls which kinds of cargo tests are run."""
 
     skip: list[str] | TestsSkip = field(default_factory=list)
@@ -324,19 +320,31 @@ class Tests:
     """Collections of strings that are included as pre-formatted comments."""
 
     @staticmethod
-    def from_data(data: dict) -> "Tests":
+    def from_data(data: dict) -> "Tests":  # noqa: PLR0912
         """Initialize from TOML data directly."""
         args = {key.replace("-", "_"): value for key, value in data.items()}
 
         # validate the "tests.run" setting:
-        # both "all" and "none" cannot be combimed with other values
-        if tests_run := data.get("run"):
-            _validate_tests_run(tests_run)
-        else:
+        # both "all" and "none" cannot be combined with other values
+        tests_run_value = data.get("run")
+        if tests_run_value is None or isinstance(tests_run_value, bool):
             tests_run = []
+        elif isinstance(tests_run_value, str):
+            tests_run = [tests_run_value]
+        else:
+            tests_run = tests_run_value
+
+        _validate_tests_run(tests_run)
 
         if (tests_skip := data.get("skip")) and isinstance(tests_skip, dict):
-            args["skip"] = TestsSkip(**tests_skip)
+            tests_skip_args: dict[str, Any] = defaultdict(dict)
+            for key, value in tests_skip.items():
+                if ":" in key:
+                    left, right = key.split(":", 1)
+                    tests_skip_args[left][right] = value
+                else:
+                    tests_skip_args[key] = value
+            args["skip"] = TestsSkip(**tests_skip_args)
 
             # validate the "tests.skip" setting:
             # skipping tests for targets that are not separately run has no effect
@@ -347,7 +355,14 @@ class Tests:
                     )
 
         if (tests_skip_exact := data.get("skip-exact")) and isinstance(tests_skip_exact, dict):
-            args["skip_exact"] = TestsSkipExact(**tests_skip_exact)
+            tests_skip_exact_args: dict[str, Any] = defaultdict(dict)
+            for key, value in tests_skip_exact.items():
+                if ":" in key:
+                    left, right = key.split(":", 1)
+                    tests_skip_exact_args[left][right] = value
+                else:
+                    tests_skip_exact_args[key] = value
+            args["skip_exact"] = TestsSkipExact(**tests_skip_exact_args)
 
             # validate the "tests.skip-exact" setting:
             # exact test name matching for targets that are not separately run has no effect
@@ -359,7 +374,14 @@ class Tests:
                     )
 
         if (tests_comments := data.get("comments")) and isinstance(tests_comments, dict):
-            args["comments"] = TestsComments(**tests_comments)
+            tests_comments_args: dict[str, Any] = defaultdict(dict)
+            for key, value in tests_comments.items():
+                if ":" in key:
+                    left, right = key.split(":", 1)
+                    tests_comments_args[left][right] = value
+                else:
+                    tests_comments_args[key] = value
+            args["comments"] = TestsComments(**tests_comments_args)
 
             # validate the "tests.comments" setting:
             # specifying comments for test targets that are not separately run has no effect
@@ -517,7 +539,10 @@ class TomlConf:
         return TomlConf.from_str(contents, validate_features)
 
 
-def load_config_toml(path: Path, validate_features: set[str] | None = None) -> TomlConf | None:
+def load_config_toml(
+    path: Path,
+    validate_features: set[str] | None = None,
+) -> TomlConf | None:
     """Load rust2rpm configuration from the rust2rpm.toml file format.
 
     Arguments:

@@ -338,30 +338,17 @@
                             "type": "array",
                             "items": {
                                 "type": "string",
-                                "enum": [
-                                    "none",
-                                    "all",
-                                    "lib",
-                                    "bin",
-                                    "doc",
-                                    "bins",
-                                    "tests"
-                                ],
+                                "pattern": "^((all)|(none)|(lib)|(bins)|(bin:[a-zA-Z0-9_-]+)|(test:[a-zA-Z0-9_-]+)|(doc))$",
                                 "uniqueItems": true,
                                 "minItems": 1
                             }
                         },
                         {
                             "type": "string",
-                            "enum": [
-                                "none",
-                                "all",
-                                "lib",
-                                "bin",
-                                "doc",
-                                "bins",
-                                "tests"
-                            ]
+                            "pattern": "^((all)|(none)|(lib)|(bins)|(bin:[a-zA-Z0-9_-]+)|(test:[a-zA-Z0-9_-]+)|(doc))$"
+                        },
+                        {
+                            "type": "boolean"
                         }
                     ]
                 },
@@ -377,7 +364,7 @@
                         {
                             "type": "object",
                             "patternProperties": {
-                                "lib|bin|doc|bins|tests": {
+                                "^((lib)|(bins)|(bin:[a-zA-Z0-9_-]+)|(test:[a-zA-Z0-9_-]+)|(doc))$": {
                                     "type": "array",
                                     "items": {
                                         "type": "string",
@@ -397,7 +384,7 @@
                         {
                             "type": "object",
                             "patternProperties": {
-                                "lib|bin|doc|bins|tests": {
+                                "^((lib)|(bins)|(bin:[a-zA-Z0-9_-]+)|(test:[a-zA-Z0-9_-]+)|(doc))$": {
                                     "type": "boolean"
                                 }
                             },
@@ -416,7 +403,7 @@
                         {
                             "type": "object",
                             "patternProperties": {
-                                "lib|bin|doc|bins|tests": {
+                                "^((lib)|(bins)|(bin:[a-zA-Z0-9_-]+)|(test:[a-zA-Z0-9_-]+)|(doc))$": {
                                     "type": "array",
                                     "items": {
                                         "type": "string",

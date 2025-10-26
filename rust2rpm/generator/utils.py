@@ -139,8 +139,16 @@ def make_rpm_summary(tomlconf: TomlConf, package: Package) -> str:
 
 def conf_to_bcond_check(conf: TomlConf) -> int:
     """Compute value of the "check" bcond based on the rust2rpm configuration."""
-    if tests_run := conf.tests.run:
-        return 0 if "none" in tests_run else 1
+    if conf.tests.run is False:
+        return 0
+    if conf.tests.run is True:
+        return 1
+    if isinstance(conf.tests.run, str) and conf.tests.run == "none":
+        return 0
+    if isinstance(conf.tests.run, str) and conf.tests.run == "all":
+        return 1
+    if isinstance(conf.tests.run, list) and "none" in conf.tests.run:
+        return 0
     return 1
 
 
@@ -155,9 +163,7 @@ def conf_to_feature_flags(conf: TomlConf) -> FeatureFlags:
 
 def conf_to_bcond_check_comments(conf: TomlConf) -> list[str]:
     """Compute comments associated with "%bcond check" based on the rust2rpm configuration."""
-    tests_run = [conf.tests.run] if isinstance(conf.tests.run, str) else conf.tests.run
-
-    if tests_run == ["none"]:
+    if conf.tests.run is False or conf.tests.run in (["none"], "none"):
         return conf_comments_to_spec_comments(cast("list", conf.tests.comments))
 
     # the bcond only has associated comments if no tests are run
@@ -213,7 +219,11 @@ def format_cargo_test_command(
         parts.append(" --")
 
     if kind is not None:
-        parts.append(f" --{kind}")
+        if ":" in kind:
+            left, right = kind.split(":", 1)
+            parts.append(f" --{left} {right}")
+        else:
+            parts.append(f" --{kind}")
 
     if has_args:
         parts.append(" --")
@@ -233,7 +243,7 @@ def format_cargo_test_command(
     return "".join(line + "\n" for line in conf_comments_to_spec_comments(comments)) + "".join(parts)
 
 
-def conf_to_cargo_test_commands(conf: TomlConf, cargo_args: str) -> list[str]:
+def conf_to_cargo_test_commands(conf: TomlConf, cargo_args: str) -> list[str]:  # noqa: PLR0912
     """Prepare a list of pre-formatted %cargo_test command based on the rust2rpm configuration.
 
     Arguments:
@@ -245,9 +255,7 @@ def conf_to_cargo_test_commands(conf: TomlConf, cargo_args: str) -> list[str]:
         List of pre-formatted `%cargo_test` commands.
 
     """
-    tests_run = [conf.tests.run] if isinstance(conf.tests.run, str) else conf.tests.run
-
-    if tests_run == ["none"]:
+    if conf.tests.run is False or conf.tests.run in (["none"], "none"):
         return [
             format_cargo_test_command(
                 kind=None,
@@ -257,6 +265,12 @@ def conf_to_cargo_test_commands(conf: TomlConf, cargo_args: str) -> list[str]:
                 comments=[],
             ),
         ]
+
+    if conf.tests.run is True:
+        tests_run = []
+    else:
+        # conf.tests.run is not bool: str or list[str]
+        tests_run = [conf.tests.run] if isinstance(conf.tests.run, str) else conf.tests.run
 
     if len(tests_run) == 0 or tests_run == ["all"]:
         return [
@@ -275,18 +289,45 @@ def conf_to_cargo_test_commands(conf: TomlConf, cargo_args: str) -> list[str]:
         commands.extend(conf_comments_to_spec_comments(conf.tests.comments))
 
     for run in tests_run:
-        kind = run
-        skip = getattr(conf.tests.skip, kind) if isinstance(conf.tests.skip, TestsSkip) else conf.tests.skip
-        skip_exact = (
-            getattr(conf.tests.skip_exact, kind)
-            if isinstance(conf.tests.skip_exact, TestsSkipExact)
-            else conf.tests.skip_exact
-        )
-        comments = getattr(conf.tests.comments, kind) if isinstance(conf.tests.comments, TestsComments) else []
+        if ":" in run:
+            kind, target = run.split(":", 1)
+        else:
+            kind, target = run, None
+
+        skip: list[str]
+        if isinstance(conf.tests.skip, TestsSkip):
+            skip_value: dict[str, list[str]] | list[str] = getattr(conf.tests.skip, kind)
+            if isinstance(skip_value, dict):
+                skip = skip_value[target] if target is not None and target in skip_value else []
+            else:
+                skip = skip_value
+        else:
+            skip = conf.tests.skip
+
+        skip_exact: bool
+        if isinstance(conf.tests.skip_exact, TestsSkipExact):
+            skip_exact_value: dict[str, bool] | bool = getattr(conf.tests.skip_exact, kind)
+            if isinstance(skip_exact_value, dict):
+                skip_exact = skip_exact_value[target] if target is not None and target in skip_exact_value else False
+            else:
+                skip_exact = skip_exact_value
+        else:
+            skip_exact = conf.tests.skip_exact
+
+        comments: list[str]
+        if isinstance(conf.tests.comments, TestsComments):
+            comments_value: dict[str, list[str]] | list[str] = getattr(conf.tests.comments, kind)
+            if isinstance(comments_value, dict):
+                comments = comments_value[target] if target is not None and target in comments_value else []
+            else:
+                comments = comments_value
+        else:
+            # global comments are not duplicated across all %cargo_test instances
+            comments = []
 
         commands.append(
             format_cargo_test_command(
-                kind=kind,
+                kind=run,
                 cargo_args=cargo_args,
                 skip=skip,
                 skip_exact=skip_exact,

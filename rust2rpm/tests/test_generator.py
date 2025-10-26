@@ -119,7 +119,7 @@ def test_cargo_args_from_flags(flags: FeatureFlags, required: set[str], enabled:
             [
                 "# * files required by doctests are not included in published crates",
                 "%cargo_test -- --lib",
-                "%cargo_test -- --tests",
+                "%cargo_test -- --test foo",
             ],
         ),
         (
@@ -134,6 +134,32 @@ def test_cargo_args_from_flags(flags: FeatureFlags, required: set[str], enabled:
                         --skip test_badssl_modern
                         --skip test_badssl_self_signed
                     }}""",
+                ),
+            ],
+        ),
+        (
+            "example-complicated.rust2rpm.toml",
+            set(),
+            [
+                textwrap.dedent(
+                    """\
+                    # * skip saying hello
+                    %cargo_test -- --lib -- --exact --skip hello""",
+                ),
+                textwrap.dedent(
+                    """\
+                    # * skip broken doctests
+                    %cargo_test -- --doc -- --skip 'src/lib.rs'""",
+                ),
+                textwrap.dedent(
+                    """\
+                    # * skip broken tests
+                    %cargo_test -- --bin foo-cli -- --exact --skip broken""",
+                ),
+                textwrap.dedent(
+                    """\
+                    # * no internet
+                    %cargo_test -- --test test -- --skip internet""",
                 ),
             ],
         ),

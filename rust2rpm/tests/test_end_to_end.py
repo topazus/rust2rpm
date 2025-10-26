@@ -8,6 +8,8 @@ import pytest
 from rust2rpm import log
 from rust2rpm.__main__ import main
 
+log.NOWRAP = True
+
 
 @pytest.mark.parametrize(
     ("filename", "compat", "spec_name"),
@@ -86,8 +88,6 @@ def test_cli_messages(
         str(tmp_path),
     ]
 
-    log.NOWRAP = True
-
     main(cli_args)
 
     stderr = capsys.readouterr().err
@@ -137,8 +137,6 @@ def test_cli_errors(
     ]
     if conf_name:
         cli_args.extend(["--config-file", str(conf_path)])
-
-    log.NOWRAP = True
 
     with pytest.raises(SystemExit):
         main(cli_args)

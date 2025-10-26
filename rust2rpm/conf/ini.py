@@ -165,6 +165,25 @@ class IniConf:
         )
 
     @staticmethod
+    def from_str(value: str, target: str, validate_features: set[str] | None) -> "IniConf":
+        """Load configuration from an INI string."""
+        conf = ConfigParser(interpolation=ExtendedInterpolation())
+        conf.read_string(value)
+
+        # merge target-specific configuration with default configuration
+        if target not in conf:
+            conf.add_section(target)
+        merged = conf[target]
+
+        # check section names
+        for section in conf:
+            if section != "DEFAULT" and section not in TARGET_NAMES:
+                msg = f"Invalid section: {section!r}"
+                raise ConfError(msg)
+
+        return IniConf._from_configparser(merged, validate_features)
+
+    @staticmethod
     def load(filenames: list[str], target: str, validate_features: set[str] | None) -> "IniConf":
         """Load and validate rust2rpm configuration for the given target.
 
@@ -319,7 +338,11 @@ class IniConf:
         return toml
 
 
-def load_config_ini(paths: list[str], target: str, validate_features: set[str] | None = None) -> IniConf | None:
+def load_config_ini(
+    paths: list[str],
+    target: str,
+    validate_features: set[str] | None = None,
+) -> IniConf | None:
     """Load rust2rpm configuration from the deprecated rust2rpm.conf file format.
 
     Arguments:

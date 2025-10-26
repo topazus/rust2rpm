@@ -1,3 +1,3 @@
 [tests]
-run = ["lib", "tests"]
+run = ["lib", "test:foo"]
 comments = ["files required by doctests are not included in published crates"]

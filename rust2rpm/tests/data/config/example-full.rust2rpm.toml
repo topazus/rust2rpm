@@ -54,7 +54,7 @@ check.pre = ["echo \"HELLO!\""]
 check.post = ["echo \"GOODBYE!\""]
 
 [tests]
-run = ["bin", "lib", "doc", "tests"]
+run = ["bin:foo-cli", "lib", "doc", "test:foo_test"]
 skip = ["foo", "bar"]
 skip-exact = true
 comments = ["run most but not all tests"]

@@ -1,0 +1,14 @@
+[tests]
+run = ["lib", "doc", "bin:foo-cli", "test:test"]
+skip.lib = ["hello"]
+skip.doc = ["'src/lib.rs'"]
+skip.'bin:foo-cli' = ["broken"]
+skip.'test:test' = ["internet"]
+skip-exact.lib = true
+skip-exact.doc = false
+skip-exact.'bin:foo-cli' = true
+skip-exact.'test:test' = false
+comments.lib = ["skip saying hello"]
+comments.doc = ["skip broken doctests"]
+comments.'bin:foo-cli' = ["skip broken tests"]
+comments.'test:test' = ["no internet"]

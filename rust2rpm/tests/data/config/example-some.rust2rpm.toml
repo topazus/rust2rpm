@@ -14,5 +14,5 @@ extra-sources = []
 extra-patches = []
 
 [tests]
-run = ["none"]
+run = false
 comments = ["run no tests"]

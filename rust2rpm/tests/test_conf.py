@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from rust2rpm import log
 from rust2rpm.conf import (
     ConfError,
     FileInEx,
@@ -13,7 +14,20 @@ from rust2rpm.conf import (
     load_config_toml,
 )
 from rust2rpm.conf.ini import to_list
-from rust2rpm.conf.toml import conf_comments_to_spec_comments
+from rust2rpm.conf.toml import (
+    TestsComments as TComments,
+)
+from rust2rpm.conf.toml import (
+    TestsSkip as TSkip,
+)
+from rust2rpm.conf.toml import (
+    TestsSkipExact as TSkipExact,
+)
+from rust2rpm.conf.toml import (
+    conf_comments_to_spec_comments,
+)
+
+log.NOWRAP = True
 
 
 @pytest.mark.parametrize(
@@ -127,7 +141,7 @@ def test_ini_conf_load(
                     "tests": {
                         "run": [
                             "lib",
-                            "tests",
+                            "test:foo",
                         ],
                         "comments": [
                             "files required by doctests are not included in published crates",
@@ -203,7 +217,7 @@ def test_ini_conf_load(
             TomlConf.from_data(
                 {
                     "tests": {
-                        "run": ["none"],
+                        "run": "none",
                         "comments": ["tests are not reliable in containerized environments"],
                     },
                 },
@@ -393,6 +407,10 @@ def test_load_config_ini(filename: str, features: set[str]):
         ("bindgen-cli-0.69.4.rust2rpm.toml", set()),
         ("chrono-0.4.23.rust2rpm.toml", {"__doctest"}),
         ("difftastic-0.61.0.rust2rpm.toml", set()),
+        ("example-complicated.toml", set()),
+        ("example-full.toml", set()),
+        ("example-most.toml", set()),
+        ("example-some.toml", set()),
         ("dotenvy-0.15.7.rust2rpm.toml", set()),
         (
             "glib-sys-0.17.2.rust2rpm.toml",
@@ -428,6 +446,31 @@ def test_conf_upgrade(filename: str, features: set[str]):
     path = str(resources.files("rust2rpm.tests.data.config").joinpath(filename))
     assert Path(path).exists()
     IniConf.load([path], "fedora", features).migrate(features)
+
+
+def test_load_complicated_example():
+    path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath("example-complicated.rust2rpm.toml")))
+    conf = TomlConf.load(path, set())
+
+    assert conf.tests.run == ["lib", "doc", "bin:foo-cli", "test:test"]
+    assert conf.tests.skip == TSkip(
+        lib=["hello"],
+        doc=["'src/lib.rs'"],
+        bin={"foo-cli": ["broken"]},
+        test={"test": ["internet"]},
+    )
+    assert conf.tests.skip_exact == TSkipExact(
+        lib=True,
+        doc=False,
+        bin={"foo-cli": True},
+        test={"test": False},
+    )
+    assert conf.tests.comments == TComments(
+        lib=["skip saying hello"],
+        doc=["skip broken doctests"],
+        bin={"foo-cli": ["skip broken tests"]},
+        test={"test": ["no internet"]},
+    )
 
 
 @pytest.mark.parametrize(
@@ -485,7 +528,7 @@ def test_load_full_example(features: set[str] | None):  # noqa: PLR0915
     assert conf.scripts.check.post == ['echo "GOODBYE!"']
 
     # [tests] table
-    assert conf.tests.run == ["bin", "lib", "doc", "tests"]
+    assert conf.tests.run == ["bin:foo-cli", "lib", "doc", "test:foo_test"]
     assert conf.tests.skip == ["foo", "bar"]
     assert conf.tests.skip_exact is True
     assert conf.tests.comments == ["run most but not all tests"]
@@ -518,8 +561,141 @@ def test_load_some_example():
     assert conf.package.extra_sources == []
     assert conf.package.extra_patches == []
 
-    assert conf.tests.run == ["none"]
+    assert conf.tests.run is False
     assert conf.tests.comments == ["run no tests"]
+
+
+@pytest.mark.parametrize(
+    ("string", "warning"),
+    [
+        (
+            textwrap.dedent(
+                """\
+                [tests]
+                run = ["none"]
+                comments = []
+                """,
+            ),
+            "Using the string 'none' for the 'tests.run' setting is deprecated, use 'false' boolean instead.",
+        ),
+        (
+            textwrap.dedent(
+                """\
+                [tests]
+                run = ["all"]
+                comments = []
+                """,
+            ),
+            "Using the string 'all' for the 'tests.run' setting is deprecated, use a 'true' boolean instead.",
+        ),
+        (
+            textwrap.dedent(
+                """\
+                [tests]
+                run = "none"
+                comments = []
+                """,
+            ),
+            "Using the string 'none' for the 'tests.run' setting is deprecated, use 'false' boolean instead.",
+        ),
+        (
+            textwrap.dedent(
+                """\
+                [tests]
+                run = "all"
+                comments = []
+                """,
+            ),
+            "Using the string 'all' for the 'tests.run' setting is deprecated, use a 'true' boolean instead.",
+        ),
+        (
+            textwrap.dedent(
+                """\
+                [tests]
+                run = true
+                skip.lib = ["hello"]
+                comments = []
+                """,
+            ),
+            "Skipping tests for 'lib' targets only has no effect if they are not run separately.",
+        ),
+        (
+            textwrap.dedent(
+                """\
+                [tests]
+                run = true
+                skip-exact.lib = true
+                comments = []
+                """,
+            ),
+            "Using exact test name matches for 'lib' targets only has no effect if they are not run separately.",
+        ),
+        (
+            textwrap.dedent(
+                """\
+                [tests]
+                run = true
+                comments.lib = []
+                """,
+            ),
+            "Specifying comments for 'lib' target tests only has no effect if they are not run separately.",
+        ),
+    ],
+    ids=repr,
+)
+def test_toml_load_warn(capsys, string: str, warning: str):  # noqa: ANN001
+    TomlConf.from_str(string, set())
+    stderr = capsys.readouterr().err
+    assert warning in stderr
+
+
+@pytest.mark.parametrize(
+    ("string", "error"),
+    [
+        (
+            textwrap.dedent(
+                """\
+                [ubuntu]
+                """,
+            ),
+            "Invalid section: 'ubuntu'",
+        ),
+        (
+            textwrap.dedent(
+                """\
+                [DEFAULT]
+                hello = world
+                """,
+            ),
+            "Invalid key: 'hello'",
+        ),
+        (
+            textwrap.dedent(
+                """\
+                [DEFAULT]
+                unwanted-features = nightly
+                """,
+            ),
+            "Unrecognized \"unwanted\" feature: 'nightly'",
+        ),
+        (
+            textwrap.dedent(
+                """\
+                [DEFAULT]
+
+                [fedora]
+                enabled-features = nightly
+                """,
+            ),
+            "Unrecognized \"enabled\" feature: 'nightly'",
+        ),
+    ],
+    ids=repr,
+)
+def test_ini_load_fail(string: str, error: str):
+    with pytest.raises(ConfError) as exc:
+        IniConf.from_str(string, "fedora", set())
+    assert error in str(exc.exconly())
 
 
 @pytest.mark.parametrize(
@@ -544,6 +720,15 @@ def test_load_some_example():
                 """,
             ),
             "Invalid set of tests to run:",
+        ),
+        (
+            textwrap.dedent(
+                """\
+                [features]
+                hide = ["default"]
+                """,
+            ),
+            "The 'default' feature is implicitly defined by cargo, it cannot be hidden.",
         ),
         (
             textwrap.dedent(
@@ -582,10 +767,20 @@ def test_load_some_example():
             ),
             "Unrecognized Requires for feature: foo",
         ),
+        (
+            textwrap.dedent(
+                """\
+                [package]
+                supported-arches = ["x86_64"]
+                unsupported-arches = ["aarch64"]
+                """,
+            ),
+            "The 'supported-arches' and 'unsupported-arches' settings are mutually exclusive.",
+        ),
     ],
     ids=repr,
 )
-def test_load_fail(string: str, error: str):
+def test_toml_load_fail(string: str, error: str):
     with pytest.raises(ConfError) as exc:
         TomlConf.from_str(string, set())
-    assert error in str(exc)
+    assert error in str(exc.exconly())

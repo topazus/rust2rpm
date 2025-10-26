@@ -119,7 +119,7 @@ use the "cli" feature of the "%{crate}" crate.
 %check
 # * files required by doctests are not included in published crates
 %cargo_test -f cli -- --lib
-%cargo_test -f cli -- --tests
+%cargo_test -f cli -- --test foo
 %endif
 
 %changelog
