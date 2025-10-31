@@ -88,6 +88,7 @@ def load_config(
     path: Path | None = None,
     features: set[str] | None = None,
     migrate: bool = False,
+    warnings: bool = False,
 ) -> TomlConf:
     ini_paths = [".rust2rpm.conf", "_rust2rpm.conf", "rust2rpm.conf"]
     toml_path = path or Path("rust2rpm.toml")
@@ -99,7 +100,7 @@ def load_config(
                 log.error(f"Both rust2rpm.toml and {ini_path!s} exist.")
                 sys.exit(1)
 
-    tomlconf = load_config_toml(toml_path, features)
+    tomlconf = load_config_toml(toml_path, features, warnings=warnings)
     if tomlconf is not None:
         return tomlconf
 
@@ -331,7 +332,7 @@ def main(argv: list[str] | None = None):
     print_migration_errors(args)
 
     # validate config and exit early if config is invalid
-    conf = load_config(args.target, path=args.config_file, features=None, migrate=False)
+    conf = load_config(args.target, path=args.config_file, features=None, migrate=False, warnings=True)
     if args.options.validate_only:
         sys.exit(0)
 
@@ -346,11 +347,8 @@ def main(argv: list[str] | None = None):
     project = load_project(args, conf)
 
     # validate config with known feature names
-    if isinstance(project, Project):
-        feature_names = project.package.get_feature_names()
-        conf = load_config(args.target, path=args.config_file, features=feature_names, migrate=True)
-    else:
-        conf = load_config(args.target, path=args.config_file, features=None, migrate=True)
+    feature_names = project.package.get_feature_names()
+    conf = load_config(args.target, path=args.config_file, features=feature_names, migrate=True, warnings=False)
 
     spec_file, spec_contents = handle_crate(project, args, conf)
 

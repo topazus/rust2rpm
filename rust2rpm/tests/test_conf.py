@@ -424,7 +424,7 @@ def test_load_config_ini(filename: str, features: set[str]):
 )
 def test_load_config_toml(filename: str, features: set[str]):
     path = Path(str(resources.files("rust2rpm.tests.data.config").joinpath(filename)))
-    load_config_toml(path, features)
+    load_config_toml(path, features, warnings=True)
 
 
 @pytest.mark.parametrize(
@@ -644,7 +644,7 @@ def test_load_some_example():
     ids=repr,
 )
 def test_toml_load_warn(capsys, string: str, warning: str):  # noqa: ANN001
-    TomlConf.from_str(string, set())
+    TomlConf.from_str(string, set(), warnings=True)
     stderr = capsys.readouterr().err
     assert warning in stderr
 

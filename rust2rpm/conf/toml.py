@@ -292,15 +292,16 @@ class TestsComments:
     doc: list[str] = field(default_factory=list)
 
 
-def _validate_tests_run(value: list[str]):
+def _validate_tests_run(value: list[str], *, warnings: bool = False):
     if ("all" in value or "none" in value) and len(value) != 1:
         msg = f"Invalid set of tests to run: {value!r}"
         raise ConfError(msg)
 
-    if "all" in value:
-        log.warn("Using the string 'all' for the 'tests.run' setting is deprecated, use a 'true' boolean instead.")
-    if "none" in value:
-        log.warn("Using the string 'none' for the 'tests.run' setting is deprecated, use 'false' boolean instead.")
+    if warnings:
+        if "all" in value:
+            log.warn("Using the string 'all' for the 'tests.run' setting is deprecated, use a 'true' boolean instead.")
+        if "none" in value:
+            log.warn("Using the string 'none' for the 'tests.run' setting is deprecated, use 'false' boolean instead.")
 
 
 @dataclass(frozen=True)
@@ -320,7 +321,7 @@ class Tests:
     """Collections of strings that are included as pre-formatted comments."""
 
     @staticmethod
-    def from_data(data: dict) -> "Tests":  # noqa: PLR0912
+    def from_data(data: dict, *, warnings: bool = False) -> "Tests":  # noqa: PLR0912
         """Initialize from TOML data directly."""
         args = {key.replace("-", "_"): value for key, value in data.items()}
 
@@ -334,7 +335,7 @@ class Tests:
         else:
             tests_run = tests_run_value
 
-        _validate_tests_run(tests_run)
+        _validate_tests_run(tests_run, warnings=warnings)
 
         if (tests_skip := data.get("skip")) and isinstance(tests_skip, dict):
             tests_skip_args: dict[str, Any] = defaultdict(dict)
@@ -348,11 +349,12 @@ class Tests:
 
             # validate the "tests.skip" setting:
             # skipping tests for targets that are not separately run has no effect
-            for key in tests_skip:
-                if key not in tests_run:
-                    log.warn(
-                        f"Skipping tests for {key!r} targets only has no effect if they are not run separately.",
-                    )
+            if warnings:
+                for key in tests_skip:
+                    if key not in tests_run:
+                        log.warn(
+                            f"Skipping tests for {key!r} targets only has no effect if they are not run separately.",
+                        )
 
         if (tests_skip_exact := data.get("skip-exact")) and isinstance(tests_skip_exact, dict):
             tests_skip_exact_args: dict[str, Any] = defaultdict(dict)
@@ -366,12 +368,13 @@ class Tests:
 
             # validate the "tests.skip-exact" setting:
             # exact test name matching for targets that are not separately run has no effect
-            for key in tests_skip_exact:
-                if key not in tests_run:
-                    log.warn(
-                        f"Using exact test name matches for {key!r} targets only has no effect "
-                        "if they are not run separately.",
-                    )
+            if warnings:
+                for key in tests_skip_exact:
+                    if key not in tests_run:
+                        log.warn(
+                            f"Using exact test name matches for {key!r} targets only has no effect "
+                            "if they are not run separately.",
+                        )
 
         if (tests_comments := data.get("comments")) and isinstance(tests_comments, dict):
             tests_comments_args: dict[str, Any] = defaultdict(dict)
@@ -385,12 +388,13 @@ class Tests:
 
             # validate the "tests.comments" setting:
             # specifying comments for test targets that are not separately run has no effect
-            for key in tests_comments:
-                if key not in tests_run:
-                    log.warn(
-                        f"Specifying comments for {key!r} target tests only has no effect "
-                        "if they are not run separately.",
-                    )
+            if warnings:
+                for key in tests_comments:
+                    if key not in tests_run:
+                        log.warn(
+                            f"Specifying comments for {key!r} target tests only has no effect "
+                            "if they are not run separately.",
+                        )
 
         return Tests(**args)
 
@@ -412,7 +416,7 @@ class Features:
     """List of features for which the generation of the corresponding subpackage is suppressed."""
 
     @staticmethod
-    def from_data(data: dict, validate_features: set[str] | None = None) -> "Features":
+    def from_data(data: dict, validate_features: set[str] | None = None, *, warnings: bool = False) -> "Features":
         """Initialize from TOML data directly."""
         # validate the "features.enable-all" and "features.disable-default" settings:
         # both cannot be enabled at the same time
@@ -441,7 +445,7 @@ class Features:
                     raise ConfError(msg)
 
         # warn when conflicting settings are used
-        if (data.get("enable-all") is True) and (data.get("hide") is not None and len(data["hide"]) > 0):
+        if warnings and (data.get("enable-all") is True) and (data.get("hide") is not None and len(data["hide"]) > 0):
             log.warn(
                 "Conflicting settings for features: "
                 "All features are enabled for the build but some feature subpackages are hidden. "
@@ -507,7 +511,7 @@ class TomlConf:
     """Settings from the [requires] table."""
 
     @staticmethod
-    def from_data(data: dict, validate_features: set[str] | None) -> "TomlConf":
+    def from_data(data: dict, validate_features: set[str] | None, *, warnings: bool = False) -> "TomlConf":
         """Initialize from TOML data directly."""
         jsonschema.validate(data, TOML_SCHEMA)
 
@@ -517,31 +521,33 @@ class TomlConf:
 
         package = Package.from_data(data.get("package") or {})
         scripts = Scripts.from_data(data.get("scripts") or {})
-        tests = Tests.from_data(data.get("tests") or {})
+        tests = Tests.from_data(data.get("tests") or {}, warnings=warnings)
 
-        features = Features.from_data(data.get("features") or {}, validate_features)
+        features = Features.from_data(data.get("features") or {}, validate_features, warnings=warnings)
         requires = Requires.from_data(data.get("requires") or {}, validate_features)
 
         return TomlConf(package, scripts, tests, features, requires)
 
     @staticmethod
-    def from_str(value: str, validate_features: set[str] | None) -> "TomlConf":
+    def from_str(value: str, validate_features: set[str] | None, *, warnings: bool = False) -> "TomlConf":
         """Load configuration from a TOML string."""
         toml = tomllib.loads(value)
-        return TomlConf.from_data(toml, validate_features)
+        return TomlConf.from_data(toml, validate_features, warnings=warnings)
 
     @staticmethod
-    def load(path: Path, validate_features: set[str] | None) -> "TomlConf":
+    def load(path: Path, validate_features: set[str] | None, *, warnings: bool = False) -> "TomlConf":
         """Load configuration from a file path."""
         with path.open() as file:
             contents = file.read()
 
-        return TomlConf.from_str(contents, validate_features)
+        return TomlConf.from_str(contents, validate_features, warnings=warnings)
 
 
 def load_config_toml(
     path: Path,
     validate_features: set[str] | None = None,
+    *,
+    warnings: bool = False,
 ) -> TomlConf | None:
     """Load rust2rpm configuration from the rust2rpm.toml file format.
 
@@ -549,6 +555,7 @@ def load_config_toml(
         path: Expected file path of the rust2rpm.toml file.
         validate_features: Optional set of valid feature names.
             Used to validate some settings.
+        warnings: Suppress printing of warnings during processing.
 
     Returns:
         Configuration loaded from a file in TOML format, or `None` if no file was found.
@@ -558,7 +565,7 @@ def load_config_toml(
 
     """
     try:
-        tomlconf = TomlConf.load(path, validate_features)
+        tomlconf = TomlConf.load(path, validate_features, warnings=warnings)
 
     except FileNotFoundError:
         return None
