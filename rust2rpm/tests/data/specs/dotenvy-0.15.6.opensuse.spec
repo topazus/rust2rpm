@@ -37,6 +37,8 @@ Patch:          dotenvy-fix-metadata.diff
 ExclusiveArch:  %{rust_arches}
 
 BuildRequires:  rust-packaging >= 23
+BuildRequires:  (crate(clap/default) >= 3.2.0 with crate(clap/default) < 4.0.0~)
+BuildRequires:  rust >= 1.31
 %if %{with check}
 BuildRequires:  (crate(dirs/default) >= 4.0.0 with crate(dirs/default) < 5.0.0~)
 BuildRequires:  (crate(tempfile/default) >= 3.3.0 with crate(tempfile/default) < 4.0.0~)

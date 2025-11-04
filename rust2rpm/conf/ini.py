@@ -233,7 +233,7 @@ class IniConf:
 
         return IniConf._from_configparser(merged, validate_features)
 
-    def upgrade(self) -> TomlConf:  # noqa: PLR0912
+    def upgrade(self) -> TomlConf:  # noqa: C901,PLR0912
         """Upgrade from old to new configuration file format."""
         settings: dict[str, Any] = {}
 
@@ -276,7 +276,7 @@ class IniConf:
         # feature names were already validated
         return TomlConf.from_data(settings, None)
 
-    def migrate(self, validate_features: set[str] | None) -> str:
+    def migrate(self, validate_features: set[str] | None) -> str:  # noqa: C901
         """Migrate from old to new configuration file format.
 
         Arguments:

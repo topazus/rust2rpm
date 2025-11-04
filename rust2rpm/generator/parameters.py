@@ -7,7 +7,7 @@ from functools import cached_property
 from typing import cast
 
 from cargo2rpm import rpm
-from cargo2rpm.metadata import Metadata, Package
+from cargo2rpm.metadata import FeatureFlags, Metadata, Package
 from cargo2rpm.semver import Version
 
 from rust2rpm import __version__
@@ -62,11 +62,13 @@ class Parameters(metaclass=ABCMeta):
         return self._metadata.packages[0]
 
     @cached_property
-    def _buildrequires(self) -> tuple[list[str], list[str]]:
-        feature_flags = conf_to_feature_flags(self._conf)
+    def _feature_flags(self) -> FeatureFlags:
+        return conf_to_feature_flags(self._conf)
 
-        buildrequires_with_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=True)
-        buildrequires_without_dev = rpm.buildrequires(self._package, feature_flags, with_dev_deps=False)
+    @cached_property
+    def _buildrequires(self) -> tuple[list[str], list[str]]:
+        buildrequires_with_dev = rpm.buildrequires(self._package, self._feature_flags, with_dev_deps=True)
+        buildrequires_without_dev = rpm.buildrequires(self._package, self._feature_flags, with_dev_deps=False)
 
         buildrequires = buildrequires_without_dev
         test_requires = set.difference(buildrequires_with_dev, buildrequires_without_dev)
@@ -218,12 +220,12 @@ class Parameters(metaclass=ABCMeta):
     @property
     def rpm_binary_package(self) -> bool:
         """True if package ships any binary targets (bin targets)."""
-        return self._metadata.is_bin()
+        return self._metadata.is_bin(self._feature_flags)
 
     @property
     def rpm_cdylib_package(self) -> bool:
         """True if package ships any shared libraries (cdylib targets)."""
-        return self._metadata.is_cdylib()
+        return self._metadata.is_cdylib(self._feature_flags)
 
     @property
     def rpm_library_package(self) -> bool:
@@ -241,13 +243,13 @@ class Parameters(metaclass=ABCMeta):
         # enforce consistent order
         if bin_renames := self._conf.package.bin_renames:
             binaries = []
-            for old_name in self._metadata.get_binaries():
+            for old_name in self._metadata.get_binaries(self._feature_flags):
                 if new_name := bin_renames.get(old_name):
                     binaries.append(new_name)
                 else:
                     binaries.append(old_name)
         else:
-            binaries = list(self._metadata.get_binaries())
+            binaries = list(self._metadata.get_binaries(self._feature_flags))
         return sorted(binaries)
 
     @property

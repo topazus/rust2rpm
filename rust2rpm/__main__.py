@@ -11,6 +11,7 @@ from rust2rpm.conf import TomlConf, load_config_ini, load_config_toml
 from rust2rpm.cratesio import NoVersionsError
 from rust2rpm.distgit import PackageState, get_package_info
 from rust2rpm.generator import InvalidMetadataError, Template
+from rust2rpm.generator.utils import conf_to_feature_flags
 from rust2rpm.metadata import warn_if_package_uses_restrictive_dependencies
 from rust2rpm.patching import PatchError
 from rust2rpm.project import InvalidVersionError, OfflineError, Project
@@ -257,7 +258,8 @@ def handle_crate(project: Project, args: CliArgs, conf: TomlConf) -> tuple[Path,
         log.error(f"This is not supported by rust2rpm; remove the '+{build_meta}' suffix.")
         sys.exit(1)
 
-    if project.vendor_tarball and not (package.is_bin() or package.is_cdylib()):
+    feature_flags = conf_to_feature_flags(conf)
+    if project.vendor_tarball and not (package.is_bin(feature_flags) or package.is_cdylib(feature_flags)):
         log.error("Building library-only crates with vendored dependencies is not supported.")
         sys.exit(1)
 

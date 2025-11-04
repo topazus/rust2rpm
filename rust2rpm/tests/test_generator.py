@@ -115,7 +115,7 @@ def test_cargo_args_from_flags(flags: FeatureFlags, required: set[str], enabled:
     [
         (
             "dotenvy-0.15.7.rust2rpm.toml",
-            set(),
+            {"cli"},
             [
                 "# * files required by doctests are not included in published crates",
                 "%cargo_test -- --lib",

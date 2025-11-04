@@ -243,7 +243,7 @@ def format_cargo_test_command(
     return "".join(line + "\n" for line in conf_comments_to_spec_comments(comments)) + "".join(parts)
 
 
-def conf_to_cargo_test_commands(conf: TomlConf, cargo_args: str) -> list[str]:  # noqa: PLR0912
+def conf_to_cargo_test_commands(conf: TomlConf, cargo_args: str) -> list[str]:  # noqa: C901,PLR0912
     """Prepare a list of pre-formatted %cargo_test command based on the rust2rpm configuration.
 
     Arguments:

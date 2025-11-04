@@ -135,9 +135,14 @@ def test_ini_conf_load(
         ),
         (
             "dotenvy-0.15.7.rust2rpm.toml",
-            set(),
+            {"cli"},
             TomlConf.from_data(
                 {
+                    "features": {
+                        "enable": [
+                            "cli",
+                        ],
+                    },
                     "tests": {
                         "run": [
                             "lib",
@@ -411,7 +416,7 @@ def test_load_config_ini(filename: str, features: set[str]):
         ("example-full.toml", set()),
         ("example-most.toml", set()),
         ("example-some.toml", set()),
-        ("dotenvy-0.15.7.rust2rpm.toml", set()),
+        ("dotenvy-0.15.7.rust2rpm.toml", {"cli"}),
         (
             "glib-sys-0.17.2.rust2rpm.toml",
             {"v2_58", "v2_60", "v2_62", "v2_64", "v2_66", "v2_68", "v2_70", "v2_72", "v2_74", "v2_76"},

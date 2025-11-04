@@ -321,7 +321,7 @@ class Tests:
     """Collections of strings that are included as pre-formatted comments."""
 
     @staticmethod
-    def from_data(data: dict, *, warnings: bool = False) -> "Tests":  # noqa: PLR0912
+    def from_data(data: dict, *, warnings: bool = False) -> "Tests":  # noqa: C901,PLR0912
         """Initialize from TOML data directly."""
         args = {key.replace("-", "_"): value for key, value in data.items()}
 
@@ -416,7 +416,12 @@ class Features:
     """List of features for which the generation of the corresponding subpackage is suppressed."""
 
     @staticmethod
-    def from_data(data: dict, validate_features: set[str] | None = None, *, warnings: bool = False) -> "Features":
+    def from_data(  # noqa: C901
+        data: dict,
+        validate_features: set[str] | None = None,
+        *,
+        warnings: bool = False,
+    ) -> "Features":
         """Initialize from TOML data directly."""
         # validate the "features.enable-all" and "features.disable-default" settings:
         # both cannot be enabled at the same time
