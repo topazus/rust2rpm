@@ -2,6 +2,53 @@
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
+[project]
+name = "rust2rpm"
+dynamic = ["version"]
+requires-python = ">=3.11"
+description = "Generate RPM packages for Rust crates"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Fedora Rust SIG", email = "rust@lists.fedoraproject.org" }]
+keywords = ["rpm", "cargo", "rust"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: System :: Software Distribution",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "cargo2rpm>=0.3.0,<0.4",
+    "jinja2",
+    "jsonschema",
+    "requests",
+    "termcolor",
+    "tqdm",
+]
+
+[project.urls]
+homepage = "https://codeberg.org/rust2rpm/rust2rpm"
+
+[project.scripts]
+rust2rpm = "rust2rpm.__main__:main"
+
+[tool.setuptools]
+packages = ["rust2rpm", "rust2rpm.conf", "rust2rpm.generator", "rust2rpm.project"]
+include-package-data = true
+
+[tool.setuptools.dynamic]
+version = { attr = "rust2rpm.__version" }
+
+[tool.setuptools.package-data]
+rust2rpm = ["templates/*.spec", "templates/*.spec.inc"]
+
 [tool.black]
 line-length = 120
 target-version = ["py311"]
