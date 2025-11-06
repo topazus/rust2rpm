@@ -40,11 +40,11 @@ homepage = "https://codeberg.org/rust2rpm/rust2rpm"
 rust2rpm = "rust2rpm.__main__:main"
 
 [tool.setuptools]
-packages = ["rust2rpm", "rust2rpm.conf", "rust2rpm.generator", "rust2rpm.project"]
+packages = ["rust2rpm", "rust2rpm.conf", "rust2rpm.generator"]
 include-package-data = true
 
 [tool.setuptools.dynamic]
-version = { attr = "rust2rpm.__version" }
+version = { attr = "rust2rpm.__version__" }
 
 [tool.setuptools.package-data]
 rust2rpm = ["templates/*.spec", "templates/*.spec.inc"]
