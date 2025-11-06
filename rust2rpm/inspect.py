@@ -116,6 +116,11 @@ def files_from_crate(
             for exec_file in exec_files:
                 log.info(exec_file)
 
+        if crlf_files := get_crlf_files(root_path):
+            log.warn("Found files with Windows (CRLF) line endings:")
+            for crlf_file in crlf_files:
+                log.info(crlf_file)
+
         yield toml_path, license_files, doc_files
 
 
@@ -307,6 +312,27 @@ def get_exec_files(path: Path) -> list[str]:
         for f in files:
             p = Path(root).joinpath(f)
             if p.suffix == ".rs" and os.access(p, os.X_OK):
+                results.add(str(p.relative_to(path)))
+
+    return sorted(results)
+
+
+def get_crlf_files(path: Path) -> list[str]:
+    """Crawl the given path for files that contain non-Unix / LF line endings.
+
+    Arguments:
+        path: Root directory of the project sources.
+
+    Returns:
+        Sorted list of file names relative to the project root directory.
+
+    """
+    results: set[str] = set()
+
+    for root, _dirs, files in os.walk(path, topdown=True):
+        for f in files:
+            p = Path(root).joinpath(f)
+            if b"\r\n" in p.read_bytes():
                 results.add(str(p.relative_to(path)))
 
     return sorted(results)
