@@ -527,6 +527,16 @@ class Parameters(metaclass=ABCMeta):
 
     @property
     @abstractmethod
+    def rpm_build_arch_noarch(self) -> bool:
+        """Build source-only packages as noarch packages."""
+
+    @property
+    @abstractmethod
+    def rpm_exclusivearch(self) -> bool:
+        """Build packages with ExclusiveArch: %{rust_arches}."""
+
+    @property
+    @abstractmethod
     def rpm_buildrequires(self) -> list[str]:
         """Automatically generated RPM BuildRequires for crate dependencies."""
 
@@ -597,6 +607,16 @@ class ParametersFedora(Parameters):
         return None
 
     @property
+    def rpm_build_arch_noarch(self) -> bool:
+        """Build source-only packages as noarch packages."""
+        return False
+
+    @property
+    def rpm_exclusivearch(self) -> bool:
+        """Build packages with ExclusiveArch: %{rust_arches}."""
+        return False
+
+    @property
     def rpm_buildrequires(self) -> list[str]:
         """Automatically generated RPM BuildRequires for crate dependencies."""
         return []
@@ -627,16 +647,6 @@ class ParametersMageia(Parameters):
     """Parameters specific to the "mageia" target."""
 
     @property
-    def rpm_buildrequires(self) -> list[str]:
-        """Automatically generated RPM BuildRequires for crate dependencies."""
-        return self._buildrequires[0]
-
-    @property
-    def rpm_test_requires(self) -> list[str]:
-        """Automatically generated test-only RPM BuildRequires for crate dependencies."""
-        return self._buildrequires[1]
-
-    @property
     def rpm_release(self) -> str:
         """RPM package Release (exact value depends on the target)."""
         return "%mkrel 1"
@@ -644,12 +654,12 @@ class ParametersMageia(Parameters):
     @property
     def rpm_group(self) -> str | None:
         """RPM package Group (not defined in all targets)."""
-        return "Development/Rust"
+        return None
 
     @property
     def include_build_requires(self) -> bool:
         """Toggle between dynamically generated and static BuildRequires."""
-        return True
+        return False
 
     @property
     def include_requires(self) -> bool:
@@ -678,6 +688,26 @@ class ParametersMageia(Parameters):
         return None
 
     @property
+    def rpm_build_arch_noarch(self) -> bool:
+        """Build source-only packages as noarch packages."""
+        return not (self.rpm_binary_package or self.rpm_cdylib_package) or not self.cargo_install_bin
+
+    @property
+    def rpm_exclusivearch(self) -> bool:
+        """Build packages with ExclusiveArch: %{rust_arches}."""
+        return False
+
+    @property
+    def rpm_buildrequires(self) -> list[str]:
+        """Automatically generated RPM BuildRequires for crate dependencies."""
+        return self._buildrequires[0]
+
+    @property
+    def rpm_test_requires(self) -> list[str]:
+        """Automatically generated test-only RPM BuildRequires for crate dependencies."""
+        return self._buildrequires[1]
+
+    @property
     def rpm_requires(self) -> dict[str | None, list[str]]:
         """Automatically generated RPM Requires for subpackages."""
         return {}
@@ -696,16 +726,6 @@ class ParametersMageia(Parameters):
 @dataclass(frozen=True)
 class ParametersOpenSUSE(Parameters):
     """Parameters specific to the "opensuse" target."""
-
-    @property
-    def rpm_buildrequires(self) -> list[str]:
-        """Automatically generated RPM BuildRequires for crate dependencies."""
-        return self._buildrequires[0]
-
-    @property
-    def rpm_test_requires(self) -> list[str]:
-        """Automatically generated test-only RPM BuildRequires for crate dependencies."""
-        return self._buildrequires[1]
 
     @property
     def rpm_release(self) -> str:
@@ -749,6 +769,26 @@ class ParametersOpenSUSE(Parameters):
         return time.strftime("%Y")
 
     @property
+    def rpm_build_arch_noarch(self) -> bool:
+        """Build source-only packages as noarch packages."""
+        return False
+
+    @property
+    def rpm_exclusivearch(self) -> bool:
+        """Build packages with ExclusiveArch: %{rust_arches}."""
+        return True
+
+    @property
+    def rpm_buildrequires(self) -> list[str]:
+        """Automatically generated RPM BuildRequires for crate dependencies."""
+        return self._buildrequires[0]
+
+    @property
+    def rpm_test_requires(self) -> list[str]:
+        """Automatically generated test-only RPM BuildRequires for crate dependencies."""
+        return self._buildrequires[1]
+
+    @property
     def rpm_requires(self) -> dict[str | None, list[str]]:
         """Automatically generated RPM Requires for subpackages."""
         return {}
@@ -767,26 +807,6 @@ class ParametersOpenSUSE(Parameters):
 @dataclass(frozen=True)
 class ParametersPlain(Parameters):
     """Parameters specific to the "plain" target."""
-
-    @property
-    def rpm_buildrequires(self) -> list[str]:
-        """Automatically generated RPM BuildRequires for crate dependencies."""
-        return self._buildrequires[0]
-
-    @property
-    def rpm_test_requires(self) -> list[str]:
-        """Automatically generated test-only RPM BuildRequires for crate dependencies."""
-        return self._buildrequires[1]
-
-    @property
-    def rpm_requires(self) -> dict[str | None, list[str]]:
-        """Automatically generated RPM Requires for subpackages."""
-        return {feature: sorted(rpm.requires(self._package, feature)) for feature in self.crate_features}
-
-    @property
-    def rpm_provides(self) -> dict[str | None, str]:
-        """Automatically generated RPM Provides for subpackages."""
-        return {feature: rpm.provides(self._package, feature) for feature in self.crate_features}
 
     @property
     def rpm_release(self) -> str:
@@ -828,6 +848,36 @@ class ParametersPlain(Parameters):
     def spec_copyright_year(self) -> str | None:
         """Copyright year for templates that include it (opensuse)."""
         return time.strftime("%Y")
+
+    @property
+    def rpm_build_arch_noarch(self) -> bool:
+        """Build source-only packages as noarch packages."""
+        return False
+
+    @property
+    def rpm_exclusivearch(self) -> bool:
+        """Build packages with ExclusiveArch: %{rust_arches}."""
+        return True
+
+    @property
+    def rpm_buildrequires(self) -> list[str]:
+        """Automatically generated RPM BuildRequires for crate dependencies."""
+        return self._buildrequires[0]
+
+    @property
+    def rpm_test_requires(self) -> list[str]:
+        """Automatically generated test-only RPM BuildRequires for crate dependencies."""
+        return self._buildrequires[1]
+
+    @property
+    def rpm_requires(self) -> dict[str | None, list[str]]:
+        """Automatically generated RPM Requires for subpackages."""
+        return {feature: sorted(rpm.requires(self._package, feature)) for feature in self.crate_features}
+
+    @property
+    def rpm_provides(self) -> dict[str | None, str]:
+        """Automatically generated RPM Provides for subpackages."""
+        return {feature: rpm.provides(self._package, feature) for feature in self.crate_features}
 
     @property
     def use_rpmautospec(self) -> bool:

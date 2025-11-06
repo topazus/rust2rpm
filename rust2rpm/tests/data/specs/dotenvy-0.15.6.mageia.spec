@@ -7,7 +7,6 @@ Name:           rust-dotenvy
 Version:        0.15.6
 Release:        %mkrel 1
 Summary:        Well-maintained fork of the dotenv crate
-Group:          Development/Rust
 
 License:        MIT
 URL:            https://crates.io/crates/dotenvy
@@ -17,15 +16,7 @@ Patch:          dotenvy-fix-metadata-auto.diff
 # Manually created patch for downstream crate metadata changes
 Patch:          dotenvy-fix-metadata.diff
 
-ExclusiveArch:  %{rust_arches}
-
-BuildRequires:  rust-packaging >= 23
-BuildRequires:  (crate(clap/default) >= 3.2.0 with crate(clap/default) < 4.0.0~)
-BuildRequires:  rust >= 1.31
-%if %{with check}
-BuildRequires:  (crate(dirs/default) >= 4.0.0 with crate(dirs/default) < 5.0.0~)
-BuildRequires:  (crate(tempfile/default) >= 3.3.0 with crate(tempfile/default) < 4.0.0~)
-%endif
+BuildRequires:  cargo-rpm-macros >= 24
 
 %global _description %{expand:
 A well-maintained fork of the dotenv crate.}
@@ -34,7 +25,6 @@ A well-maintained fork of the dotenv crate.}
 
 %package     -n %{crate}
 Summary:        %{summary}
-Group:          # FIXME
 # FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown
@@ -51,7 +41,6 @@ License:        # FIXME
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description    devel %{_description}
@@ -68,7 +57,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -81,7 +69,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+clap-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+clap-devel %{_description}
@@ -94,7 +81,6 @@ use the "clap" feature of the "%{crate}" crate.
 
 %package     -n %{name}+cli-devel
 Summary:        %{summary}
-Group:          Development/Rust
 BuildArch:      noarch
 
 %description -n %{name}+cli-devel %{_description}
@@ -108,6 +94,9 @@ use the "cli" feature of the "%{crate}" crate.
 %prep
 %autosetup -n %{crate}-%{version} -p1
 %cargo_prep
+
+%generate_buildrequires
+%cargo_generate_buildrequires -f cli
 
 %build
 %cargo_build -f cli

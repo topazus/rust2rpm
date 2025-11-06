@@ -92,7 +92,11 @@ Patch:          {{ rpm_patch_file_manual }}
 Patch{{ patch.number }}:{{ patch.whitespace }}{{ patch.file }}
 {% endfor %}
 
-{% if rust2rpm_target != "fedora" %}
+{% if rpm_build_arch_noarch %}
+BuildArch:      noarch
+
+{% endif %}
+{% if rpm_exclusivearch %}
 ExclusiveArch:  %{rust_arches}
 
 {% endif %}
