@@ -188,7 +188,7 @@ lib.requires =
 
 == Homepage
 
-https://pagure.io/fedora-rust/rust2rpm
+https://codeberg.org/rust2rpm/rust2rpm
 
 == See also
 

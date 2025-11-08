@@ -6,7 +6,7 @@
 
 == Name
 
-rust2rpm - generate RPM spec files for Rust crates and projects
+rust2rpm - generate RPM spec files for Rust crates
 
 == Synopsis
 
@@ -171,13 +171,12 @@ cargo-rpm-macros) and / or cargo2rpm.
 
 * set Release and %changelog for use with rpmautospec
 * rely on RPM generators for setting BuildRequires, Requires, and Provides
-* do not set Group tag (no longer used in Fedora)
+* do not set Group tag
 
 === Mageia
 
-* hard-code BuildRequires in the generated spec file
-* rely on RPM generators for setting package Requires and Provides
 * generate a manual changelog entry in the format expected on Mageia
+* rely on RPM generators for setting BuildRequires, Requires, and Provides
 * set Group tag to "Development/Rust"
 
 === OpenSUSE
@@ -198,7 +197,7 @@ packages for environments without RPM generators for Rust crates:
 
 == Homepage
 
-https://pagure.io/fedora-rust/rust2rpm
+https://codeberg.org/rust2rpm/rust2rpm
 
 == See also
 

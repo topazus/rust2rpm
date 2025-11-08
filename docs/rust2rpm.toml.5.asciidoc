@@ -20,6 +20,9 @@ generated spec files.
 
 The settings in *rust2rpm.toml* are split into different sections ("tables").
 
+Common use cases and example snippets for most available settings are included
+in the *Examples* section below.
+
 === [package] table
 
 This table contains settings that affect RPM metadata.
@@ -37,9 +40,7 @@ This table contains settings that affect RPM metadata.
 *url*::
   This setting allows specifying the homepage of the packaged project which is
   used as the value of the "URL" tag in the generated spec file. This setting
-  can be used when the upstream project does not specify a homepage or
-  repository URL in its metadata, or to override the default homepage on
-  crates.io for crates.
+  can be used to override the default homepage (the crate page on crates.io).
 
 *supported-arches* / *unsupported-arches*::
   These settings can be used to specify that the crate only has support for
@@ -169,21 +170,20 @@ that restrict which tests are run are present, the *comments* setting should
 also be added with an explanation of *why* the tests are disabled.
 
 *run*::
-  Specific (or all) tests can be turned off with this setting. It accepts a TOML
-  array of strings (with only "none", "all", "lib", "bin", "doc", "bins", and
-  "tests" being accepted values), or a single string from this list. Neither
-  "none" or "all" can be used in combination with other settings, but other
-  settings can be combined freely. +
-  If this setting is not specified, the default is equivalent to "all" (i.e.
+  Specific (or all) tests can be turned off with this setting. It accepts a
+  boolean or a TOML array of strings (with only "lib", "bins", "bin:name",
+  "test:name", and "doc" being accepted values) - or a single string from this
+  list. +
+  If this setting is not specified, the default is equivalent to *true* (i.e.
   all tests are run, no arguments are passed to "cargo test"). If the setting
-  is set to "none", the "check" bcond is turned off. The other options specify
+  is set to *false*, the "check" bcond is turned off. The other options specify
   that only some parts of the cargo test suite are run.
 
 *skip*::
   This setting can be used to skip specific tests. They are passed as "--skip"
   arguments to the cargo test harness. Accepts a TOML array of strings when
   the specified tests should be skipped for all _run_ targets, or a mapping
-  from _run_ target names (except _"all"_ and _"none"_) to arrays of strings.
+  from _run_ target names to arrays of strings.
 
 *skip-exact*::
   This setting controls whether tests are skipped based on substring match
@@ -191,21 +191,20 @@ also be added with an explanation of *why* the tests are disabled.
   skipped tests, it is recommended to enable this setting to avoid skipping
   too many / unrelated tests. Accepts a TOML boolean when the "--exact" flag
   should be passed for all _run_ targets, or a mapping from _run_ target names
-  (except _"all"_ and _"none"_) to booleans when the flag should only be passed
-  to *some* targets. If this setting is unspecified, the default behaviour is
-  equivalent to setting it to "false".
+  to booleans when the flag should only be passed to *some* targets. If this
+  setting is unspecified, the default behaviour is equivalent to setting it to
+  to "false".
 
 *comments*::
   Whenever any tests (or kinds of tests) are skipped or disabled, it is
   strongly recomemended to add short comments (or links to upstream issues)
   that explain *why* that is the case. The comment text is automatically
   formatted, line-wrapped to 80 columns, and prefixed with "#". If *run* is
-  set to *["none"]*, the comments are added just before the disabled "check"
+  set to *false*, the comments are added just before the disabled "check"
   bcond. Otherwise, the comments are added just before the "%cargo_test" macro
   calls. Accepts a TOML array of strings when comments should apply to all
-  tests, or a mapping from _run_ target names (except _"all"_ and _"none"_)
-  to arrays of strings when comments should get associated with specific
-  targets.
+  tests, or a mapping from _run_ target names to arrays of strings when comments
+  should get associated with specific targets.
 
 === [features] table
 
@@ -293,25 +292,398 @@ be specified with settings in the [requires] table.
 
 == Migrating from rust2rpm.conf
 
-The manual page for *rust2rpm.conf*(5) contains simple guide for migrating
+Running *rust2rpm* for a package that still uses a *rust2rpm.conf* configuration
+file, it is automatically converted and rewritten into a *rust2rpm.toml* file
+that contains equivalent settings.
+
+The manual page for *rust2rpm.conf*(5) also contains simple guide for migrating
 old configuration files to TOML.
 
 == Examples
 
-=== Bindings for system libraries
+=== Overriding generated package Summary or %description
 
-One typical use case for a *rust2rpm.toml* file are in packages for crates that
-contain bindings for system libraries, especially if crate features are used to
-control which APIs of the library are made available.
+In some cases, the "package.description" in crate metadata really isn't very
+meaningful, or fails to automatically be shortened by the heuristics implemented
+in rust2rpm. In cases like this, both the Summary tag and / or the package
+%description can be overridden:
 
-Example file equivalent to the *rust2rpm.conf* example for "gtk4-sys" version
-0.7.3 on Fedora 38, where version 4.10 of gtk4 is available:
+[source,toml]
+----
+[package]
+summary = "Very meaningful and concise package summary"
+description = """\
+Multi-line
+pre-formatted
+package
+description.
+"""
+----
+
+=== Overriding generated package URL
+
+By default, the URL tag contains a link to the crate page on crates.io. In some
+cases, it might be desirable to override this with a URL to the actual project
+homepage:
+
+[source,toml]
+----
+[package]
+url = "https://forge.me/org/repo"
+----
+
+=== Overriding list of supported architectures
+
+Some Rust crates only support certain CPU architectures (or their dependencies
+are only available on limited architectures). For library crates, these settings
+can be used to limit the architectures on which the crate is built and tests are
+run (but the "-devel" packages with source code are still built to avoid broken
+dependencies):
+
+[source,toml]
+----
+[package]
+supported-arches = ["x86_64", "aarch64"]
+#unsupported-arches = ["s390x"]
+----
+
+Note that the `package.supported-arches` and `package.unsupported-arches`
+settings are mutually exclusive.
+
+=== Suppress installing built executables or source code
+
+When packaging Rust crates, it's sometimes not desirable to package source code
+when only built executables or shared libraries are of interest, or vice versa,
+to ship executables when only the library interface / source code is needed. In
+these cases, installation of source code or executables can be suppressed:
+
+[source,toml]
+----
+[package]
+# not interested in shipping the library sources
+cargo-install-lib = false
+----
+
+[source,toml]
+----
+[package]
+# not interested in shipping executables
+cargo-install-bin = false
+----
+
+=== Overriding default Rust compiler flags
+
+Compilation of some large Rust projects can hit memory limits during the linking
+stage, especially on 32-bit x86 (i686). In this case, it can be helpful to limit
+the verbosity of generated debug symbols:
+
+[source,toml]
+----
+[package]
+debuginfo-level = 1
+----
+
+=== Saving comments associated with a patch for Cargo.toml
+
+There are situations that require permanently patching Cargo.toml downstream,
+in which cases it can be useful to store the comments associated with that
+patch to ensure they're not lost (and rust2rpm fails if comments are specified
+but no actual changes to Cargo.toml are applied):
+
+[source,toml]
+----
+[package]
+cargo-toml-patch-comments = [
+    "remove a bad dependency",
+    "bump foo dependency from v1 to v2",
+]
+----
+
+=== Overriding heuristics for license and documentation file detection
+
+Determining which files in a crate archive should be marked as `%license` and
+which should be marked as `%doc` is based on heuristics that can be wrong. But
+there are settings available to override the automatically determined lists of
+files. Both including / excluding specific files from the automatically
+generated list and overriding the lists completely is possible, and all three
+options support globs:
+
+[source,toml]
+----
+[package]
+doc-files.include = ["LIESMICH.txt"]
+doc-files.exclude = ["requirements.txt"]
+license-files = [".licenses/*"]
+----
+
+[source,toml]
+----
+[package]
+doc-files = ["README.md"]
+license-files.exclude = ["**/*.rs"]
+----
+
+=== Including additional Source and Patch files in the SRPM
+
+In some cases it's necessary to include additional Source or Patch files in
+source packages, for example, when test input data is supplied by an additional
+tarball, or when there are additional downstream patches needed to build a
+package. Both cases can be automated with settings:
+
+[source,toml]
+----
+[[package.extra-sources]]
+number = 2
+file = "https://example.forge/org/project/archive/v1.0.2/extra-test-data-1.0.2.tar.gz"
+comments = ["upstream archive that contains additional data for tests"]
+
+[[package.extra-sources]]
+number = 3
+file = "foo.1"
+comments = ["hand-written manual page"]
+
+[[package.extra-patches]]
+number = 2
+file = "0001-dynamically-link-sqlite.patch"
+comments = ["force dynamically linking with system sqlite"]
+----
+
+The Source and Patch file number is required to be specified, because in most
+cases, these files will also need to be referenced by number in RPM scriplets
+(i.e. when unpacking / installing additional sources, or when applying patches).
+
+=== Including or excluding files from built packages
+
+In some cases, files need to be excluded from packages for "crate" sources, but
+submitting a patch to the upstream project to exclude them from published crates
+isn't desirable (for example, files that are necessary during testing only). For
+this purpose, files that are to be excluded from packages for Rust crates can be
+specified in settings:
+
+[source,toml]
+----
+[package]
+exclude-crate-files = ["tests/gen.py"]
+----
+
+=== Automatically rename built executables in case of conflicts
+
+It's possible that the default executable name shipped by Rust crates conflicts
+with other packages that are already available. In this case, it's easy to cause
+these programs to get renamed in packaging to avoid conflicts:
+
+[source,toml]
+----
+[package.bin-renames]
+cp = "uu_cp"
+----
+
+=== Inject additional RPM metadata into packages
+
+It is not feasible for *rust2rpm* to support controlling all aspects and
+features of RPM spec files, so there is a simple way to inject additional
+metadata (or even entire subpackage definitions) into generated spec files:
+
+[source,toml]
+----
+[package]
+package-extra = """\
+%package     -n %{crate}-devel
+Summary:        %{summary}
+
+Requires:       %{crate}%{?_isa} = %{version}-%{release}
+
+%description -n %{crate}-devel %{_description}
+
+This package contains libraries and header files for developing applications
+that use the "%{crate}" crate via a C API.
+
+%files       -n %{crate}-devel
+%{_includedir}/foo/foo.h
+%{_libdir}/%{crate}.so
+%{_libdir}/pkgconfig/%{crate}.pc\
+"""
+----
+
+For cases where additional RPM metadata needs to be associated with the
+automatically generated subpackage for built executables, this can
+be handled with a setting too:
+
+[source,toml]
+----
+[package]
+bin-package-extra = """\
+# additionally provide the upstream name
+Provides:       %{crate} = %{version}-%{release}
+"""
+----
+
+=== Inject additional commands into RPM scriptlets
+
+If a package requires any additional steps as part of the build process (the
+`prep`, `build`, `install`, and `check` scriptlets), this can easily be
+automated with the "scripts" group of settings:
+
+[source,toml]
+----
+[scripts]
+prep.pre = [
+    "# drop vendored C library sources",
+    "rm -rf foo-1.2.3/",
+]
+prep.post = [
+    "echo hello",
+]
+build.pre = [
+    "# export version for build script",
+    "export FOO_VERSION=%{version}",
+]
+build.post = [
+    "# generate shell completions",
+    "target/rpm/foo completions bash > foo.bash",
+]
+install.pre = [
+    # no idea what could happen here
+]
+install.post = [
+    "# install shell completions",
+    "install -Dpm0644 foo.bash %{buildroot}/%{bash_completions_dir}/foo.bash",
+]
+check.pre = [
+    "# unpack additional test sources",
+    "tar -xzvf foo",
+]
+check.post = [
+    # not sure what could happen here either, but hey, it's here if you need it
+]
+----
+
+It's also possible to inject dynamically generated BuildRequires, when
+statically defining them as `BuildRequires` is not possible:
+
+[source,toml]
+----
+[scripts]
+genbr.post = [
+    "pushd xtask >/dev/null",
+    "%cargo_generate_buildrequires",
+    "popd >/dev/null",
+]
+----
+
+=== Skip running specific tests (or kinds of tests)
+
+In many cases, not all tests that are run by "cargo test" *can* be run in build
+environments for various common reasons:
+
+* Tests introduce additional, unpackaged dependencies.
+* Tests require hardware or internet access.
+* Tests require data files that are not included in published crates.
+* Tests expect to be run in the project's pre-publishing workspace directory
+  layout.
+
+There are settings to enable or disable tests on both fine-grained and coarse
+levels:
+
+[source,toml]
+----
+[tests]
+# run no tests
+run = false
+comments = ["tests require "]
+----
+
+Skip one specific test by exact name match:
+
+[source,toml]
+----
+[tests]
+skip = ["test_internet_access"]
+skip-exact = true
+comments = ["skip one test that requires internet access"]
+----
+
+Skip groups of tests by name substring match:
+
+[source,toml]
+----
+[tests]
+skip = ["test_privileged_"]
+comments = ["skip tests that require elevated privileges"]
+----
+
+Only run specific kinds of tests:
+
+[source,toml]
+----
+[tests]
+# run only unit tests, doctests, and the "foo" integration tests
+run = ["lib", "test:foo"]
+comments = ["doctests can only be compiled and run from within the whole workspace"]
+----
+
+Most settings can be combined freely:
+
+[source,toml]
+----
+[tests]
+# skip some unit and integration tests, but run all doctests
+run = ["lib", "doc", "test:foo"]
+
+skip.lib = ["test_priv_"]
+comments.lib = ["skip running tests that require elevated privileges"]
+
+skip.'test:foo' = ["test_poke_hardware"]
+skip-exact.'test:foo' = true
+comments.'test:foo' = ["skip running tests that require hardware access"]
+----
+
+=== Enable non-default feature flags when building a package
+
+Sometimes it is necessary to build Rust crates with additional (i.e. not enabled
+by default) feature flags - for example, when building applications with
+additional features, or when running tests for the full feature set of a library.
+
+Enable additional feature flags:
 
 [source,toml]
 ----
 [features]
-hide = ["v4_12", "v4_14"]
+enable = ["foo", "bar"]
+----
 
+Enable all features:
+
+[source,toml]
+----
+[features]
+enable-all = true
+----
+
+=== Prevent generation of subpackages for specific feature flags
+
+In some cases, generating subpackages for some crate feature flags is unwanted
+or unnecessary (for example, when those features are "development only" or would
+pull in additional dependencies):
+
+[source,toml]
+----
+[features]
+hide = [
+    "nightly",
+    "unstable",
+    "__internal_test_only",
+]
+----
+
+=== Associate additional RPM Requires with packages
+
+When packaging Rust crates that contain bindings for C/C++ libraries it's
+frequently necessary to associate additional dependencies with the package
+and / or specific subpackages:
+
+[source,toml]
+----
 [requires]
 build = ["pkgconfig(gtk4) >= 4.0.0"]
 lib = ["pkgconfig(gtk4) >= 4.0.0"]
@@ -324,31 +696,9 @@ v4_8 = ["pkgconfig(gtk4) >= 4.7"]
 v4_10 = ["pkgconfig(gtk4) >= 4.10"]
 ----
 
-=== External dependencies of the Rust standard library
-
-The Rust standard library depends on some crates that are also published
-separately, and a "hack" is used when building these crates as part of "std".
-The crate features and optional dependencies that are used for this purpose
-are useless in other situations.
-
-Example file from the package for "libc" version 0.2.149:
-
-[source,toml]
-----
-[features]
-hide = [
-    "rustc-dep-of-std",
-    "rustc-std-workspace-core",
-]
-
-[requires]
-build = ["glibc-devel"]
-lib = ["glibc-devel"]
-----
-
 == Homepage
 
-https://pagure.io/fedora-rust/rust2rpm
+https://codeberg.org/rust2rpm/rust2rpm
 
 == See also
 
