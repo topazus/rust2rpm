@@ -7,6 +7,7 @@ Name:           rust-dotenvy
 Version:        0.15.6
 Release:        %mkrel 1
 Summary:        Well-maintained fork of the dotenv crate
+Group:          Development/Rust
 
 License:        MIT
 URL:            https://crates.io/crates/dotenvy
@@ -25,6 +26,7 @@ A well-maintained fork of the dotenv crate.}
 
 %package     -n %{crate}
 Summary:        %{summary}
+Group:          # FIXME
 # FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown

@@ -63,7 +63,6 @@ Rust friendly bindings to *nix APIs.}
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description    devel %{_description}
@@ -80,7 +79,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -93,7 +91,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+acct-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+acct-devel %{_description}
@@ -106,7 +103,6 @@ use the "acct" feature of the "%{crate}" crate.
 
 %package     -n %{name}+aio-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+aio-devel %{_description}
@@ -119,7 +115,6 @@ use the "aio" feature of the "%{crate}" crate.
 
 %package     -n %{name}+dir-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+dir-devel %{_description}
@@ -132,7 +127,6 @@ use the "dir" feature of the "%{crate}" crate.
 
 %package     -n %{name}+env-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+env-devel %{_description}
@@ -145,7 +139,6 @@ use the "env" feature of the "%{crate}" crate.
 
 %package     -n %{name}+event-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+event-devel %{_description}
@@ -158,7 +151,6 @@ use the "event" feature of the "%{crate}" crate.
 
 %package     -n %{name}+feature-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+feature-devel %{_description}
@@ -171,7 +163,6 @@ use the "feature" feature of the "%{crate}" crate.
 
 %package     -n %{name}+fs-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+fs-devel %{_description}
@@ -184,7 +175,6 @@ use the "fs" feature of the "%{crate}" crate.
 
 %package     -n %{name}+hostname-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+hostname-devel %{_description}
@@ -197,7 +187,6 @@ use the "hostname" feature of the "%{crate}" crate.
 
 %package     -n %{name}+inotify-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+inotify-devel %{_description}
@@ -210,7 +199,6 @@ use the "inotify" feature of the "%{crate}" crate.
 
 %package     -n %{name}+ioctl-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+ioctl-devel %{_description}
@@ -223,7 +211,6 @@ use the "ioctl" feature of the "%{crate}" crate.
 
 %package     -n %{name}+kmod-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+kmod-devel %{_description}
@@ -236,7 +223,6 @@ use the "kmod" feature of the "%{crate}" crate.
 
 %package     -n %{name}+memoffset-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+memoffset-devel %{_description}
@@ -249,7 +235,6 @@ use the "memoffset" feature of the "%{crate}" crate.
 
 %package     -n %{name}+mman-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+mman-devel %{_description}
@@ -262,7 +247,6 @@ use the "mman" feature of the "%{crate}" crate.
 
 %package     -n %{name}+mount-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+mount-devel %{_description}
@@ -275,7 +259,6 @@ use the "mount" feature of the "%{crate}" crate.
 
 %package     -n %{name}+mqueue-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+mqueue-devel %{_description}
@@ -288,7 +271,6 @@ use the "mqueue" feature of the "%{crate}" crate.
 
 %package     -n %{name}+net-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+net-devel %{_description}
@@ -301,7 +283,6 @@ use the "net" feature of the "%{crate}" crate.
 
 %package     -n %{name}+personality-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+personality-devel %{_description}
@@ -314,7 +295,6 @@ use the "personality" feature of the "%{crate}" crate.
 
 %package     -n %{name}+poll-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+poll-devel %{_description}
@@ -327,7 +307,6 @@ use the "poll" feature of the "%{crate}" crate.
 
 %package     -n %{name}+process-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+process-devel %{_description}
@@ -340,7 +319,6 @@ use the "process" feature of the "%{crate}" crate.
 
 %package     -n %{name}+pthread-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+pthread-devel %{_description}
@@ -353,7 +331,6 @@ use the "pthread" feature of the "%{crate}" crate.
 
 %package     -n %{name}+ptrace-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+ptrace-devel %{_description}
@@ -366,7 +343,6 @@ use the "ptrace" feature of the "%{crate}" crate.
 
 %package     -n %{name}+quota-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+quota-devel %{_description}
@@ -379,7 +355,6 @@ use the "quota" feature of the "%{crate}" crate.
 
 %package     -n %{name}+reboot-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+reboot-devel %{_description}
@@ -392,7 +367,6 @@ use the "reboot" feature of the "%{crate}" crate.
 
 %package     -n %{name}+resource-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+resource-devel %{_description}
@@ -405,7 +379,6 @@ use the "resource" feature of the "%{crate}" crate.
 
 %package     -n %{name}+sched-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+sched-devel %{_description}
@@ -418,7 +391,6 @@ use the "sched" feature of the "%{crate}" crate.
 
 %package     -n %{name}+signal-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+signal-devel %{_description}
@@ -431,7 +403,6 @@ use the "signal" feature of the "%{crate}" crate.
 
 %package     -n %{name}+socket-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+socket-devel %{_description}
@@ -444,7 +415,6 @@ use the "socket" feature of the "%{crate}" crate.
 
 %package     -n %{name}+term-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+term-devel %{_description}
@@ -457,7 +427,6 @@ use the "term" feature of the "%{crate}" crate.
 
 %package     -n %{name}+time-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+time-devel %{_description}
@@ -470,7 +439,6 @@ use the "time" feature of the "%{crate}" crate.
 
 %package     -n %{name}+ucontext-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+ucontext-devel %{_description}
@@ -483,7 +451,6 @@ use the "ucontext" feature of the "%{crate}" crate.
 
 %package     -n %{name}+uio-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+uio-devel %{_description}
@@ -496,7 +463,6 @@ use the "uio" feature of the "%{crate}" crate.
 
 %package     -n %{name}+user-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+user-devel %{_description}
@@ -509,7 +475,6 @@ use the "user" feature of the "%{crate}" crate.
 
 %package     -n %{name}+zerocopy-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+zerocopy-devel %{_description}

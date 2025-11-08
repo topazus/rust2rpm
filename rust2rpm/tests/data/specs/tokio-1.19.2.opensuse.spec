@@ -98,7 +98,6 @@ backed applications.}
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description    devel %{_description}
@@ -115,7 +114,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -128,7 +126,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+bytes-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+bytes-devel %{_description}
@@ -141,7 +138,6 @@ use the "bytes" feature of the "%{crate}" crate.
 
 %package     -n %{name}+fs-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+fs-devel %{_description}
@@ -154,7 +150,6 @@ use the "fs" feature of the "%{crate}" crate.
 
 %package     -n %{name}+full-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+full-devel %{_description}
@@ -167,7 +162,6 @@ use the "full" feature of the "%{crate}" crate.
 
 %package     -n %{name}+io-std-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+io-std-devel %{_description}
@@ -180,7 +174,6 @@ use the "io-std" feature of the "%{crate}" crate.
 
 %package     -n %{name}+io-util-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+io-util-devel %{_description}
@@ -193,7 +186,6 @@ use the "io-util" feature of the "%{crate}" crate.
 
 %package     -n %{name}+libc-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+libc-devel %{_description}
@@ -206,7 +198,6 @@ use the "libc" feature of the "%{crate}" crate.
 
 %package     -n %{name}+macros-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+macros-devel %{_description}
@@ -219,7 +210,6 @@ use the "macros" feature of the "%{crate}" crate.
 
 %package     -n %{name}+memchr-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+memchr-devel %{_description}
@@ -232,7 +222,6 @@ use the "memchr" feature of the "%{crate}" crate.
 
 %package     -n %{name}+mio-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+mio-devel %{_description}
@@ -245,7 +234,6 @@ use the "mio" feature of the "%{crate}" crate.
 
 %package     -n %{name}+net-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+net-devel %{_description}
@@ -258,7 +246,6 @@ use the "net" feature of the "%{crate}" crate.
 
 %package     -n %{name}+num_cpus-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+num_cpus-devel %{_description}
@@ -271,7 +258,6 @@ use the "num_cpus" feature of the "%{crate}" crate.
 
 %package     -n %{name}+once_cell-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+once_cell-devel %{_description}
@@ -284,7 +270,6 @@ use the "once_cell" feature of the "%{crate}" crate.
 
 %package     -n %{name}+parking_lot-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+parking_lot-devel %{_description}
@@ -297,7 +282,6 @@ use the "parking_lot" feature of the "%{crate}" crate.
 
 %package     -n %{name}+process-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+process-devel %{_description}
@@ -310,7 +294,6 @@ use the "process" feature of the "%{crate}" crate.
 
 %package     -n %{name}+rt-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+rt-devel %{_description}
@@ -323,7 +306,6 @@ use the "rt" feature of the "%{crate}" crate.
 
 %package     -n %{name}+rt-multi-thread-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+rt-multi-thread-devel %{_description}
@@ -336,7 +318,6 @@ use the "rt-multi-thread" feature of the "%{crate}" crate.
 
 %package     -n %{name}+signal-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+signal-devel %{_description}
@@ -349,7 +330,6 @@ use the "signal" feature of the "%{crate}" crate.
 
 %package     -n %{name}+signal-hook-registry-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+signal-hook-registry-devel %{_description}
@@ -362,7 +342,6 @@ use the "signal-hook-registry" feature of the "%{crate}" crate.
 
 %package     -n %{name}+socket2-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+socket2-devel %{_description}
@@ -375,7 +354,6 @@ use the "socket2" feature of the "%{crate}" crate.
 
 %package     -n %{name}+stats-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+stats-devel %{_description}
@@ -388,7 +366,6 @@ use the "stats" feature of the "%{crate}" crate.
 
 %package     -n %{name}+sync-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+sync-devel %{_description}
@@ -401,7 +378,6 @@ use the "sync" feature of the "%{crate}" crate.
 
 %package     -n %{name}+test-util-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+test-util-devel %{_description}
@@ -414,7 +390,6 @@ use the "test-util" feature of the "%{crate}" crate.
 
 %package     -n %{name}+time-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+time-devel %{_description}
@@ -427,7 +402,6 @@ use the "time" feature of the "%{crate}" crate.
 
 %package     -n %{name}+tokio-macros-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+tokio-macros-devel %{_description}
@@ -440,7 +414,6 @@ use the "tokio-macros" feature of the "%{crate}" crate.
 
 %package     -n %{name}+tracing-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+tracing-devel %{_description}
@@ -453,7 +426,6 @@ use the "tracing" feature of the "%{crate}" crate.
 
 %package     -n %{name}+winapi-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+winapi-devel %{_description}

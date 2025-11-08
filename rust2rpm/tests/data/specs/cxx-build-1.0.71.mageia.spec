@@ -8,6 +8,7 @@ Name:           rust-cxx-build
 Version:        1.0.71
 Release:        %mkrel 1
 Summary:        C++ code generator for integrating cxx crate into a Cargo build
+Group:          Development/Rust
 
 License:        MIT OR Apache-2.0
 URL:            https://crates.io/crates/cxx-build

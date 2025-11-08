@@ -49,7 +49,6 @@ Core random number generator traits and tools for implementation.}
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description    devel %{_description}
@@ -66,7 +65,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -79,7 +77,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+alloc-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+alloc-devel %{_description}
@@ -92,7 +89,6 @@ use the "alloc" feature of the "%{crate}" crate.
 
 %package     -n %{name}+getrandom-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+getrandom-devel %{_description}
@@ -105,7 +101,6 @@ use the "getrandom" feature of the "%{crate}" crate.
 
 %package     -n %{name}+serde-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+serde-devel %{_description}
@@ -118,7 +113,6 @@ use the "serde" feature of the "%{crate}" crate.
 
 %package     -n %{name}+std-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+std-devel %{_description}

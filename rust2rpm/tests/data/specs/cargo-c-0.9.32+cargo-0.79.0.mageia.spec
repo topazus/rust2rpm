@@ -8,6 +8,7 @@ Name:           rust-cargo-c
 Version:        0.9.32
 Release:        %mkrel 1
 Summary:        Helper program to build and install c-like libraries
+Group:          Development/Rust
 
 License:        MIT
 URL:            https://crates.io/crates/cargo-c
@@ -26,6 +27,7 @@ Helper program to build and install c-like libraries.}
 
 %package     -n %{crate}
 Summary:        %{summary}
+Group:          # FIXME
 # FIXME: paste output of %%cargo_license_summary here
 License:        # FIXME
 # LICENSE.dependencies contains a full license breakdown

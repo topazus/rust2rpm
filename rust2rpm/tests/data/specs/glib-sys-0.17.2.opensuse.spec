@@ -56,7 +56,6 @@ FFI bindings to libglib-2.0.}
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.56
 
@@ -74,7 +73,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -87,7 +85,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+dox-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+dox-devel %{_description}
@@ -100,7 +97,6 @@ use the "dox" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_58-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.58
 
@@ -114,7 +110,6 @@ use the "v2_58" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_60-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.60
 
@@ -128,7 +123,6 @@ use the "v2_60" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_62-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.62
 
@@ -142,7 +136,6 @@ use the "v2_62" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_64-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.64
 
@@ -156,7 +149,6 @@ use the "v2_64" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_66-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.66
 
@@ -170,7 +162,6 @@ use the "v2_66" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_68-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.68
 
@@ -184,7 +175,6 @@ use the "v2_68" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_70-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.70
 
@@ -198,7 +188,6 @@ use the "v2_70" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_72-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.72
 
@@ -212,7 +201,6 @@ use the "v2_72" feature of the "%{crate}" crate.
 
 %package     -n %{name}+v2_74-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 Requires:       pkgconfig(glib-2.0) >= 2.74
 

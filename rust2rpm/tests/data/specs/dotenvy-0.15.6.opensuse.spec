@@ -68,7 +68,6 @@ License:        # FIXME
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description    devel %{_description}
@@ -85,7 +84,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -98,7 +96,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+clap-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+clap-devel %{_description}
@@ -111,7 +108,6 @@ use the "clap" feature of the "%{crate}" crate.
 
 %package     -n %{name}+cli-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+cli-devel %{_description}

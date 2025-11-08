@@ -9,6 +9,7 @@ Name:           rust-rand_core
 Version:        0.9.0~alpha.2
 Release:        %mkrel 1
 Summary:        Core random number generator traits and tools for implementation
+Group:          Development/Rust
 
 License:        MIT OR Apache-2.0
 URL:            https://crates.io/crates/rand_core

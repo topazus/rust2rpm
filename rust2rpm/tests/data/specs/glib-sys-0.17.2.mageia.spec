@@ -10,6 +10,7 @@ Name:           rust-glib-sys
 Version:        0.17.2
 Release:        %mkrel 1
 Summary:        FFI bindings to libglib-2.0
+Group:          Development/Rust
 
 License:        MIT
 URL:            https://crates.io/crates/glib-sys

@@ -94,7 +94,6 @@ License:        # FIXME
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description    devel %{_description}
@@ -111,7 +110,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -124,7 +122,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+vendored-openssl-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+vendored-openssl-devel %{_description}

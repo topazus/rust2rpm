@@ -654,7 +654,7 @@ class ParametersMageia(Parameters):
     @property
     def rpm_group(self) -> str | None:
         """RPM package Group (not defined in all targets)."""
-        return None
+        return "Development/Rust"
 
     @property
     def include_build_requires(self) -> bool:

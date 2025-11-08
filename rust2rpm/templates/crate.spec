@@ -192,9 +192,6 @@ Requires:       {{ req }}
     {% endif %}
 %package     {{ pkg }}
 Summary:        %{summary}
-    {% if rpm_group %}
-Group:          {{ rpm_group }}
-    {% endif %}
 BuildArch:      noarch
     {% if include_provides %}
 Provides:       {{ rpm_provides.get(feature) }}

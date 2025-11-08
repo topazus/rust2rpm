@@ -63,7 +63,6 @@ C++ code generator for integrating `cxx` crate into a Cargo build.}
 
 %package        devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description    devel %{_description}
@@ -80,7 +79,6 @@ use the "%{crate}" crate.
 
 %package     -n %{name}+default-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+default-devel %{_description}
@@ -93,7 +91,6 @@ use the "default" feature of the "%{crate}" crate.
 
 %package     -n %{name}+experimental-async-fn-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+experimental-async-fn-devel %{_description}
@@ -106,7 +103,6 @@ use the "experimental-async-fn" feature of the "%{crate}" crate.
 
 %package     -n %{name}+parallel-devel
 Summary:        %{summary}
-Group:          Development/Libraries/Rust
 BuildArch:      noarch
 
 %description -n %{name}+parallel-devel %{_description}

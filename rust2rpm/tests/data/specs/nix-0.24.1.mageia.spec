@@ -9,6 +9,7 @@ Name:           rust-nix
 Version:        0.24.1
 Release:        %mkrel 1
 Summary:        Rust friendly bindings to *nix APIs
+Group:          Development/Rust
 
 License:        MIT
 URL:            https://crates.io/crates/nix

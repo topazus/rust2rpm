@@ -8,6 +8,7 @@ Name:           rust-tokio
 Version:        1.19.2
 Release:        %mkrel 1
 Summary:        Event-driven, non-blocking I/O platform for writing asynchronous I/O backed applications
+Group:          Development/Rust
 
 License:        MIT
 URL:            https://crates.io/crates/tokio
