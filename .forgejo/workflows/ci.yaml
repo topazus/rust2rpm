@@ -1,0 +1,48 @@
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+
+  test:
+    runs-on: codeberg-small-lazy
+    container:
+      image: codeberg.org/decathorpe/fedora-actions-python:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tox r -- -vv
+
+  black:
+    runs-on: codeberg-small-lazy
+    container:
+      image: codeberg.org/decathorpe/fedora-actions-python:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tox r -e black
+
+  coverage:
+    runs-on: codeberg-small-lazy
+    container:
+      image: codeberg.org/decathorpe/fedora-actions-python:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tox r -e coverage
+
+  mypy:
+    runs-on: codeberg-small-lazy
+    container:
+      image: codeberg.org/decathorpe/fedora-actions-python:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tox r -e mypy
+
+  ruff:
+    runs-on: codeberg-small-lazy
+    container:
+      image: codeberg.org/decathorpe/fedora-actions-python:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tox r -e ruff
+
