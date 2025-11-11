@@ -13,7 +13,6 @@ The tox configuration also includes environments for:
 
 - `black` (check code formatting)
 - `coverage` (run tests and generate coverage report in HTML format in `./htmlcov`)
-- `docs` (build documentation with `pdoc` in HTML format in `./htmldocs`)
 - `fixtures` (run tests and update test fixtures if necessary)
 - `mypy` (static analysis)
 - `ruff` (linter)
