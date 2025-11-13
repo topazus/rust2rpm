@@ -151,11 +151,6 @@ These flags will be removed in the next major version of rust2rpm.
   default, this is *enabled* on all targets. Passing this option will result in
   more easily diffable spec files.
 
-*--relative-license-paths*::
-  Use relative paths when listing license files in the _%files_ section of the
-  generated spec file. Causes a copy of the license files to be installed in
-  the default license directory. This is *disabled* by default on all targets.
-
 == Target support
 
 While the primary supported target is *Fedora* Linux, rust2rpm also has

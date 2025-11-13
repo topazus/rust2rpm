@@ -48,7 +48,6 @@ class Parameters(metaclass=ABCMeta):
     _conf: TomlConf
     _target: Target
 
-    _use_relative_license_paths: bool
     _make_changelog_entry: bool
 
     # Convenience properties
@@ -472,11 +471,6 @@ class Parameters(metaclass=ABCMeta):
         return conf_to_bin_rename_commands(self._conf)
 
     # Parameters derived from command-line flags
-
-    @property
-    def use_relative_license_paths(self) -> bool:
-        """Toggle between relative and absolute paths as arguments for the %license macro."""
-        return self._use_relative_license_paths
 
     @property
     def make_changelog_entry(self) -> bool:

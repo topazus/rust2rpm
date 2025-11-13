@@ -180,14 +180,6 @@ crate@version   (pkgid on crates.io)
         help="Do not automatically drop foreign dependencies in Cargo.toml",
     )
 
-    # relative_license_paths: bool = False
-    parser.add_argument(
-        "--relative-license-paths",
-        action="store_true",
-        dest="relative_license_paths",
-        help=argparse.SUPPRESS,
-    )
-
     # reuse_patch: bool = False
     parser.add_argument(
         "-r",
@@ -254,11 +246,6 @@ class Options:
     patch_foreign: bool = True
     """Automatically generate a patch that strips "foreign" dependencies from
     `Cargo.toml` (i.e. dependencies for non-Linux targets; default: ON)."""
-
-    relative_license_paths: bool = False
-    """Use relative paths instead of absolute paths for `%license` files in
-    `%files` lists in spec files. This usually causes built RPM packages to
-    contain two copies of these files (default: OFF)."""
 
     reuse_patch: bool = False
     """Attempt to re-apply existing `Cargo.toml` patch. Falls back to opening an
@@ -327,7 +314,6 @@ class CliArgs:
             offline=parsed.offline,
             patch=parsed.patch,
             patch_foreign=parsed.patch_foreign,
-            relative_license_paths=parsed.relative_license_paths,
             reuse_patch=parsed.reuse_patch,
             rpmautospec=parsed.rpmautospec,
             store_crate=parsed.store_crate,

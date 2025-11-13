@@ -214,11 +214,7 @@ use {% if feature is not none %}the "{{ feature }}" feature of {% endif %}the "%
     {% if feature is none %}
       {% if rpm_license_files|length > 0 %}
         {% for file in rpm_license_files %}
-          {% if use_relative_license_paths %}
-%license {{ file }}
-          {% else %}
 %license %{crate_instdir}/{{ file }}
-          {% endif %}
         {% endfor %}
       {% else %}
 # FIXME: no license files detected

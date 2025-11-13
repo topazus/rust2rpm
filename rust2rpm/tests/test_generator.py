@@ -62,7 +62,6 @@ def test_spec_file_render_crate(crate: str, version: str, conf: str | None, targ
         target=Target(target),
         date=FIXED_DATE,
         packager="Jane Jane <jane@jane.org>",
-        use_relative_license_paths=False,
         use_rpmautospec=target == "fedora",
         make_changelog_entry=True,
     )

@@ -81,7 +81,7 @@ from rust2rpm.sysinfo import get_default_target
             "1",
         ),
         (
-            ["--no-rpmautospec", "--relative-license-paths", "--no-existence-check", "--vendor", "manual"],
+            ["--no-rpmautospec", "--no-existence-check", "--vendor", "manual"],
             CliArgs(
                 pkgid=None,
                 output_directory=None,
@@ -90,7 +90,6 @@ from rust2rpm.sysinfo import get_default_target
                 target=get_default_target(),
                 options=Options(
                     existence_check=False,
-                    relative_license_paths=True,
                     rpmautospec=False,
                     vendor=VendorMode.MANUAL,
                 ),

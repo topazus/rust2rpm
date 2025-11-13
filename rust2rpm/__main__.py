@@ -285,7 +285,6 @@ def handle_crate(project: Project, args: CliArgs, conf: TomlConf) -> tuple[Path,
             target=args.target,
             date=None,
             packager=packager,
-            use_relative_license_paths=args.options.relative_license_paths,
             use_rpmautospec=use_rpmautospec(args, spec_file),
             make_changelog_entry=args.options.auto_changelog_entry,
         )
@@ -310,12 +309,6 @@ def print_deprecation_warnings(args: CliArgs):
         log.warn(
             "The '--path' argument (and generating spec files for non-crates) "
             "is deprecated and will be removed in a future version of rust2rpm.",
-        )
-
-    if args.options.relative_license_paths is True:
-        log.warn(
-            "The '--relative-license-paths' flag produces slightly unexpected results."
-            "It is deprecated and will be removed in a future version of rust2rpm.",
         )
 
     if args.options.auto_changelog_entry is False:

@@ -57,10 +57,6 @@ class Template:
     """Optional user identification for generated changelog entries.
     Falls back to dummy values if not specified."""
 
-    use_relative_license_paths: bool
-    """Predicate that controls whether relative or absolute paths are used
-    for %license files in %files listings."""
-
     use_rpmautospec: bool
     """Predicate that controls whether rpmautospec is used for
     the Release tag and %changelog."""
@@ -90,7 +86,6 @@ class Template:
             _project=self.project,
             _conf=self.conf,
             _target=self.target,
-            _use_relative_license_paths=self.use_relative_license_paths,
             _make_changelog_entry=self.make_changelog_entry,
             _date=self.date,
             _packager=self.packager,
