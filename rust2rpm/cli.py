@@ -121,12 +121,12 @@ crate@version   (pkgid on crates.io)
         help="Do not use rpmautospec",
     )
 
-    # auto_changelog_entry: bool = True
+    # auto_changelog_entry: bool = False
     parser.add_argument(
-        "--no-auto-changelog-entry",
-        action="store_false",
+        "--auto-changelog-entry",
+        action="store_true",
         dest="auto_changelog_entry",
-        help=argparse.SUPPRESS,
+        help="Generate and include a changelog entry",
     )
 
     # compat: bool = False
@@ -217,9 +217,9 @@ class Options:
     _: KW_ONLY
     # keep sorted alphabetically
 
-    auto_changelog_entry: bool = True
+    auto_changelog_entry: bool = False
     """Include an auto-generated changelog entry in rendered spec files
-    (default: ON)."""
+    (default: OFF)."""
 
     compat: bool = False
     """Apply *"compat"* version suffis to the RPM `Name` and file name of the

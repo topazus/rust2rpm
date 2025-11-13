@@ -305,26 +305,13 @@ def handle_crate(project: Project, args: CliArgs, conf: TomlConf) -> tuple[Path,
 
 
 def print_deprecation_warnings(args: CliArgs):
-    if args.path is not None:
-        log.warn(
-            "The '--path' argument (and generating spec files for non-crates) "
-            "is deprecated and will be removed in a future version of rust2rpm.",
-        )
-
-    if args.options.auto_changelog_entry is False:
-        log.warn("The '--no-auto-changelog-entry' is deprecated and will be removed in a future version of rust2rpm.")
-
-
-def print_migration_errors(args: CliArgs):
-    if (pkgid := args.pkgid) and ("/" in pkgid):
-        log.error("Paths are no longer accepted as positional arguments. Use the '--path' argument instead.")
-        sys.exit(1)
+    if args.options.auto_changelog_entry is True:
+        log.warn("The '--auto-changelog-entry' is deprecated and will be removed in a future version of rust2rpm.")
 
 
 def main(argv: list[str] | None = None):
     args = CliArgs.parse(argv)
     print_deprecation_warnings(args)
-    print_migration_errors(args)
 
     # validate config and exit early if config is invalid
     conf = load_config(args.target, path=args.config_file, features=None, migrate=False, warnings=True)
