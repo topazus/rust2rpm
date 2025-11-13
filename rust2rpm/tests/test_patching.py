@@ -1,4 +1,5 @@
 import os
+import shutil
 from importlib import resources
 from typing import TYPE_CHECKING, cast
 
@@ -26,6 +27,10 @@ if TYPE_CHECKING:
             "tokio-1.19.2.toml.patched",
         ),
     ],
+)
+@pytest.mark.skipif(
+    shutil.which("rust2rpm-helper") is None,
+    reason="rust2rpm-helper executable not available in $PATH",
 )
 def test_drop_foreign_dependencies(filename: str, expected: str):
     before_path = resources.files("rust2rpm.tests.data.cargo").joinpath(filename)

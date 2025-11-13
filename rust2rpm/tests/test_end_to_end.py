@@ -25,6 +25,7 @@ def test_cli_crate(tmp_path: Path, filename: str, compat: bool, spec_name: str):
     spec_path = Path(str(resources.files("rust2rpm.tests.data.specs").joinpath(spec_name)))
 
     cli_args: list[str] = [
+        "--no-patch-foreign",
         "--target",
         "fedora",
         "--offline",

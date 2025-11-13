@@ -11,8 +11,6 @@ Summary:        Dummy Application
 License:        MIT
 URL:            https://crates.io/crates/a-bin
 Source:         %{crates_source}
-# Automatically generated patch to strip dependencies and normalize metadata
-Patch:          a-bin-fix-metadata-auto.diff
 
 BuildRequires:  cargo-rpm-macros >= 24
 
