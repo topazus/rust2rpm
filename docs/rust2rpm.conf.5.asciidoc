@@ -106,6 +106,10 @@ support for layered settings has not been implemented in *rust2rpm.toml*(5).
 
 == Migrating to rust2rpm.toml
 
+Running *rust2rpm* for a package that still uses a *rust2rpm.conf* configuration
+file, it is automatically converted and rewritten into a *rust2rpm.toml* file
+that contains equivalent settings.
+
 The *rust2rpm.toml*(5) configuration file format supports a superset of the
 settings available in *rust2rpm.conf*, except that "layered" configuration is
 not supported.

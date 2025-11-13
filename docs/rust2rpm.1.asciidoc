@@ -14,9 +14,9 @@ rust2rpm - generate RPM spec files for Rust crates
 
 == Description
 
-rust2rpm is a tool for automatically generating RPM spec files for Rust crates
-and projects built with *cargo*. Its primary target is *Fedora Linux*, with
-support for other target distributions being provided on a best-effort basis.
+rust2rpm is a tool for automatically generating RPM spec files for Rust crates.
+Its primary target is *Fedora Linux*, with support for other targets being
+provided on a best-effort basis.
 
 Some aspects of its behaviour can be controlled with command-line options,
 and some settings can be stored permanently in package-specific configuration
