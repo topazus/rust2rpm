@@ -1,3 +1,74 @@
+Version 28.0.0
+==============
+
+Notable user-facing changes:
+
+- Following the deprecation in v27.1.0, generating RPM spec files for non-crate
+  cargo projects is no longer supported. Additionally, the "epel8" target and
+  template were removed as well.
+- The rust2rpm.toml settings for skipping specific tests have changed to match
+  the arguments the cargo test runner actually accepts.
+- The support for the "mageia" target was updated to match features available in
+  Mageia Cauldron.
+- This version is compatible with - and requires - cargo2rpm v0.3.
+
+Added:
+
+- A new "lint" was added to print a warning when a crate archive contains files
+  with Windows-style (CRLF) line endings.
+- The rust2rpm.toml manual page now contains example use cases and code snippets
+  for almost all available settings.
+
+Changed:
+
+- The `tests.run` settings in rust2rpm.toml were changed to match the arguments
+  actually accepted by the cargo test runner. This required breaking changes to
+  the rust2rpm.toml schema. Using known-broken values for the affected settings
+  caused rust2rpm to print warnings since v27.1.0, and with v28.0.0, these
+  known-broken values are now no longer valid.
+- The default behaviour for automatically generating changelog entries in spec
+  files was changed from being enabled by default to disabled by default.
+  Accordingly, the `--no-auto-changelog-entry` command line flag was removed,
+  and a `--auto-changelog-entry` flag was added.
+
+Fixed:
+
+- Warnings that are raised during validation of rust2rpm.toml files are now only
+  printed once (instead of twice).
+- Spec files generated for "opensuse" and "mageia" targets no longer contain
+  unnecessary `Group` tags for subpackages where the same tag is already
+  inherited from the source package.
+
+Removed:
+
+- Support for generating incomplete spec files for non-crate projects was
+  removed following the deprecation of this feature in v27.1.0. The `--path`
+  command-line argument now only accepts paths to local `.crate` archives
+  for testing and offline operation.
+- Support for the "epel8" target was removed.
+- The `--relative-license-paths` command-line flag was removed following its
+  deprecation in v27.0.0.
+
+Deprecated:
+
+- The new `--auto-changelog-entry` command line flag is immediately deprecated.
+  Support for automatically generating changelog entries is planned to be
+  removed in a future version of rust2rpm.
+
+Internals:
+
+- The configuration for `setuptools` was migrated from `setup.cfg` to
+  `pyproject.toml`.
+
+Development:
+
+- The tox environment for building API docs with `pdoc` was removed since it
+  appeared to be broken with recent versions of `pdoc`.
+- The tox environment for running `ruff` now pins a specific minor version
+  of ruff to avoid accidental breakage by newly raised errors.
+- Some tests were modified to fail gracefully when `rust2rpm-helper` is not
+  available in `$PATH`.
+
 Version 27.1.1
 ==============
 
